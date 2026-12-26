@@ -1,6 +1,6 @@
 """DiscretizedCapFloor — interest-rate cap/floor on a lattice.
 
-# C++ parity: ql/pricingengines/capfloor/discretizedcapfloor.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/capfloor/discretizedcapfloor.{hpp,cpp}.
 
 Discretizes a CapFloor instrument on a tree/FD lattice. Each optionlet
 fires at its ``start_time``: the value at that node is augmented by
@@ -34,7 +34,7 @@ class DiscretizedCapFloor(DiscretizedAsset):
     """Discretized cap / floor / collar on the lattice.
 
     # C++ parity: ``class DiscretizedCapFloor``
-    # (discretizedcapfloor.{hpp,cpp}, v1.42.1).
+    # (discretizedcapfloor.{hpp,cpp}, v1.44.1).
     """
 
     def __init__(

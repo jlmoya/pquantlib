@@ -1,6 +1,6 @@
 """SABR closed-form volatility — Hagan 2002 + Bachelier-vol variant.
 
-# C++ parity: ql/termstructures/volatility/sabr.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/sabr.{hpp,cpp}.
 
 Implements:
 

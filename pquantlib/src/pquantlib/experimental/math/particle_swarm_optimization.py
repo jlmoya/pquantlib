@@ -1,7 +1,7 @@
 """Particle Swarm Optimization (PSO) global optimizer.
 
 # C++ parity: ql/experimental/math/particleswarmoptimization.{hpp,cpp}
-# (v1.42.1) (Copyright 2015 Andres Hernandez).
+# (Copyright 2015 Andres Hernandez).
 
 Implements the canonical PSO with constriction factor (PSO-Co) of
 Clerc & Kennedy (2002), "The particle swarm-explosion, stability and
@@ -56,7 +56,7 @@ class Inertia(ABC):
     """Base inertia strategy — alters the PSO velocity state per iteration.
 
     # C++ parity: ``ParticleSwarmOptimization::Inertia`` in
-    # particleswarmoptimization.hpp:127-152 (v1.42.1).
+    # particleswarmoptimization.hpp:127-152.
 
     The C++ version holds raw pointers into the owning PSO's state
     arrays; the Python port stores a reference to the ``ParticleSwarm
@@ -343,7 +343,7 @@ class Topology(ABC):
     """Base topology strategy — determines each particle's social best.
 
     # C++ parity: ``ParticleSwarmOptimization::Topology`` in
-    # particleswarmoptimization.hpp:309-331 (v1.42.1).
+    # particleswarmoptimization.hpp:309-331.
     """
 
     def __init__(self) -> None:
@@ -470,7 +470,7 @@ class ClubsTopology(Topology):
     memberships that drifted away from ``default_clubs`` are nudged back.
 
     .. warning::
-       **Upstream defect in C++ v1.43.** ``ClubsTopology::setSize`` populates
+       **Upstream defect in C++.** ``ClubsTopology::setSize`` populates
        the initial memberships with
 
        .. code-block:: cpp
@@ -480,7 +480,7 @@ class ClubsTopology(Topology):
           clubSet[index] = true;              // clubSet.size() == totalClubs_
           particles4clubs_[index][i] = true;  // outer size == totalClubs_
 
-       The distribution's range is *closed*, so ``index`` runs ``1``..
+       The distribution's range is *closed*, so ``index`` runs ``1``.
        ``totalClubs_``: club 0 is unreachable and ``index == totalClubs_`` is
        one past the end of both containers. ``std::vector`` does no bounds
        checking, so this is undefined behaviour; in practice

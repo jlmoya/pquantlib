@@ -1,7 +1,6 @@
 """VegaBumpCluster + VegaBumpCollection — pseudo-root bump groupings.
 
-# C++ parity: ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/pathwisegreeks/vegabumpcluster.{hpp,cpp}.
 
 Bumping every pseudo-root element individually is excessive, so elements are
 coupled into clusters. A ``VegaBumpCluster`` is a rectangular block in
@@ -16,7 +15,7 @@ Divergences from C++:
   reads opposite to their names). ``isSensible()`` likewise returns ``True``
   whenever the collection was constructed via the model ctor (the ``checked_``
   short-circuit), and otherwise ``isNonOverlapping() and isFull()``. These are
-  faithful ports of v1.42.1, not corrections.
+  faithful ports of v1.44.1, not corrections.
 """
 
 from __future__ import annotations
@@ -205,7 +204,7 @@ class VegaBumpCollection:
         """Is every alive pseudo-root element bumped at least once?
 
         # C++ parity: VegaBumpCollection::isFull. NOTE: faithfully reproduces
-        # the v1.42.1 return of ``numberFailures > 0`` (reads inverted vs the
+        # the v1.44.1 return of ``numberFailures > 0`` (reads inverted vs the
         # name), and the ``checked_`` short-circuit.
         """
         if self._checked:
@@ -232,7 +231,7 @@ class VegaBumpCollection:
         """Is every alive pseudo-root element bumped at most once?
 
         # C++ parity: VegaBumpCollection::isNonOverlapping. NOTE: faithfully
-        # reproduces the v1.42.1 return of ``numberFailures > 0`` and the
+        # reproduces the v1.44.1 return of ``numberFailures > 0`` and the
         # ``checked_`` short-circuit.
         """
         if self._checked:

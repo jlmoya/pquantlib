@@ -1,6 +1,6 @@
 """MakeYoYInflationCapFloor — chained builder for a standard YoY cap/floor.
 
-# C++ parity: ql/instruments/makeyoyinflationcapfloor.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makeyoyinflationcapfloor.{hpp,cpp}.
 
 The leg is a plain YoY swaplet leg (one ``YoYInflationCoupon`` per annual
 period) — the cap/floor option payoff is applied by the pricing engine, not by
@@ -16,7 +16,7 @@ Two C++ details worth spelling out, because both are easy to get wrong:
   ``fixingDays_`` is. The C++ probe confirms it: with ``withFixingDays(2)``
   the schedule shifts two business days but every coupon's fixing date stays
   ``accrual_end - observation_lag``.
-* ``withFirstCapletExcluded()`` is **declared but never defined** in v1.43
+* ``withFirstCapletExcluded()`` is **declared but never defined** in C++
   (makeyoyinflationcapfloor.hpp:49 has no matching definition in the .cpp), so
   a C++ caller cannot link a program that uses it. The member it would set,
   and the leg-erasing code that reads it, both exist. PQuantLib supplies the
@@ -110,7 +110,7 @@ class MakeYoYInflationCapFloor:
 
         # C++ parity: ``withFirstCapletExcluded`` is *declared* at
         # makeyoyinflationcapfloor.hpp:49 but has **no definition** anywhere in
-        # v1.43, so no C++ program can call it — while ``firstCapletExcluded_``
+        # v1.44.1, so no C++ program can call it — while ``firstCapletExcluded_``
         # and the ``leg.erase(leg.begin())`` that consumes it both exist
         # (makeyoyinflationcapfloor.cpp:69-70). This supplies the only body
         # consistent with the name and with the sibling ``MakeCapFloor``, whose

@@ -1,6 +1,6 @@
 """Path — single-factor random walk.
 
-# C++ parity: ql/methods/montecarlo/path.hpp (v1.42.1) — ``class Path``.
+# C++ parity: ql/methods/montecarlo/path.hpp — ``class Path``.
 
 Thin wrapper around a ``TimeGrid`` plus a ``numpy.ndarray[float64]``
 of values, one per grid point.  The first value is the initial asset

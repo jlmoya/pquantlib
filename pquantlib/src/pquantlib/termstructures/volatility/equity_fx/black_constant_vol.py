@@ -1,6 +1,6 @@
 """BlackConstantVol — constant Black volatility (no time or strike dependence).
 
-# C++ parity: ql/termstructures/volatility/equityfx/blackconstantvol.hpp (v1.42.1).
+# C++ parity: ql/termstructures/volatility/equityfx/blackconstantvol.hpp.
 
 Two constructors:
 

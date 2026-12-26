@@ -1,7 +1,6 @@
 """FdmLinearOpComposite — Protocol for composable FD linear operators.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmlinearopcomposite.hpp
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/fdmlinearopcomposite.hpp.
 
 A composite FD linear operator exposes the following surface used by
 the time-stepping schemes (Crank-Nicolson / implicit-Euler / explicit-

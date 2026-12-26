@@ -1,6 +1,6 @@
 """Concrete market-model curve states.
 
-# C++ parity: ql/models/marketmodels/curvestates/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/curvestates/.
 
 - ``LMMCurveState`` — LIBOR market model curve state.
 - ``CMSwapCurveState`` — constant-maturity-swap curve state.

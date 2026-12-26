@@ -1,7 +1,6 @@
 """MCDiscreteGeometricAPHestonEngine — Heston MC for discrete geometric Asians.
 
-# C++ parity: ql/pricingengines/asian/mc_discr_geom_av_price_heston.{hpp,cpp}
-# (v1.43) —
+# C++ parity: ql/pricingengines/asian/mc_discr_geom_av_price_heston.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics,
 #            class P = HestonProcess>
 #  class MCDiscreteGeometricAPHestonEngine
@@ -56,7 +55,7 @@ def fixing_indices(time_grid: TimeGrid) -> list[int]:
     # C++ parity: the identical five-line block at the head of every Heston
     # Asian ``pathPricer`` / ``controlPathPricer``
     # (mc_discr_geom_av_price_heston.hpp:142-149,
-    #  mc_discr_arith_av_price_heston.hpp:160-167 and 199-206).
+    #  mc_discr_arith_av_price_heston.hpp:159-166 and 199-206).
     """
     return [time_grid.closest_index(t) for t in time_grid.mandatory_times]
 
@@ -128,7 +127,7 @@ class MCDiscreteGeometricAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Multi
     """Heston MC engine for discrete-geometric-average price Asians.
 
     # C++ parity: ``MCDiscreteGeometricAPHestonEngine<RNG,S,P>``
-    # (mc_discr_geom_av_price_heston.hpp:46-65, 112-174).
+    # (mc_discr_geom_av_price_heston.hpp:46-65, 112-172).
     """
 
     def __init__(
@@ -168,7 +167,7 @@ class MCDiscreteGeometricAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Multi
         """Build the geometric-average Heston path pricer.
 
         # C++ parity: ``MCDiscreteGeometricAPHestonEngine::pathPricer``
-        # (mc_discr_geom_av_price_heston.hpp:137-174).
+        # (mc_discr_geom_av_price_heston.hpp:137-172).
         """
         # Keep track of the fixing indices, the path pricer will need to prod
         # only these.
@@ -205,7 +204,7 @@ class MakeMCDiscreteGeometricAPHestonEngine:
     """Fluent builder for :class:`MCDiscreteGeometricAPHestonEngine`.
 
     # C++ parity: ``MakeMCDiscreteGeometricAPHestonEngine<RNG,S,P>``
-    # (mc_discr_geom_av_price_heston.hpp:68-89, 176-254).
+    # (mc_discr_geom_av_price_heston.hpp:68-89, 174-251).
 
     Unlike the Black-Scholes builders this one carries steps knobs, and it
     rejects over-specification EARLY, inside :meth:`with_steps` /
@@ -240,7 +239,7 @@ class MakeMCDiscreteGeometricAPHestonEngine:
 
     def with_samples(self, samples: int) -> MakeMCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``withSamples``
-        # (mc_discr_geom_av_price_heston.hpp:182-189)."""
+        # (mc_discr_geom_av_price_heston.hpp:180-187)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
@@ -249,7 +248,7 @@ class MakeMCDiscreteGeometricAPHestonEngine:
         self, tolerance: float
     ) -> MakeMCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mc_discr_geom_av_price_heston.hpp:191-202)."""
+        # (mc_discr_geom_av_price_heston.hpp:189-200)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -260,12 +259,12 @@ class MakeMCDiscreteGeometricAPHestonEngine:
 
     def with_max_samples(self, samples: int) -> MakeMCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``withMaxSamples``
-        # (mc_discr_geom_av_price_heston.hpp:204-209)."""
+        # (mc_discr_geom_av_price_heston.hpp:202-207)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCDiscreteGeometricAPHestonEngine:
-        """# C++ parity: ``withSeed`` (mc_discr_geom_av_price_heston.hpp:211-216)."""
+        """# C++ parity: ``withSeed`` (mc_discr_geom_av_price_heston.hpp:209-214)."""
         self._seed = seed
         return self
 
@@ -273,12 +272,12 @@ class MakeMCDiscreteGeometricAPHestonEngine:
         self, b: bool = True
     ) -> MakeMCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mc_discr_geom_av_price_heston.hpp:218-223)."""
+        # (mc_discr_geom_av_price_heston.hpp:216-221)."""
         self._antithetic = b
         return self
 
     def with_steps(self, steps: int) -> MakeMCDiscreteGeometricAPHestonEngine:
-        """# C++ parity: ``withSteps`` (mc_discr_geom_av_price_heston.hpp:225-232)."""
+        """# C++ parity: ``withSteps`` (mc_discr_geom_av_price_heston.hpp:223-230)."""
         qassert.require(
             self._steps_per_year is None, "number of steps per year already set"
         )
@@ -287,14 +286,14 @@ class MakeMCDiscreteGeometricAPHestonEngine:
 
     def with_steps_per_year(self, steps: int) -> MakeMCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``withStepsPerYear``
-        # (mc_discr_geom_av_price_heston.hpp:234-241)."""
+        # (mc_discr_geom_av_price_heston.hpp:232-239)."""
         qassert.require(self._steps is None, "number of steps already set")
         self._steps_per_year = steps
         return self
 
     def engine(self) -> MCDiscreteGeometricAPHestonEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mc_discr_geom_av_price_heston.hpp:243-254)."""
+        # (mc_discr_geom_av_price_heston.hpp:241-251)."""
         return MCDiscreteGeometricAPHestonEngine(
             self._process,
             antithetic_variate=self._antithetic,

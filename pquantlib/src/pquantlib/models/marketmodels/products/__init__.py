@@ -1,6 +1,6 @@
 """MarketModels (BGM) MultiProduct framework + concrete products (W11).
 
-# C++ parity: ql/models/marketmodels/products/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/.
 """
 
 from __future__ import annotations

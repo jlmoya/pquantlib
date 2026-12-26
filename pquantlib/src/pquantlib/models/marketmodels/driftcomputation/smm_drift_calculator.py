@@ -1,8 +1,7 @@
 """SMMDriftCalculator — coterminal-swap market model drift.
 
 # C++ parity:
-# ql/models/marketmodels/driftcomputation/smmdriftcalculator.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/driftcomputation/smmdriftcalculator.{hpp,cpp}.
 
 Computes the per-step drift ``mu * dt`` for the coterminal-swap market model
 (SMM). See Mark Joshi, Lorenzo Liesch, *Effective Implementation Of Generic

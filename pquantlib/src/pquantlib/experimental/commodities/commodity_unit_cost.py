@@ -1,6 +1,6 @@
 """CommodityUnitCost — a cost per unit of measure.
 
-# C++ parity: ql/experimental/commodities/commodityunitcost.hpp (v1.42.1).
+# C++ parity: ql/experimental/commodities/commodityunitcost.hpp.
 
 A simple value type pairing a :class:`~pquantlib.currencies.money.Money`
 amount with the :class:`~pquantlib.experimental.commodities.unit_of_measure.UnitOfMeasure`

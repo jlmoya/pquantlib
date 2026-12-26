@@ -1,7 +1,7 @@
 """ReplicatingVarianceSwapEngine — Demeterfi-Derman-Kamal-Zou (1999).
 
 # C++ parity:
-# ql/pricingengines/forward/replicatingvarianceswapengine.hpp (v1.43) —
+# ql/pricingengines/forward/replicatingvarianceswapengine.hpp —
 # header-only, there is no matching .cpp.
 
 Prices a variance swap by the static replication of a log contract
@@ -122,7 +122,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         """Log-contract payoff at ``strike``, measured from the boundary.
 
         # C++ parity: ``computeLogPayoff``
-        # (replicatingvarianceswapengine.hpp:141-147).
+        # (replicatingvarianceswapengine.hpp:140-146).
         """
         f = call_put_strike_boundary
         return (2.0 / self._residual_time()) * (((strike - f) / f) - ieee.log(strike / f))
@@ -136,7 +136,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         """Append this side's replicating weights to ``option_weights``.
 
         # C++ parity: ``computeOptionWeights``
-        # (replicatingvarianceswapengine.hpp:96-138).
+        # (replicatingvarianceswapengine.hpp:96-137).
         """
         if len(avail_strikes) == 0:
             return
@@ -173,7 +173,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         """Fair variance = strip cost + analytic part of the log contract.
 
         # C++ parity: ``computeReplicatingPortfolio``
-        # (replicatingvarianceswapengine.hpp:150-172).
+        # (replicatingvarianceswapengine.hpp:149-169).
         """
         exercise = EuropeanExercise(self._arguments.maturity_date)
         option_engine = AnalyticEuropeanEngine(self._process)
@@ -198,7 +198,7 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
         """Compute the fair variance and the swap NPV.
 
         # C++ parity: ``ReplicatingVarianceSwapEngine::calculate``
-        # (replicatingvarianceswapengine.hpp:175-201).
+        # (replicatingvarianceswapengine.hpp:172-198).
         """
         args = self._arguments
         results = self._results

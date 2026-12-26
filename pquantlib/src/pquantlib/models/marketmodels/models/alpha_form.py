@@ -1,6 +1,6 @@
 """AlphaForm — the alpha(t) functional form for coterminal calibration.
 
-# C++ parity: ql/models/marketmodels/models/alphaform.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/alphaform.hpp.
 
 The alpha form supplies a per-rate multiplier ``alpha(i)`` parametrised by a
 single scalar ``alpha`` that the AlphaFinder root-solves so that the modified

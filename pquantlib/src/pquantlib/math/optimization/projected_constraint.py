@@ -1,6 +1,6 @@
 """Constraint restricted to a subset of a parameter vector.
 
-# C++ parity: ql/math/optimization/projectedconstraint.hpp (v1.43).
+# C++ parity: ql/math/optimization/projectedconstraint.hpp.
 
 Wraps an ``n``-dimensional constraint so that an optimizer working on the
 ``k`` free coordinates can test it: ``test`` rebuilds the full vector via
@@ -26,7 +26,7 @@ class ProjectedConstraint(Constraint):
     """Constraint seen through a :class:`Projection`.
 
     # C++ parity: ``class ProjectedConstraint`` in
-    # ql/math/optimization/projectedconstraint.hpp:33-73 (v1.43).
+    # ql/math/optimization/projectedconstraint.hpp:33-73.
     """
 
     __slots__ = ("_constraint", "_projection")

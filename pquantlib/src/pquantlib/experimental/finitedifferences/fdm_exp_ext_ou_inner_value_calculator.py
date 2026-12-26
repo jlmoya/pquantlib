@@ -1,7 +1,6 @@
 """FdmExpExtOUInnerValueCalculator — payoff on ``exp(f(t) + x)``.
 
-# C++ parity: ql/experimental/finitedifferences/fdmexpextouinnervaluecalculator.hpp
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmexpextouinnervaluecalculator.hpp.
 
 At a grid node with location ``u`` (along the active ``direction``)
 and optional time-dependent seasonality shape ``f(t)``, returns

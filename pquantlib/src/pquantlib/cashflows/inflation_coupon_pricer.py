@@ -1,6 +1,6 @@
 """InflationCouponPricer — abstract base for inflation-coupon pricers.
 
-# C++ parity: ql/cashflows/inflationcouponpricer.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/inflationcouponpricer.{hpp,cpp}.
 
 The C++ class is an abstract pricer with cap / floor / swaplet methods
 and an ``initialize(InflationCoupon)`` hook. Concrete subclasses live

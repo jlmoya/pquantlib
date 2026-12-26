@@ -1,7 +1,7 @@
 """PiecewiseBlackVarianceSurface — Black-vol surface built from smile sections.
 
 # C++ parity: ql/termstructures/volatility/equityfx/piecewiseblackvariancesurface.hpp +
-#             piecewiseblackvariancesurface.cpp (v1.43).
+#             piecewiseblackvariancesurface.cpp.
 
 One :class:`SmileSection` per tenor, interpolated linearly in *total
 variance* between tenors at a fixed strike. Unlike

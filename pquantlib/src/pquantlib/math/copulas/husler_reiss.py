@@ -1,6 +1,6 @@
 """Husler-Reiss copula.
 
-# C++ parity: ql/math/copulas/huslerreisscopula.hpp + huslerreisscopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/huslerreisscopula.hpp + huslerreisscopula.cpp.
 """
 
 from __future__ import annotations

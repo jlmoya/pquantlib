@@ -1,6 +1,6 @@
 """DigitalCoupon — floating coupon with an embedded digital call/put option.
 
-# C++ parity: ql/cashflows/digitalcoupon.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/digitalcoupon.{hpp,cpp}.
 
 A :class:`~pquantlib.cashflows.floating_rate_coupon.FloatingRateCoupon` whose
 rate carries a cash-or-nothing or asset-or-nothing digital call and/or put.

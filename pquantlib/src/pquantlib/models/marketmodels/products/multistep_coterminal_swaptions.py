@@ -1,8 +1,7 @@
 """MultiStepCoterminalSwaptions — coterminal swaptions as a product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepcoterminalswaptions.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepcoterminalswaptions.{hpp,cpp}.
 
 ``lastIndex`` products, one per coterminal swaption. At step ``i`` product ``i``
 pays ``payoff[i](coterminalSwapRate(i)) * coterminalSwapAnnuity(i, i)`` at

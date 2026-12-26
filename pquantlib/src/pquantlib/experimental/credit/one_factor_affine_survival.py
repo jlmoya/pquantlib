@@ -1,6 +1,6 @@
 """OneFactorAffineSurvivalStructure — survival curve driven by an affine model.
 
-# C++ parity: ql/experimental/credit/onefactoraffinesurvival.hpp:41-173 (v1.43).
+# C++ parity: ql/experimental/credit/onefactoraffinesurvival.hpp:41-173.
 
 The structure derives from :class:`HazardRateStructure` but the *probabilities*
 do not come from the hazard rate: they come from a one-factor affine short-rate
@@ -20,7 +20,7 @@ override it and rewrite the probabilities accordingly.
 # C++ parity note: because ``hazardRateImpl`` returns 0 here,
 # ``defaultDensityImpl`` — written as ``hazardRateImpl(t) * survivalProbabilityImpl(t)
 # / discountBond(0, t, r0)`` — is identically 0 for this class. That is what
-# v1.43 does; it is reproduced rather than "fixed".
+# v1.44.1 does; it is reproduced rather than "fixed".
 """
 
 from __future__ import annotations

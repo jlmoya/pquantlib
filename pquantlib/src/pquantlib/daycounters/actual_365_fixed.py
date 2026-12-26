@@ -1,6 +1,6 @@
 """Actual/365 (Fixed) day counter — 3 conventions.
 
-# C++ parity: ql/time/daycounters/actual365fixed.hpp + actual365fixed.cpp (v1.42.1).
+# C++ parity: ql/time/daycounters/actual365fixed.hpp + actual365fixed.cpp.
 
 The C++ class has three Impl variants selected by ``Convention``:
 

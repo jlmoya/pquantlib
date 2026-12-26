@@ -7,8 +7,7 @@
 """AnalyticSoftBarrierEngine — Hart-Ross 1994 closed form.
 
 # C++ parity:
-# ql/pricingengines/barrier/analyticsoftbarrierengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/barrier/analyticsoftbarrierengine.{hpp,cpp}.
 
 Closed-form pricing for soft-barrier European options under
 Black-Scholes dynamics.

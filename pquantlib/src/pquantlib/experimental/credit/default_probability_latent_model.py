@@ -5,14 +5,14 @@ This module hosts two classes:
 * :class:`DefaultLatentModel` — the faithful port of the C++ class template
   ``DefaultLatentModel<copulaPolicy>``
   (# C++ parity: ql/experimental/credit/defaultprobabilitylatentmodel.hpp:43-330
-  @ v1.43). Multi-factor, copula-policy parametric, ``Basket``-coupled, and
+   ). Multi-factor, copula-policy parametric, ``Basket``-coupled, and
   cross-validated against the C++ in
   ``tests/experimental/credit/test_credit_latent_models.py``.
 * :class:`DefaultProbabilityLatentModel` — a pre-existing one-factor
   convenience adaptation. It is *not* a port of a C++ class; see its own
   docstring.
 
-# C++ parity: ql/experimental/credit/defaultprobabilitylatentmodel.hpp (v1.43).
+# C++ parity: ql/experimental/credit/defaultprobabilitylatentmodel.hpp.
 """
 
 from __future__ import annotations

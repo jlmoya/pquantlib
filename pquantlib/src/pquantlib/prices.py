@@ -1,6 +1,6 @@
 """Price types, mid-price helpers and the OHLC interval price.
 
-# C++ parity: ql/prices.{hpp,cpp} @ v1.43.
+# C++ parity: ql/prices.{hpp,cpp}.
 
 Contents mirror the C++ header one-for-one:
 
@@ -239,7 +239,7 @@ class IntervalPrice:
     def extract_values(
         ts: TimeSeries[IntervalPrice], t: IntervalPriceType
     ) -> list[float | None]:
-        """C++ ``IntervalPrice::extractValues(...)`` (ql/prices.cpp:154-162).
+        """C++ ``IntervalPrice::extractValues(...)`` (ql/prices.cpp:132-141).
 
         Values come out in date order — C++ iterates a ``std::map``, which is
         key-ordered; ``TimeSeries.values()`` sorts by date for the same reason.
@@ -250,7 +250,7 @@ class IntervalPrice:
     def extract_component(
         ts: TimeSeries[IntervalPrice], t: IntervalPriceType
     ) -> TimeSeries[float | None]:
-        """C++ ``IntervalPrice::extractComponent(...)`` (ql/prices.cpp:164-170)."""
+        """C++ ``IntervalPrice::extractComponent(...)`` (ql/prices.cpp:143-149)."""
         out: TimeSeries[float | None] = TimeSeries()
         for d, v in zip(ts.dates(), IntervalPrice.extract_values(ts, t), strict=True):
             out[d] = v

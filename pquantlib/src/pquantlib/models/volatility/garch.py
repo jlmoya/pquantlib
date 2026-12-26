@@ -1,6 +1,6 @@
 """GARCH(1,1) volatility model and its calibration.
 
-# C++ parity: ql/models/volatility/garch.{hpp,cpp} @ v1.43.
+# C++ parity: ql/models/volatility/garch.{hpp,cpp}.
 
 ``sigma2_t = omega + alpha * r_{t-1}^2 + beta * sigma2_{t-1}``, fitted by
 maximum likelihood. Volatilities are expressed on an annual basis.

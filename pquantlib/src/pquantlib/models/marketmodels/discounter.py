@@ -1,6 +1,6 @@
 """MarketModelDiscounter — numeraire-rebased log-linear discounter.
 
-# C++ parity: ql/models/marketmodels/discounter.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/discounter.{hpp,cpp}.
 
 Given a payment time and the rate-time grid, this returns the number of
 units of the chosen numeraire bond that one unit of cash at the payment

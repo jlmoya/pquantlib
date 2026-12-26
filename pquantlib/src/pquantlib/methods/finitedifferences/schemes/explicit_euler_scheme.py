@@ -1,7 +1,6 @@
 """ExplicitEulerScheme — explicit-Euler time stepping.
 
-# C++ parity: ql/methods/finitedifferences/schemes/expliciteulerscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/expliciteulerscheme.{hpp,cpp}.
 
 One step advances ``a <- a + theta*dt * L(t) a``, with the boundary-condition
 set applied before the ``apply`` and after it.

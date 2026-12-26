@@ -1,6 +1,6 @@
 """MCBarrierEngine — Monte Carlo pricing for single-barrier options.
 
-# C++ parity: ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/barrier/mcbarrierengine.{hpp,cpp} —
 # ``class BarrierPathPricer``, ``class BiasedBarrierPathPricer``,
 # ``template <class RNG, class S> class MCBarrierEngine`` and
 # ``template <class RNG, class S> class MakeMCBarrierEngine``.
@@ -47,7 +47,7 @@ No control variate
 ------------------
 ``MCBarrierEngine`` passes ``controlVariate = false`` to ``McSimulation`` and
 overrides neither ``controlPathPricer`` nor ``controlPricingEngine``
-(mcbarrierengine.hpp:197).  There is no control variate in v1.43 and
+(mcbarrierengine.hpp:196).  There is no control variate in C++ and
 ``AnalyticBarrierEngine`` is not involved.
 """
 
@@ -83,7 +83,7 @@ from pquantlib.time.time_grid import TimeGrid
 #: Seed of the uniform generator driving the Brownian-bridge crossing
 #: probability.
 #:
-#: # C++ parity: ``PseudoRandom::urng_type(5)`` (mcbarrierengine.hpp:256).
+#: # C++ parity: ``PseudoRandom::urng_type(5)`` (mcbarrierengine.hpp:253).
 #: Not configurable in C++, so not configurable here.
 BRIDGE_UNIFORM_SEED: Final[int] = 5
 
@@ -92,7 +92,7 @@ class BarrierPathPricer(PathPricer[Path]):
     """Continuity-corrected single-path pricer for a barrier option.
 
     # C++ parity: ``class BarrierPathPricer``
-    # (mcbarrierengine.hpp:140-160 + mcbarrierengine.cpp:27-156).
+    # (mcbarrierengine.hpp:139-159 + mcbarrierengine.cpp:27-156).
     """
 
     __slots__ = (
@@ -233,7 +233,7 @@ class BiasedBarrierPathPricer(PathPricer[Path]):
     """Discretely-monitored single-path pricer (no continuity correction).
 
     # C++ parity: ``class BiasedBarrierPathPricer``
-    # (mcbarrierengine.hpp:163-179 + mcbarrierengine.cpp:159-247).
+    # (mcbarrierengine.hpp:162-178 + mcbarrierengine.cpp:159-247).
     """
 
     __slots__ = ("_barrier", "_barrier_type", "_discounts", "_payoff", "_rebate")
@@ -351,7 +351,7 @@ class MCBarrierEngine(
     """Monte Carlo pricing engine for single-barrier options.
 
     # C++ parity: ``template <class RNG, class S> class MCBarrierEngine``
-    # (mcbarrierengine.hpp:56-111, 185-270).
+    # (mcbarrierengine.hpp:56-110, 184-265).
 
     ``S`` is fixed at ``GeneralStatistics`` (the only accumulator C++
     instantiates this with); ``RNG`` survives as the ``rng_traits`` argument,
@@ -375,7 +375,7 @@ class MCBarrierEngine(
         rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         """# C++ parity: ``MCBarrierEngine::MCBarrierEngine``
-        # (mcbarrierengine.hpp:186-214). ``None`` plays the role of
+        # (mcbarrierengine.hpp:185-213). ``None`` plays the role of
         # ``Null<Size>()`` / ``Null<Real>()``.
 
         Seed 0 reaches ``SeedGenerator`` through the Mersenne Twister and is
@@ -456,7 +456,7 @@ class MCBarrierEngine(
 
     def time_grid(self) -> TimeGrid:
         """# C++ parity: ``MCBarrierEngine::timeGrid``
-        # (mcbarrierengine.hpp:216-228)."""
+        # (mcbarrierengine.hpp:215-227)."""
         exercise = self._arguments.exercise
         qassert.require(exercise is not None, "no exercise given")
         assert exercise is not None
@@ -472,7 +472,7 @@ class MCBarrierEngine(
 
     def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
         """# C++ parity: ``MCBarrierEngine::pathGenerator``
-        # (mcbarrierengine.hpp:94-101)."""
+        # (mcbarrierengine.hpp:94-100)."""
         grid = self.time_grid()
         generator = self._rng_traits.make_sequence_generator(len(grid) - 1, self._seed)
         return PathGenerator.with_time_grid(
@@ -481,7 +481,7 @@ class MCBarrierEngine(
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCBarrierEngine::pathPricer``
-        # (mcbarrierengine.hpp:231-270)."""
+        # (mcbarrierengine.hpp:230-265)."""
         args = self._arguments
         payoff = args.payoff
         qassert.require(isinstance(payoff, PlainVanillaPayoff), "non-plain payoff given")
@@ -527,7 +527,7 @@ class MakeMCBarrierEngine:
     """Fluent builder for :class:`MCBarrierEngine`.
 
     # C++ parity: ``template <class RNG, class S> class MakeMCBarrierEngine``
-    # (mcbarrierengine.hpp:115-137, 273-367).
+    # (mcbarrierengine.hpp:114-136, 268-361).
 
     Python has no implicit conversion operator, so the chain ends with the
     explicit :meth:`engine` call — the port of
@@ -560,7 +560,7 @@ class MakeMCBarrierEngine:
         rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         """# C++ parity: ``MakeMCBarrierEngine::MakeMCBarrierEngine``
-        # (mcbarrierengine.hpp:274-277)."""
+        # (mcbarrierengine.hpp:269-272)."""
         self._process: GeneralizedBlackScholesProcess = process
         self._rng_traits: RngTraits = rng_traits
         self._brownian_bridge: bool = False
@@ -574,7 +574,7 @@ class MakeMCBarrierEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withSteps`` (mcbarrierengine.hpp:280-285).
+        """# C++ parity: ``withSteps`` (mcbarrierengine.hpp:275-280).
 
         Deliberately unguarded: the mutual exclusion with
         ``with_steps_per_year`` is checked at conversion time, not here.
@@ -583,28 +583,28 @@ class MakeMCBarrierEngine:
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withStepsPerYear`` (mcbarrierengine.hpp:287-292)."""
+        """# C++ parity: ``withStepsPerYear`` (mcbarrierengine.hpp:282-287)."""
         self._steps_per_year = steps
         return self
 
     def with_brownian_bridge(self, brownian_bridge: bool = True) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withBrownianBridge`` (mcbarrierengine.hpp:294-299)."""
+        """# C++ parity: ``withBrownianBridge`` (mcbarrierengine.hpp:289-294)."""
         self._brownian_bridge = brownian_bridge
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withAntitheticVariate`` (mcbarrierengine.hpp:301-306)."""
+        """# C++ parity: ``withAntitheticVariate`` (mcbarrierengine.hpp:296-301)."""
         self._antithetic = b
         return self
 
     def with_samples(self, samples: int) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withSamples`` (mcbarrierengine.hpp:308-314)."""
+        """# C++ parity: ``withSamples`` (mcbarrierengine.hpp:303-309)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withAbsoluteTolerance`` (mcbarrierengine.hpp:316-326).
+        """# C++ parity: ``withAbsoluteTolerance`` (mcbarrierengine.hpp:311-321).
 
         The ``QL_REQUIRE(RNG::allowsErrorEstimate)`` is a compile-time constant
         in C++; here it is a runtime check on the traits class.
@@ -618,12 +618,12 @@ class MakeMCBarrierEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withMaxSamples`` (mcbarrierengine.hpp:328-333)."""
+        """# C++ parity: ``withMaxSamples`` (mcbarrierengine.hpp:323-328)."""
         self._max_samples = samples
         return self
 
     def with_bias(self, biased: bool = True) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withBias`` (mcbarrierengine.hpp:335-340).
+        """# C++ parity: ``withBias`` (mcbarrierengine.hpp:330-335).
 
         The default argument is ``true``: ``with_bias()`` selects the
         *biased* (discretely monitored) path pricer.
@@ -632,13 +632,13 @@ class MakeMCBarrierEngine:
         return self
 
     def with_seed(self, seed: int) -> MakeMCBarrierEngine:
-        """# C++ parity: ``withSeed`` (mcbarrierengine.hpp:342-347)."""
+        """# C++ parity: ``withSeed`` (mcbarrierengine.hpp:337-342)."""
         self._seed = seed
         return self
 
     def engine(self) -> MCBarrierEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mcbarrierengine.hpp:349-367)."""
+        # (mcbarrierengine.hpp:344-361)."""
         qassert.require(
             self._steps is not None or self._steps_per_year is not None,
             "number of steps not given",

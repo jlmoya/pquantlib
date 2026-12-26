@@ -1,6 +1,6 @@
 """BlackVolSurface — Black volatility (smile) surface base.
 
-# C++ parity: ql/experimental/volatility/blackvolsurface.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/blackvolsurface.{hpp,cpp}.
 
 This abstract class extends :class:`BlackAtmVolCurve` with a per-expiry
 *smile section*. Concrete subclasses implement ``_smile_section_impl(t)``

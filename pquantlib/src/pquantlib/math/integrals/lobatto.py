@@ -1,7 +1,7 @@
 """Gauss-Lobatto adaptive 1-D integration.
 
 # C++ parity: ql/math/integrals/gausslobattointegral.hpp +
-# ql/math/integrals/gausslobattointegral.cpp (v1.42.1) class
+# ql/math/integrals/gausslobattointegral.cpp class
 # ``GaussLobattoIntegral``.
 
 Algorithm reference:

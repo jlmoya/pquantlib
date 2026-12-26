@@ -1,7 +1,7 @@
 """AnalyticBarrierEngine — Reiner-Rubinstein closed-form barrier pricing.
 
 # C++ parity:
-# ql/pricingengines/barrier/analyticbarrierengine.{hpp,cpp} (v1.42.1).
+# ql/pricingengines/barrier/analyticbarrierengine.{hpp,cpp}.
 
 Closed-form pricing for single-asset barrier options under Black-Scholes
 dynamics, following Rich-Chesney / Reiner-Rubinstein:
@@ -128,8 +128,8 @@ class AnalyticBarrierEngine(
         """Check if the spot is on the wrong side of the barrier.
 
         # C++ parity: ``BarrierOption::engine::triggered``
-        # (ql/instruments/barrieroption.cpp:126-136, unchanged from
-        # v1.42.1 through v1.43) uses STRICT ``<`` / ``>``: a spot sitting
+        # (ql/instruments/barrieroption.cpp:126-136, unchanged from C++
+        # through v1.43) uses STRICT ``<`` / ``>``: a spot sitting
         # exactly on the barrier is not considered triggered.
         """
         bt = self._arguments.barrier_type

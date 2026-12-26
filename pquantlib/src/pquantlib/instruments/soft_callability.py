@@ -1,6 +1,6 @@
 """SoftCallability — callability that may trigger conversion.
 
-# C++ parity: ql/instruments/bonds/convertiblebonds.hpp:42-50 (v1.42.1).
+# C++ parity: ql/instruments/bonds/convertiblebonds.hpp:42-50.
 
 A :class:`SoftCallability` is a :class:`~pquantlib.instruments.callability.Callability`
 of type ``Call`` carrying an extra ``trigger`` — the multiple of the

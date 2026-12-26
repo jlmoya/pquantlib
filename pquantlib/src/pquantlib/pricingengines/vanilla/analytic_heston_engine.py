@@ -1,7 +1,7 @@
 """AnalyticHestonEngine — Heston model analytic engine via Fourier transform.
 
 # C++ parity: ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticHestonEngine : public
+# — ``class AnalyticHestonEngine : public
 # GenericModelEngine<HestonModel, VanillaOption::arguments,
 # VanillaOption::results>``.
 
@@ -94,7 +94,7 @@ class ComplexLogFormula(IntEnum):
     """Which complex-logarithm / control-variate formulation the engine uses.
 
     # C++ parity: ``enum ComplexLogFormula`` nested in
-    # ``AnalyticHestonEngine`` (analytichestonengine.hpp:100-118, v1.43).
+    # ``AnalyticHestonEngine`` (analytichestonengine.hpp:102-120, v1.44.1).
     # Exposed at module level and re-exported as ``AnalyticHestonEngine.Gatheral``
     # etc. so call sites read like the C++ ``AnalyticHestonEngine::Gatheral``.
     """
@@ -125,7 +125,7 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
     """Integrand for the Andersen-Piterbarg / angled-contour control variates.
 
     # C++ parity: ``class AnalyticHestonEngine::AP_Helper``
-    # (analytichestonengine.hpp:257-275, .cpp:448-576, v1.43). Also reachable as
+    # (analytichestonengine.hpp:200-218, .cpp:448-576, v1.44.1). Also reachable as
     # ``AnalyticHestonEngine.AP_Helper``.
 
     ``ExponentialFittingHestonEngine`` uses this class directly with its own
@@ -417,7 +417,7 @@ class _BranchCorrectedFj:
 class OptimalAlpha:
     """The contour shift ``alpha`` that keeps the integrand of the engine small.
 
-    # C++ parity: ``class AnalyticHestonEngine::OptimalAlpha`` (analytichestonengine.hpp:278-304,
+    # C++ parity: ``class AnalyticHestonEngine::OptimalAlpha`` (analytichestonengine.hpp:221-247,
     # .cpp:298-447). See L. Andersen and M. Lake, Robust High-Precision Option Pricing by Fourier
     # Transforms: Contour Deformations and Double-Exponential Quadrature.
     """
@@ -558,7 +558,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
     """Analytic Heston engine via Fourier transform.
 
     # C++ parity: ``class AnalyticHestonEngine`` in
-    # ql/pricingengines/vanilla/analytichestonengine.hpp:91-195 (v1.43).
+    # ql/pricingengines/vanilla/analytichestonengine.hpp:92-197.
     """
 
     # C++ spelling: AnalyticHestonEngine::Integration / ::AP_Helper /
@@ -583,7 +583,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         """Construct with Gauss-Laguerre quadrature of ``integration_order``.
 
         # C++ parity: ``AnalyticHestonEngine(model, integrationOrder = 144)``
-        # (analytichestonengine.cpp:659-671) — cpxLog = OptimalCV,
+        # (analytichestonengine.cpp:578-590) — cpxLog = OptimalCV,
         # andersenPiterbargEpsilon = Null<Real>(), alpha = -0.5.
         """
         super().__init__(OptionArguments(), OneAssetOptionResults())
@@ -804,7 +804,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         """Sub-engine hook: extra term in the log characteristic function.
 
         # C++ parity: ``AnalyticHestonEngine::addOnTerm``
-        # (analytichestonengine.hpp:307-310) — inline default returning
+        # (analytichestonengine.hpp:250-253) — inline default returning
         # ``complex<Real>(0, 0)``. ``BatesEngine`` and friends override it.
         """
         del phi, t, j  # default is parameter-independent

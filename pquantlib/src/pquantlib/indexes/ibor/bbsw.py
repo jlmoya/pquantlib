@@ -1,6 +1,6 @@
 """Bbsw — Bank Bill Swap rate, fixed by AFMA.
 
-# C++ parity: ql/indexes/ibor/bbsw.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/bbsw.hpp.
 
 Note the two conventions that set this family apart from its Oceanian
 sibling ``Bkbm``: the roll is ``HalfMonthModifiedFollowing`` (not

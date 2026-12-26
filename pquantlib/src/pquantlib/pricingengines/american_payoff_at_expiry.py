@@ -1,6 +1,6 @@
 """AmericanPayoffAtExpiry — American digital paying at expiry, knock-in or -out.
 
-# C++ parity: ql/pricingengines/americanpayoffatexpiry.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/americanpayoffatexpiry.{hpp,cpp} —
 # ``class AmericanPayoffAtExpiry``.
 
 Closed-form value of a binary that knocks in (or out) the first time the

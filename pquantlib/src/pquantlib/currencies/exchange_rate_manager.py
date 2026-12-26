@@ -1,6 +1,6 @@
 """Exchange-rate repository.
 
-# C++ parity: ql/currencies/exchangeratemanager.hpp + .cpp (v1.43).
+# C++ parity: ql/currencies/exchangeratemanager.hpp + .cpp.
 
 A singleton store of date-ranged exchange rates, seeded at construction with
 the fixed euro-conversion rates and the handful of redenominations

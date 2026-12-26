@@ -1,6 +1,6 @@
 """LmConstWrapperCorrelationModel — non-calibratable view of a correlation model.
 
-# C++ parity: ql/legacy/libormarketmodels/lmconstwrappercorrmodel.hpp (v1.43,
+# C++ parity: ql/legacy/libormarketmodels/lmconstwrappercorrmodel.hpp (v1.44.1,
 # header-only).
 
 Forwards every query to a wrapped :class:`LmCorrelationModel` while presenting
@@ -19,11 +19,11 @@ class LmConstWrapperCorrelationModel(LmCorrelationModel):
     """Read-only wrapper around another correlation model.
 
     # C++ parity: ``class LmConstWrapperCorrelationModel``
-    # (lmconstwrappercorrmodel.hpp:31-56).
+    # (lmconstwrappercorrmodel.hpp:31-57).
     """
 
     def __init__(self, corr_model: LmCorrelationModel) -> None:
-        # C++ parity: lmconstwrappercorrmodel.hpp:33-37 — size from the
+        # C++ parity: lmconstwrappercorrmodel.hpp:34-38 — size from the
         # wrapped model, zero arguments.
         super().__init__(corr_model.size(), 0)
         self._corr_model: LmCorrelationModel = corr_model
@@ -36,32 +36,32 @@ class LmConstWrapperCorrelationModel(LmCorrelationModel):
         return self._corr_model
 
     def factors(self) -> int:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:39."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:40."""
         return self._corr_model.factors()
 
     def depends_on_rates(self) -> bool:
         return self._corr_model.depends_on_rates()
 
     def correlation(self, t: float, x: Array | None = None) -> Matrix:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:41-43."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:42-44."""
         return self._corr_model.correlation(t, x)
 
     def pseudo_sqrt(self, t: float, x: Array | None = None) -> Matrix:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:44-46."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:45-47."""
         return self._corr_model.pseudo_sqrt(t, x)
 
     def correlation_scalar(
         self, i: int, j: int, t: float, x: Array | None = None
     ) -> float:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:47-49."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:48-50."""
         return self._corr_model.correlation_scalar(i, j, t, x)
 
     def is_time_independent(self) -> bool:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:50."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:51."""
         return self._corr_model.is_time_independent()
 
     def _generate_arguments(self) -> None:
-        """# C++ parity: lmconstwrappercorrmodel.hpp:53 — empty body."""
+        """# C++ parity: lmconstwrappercorrmodel.hpp:54 — empty body."""
 
 
 __all__ = ["LmConstWrapperCorrelationModel"]

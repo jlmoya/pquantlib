@@ -87,7 +87,7 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     ) -> FxSwapRateHelper:
         """Helper for a swap between two given dates, which do not move with the evaluation date.
 
-        # C++ parity: the constructor taking ``startDate`` and ``endDate`` (ratehelpers.cpp:797-810).
+        # C++ parity: the constructor taking ``startDate`` and ``endDate`` (ratehelpers.cpp:793-806).
         """
         return cls(
             fwd_point,
@@ -122,7 +122,7 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         return (coll_ratio / ratio - 1) * spot
 
     def _initialize_dates(self) -> None:
-        """# C++ parity: ``FxSwapRateHelper::initializeDates`` (ratehelpers.cpp:812-828)."""
+        """# C++ parity: ``FxSwapRateHelper::initializeDates`` (ratehelpers.cpp:808-824)."""
         if self._start_date is not None and self._end_date is not None:
             earliest, latest = self._start_date, self._end_date
         else:

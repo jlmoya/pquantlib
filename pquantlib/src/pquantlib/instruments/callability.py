@@ -1,6 +1,6 @@
 """Callability + CallabilitySchedule — call/put schedule for callable bonds.
 
-# C++ parity: ql/instruments/callabilityschedule.hpp (v1.42.1).
+# C++ parity: ql/instruments/callabilityschedule.hpp.
 
 Holds price, type and date of each call or put.
 """

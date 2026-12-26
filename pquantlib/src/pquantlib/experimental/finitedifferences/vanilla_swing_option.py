@@ -1,6 +1,6 @@
 """VanillaSwingOption + VanillaForwardPayoff — swing instrument and its payoff.
 
-# C++ parity: ql/instruments/vanillaswingoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/vanillaswingoption.{hpp,cpp}.
 
 A swing option is a Bermudan-style instrument granting the holder a
 range ``[min_exercise_rights, max_exercise_rights]`` of exercise

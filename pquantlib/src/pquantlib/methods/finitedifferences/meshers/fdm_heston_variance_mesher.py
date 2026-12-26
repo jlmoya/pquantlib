@@ -1,7 +1,6 @@
 """Heston variance-direction meshers.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmhestonvariancemesher.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmhestonvariancemesher.{hpp,cpp}.
 
 ``FdmHestonVarianceMesher`` builds the variance axis by pooling, over
 ``tAvgSteps`` maturities, the quantiles of the exact non-central chi-square

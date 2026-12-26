@@ -1,6 +1,6 @@
 """BatesModel — Heston + Merton-jumps calibrated model for equity options.
 
-# C++ parity: ql/models/equity/batesmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/batesmodel.{hpp,cpp}.
 
 Subclass of ``HestonModel`` that exposes 3 additional calibration
 parameters (nu, delta, lambda) in the parameter vector::
@@ -34,7 +34,7 @@ class BatesModel(HestonModel):
     """Bates Heston + Merton-jump model.
 
     # C++ parity: ``class BatesModel : public HestonModel`` in
-    # ql/models/equity/batesmodel.hpp:43-53 (v1.42.1).
+    # ql/models/equity/batesmodel.hpp:43-53.
     """
 
     # Override the base ``_N_ARGUMENTS`` so CalibratedModel allocates

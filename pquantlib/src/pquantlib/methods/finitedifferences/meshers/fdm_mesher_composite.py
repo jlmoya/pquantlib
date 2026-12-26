@@ -1,7 +1,6 @@
 """FdmMesherComposite — multi-D mesher built from per-axis ``Fdm1dMesher`` instances.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmmeshercomposite.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmmeshercomposite.{hpp,cpp}.
 
 A single-direction composite wraps a 1-D mesher into the ``FdmMesher``
 shape the operators expect; the two- and three-direction forms carry

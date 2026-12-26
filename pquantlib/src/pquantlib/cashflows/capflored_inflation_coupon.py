@@ -1,6 +1,6 @@
 """CappedFlooredYoYInflationCoupon — capped or floored YoY inflation coupon.
 
-# C++ parity: ql/cashflows/capflooredinflationcoupon.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/capflooredinflationcoupon.{hpp,cpp}.
 
 The C++ header ships exactly one class — ``CappedFlooredYoYInflationCoupon``
 — which extends ``YoYInflationCoupon`` and overrides ``rate()`` to wrap

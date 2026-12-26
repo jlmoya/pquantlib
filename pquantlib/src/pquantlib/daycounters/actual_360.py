@@ -1,6 +1,6 @@
 """Actual/360 day counter.
 
-# C++ parity: ql/time/daycounters/actual360.hpp (v1.42.1).
+# C++ parity: ql/time/daycounters/actual360.hpp.
 
 When ``include_last_day`` is True, day count is ``(d2 - d1) + 1`` and
 the name is "Actual/360 (inc)" — preserved exactly for C++ equality.

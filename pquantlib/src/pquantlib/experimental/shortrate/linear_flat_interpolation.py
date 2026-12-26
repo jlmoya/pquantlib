@@ -1,6 +1,6 @@
 """LinearFlatInterpolation — linear interpolation with flat extrapolation.
 
-# C++ parity: ql/experimental/shortrate/generalizedhullwhite.hpp (v1.43) —
+# C++ parity: ql/experimental/shortrate/generalizedhullwhite.hpp —
 # ``class LinearFlatInterpolation`` (line 313) + ``LinearFlat`` factory
 # (line 328) + ``detail::LinearFlatInterpolationImpl`` (line 341).
 

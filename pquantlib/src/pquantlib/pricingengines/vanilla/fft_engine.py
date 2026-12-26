@@ -1,6 +1,6 @@
 """FFTEngine — Carr-Madan FFT pricing engine base for European vanillas.
 
-# C++ parity: ql/experimental/variancegamma/fftengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/variancegamma/fftengine.{hpp,cpp}.
 
 The FFT engine values *all* options with the same expiry in a single FFT
 pass, so individual pricing is inefficient — collect the options in a list

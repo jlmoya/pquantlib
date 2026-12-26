@@ -1,7 +1,7 @@
 """GridModelLocalVolSurface — a calibratable local-vol grid.
 
 # C++ parity: ql/termstructures/volatility/equityfx/gridmodellocalvolsurface.hpp +
-#             gridmodellocalvolsurface.cpp (v1.43).
+#             gridmodellocalvolsurface.cpp.
 
 A :class:`FixedLocalVolSurface` whose every grid value is a free model
 parameter, so an optimizer can calibrate the whole surface at once. The class

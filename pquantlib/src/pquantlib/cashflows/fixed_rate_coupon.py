@@ -1,6 +1,6 @@
 """FixedRateCoupon + FixedRateLeg — fixed-rate coupon and its leg builder.
 
-# C++ parity: ql/cashflows/fixedratecoupon.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/fixedratecoupon.hpp + .cpp.
 
 amount = nominal * (rate.compound_factor(start, end, refStart, refEnd) - 1)
 

@@ -1,6 +1,6 @@
 """BinomialDoubleBarrierEngine: binomial trees for double-barrier options.
 
-# C++ parity: ql/experimental/barrieroption/binomialdoublebarrierengine.hpp (v1.43) —
+# C++ parity: ql/experimental/barrieroption/binomialdoublebarrierengine.hpp —
 # ``template <class T, class D = DiscretizedDoubleBarrierOption> class BinomialDoubleBarrierEngine``.
 
 The template arguments are keyword arguments that take the classes themselves: ``tree`` is any tree of

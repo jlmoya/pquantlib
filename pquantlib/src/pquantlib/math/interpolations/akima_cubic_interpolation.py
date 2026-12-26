@@ -1,7 +1,7 @@
 """Akima cubic interpolation.
 
 # C++ parity: ql/math/interpolations/cubicinterpolation.hpp
-#             ``class AkimaCubicInterpolation`` (v1.43).
+#             ``class AkimaCubicInterpolation``.
 
 ``AkimaCubicInterpolation`` is one line of C++: ``CubicInterpolation`` with
 ``DerivativeApprox::Akima``, ``monotonic = false`` and a natural (second

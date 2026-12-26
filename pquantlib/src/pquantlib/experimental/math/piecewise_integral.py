@@ -1,7 +1,6 @@
 """PiecewiseIntegral — integrator that splits at critical points.
 
-# C++ parity: ql/experimental/math/piecewiseintegral.hpp + ...integral.cpp
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/piecewiseintegral.hpp + ...integral.cpp.
 
 Integrates a piecewise-well-behaved function by delegating each sub-interval to
 a supplied 1-D ``integrator``, splitting the integration domain at a set of

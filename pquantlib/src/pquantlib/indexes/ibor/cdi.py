@@ -1,6 +1,6 @@
 """Cdi — Certificado de Depósito Interbancário, the Brazilian overnight rate.
 
-# C++ parity: ql/indexes/ibor/cdi.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/cdi.{hpp,cpp}.
 
 Unlike the rest of the overnight family, CDI is quoted as an *annually
 compounded* rate over 252 business days, so it overrides ``forecast_fixing``

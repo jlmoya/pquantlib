@@ -1,6 +1,6 @@
 """South African CPI zero-inflation index + YoY sibling.
 
-# C++ parity: ql/indexes/inflation/zacpi.hpp (v1.43).
+# C++ parity: ql/indexes/inflation/zacpi.hpp.
 """
 
 from __future__ import annotations

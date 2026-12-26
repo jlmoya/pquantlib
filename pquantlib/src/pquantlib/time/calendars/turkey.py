@@ -1,6 +1,6 @@
 """Turkey (Istanbul Stock Exchange) calendar.
 
-# C++ parity: ql/time/calendars/turkey.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/turkey.hpp + .cpp.
 
 C++ uses a fresh ``Calendar::Impl`` (not ``WesternImpl``), but the
 weekend is the standard Saturday + Sunday — so we still subclass

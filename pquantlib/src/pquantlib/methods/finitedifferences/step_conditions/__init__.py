@@ -1,6 +1,6 @@
 """Step conditions applied at each time step (early exercise, etc.).
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/ (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/.
 
 One module per C++ header:
 

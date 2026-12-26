@@ -55,24 +55,24 @@ class _BlackKarasinskiDynamics(ShortRateDynamics):
     """Black-Karasinski short-rate dynamics: OU state + ``r = exp(phi + x)``.
 
     # C++ parity: ``class BlackKarasinski::Dynamics`` in
-    # blackkarasinski.hpp:75-94 (v1.42.1).
+    # blackkarasinski.hpp:74-88.
     """
 
     __slots__ = ("_fitting",)
 
     def __init__(self, fitting: Parameter, a: float, sigma: float) -> None:
-        # # C++ parity: blackkarasinski.hpp:80-83 — process is
+        # # C++ parity: blackkarasinski.hpp:77-80 — process is
         # OrnsteinUhlenbeckProcess(a, sigma) (default x0=0, level=0).
         process = OrnsteinUhlenbeckProcess(speed=a, vol=sigma, x0=0.0, level=0.0)
         super().__init__(process)
         self._fitting: Parameter = fitting
 
     def variable(self, t: float, r: float) -> float:
-        # # C++ parity: blackkarasinski.hpp:86 — ``ln(r) - fitting(t)``.
+        # # C++ parity: blackkarasinski.hpp:82 — ``ln(r) - fitting(t)``.
         return ieee.log(r) - self._fitting(t)
 
     def short_rate(self, t: float, variable: float) -> float:
-        # # C++ parity: blackkarasinski.hpp:88 — ``exp(x + fitting(t))``.
+        # # C++ parity: blackkarasinski.hpp:84 — ``exp(x + fitting(t))``.
         return ieee.exp(variable + self._fitting(t))
 
 
@@ -105,7 +105,7 @@ class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):
 
     # C++ parity: ``class BlackKarasinski : public OneFactorModel,
     #                                       public TermStructureConsistentModel``
-    # in blackkarasinski.hpp:41-63 (v1.42.1).
+    # in blackkarasinski.hpp:41-63.
 
     Two free parameters: ``a`` (positive), ``sigma`` (positive).
     ``phi(t)`` is the term-structure fitting parameter, numerically
@@ -162,7 +162,7 @@ class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):
     def dynamics(self) -> ShortRateDynamics:
         """The dynamics, after ``phi`` was fitted on fifty steps up to the end of the curve.
 
-        # C++ parity: ``BlackKarasinski::dynamics`` (blackkarasinski.cpp:110-119).
+        # C++ parity: ``BlackKarasinski::dynamics`` (blackkarasinski.cpp:99-108).
 
         They know ``phi`` at these times only. They share it with the model, so that a later ``tree`` or ``dynamics``
         replaces its times and values here too.
@@ -173,7 +173,7 @@ class BlackKarasinski(OneFactorModel, TermStructureConsistentModel):
     def tree(self, grid: TimeGrid) -> ShortRateTree:
         """Trinomial tree on ``grid``, with ``phi`` fitted to the curve slice by slice.
 
-        # C++ parity: ``BlackKarasinski::tree`` (blackkarasinski.cpp:71-108).
+        # C++ parity: ``BlackKarasinski::tree`` (blackkarasinski.cpp:69-97).
         """
         dynamics = _BlackKarasinskiDynamics(self._phi, self.a(), self.sigma())
         trinomial = TrinomialTree(dynamics.process, grid)

@@ -1,6 +1,6 @@
 """Exception hierarchy.
 
-# C++ parity: ql/errors.hpp (v1.42.1) — class QuantLib::Error.
+# C++ parity: ql/errors.hpp — class QuantLib::Error.
 """
 
 from __future__ import annotations

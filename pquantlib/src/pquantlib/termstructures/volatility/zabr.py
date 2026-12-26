@@ -1,6 +1,6 @@
 """ZabrModel — the ZABR smile model and its five evaluation surfaces.
 
-# C++ parity: ql/termstructures/volatility/zabr.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/zabr.{hpp,cpp}.
 
 Reference: Andreasen, Huge, *ZABR — Expansions for the Masses*,
 Preliminary Version, December 2011, http://ssrn.com/abstract=1980726.

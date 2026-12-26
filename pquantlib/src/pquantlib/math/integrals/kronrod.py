@@ -1,6 +1,6 @@
 """Gauss-Kronrod 1-D integration.
 
-# C++ parity: ql/math/integrals/kronrodintegral.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/integrals/kronrodintegral.{hpp,cpp}.
 
 Two rules:
 

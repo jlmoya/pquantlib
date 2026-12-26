@@ -1,6 +1,6 @@
 """CustomIborIndex — IborIndex with separate fixing / value / maturity calendars.
 
-# C++ parity: ql/indexes/ibor/custom.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/custom.{hpp,cpp}.
 
 The plain ``IborIndex`` runs every date roll on the single fixing calendar.
 Some markets (notably cross-currency conventions) publish a fixing on one

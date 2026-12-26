@@ -1,7 +1,7 @@
 """DiscretizedBarrierOption — barrier option as a lattice asset.
 
 # C++ parity: ql/pricingengines/barrier/discretizedbarrieroption.{hpp,cpp}
-# (v1.43) — ``class DiscretizedBarrierOption : public DiscretizedAsset`` and
+# — ``class DiscretizedBarrierOption : public DiscretizedAsset`` and
 # ``class DiscretizedDermanKaniBarrierOption : public DiscretizedAsset``.
 
 The two carriers :class:`~pquantlib.pricingengines.barrier.binomial_barrier_engine.BinomialBarrierEngine`

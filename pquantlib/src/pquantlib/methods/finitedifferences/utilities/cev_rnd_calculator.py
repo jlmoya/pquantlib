@@ -1,7 +1,6 @@
 """CEVRNDCalculator — terminal density of a CEV process with absorption at 0.
 
-# C++ parity: ql/methods/finitedifferences/utilities/cevrndcalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/cevrndcalculator.{hpp,cpp}.
 
 ``df = alpha f^beta dW`` with an absorbing boundary at ``f = 0``. Writing
 ``X(f) = f^{2(1-beta)} / (alpha(1-beta))^2`` and ``delta = (1-2beta)/(1-beta)``,

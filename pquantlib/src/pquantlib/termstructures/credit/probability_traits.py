@@ -1,6 +1,6 @@
 """Bootstrap traits for default-probability curves.
 
-# C++ parity: ql/termstructures/credit/probabilitytraits.hpp (v1.43).
+# C++ parity: ql/termstructures/credit/probabilitytraits.hpp.
 
 Three traits parameterize ``PiecewiseDefaultCurve<Traits, Interpolator,
 Bootstrap>``: :class:`SurvivalProbability`, :class:`HazardRate`,

@@ -1,6 +1,6 @@
 """BinomialConvertibleEngine — Tsiveriotis-Fernandes convertible engine.
 
-# C++ parity: ql/pricingengines/bond/binomialconvertibleengine.hpp (v1.42.1)
+# C++ parity: ql/pricingengines/bond/binomialconvertibleengine.hpp
 #             — ``template <class T> class BinomialConvertibleEngine``.
 
 Prices a :class:`ConvertibleBond` on a binomial
@@ -106,7 +106,7 @@ class BinomialConvertibleEngine(
         return list(self._dividends)
 
     def calculate(self) -> None:
-        # C++ parity: binomialconvertibleengine.hpp:75-131.
+        # C++ parity: binomialconvertibleengine.hpp:75-128.
         results = self._results
         results.reset()
         args = self._arguments

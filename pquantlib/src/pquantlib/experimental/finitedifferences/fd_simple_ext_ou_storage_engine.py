@@ -1,6 +1,6 @@
 """FdSimpleExtOUStorageEngine — finite-difference engine for storage options on an extended OU process.
 
-# C++ parity: ql/experimental/finitedifferences/fdsimpleextoustorageengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdsimpleextoustorageengine.{hpp,cpp}.
 
 Two axes: the logarithm of the price, and the volume in the storage. Without ``y_grid`` the volumes are those that can
 be reached from an empty or a full storage; with it they are equidistant.

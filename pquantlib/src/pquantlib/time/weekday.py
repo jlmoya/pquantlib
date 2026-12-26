@@ -1,6 +1,6 @@
 """Day-of-week enum.
 
-# C++ parity: ql/time/weekday.hpp (v1.42.1) — enum Weekday.
+# C++ parity: ql/time/weekday.hpp — enum Weekday.
 
 C++ exposes both long names (Sunday..Saturday) and 3-letter aliases
 (Sun..Sat) for the same integer values. Python ``IntEnum`` represents

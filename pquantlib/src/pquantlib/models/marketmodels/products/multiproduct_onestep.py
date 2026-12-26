@@ -1,7 +1,6 @@
 """MultiProductOneStep — abstract base for single-step BGM products.
 
-# C++ parity: ql/models/marketmodels/products/multiproductonestep.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multiproductonestep.{hpp,cpp}.
 
 A ``MarketModelMultiProduct`` evaluated in a single step (Rebonato's "very long
 jump"). The evolution has a single evolution time at the next-to-last rate time,

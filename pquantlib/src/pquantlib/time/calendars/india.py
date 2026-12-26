@@ -1,6 +1,6 @@
 """Indian calendar — National Stock Exchange of India (NSE).
 
-# C++ parity: ql/time/calendars/india.hpp + india.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/india.hpp + india.cpp.
 """
 
 from __future__ import annotations

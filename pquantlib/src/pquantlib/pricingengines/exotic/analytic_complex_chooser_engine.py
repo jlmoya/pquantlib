@@ -1,7 +1,7 @@
 """AnalyticComplexChooserEngine — Rubinstein complex-chooser closed form.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticcomplexchooserengine.{hpp,cpp} (v1.43).
+# ql/pricingengines/exotic/analyticcomplexchooserengine.{hpp,cpp}.
 
 Rubinstein (1991) complex chooser, as reproduced in Haug, "Option
 Pricing Formulas".  With ``T`` the time to the choosing date, ``Tc`` /

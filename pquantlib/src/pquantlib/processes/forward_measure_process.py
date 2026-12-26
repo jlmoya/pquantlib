@@ -1,6 +1,6 @@
 """ForwardMeasureProcess — abstract base for processes under the forward measure.
 
-# C++ parity: ql/processes/forwardmeasureprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/forwardmeasureprocess.{hpp,cpp}.
 
 Two abstract bases:
 
@@ -41,7 +41,7 @@ class ForwardMeasureProcess(StochasticProcess):
     """Forward-measure multi-D stochastic process base.
 
     # C++ parity: ``class ForwardMeasureProcess`` in
-    # ql/processes/forwardmeasureprocess.hpp:37-47 (v1.42.1).
+    # ql/processes/forwardmeasureprocess.hpp:37-47.
     """
 
     def __init__(
@@ -78,7 +78,7 @@ class ForwardMeasureProcess1D(StochasticProcess1D):
     """Forward-measure 1-D stochastic process base.
 
     # C++ parity: ``class ForwardMeasureProcess1D`` in
-    # ql/processes/forwardmeasureprocess.hpp:55-65 (v1.42.1).
+    # ql/processes/forwardmeasureprocess.hpp:55-65.
     """
 
     def __init__(

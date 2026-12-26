@@ -1,6 +1,6 @@
 """Calibration helper abstract base classes.
 
-# C++ parity: ql/models/calibrationhelper.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/calibrationhelper.{hpp,cpp}.
 
 C++ defines two layers:
 
@@ -54,7 +54,7 @@ class CalibrationHelper(ABC):
     """Abstract base for calibration helpers.
 
     # C++ parity: ``class CalibrationHelper`` in
-    # ql/models/calibrationhelper.hpp:40-45 (v1.42.1).
+    # ql/models/calibrationhelper.hpp:40-45.
 
     The only obligation is ``calibration_error()``, which the model's
     calibration cost function evaluates per iteration.
@@ -70,7 +70,7 @@ class CalibrationErrorType(IntEnum):
     """How to measure the calibration error.
 
     # C++ parity: ``BlackCalibrationHelper::CalibrationErrorType`` in
-    # ql/models/calibrationhelper.hpp:50-52 (v1.42.1).
+    # ql/models/calibrationhelper.hpp:50-52.
 
     - ``RelativePriceError`` (default): ``|market - model| / market``
     - ``PriceError``: ``market - model``
@@ -86,7 +86,7 @@ class BlackCalibrationHelper(LazyObject, CalibrationHelper):
     """Liquid Black76 market instrument used during calibration.
 
     # C++ parity: ``class BlackCalibrationHelper`` in
-    # ql/models/calibrationhelper.hpp:48-106 (v1.42.1).
+    # ql/models/calibrationhelper.hpp:48-106.
 
     Concrete subclasses implement ``model_value`` (price under the model),
     ``black_price(vol)`` (Black-or-Bachelier price for a given vol),
@@ -115,7 +115,7 @@ class BlackCalibrationHelper(LazyObject, CalibrationHelper):
         self._calibration_error_type: CalibrationErrorType = calibration_error_type
         self._volatility_type: VolatilityType = volatility_type
         self._shift: float = shift
-        # C++ parity: cap.hpp:97 — ``mutable Real marketValue_``;
+        # C++ parity: ql/models/calibrationhelper.hpp:98 — ``mutable Real marketValue_``;
         # populated by ``_perform_calculations``. NaN sentinel until
         # ``calculate()`` runs.
         self._market_value: float = float("nan")

@@ -1,7 +1,7 @@
 """Segment (uniform-interval trapezoid) integral.
 
 # C++ parity: ql/math/integrals/segmentintegral.hpp +
-# ql/math/integrals/segmentintegral.cpp (v1.42.1) class ``SegmentIntegral``.
+# ql/math/integrals/segmentintegral.cpp class ``SegmentIntegral``.
 
 Fixed N-segment trapezoid: no adaptivity. The C++ constructor calls the
 base with ``(absoluteAccuracy=1, maxEvaluations=1)`` — the base ctor

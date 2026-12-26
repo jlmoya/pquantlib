@@ -1,7 +1,7 @@
 """FlatSmileSection — constant volatility across all strikes at one expiry.
 
 # C++ parity: ql/termstructures/volatility/flatsmilesection.hpp +
-#             flatsmilesection.cpp (v1.42.1).
+#             flatsmilesection.cpp.
 
 The volatility is the same for every strike.
 """

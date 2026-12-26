@@ -1,6 +1,6 @@
 """InterpolatedForwardCurve — yield curve from instantaneous forward rates.
 
-# C++ parity: ql/termstructures/yield/forwardcurve.hpp (v1.42.1)
+# C++ parity: ql/termstructures/yield/forwardcurve.hpp
 
 C++ templates ``InterpolatedForwardCurve<Interpolator>``; Python takes
 an ``InterpolationFactory`` callable. Default is

@@ -3,7 +3,7 @@
 # C++ parity: ql/methods/montecarlo/sample.hpp (Sample<Real>) and the
 # implicit interface that the templated RNG classes in
 # ql/math/randomnumbers/* satisfy via their ``next()`` and (optionally)
-# ``dimension()`` member functions, v1.42.1.
+# ``dimension()`` member functions, v1.44.1.
 
 C++ uses ``template <class T> struct Sample { T value; Real weight; };``
 together with template-typed RNGs (no runtime polymorphism — RNGs are
@@ -35,7 +35,7 @@ class Sample:
     # C++ parity: ql/methods/montecarlo/sample.hpp ``Sample<Real>``.
 
     ``weight`` defaults to 1.0 (the only value that uniform/Gaussian
-    RNGs in v1.42.1 emit). Importance-sampling RNGs may set a different
+    RNGs in C++ emit). Importance-sampling RNGs may set a different
     weight.
     """
 
@@ -51,7 +51,7 @@ class RandomNumberGenerator(Protocol):
     # ``MersenneTwisterUniformRng``, ``KnuthUniformRng``,
     # ``LecuyerUniformRng``, ``Ranlux64UniformRng``,
     # ``Xoshiro256StarStarUniformRng``, and ``BoxMullerGaussianRng`` in
-    # v1.42.1.
+    # v1.44.1.
 
     Concrete scalar RNGs only need to implement ``next``. ``dimension``
     is OPTIONAL: its default returns 1 (scalar). Sequence RNGs

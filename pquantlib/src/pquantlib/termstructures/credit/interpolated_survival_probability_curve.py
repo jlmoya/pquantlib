@@ -1,7 +1,6 @@
 """InterpolatedSurvivalProbabilityCurve — survival probabilities at known dates.
 
-# C++ parity: ql/termstructures/credit/interpolatedsurvivalprobabilitycurve.hpp
-   (v1.42.1).
+# C++ parity: ql/termstructures/credit/interpolatedsurvivalprobabilitycurve.hpp.
 
 C++ templates ``InterpolatedSurvivalProbabilityCurve<Interpolator>``; Python
 takes an ``InterpolationFactory`` callable. Default is

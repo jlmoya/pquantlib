@@ -1,6 +1,6 @@
 """M. Luescher's "luxury" subtract-with-carry RNG.
 
-# C++ parity: ql/math/randomnumbers/ranluxuniformrng.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/ranluxuniformrng.hpp —
 # ``template <std::size_t P, std::size_t R> class Ranlux64UniformRng``,
 # wrapping ``std::subtract_with_carry_engine<uint_fast64_t, 48, 10, 24>``
 # behind ``std::discard_block_engine<base, P, R>``.

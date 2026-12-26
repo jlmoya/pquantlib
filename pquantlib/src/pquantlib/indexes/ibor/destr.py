@@ -1,6 +1,6 @@
 """Destr — Denmark Short-Term Rate, published by Danmarks Nationalbank.
 
-# C++ parity: ql/indexes/ibor/destr.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/destr.hpp.
 """
 
 from __future__ import annotations

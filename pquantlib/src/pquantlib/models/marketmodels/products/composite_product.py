@@ -1,7 +1,6 @@
 """MarketModelComposite — abstract composition of BGM sub-products.
 
-# C++ parity: ql/models/marketmodels/products/compositeproduct.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/compositeproduct.{hpp,cpp}.
 
 Builds a market-model product by composing one or more sub-products that all
 share the same rate times. ``add`` / ``subtract`` register sub-products (each

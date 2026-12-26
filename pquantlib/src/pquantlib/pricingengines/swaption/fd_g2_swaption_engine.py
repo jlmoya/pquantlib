@@ -1,6 +1,6 @@
 """FdG2SwaptionEngine — 2-D finite-difference G2++ swaption engine.
 
-# C++ parity: ql/pricingengines/swaption/fdg2swaptionengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/swaption/fdg2swaptionengine.{hpp,cpp}
 # — ``class FdG2SwaptionEngine : public GenericModelEngine<G2,
 #    Swaption::arguments, Swaption::results>``.
 
@@ -74,7 +74,7 @@ class FdG2SwaptionEngine(GenericModelEngine[G2, SwaptionArguments, SwaptionResul
 
     def calculate(self) -> None:
         """# C++ parity: ``FdG2SwaptionEngine::calculate``
-        # (fdg2swaptionengine.cpp:48-121).
+        # (fdg2swaptionengine.cpp:48-114).
         """
         args = self._arguments
         results = self._results

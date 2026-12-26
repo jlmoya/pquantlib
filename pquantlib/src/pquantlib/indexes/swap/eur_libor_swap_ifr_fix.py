@@ -1,6 +1,6 @@
 """EurLiborSwapIfrFix — EUR LIBOR IFR-Fix swap index.
 
-# C++ parity: ql/indexes/swap/eurliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/eurliborswap.{hpp,cpp}
 
 IFR-Fix swap quoted at 10am Frankfurt.
 

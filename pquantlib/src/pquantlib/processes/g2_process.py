@@ -1,6 +1,6 @@
 """G2Process — two-factor Gaussian short-rate driver process.
 
-# C++ parity: ql/processes/g2process.{hpp,cpp} (v1.43).
+# C++ parity: ql/processes/g2process.{hpp,cpp}.
 
 Two correlated OU processes:
 ``dx_t = -a x_t dt + sigma dW^1_t``
@@ -28,7 +28,7 @@ This corresponds to the *integrated* instantaneous correlation between
 the two OU increments over the interval ``[t0, t0+dt]``. We mirror
 this formula exactly (no algebraic simplification).
 
-v1.43 made the process term-structure aware. The simulated state is
+v1.44.1 made the process term-structure aware. The simulated state is
 shifted to ``(z1, z2) = (x + phi(t), y)``, so a path generator built on
 this process produces ``r(t_i) = state[0]_i + state[1]_i`` with
 curve-consistent expectation ``phi(t_i)``. Passing no term structure
@@ -60,7 +60,7 @@ class G2Process(StochasticProcess):
     """G2 two-factor Gaussian process.
 
     # C++ parity: ``class G2Process`` in
-    # ql/processes/g2process.hpp:34-58 (v1.42.1).
+    # ql/processes/g2process.hpp:49-78.
     """
 
     __slots__ = (
@@ -85,7 +85,7 @@ class G2Process(StochasticProcess):
         rho: float,
         term_structure: YieldTermStructure | None = None,
     ) -> None:
-        # C++ parity: g2process.cpp:25-33 (v1.43) — two OU processes at zero
+        # C++ parity: g2process.cpp:25-33 — two OU processes at zero
         # level with the given mean-reversion + vol (x0=y0=0 are hard-coded),
         # plus the optional term structure the process registers with.
         super().__init__(discretization=None)
@@ -105,7 +105,7 @@ class G2Process(StochasticProcess):
     # --- inspectors ----------------------------------------------------
 
     def x0(self) -> float:
-        # C++ parity: g2process.cpp:98-100 (v1.43) — with a curve the state's
+        # C++ parity: g2process.cpp:98-100 — with a curve the state's
         # first component starts at phi(0), not at the OU factor's own x0.
         return self._x0 if linked(self._term_structure) is None else self.phi(0.0)
 
@@ -184,17 +184,17 @@ class G2Process(StochasticProcess):
     # --- StochasticProcess overrides -----------------------------------
 
     def size(self) -> int:
-        # C++ parity: g2process.cpp:30-32.
+        # C++ parity: g2process.cpp:34-36.
         return 2
 
     def initial_values(self) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:35-38 (v1.43) — the first component starts
+        # C++ parity: g2process.cpp:35-38 — the first component starts
         # at phi(0) once a curve is attached.
         z1_0 = self._x0 if linked(self._term_structure) is None else self.phi(0.0)
         return np.array([z1_0, self._y0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:40-58 (v1.43). In shifted coordinates
+        # C++ parity: g2process.cpp:40-58. In shifted coordinates
         # z1 = x + phi(t), z2 = y:
         #   dz1 = (-a*z1 + a*phi(t) + phi'(t)) dt + sigma dW1
         #   dz2 = -b*z2 dt + eta dW2
@@ -208,7 +208,7 @@ class G2Process(StochasticProcess):
         )
 
     def diffusion(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:45-59 — Cholesky factor of the
+        # C++ parity: g2process.cpp:61-75 — Cholesky factor of the
         # 2x2 correlation matrix scaled by (sigma, eta).
         out = np.zeros((2, 2), dtype=np.float64)
         out[0, 0] = self._sigma
@@ -223,7 +223,7 @@ class G2Process(StochasticProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:76-92 (v1.43):
+        # C++ parity: g2process.cpp:76-92:
         #   E[z1(t0+dt)] = z1(t0)*exp(-a*dt) + phi(t0+dt) - phi(t0)*exp(-a*dt)
         #   E[z2(t0+dt)] = z2(t0)*exp(-b*dt)
         shift_exp = self._shift_expectation(t0, dt)
@@ -241,7 +241,7 @@ class G2Process(StochasticProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:69-90 — rescales rho by the
+        # C++ parity: g2process.cpp:92-113 — rescales rho by the
         # integrated correlation H/den.
         sigma1 = self._x_process.std_deviation_1d(t0, float(x0[0]), dt)
         sigma2 = self._y_process.std_deviation_1d(t0, float(x0[1]), dt)
@@ -267,7 +267,7 @@ class G2Process(StochasticProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:92-96 — ``S * S^T``.
+        # C++ parity: g2process.cpp:115-119 — ``S * S^T``.
         sigma = self.std_deviation(t0, x0, dt)
         return matrix_product(sigma, sigma.T)
 

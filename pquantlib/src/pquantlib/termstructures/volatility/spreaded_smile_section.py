@@ -1,7 +1,6 @@
 """SpreadedSmileSection — base smile plus a Quote-driven additive vol spread.
 
-# C++ parity: ql/termstructures/volatility/spreadedsmilesection.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/spreadedsmilesection.{hpp,cpp}.
 
 The C++ class wraps an existing ``SmileSection`` and a ``Handle<Quote>``;
 ``volatilityImpl(K)`` returns ``base.volatility(K) + spread.value()``.

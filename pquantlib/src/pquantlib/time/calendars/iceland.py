@@ -1,6 +1,6 @@
 """Iceland — Icelandic calendars (Iceland stock exchange).
 
-# C++ parity: ql/time/calendars/iceland.hpp + iceland.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/iceland.hpp + iceland.cpp.
 
 Holidays for the Iceland stock exchange:
 - Saturdays

@@ -1,7 +1,6 @@
 """FdmTimeDepDirichletBoundary — time-dependent value on one grid face.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmtimedepdirichletboundary.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmtimedepdirichletboundary.{hpp,cpp}.
 
 Two C++ constructors differ only in the callable's return type:
 

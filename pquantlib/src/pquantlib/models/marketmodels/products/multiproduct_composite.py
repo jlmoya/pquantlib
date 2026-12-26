@@ -1,7 +1,6 @@
 """MultiProductComposite — composite exposing the union of sub-products.
 
-# C++ parity: ql/models/marketmodels/products/multiproductcomposite.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multiproductcomposite.{hpp,cpp}.
 
 The composite's ``number_of_products`` is the sum of the sub-products'; each
 sub-product's outputs are laid into the global buffers at its product offset,

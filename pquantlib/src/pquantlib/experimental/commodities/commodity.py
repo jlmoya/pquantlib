@@ -1,7 +1,6 @@
 """Commodity — abstract base class for commodity instruments.
 
-# C++ parity: ql/experimental/commodities/commodity.hpp + commodity.cpp
-#             (v1.42.1).
+# C++ parity: ql/experimental/commodities/commodity.hpp + commodity.cpp.
 
 A lazy-object NPV holder (subclasses :class:`Instrument`) that additionally
 tracks per-trade *secondary costs* and a list of *pricing errors* accumulated

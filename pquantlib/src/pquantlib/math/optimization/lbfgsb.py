@@ -1,10 +1,10 @@
 """L-BFGS-B — limited-memory BFGS for bound-constrained optimization.
 
-# C++ parity: ql/math/optimization/lbfgsb.{hpp,cpp} (v1.43) — new in that release.
+# C++ parity: ql/math/optimization/lbfgsb.{hpp,cpp} — new in that release.
 
 Faithful port of Byrd, Lu, Nocedal and Zhu, "A Limited Memory Algorithm
 for Bound Constrained Optimization", SIAM J. Sci. Comput. 16(5):1190-1208,
-1995, as implemented in C++ QuantLib v1.43.
+1995, as implemented in C++ QuantLib.
 
 Structure, mirroring the C++ translation unit:
 
@@ -507,7 +507,7 @@ def _line_search_wolfe(  # noqa: PLR0915 — one-to-one with the C++ function bo
 class LBFGSB(OptimizationMethod):
     """Limited-memory BFGS for bound-constrained optimization (L-BFGS-B).
 
-    # C++ parity: ``class LBFGSB`` in ql/math/optimization/lbfgsb.hpp:35-77 (v1.43).
+    # C++ parity: ``class LBFGSB`` in ql/math/optimization/lbfgsb.hpp:35-77.
 
     Coordinates whose bound is ``+/-sys.float_info.max`` are treated as
     unbounded, so with no active bounds the method reduces to plain

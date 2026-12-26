@@ -1,7 +1,6 @@
 """AnalyticContinuousGeometricAveragePriceAsianHestonEngine.
 
-# C++ parity: ql/experimental/asian/analytic_cont_geom_av_price_heston.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/asian/analytic_cont_geom_av_price_heston.{hpp,cpp}.
 
 Closed-form (semi-analytic) pricing of a European continuous geometric
 average-price Asian option under the Heston stochastic-volatility model,

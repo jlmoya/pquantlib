@@ -1,7 +1,7 @@
 """Knuth lagged-Fibonacci uniform random number generator.
 
 # C++ parity: ql/math/randomnumbers/knuthuniformrng.hpp +
-# knuthuniformrng.cpp (v1.42.1) — QuantLib's wrapper around Knuth's
+# knuthuniformrng.cpp — QuantLib's wrapper around Knuth's
 # Seminumerical Algorithms (3rd edition, Section 3.6) lagged-Fibonacci
 # generator with TT=70 quality cycles and a 1009-entry shuffle buffer.
 
@@ -40,7 +40,7 @@ class KnuthUniformRng:
     """Knuth's ranf-array lagged-Fibonacci uniform RNG.
 
     # C++ parity: ``KnuthUniformRng`` in
-    # ql/math/randomnumbers/knuthuniformrng.{hpp,cpp} (v1.42.1).
+    # ql/math/randomnumbers/knuthuniformrng.{hpp,cpp}.
 
     The buffer is filled lazily on first ``next()`` call (matching C++
     ``ranf_arr_ptr == ranf_arr_sentinel`` initial state). Seed 0 defers to

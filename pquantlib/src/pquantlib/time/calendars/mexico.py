@@ -1,6 +1,6 @@
 """Mexico — Mexican Stock Exchange (BMV) calendar.
 
-# C++ parity: ql/time/calendars/mexico.hpp + mexico.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/mexico.hpp + mexico.cpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """CompositeInstrument — a weighted sum of other instruments.
 
-# C++ parity: ql/instruments/compositeinstrument.hpp + .cpp (v1.43).
+# C++ parity: ql/instruments/compositeinstrument.hpp + .cpp.
 
 Its NPV is ``sum(multiplier_i * component_i.npv())``. ``subtract`` is
 defined as ``add`` with the negated multiplier, so the sign convention

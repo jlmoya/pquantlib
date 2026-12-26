@@ -1,6 +1,6 @@
 """Optimization: constraints, cost functions, end criteria, methods, problems.
 
-# C++ parity: ql/math/optimization/* (v1.43).
+# C++ parity: ql/math/optimization/*.
 
 Problem
 -------

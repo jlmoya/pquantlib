@@ -1,7 +1,6 @@
 """AnalyticContinuousGeometricAveragePriceAsianEngine — Kemna-Vorst closed form.
 
-# C++ parity: ql/pricingengines/asian/analytic_cont_geom_av_price.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/asian/analytic_cont_geom_av_price.{hpp,cpp}.
 
 Closed-form pricing for a European continuous geometric average price
 Asian option under Black-Scholes-Merton dynamics. Formula from Haug

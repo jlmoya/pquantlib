@@ -1,7 +1,7 @@
 """Sine and cosine integrals ``Si`` / ``Ci``, real and complex.
 
 # C++ parity: ql/math/integrals/exponentialintegrals.{hpp,cpp}, namespace
-# ``QuantLib::ExponentialIntegral`` (v1.43).
+# ``QuantLib::ExponentialIntegral``.
 
 References carried over from the C++ header:
 
@@ -22,7 +22,7 @@ same shape ``EulerDiscretization.drift`` uses for its two C++ overloads.
 ``e1`` and ``ei`` are public because they are declared in the C++ header, not
 merely because ``si``/``ci`` need them.
 
-Cross-validated against C++ v1.43 by
+Cross-validated against C++ by
 ``migration-harness/cpp/probes/v143_math_expint/probe.cpp`` →
 ``migration-harness/references/v143/math/expint.json``.
 """

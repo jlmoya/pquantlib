@@ -1,6 +1,6 @@
 """B-spline basis functions.
 
-# C++ parity: ql/math/bspline.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/bspline.{hpp,cpp}.
 
 The ``(p+1)``-th order basis functions ``N_{i,p}(x)``, defined by the Cox-de
 Boor recursion, over ``n+1`` control points and a knot vector of length

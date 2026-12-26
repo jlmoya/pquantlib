@@ -1,6 +1,6 @@
 """Math constants.
 
-# C++ parity: ql/mathconstants.hpp + ql/types.hpp QL_EPSILON, QL_MAX_REAL (v1.42.1).
+# C++ parity: ql/mathconstants.hpp + ql/types.hpp QL_EPSILON, QL_MAX_REAL.
 
 The C++ source ``ql/mathconstants.hpp`` defines M_PI, M_E, M_SQRT2, etc. as
 preprocessor macros (or pulls them from <cmath>). The Python port surfaces

@@ -1,6 +1,6 @@
 """Finland — Finnish calendar.
 
-# C++ parity: ql/time/calendars/finland.hpp + finland.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/finland.hpp + finland.cpp.
 
 Holidays:
 - Saturdays

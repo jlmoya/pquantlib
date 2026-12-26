@@ -1,6 +1,6 @@
 """Mixed linear/cubic interpolation between discrete points.
 
-# C++ parity: ql/math/interpolations/mixedinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/mixedinterpolation.hpp.
 
 A curve that is linear over the first part of the range and cubic over the
 rest. The switch point is the pillar at index ``n``.

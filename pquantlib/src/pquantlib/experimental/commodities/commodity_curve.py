@@ -1,7 +1,7 @@
 """CommodityCurve — forward price curve (term structure) for a commodity.
 
 # C++ parity: ql/experimental/commodities/commoditycurve.hpp +
-#             commoditycurve.cpp (v1.42.1).
+#             commoditycurve.cpp.
 
 A :class:`~pquantlib.termstructures.term_structure.TermStructure` whose
 "value" is a forward *price* (not a discount factor): a set of

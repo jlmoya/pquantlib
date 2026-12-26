@@ -1,8 +1,7 @@
 """AnalyticContinuousFloatingLookbackEngine — Conze-Viswanathan / Goldman-Sosin-Gatto.
 
 # C++ parity:
-# ql/pricingengines/lookback/analyticcontinuousfloatinglookback.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/lookback/analyticcontinuousfloatinglookback.{hpp,cpp}.
 
 Closed-form pricing for European continuous floating-strike lookback
 options under Black-Scholes dynamics. Reference: Haug "Option Pricing

@@ -1,6 +1,6 @@
 """Nzocr — New Zealand Official Cash Rate, set by the RBNZ.
 
-# C++ parity: ql/indexes/ibor/nzocr.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/nzocr.hpp.
 """
 
 from __future__ import annotations

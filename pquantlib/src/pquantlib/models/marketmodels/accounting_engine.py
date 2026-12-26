@@ -1,6 +1,6 @@
 """AccountingEngine — BGM Monte-Carlo cash-flow accounting engine.
 
-# C++ parity: ql/models/marketmodels/accountingengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/accountingengine.{hpp,cpp}.
 
 The core BGM Monte-Carlo pricing loop: drives a ``MarketModelEvolver`` over a
 ``MarketModelMultiProduct``, converting each generated cash flow into units of

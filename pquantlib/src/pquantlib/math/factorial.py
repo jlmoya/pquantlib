@@ -1,6 +1,6 @@
 """Factorial numbers.
 
-# C++ parity: ql/math/factorial.hpp + ql/math/factorial.cpp (v1.42.1).
+# C++ parity: ql/math/factorial.hpp + ql/math/factorial.cpp.
 
 C++ tabulates factorials 0..27 (28 entries) and falls back to
 ``exp(GammaFunction.logValue(n+1))`` for larger n, and so does this port.

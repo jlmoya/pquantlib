@@ -1,7 +1,7 @@
 """TenorSwaptionVTS — tenor-rescaled swaption volatility term structure.
 
 # C++ parity: ql/experimental/basismodels/tenorswaptionvts.hpp:37-125 +
-# tenorswaptionvts.cpp:37-135 (v1.43).
+# tenorswaptionvts.cpp:37-135.
 
 Transforms a *base*-tenor swaption normal-vol surface into a *target*-tenor
 surface by an affine-TSR model: each smile section rebuilds base/target/final
@@ -195,7 +195,7 @@ class TenorSwaptionSmileSection(SmileSection):
         C++ reads the base section with ``volatility(strikeBase, Normal, 0.0)``;
         that overload short-circuits to plain ``volatility(strikeBase)`` when
         the base section is already Normal with zero shift
-        (smilesection.cpp:119-122), which is the designed configuration.
+        (smilesection.cpp:131-134), which is the designed configuration.
         """
         strike_base = (
             (strike - (self._swap_rate_targ - (1.0 + self._lambda) * self._swap_rate_base))

@@ -1,7 +1,7 @@
 """ChoiBasketEngine — Choi (2018) "Sum of all Black-Scholes-Merton Models".
 
 # C++ parity:
-# ql/pricingengines/basket/choibasketengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/choibasketengine.{hpp,cpp},
 # ``QuantLib::ChoiBasketEngine``.
 
 Jaehyuk Choi, *Sum of all Black-Scholes-Merton Models: An efficient Pricing

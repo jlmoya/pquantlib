@@ -1,7 +1,6 @@
 """Uniform1dMesher — equally-spaced 1-D mesher.
 
-# C++ parity: ql/methods/finitedifferences/meshers/uniform1dmesher.hpp
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/uniform1dmesher.hpp.
 
 Lays ``size`` nodes uniformly on ``[start, end]``. Forward / backward
 spacings are constant = ``(end - start) / (size - 1)`` everywhere

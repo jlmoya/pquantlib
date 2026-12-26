@@ -1,6 +1,6 @@
 """ParametricExercise + genericEarlyExerciseOptimization.
 
-# C++ parity: ql/methods/montecarlo/parametricexercise.{hpp,cpp} (v1.43).
+# C++ parity: ql/methods/montecarlo/parametricexercise.{hpp,cpp}.
 
 A parametric exercise strategy is described by, per exercise date, a number of
 state variables and a number of free parameters, plus a predicate

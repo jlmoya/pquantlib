@@ -1,6 +1,6 @@
 """FlatVol / FlatVolFactory — flat-per-rate volatility MarketModel.
 
-# C++ parity: ql/models/marketmodels/models/flatvol.{hpp,cpp} (v1.43).
+# C++ parity: ql/models/marketmodels/models/flatvol.{hpp,cpp}.
 
 The workhorse concrete ``MarketModel``: each forward rate has a single flat
 instantaneous volatility ``vols[i]``, and the per-step covariance matrix is

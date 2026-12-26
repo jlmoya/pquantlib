@@ -1,6 +1,6 @@
 """South Korean calendars — Settlement and KRX (Korea exchange).
 
-# C++ parity: ql/time/calendars/southkorea.hpp + southkorea.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/southkorea.hpp + southkorea.cpp.
 
 The C++ class has two markets:
 - ``Settlement``: public holidays only.

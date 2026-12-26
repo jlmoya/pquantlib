@@ -1,8 +1,7 @@
 """MultiStepPeriodCapletSwaptions — periodized caplets + swaptions product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepperiodcapletswaptions.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepperiodcapletswaptions.{hpp,cpp}.
 
 Bundles, for each "big" FRA (a period-spanning forward starting every
 ``period`` rates from ``offset``), both a forward-rate caplet and a coterminal

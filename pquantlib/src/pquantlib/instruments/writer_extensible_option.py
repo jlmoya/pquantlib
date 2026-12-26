@@ -1,6 +1,6 @@
 """WriterExtensibleOption — writer extends maturity if OTM at t1.
 
-# C++ parity: ql/instruments/writerextensibleoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/writerextensibleoption.{hpp,cpp}.
 
 A writer-extensible option pays:
 

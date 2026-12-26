@@ -1,7 +1,6 @@
 """FdmArithmeticAverageCondition — fixing-date update for arithmetic Asians.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmarithmeticaveragecondition.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmarithmeticaveragecondition.{hpp,cpp}.
 
 The mesh is 2-D: one direction carries the (log) equity price, the other the
 (log) running arithmetic average. Both are stored in log units, so the

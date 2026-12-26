@@ -2,7 +2,7 @@
 
 # C++ parity:
 # ql/pricingengines/lookback/analyticcontinuousfixedlookback.{hpp,cpp}
-# (v1.43) — ``class AnalyticContinuousFixedLookbackEngine :
+# — ``class AnalyticContinuousFixedLookbackEngine :
 # public ContinuousFixedLookbackOption::engine``.
 
 Closed form from Haug, *Option Pricing Formulas*, pp. 63-64. The

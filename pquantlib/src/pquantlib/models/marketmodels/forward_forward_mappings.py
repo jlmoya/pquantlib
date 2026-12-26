@@ -1,6 +1,6 @@
 """ForwardForwardMappings — forward-tenor-to-forward-tenor mapping helpers.
 
-# C++ parity: ql/models/marketmodels/forwardforwardmappings.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/forwardforwardmappings.{hpp,cpp}.
 
 Static utilities mapping between forward rates of a long tenor (a multiple of
 the base tenor) and the base-tenor forward rates:

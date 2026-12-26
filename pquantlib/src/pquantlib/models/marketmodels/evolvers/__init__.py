@@ -1,6 +1,6 @@
 """MarketModels evolvers — forward-/swap-rate BGM evolvers.
 
-# C++ parity: ql/models/marketmodels/evolvers/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/.
 
 Each evolver is a ``MarketModelEvolver`` that advances the rates
 step-by-step under a ``MarketModel`` + a ``BrownianGenerator``, applying the

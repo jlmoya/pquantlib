@@ -1,7 +1,6 @@
 """FdmStepConditionComposite — list of step conditions applied in sequence.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmstepconditioncomposite.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmstepconditioncomposite.{hpp,cpp}.
 
 Carries a list of step conditions and a list of *stopping times* (the
 times at which any of the conditions wants to be invoked). The

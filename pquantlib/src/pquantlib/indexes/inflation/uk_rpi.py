@@ -1,6 +1,6 @@
 """UK RPI zero-inflation index + YoY sibling.
 
-# C++ parity: ql/indexes/inflation/ukrpi.hpp (v1.43).
+# C++ parity: ql/indexes/inflation/ukrpi.hpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Experimental volatility surfaces.
 
-# C++ parity: ql/experimental/volatility/* (v1.42.1).
+# C++ parity: ql/experimental/volatility/*.
 
 Black / equity-FX / interest-rate volatility surface bases plus a few
 concrete fits:

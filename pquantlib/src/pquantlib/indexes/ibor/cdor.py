@@ -1,6 +1,6 @@
 """Cdor — Canadian Dollar Offered Rate, fixed by the IDA.
 
-# C++ parity: ql/indexes/ibor/cdor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/cdor.hpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """SingleVariate / MultiVariate — Monte Carlo path-generation traits.
 
-# C++ parity: ql/methods/montecarlo/mctraits.hpp (v1.43).
+# C++ parity: ql/methods/montecarlo/mctraits.hpp.
 
 C++ uses these as compile-time policy structs: ``McSimulation<MC, RNG, S>``
 picks ``path_type`` / ``path_generator_type`` / ``path_pricer_type`` and the

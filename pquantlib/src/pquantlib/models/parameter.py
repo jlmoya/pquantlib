@@ -1,6 +1,6 @@
 """Model parameter hierarchy.
 
-# C++ parity: ql/models/parameter.hpp (v1.42.1).
+# C++ parity: ql/models/parameter.hpp.
 
 C++ uses the PIMPL pattern: ``Parameter`` is a value type that holds a
 ``shared_ptr<Impl>`` strategy, an ``Array params_`` (the actual numbers),
@@ -59,7 +59,7 @@ class ParameterImpl(ABC):
     real-valued parameter at that time.
 
     # C++ parity: ``Parameter::Impl`` (nested abstract class) in
-    # ql/models/parameter.hpp:41-45 (v1.42.1).
+    # ql/models/parameter.hpp:41-45.
     """
 
     @abstractmethod
@@ -72,7 +72,7 @@ class Parameter:
     """Base class for model arguments.
 
     # C++ parity: ``class Parameter`` in
-    # ql/models/parameter.hpp:38-68 (v1.42.1).
+    # ql/models/parameter.hpp:38-68.
 
     Holds three pieces:
 
@@ -181,7 +181,7 @@ class NullParameter(Parameter):
     """Parameter that is always zero, ``a(t) = 0``.
 
     # C++ parity: ``class NullParameter`` in
-    # ql/models/parameter.hpp:99-112 (v1.42.1).
+    # ql/models/parameter.hpp:99-112.
     """
 
     def __init__(self) -> None:
@@ -202,7 +202,7 @@ class ConstantParameter(Parameter):
     """Standard constant parameter ``a(t) = a``.
 
     # C++ parity: ``class ConstantParameter`` in
-    # ql/models/parameter.hpp:71-96 (v1.42.1).
+    # ql/models/parameter.hpp:71-96.
 
     Two construction modes (matching the C++ overloads):
 
@@ -273,7 +273,7 @@ class PiecewiseConstantParameter(Parameter):
     """Piecewise-constant parameter ``a(t) = a_i for t_{i-1} <= t < t_i``.
 
     # C++ parity: ``class PiecewiseConstantParameter`` in
-    # ql/models/parameter.hpp:119-142 (v1.42.1).
+    # ql/models/parameter.hpp:119-142.
 
     The parameter holds ``len(times)+1`` slots — one for each interval
     plus a trailing slot for ``t > max(times)``.
@@ -292,7 +292,7 @@ class TermStructureFittingParameterImpl(ParameterImpl):
     """Numerical fitter — caches (time, value) pairs and looks them up.
 
     # C++ parity: ``TermStructureFittingParameter::NumericalImpl`` in
-    # parameter.hpp:147-176 (v1.42.1).
+    # parameter.hpp:147-176.
 
     Builder methods:
 
@@ -358,7 +358,7 @@ class TermStructureFittingParameter(Parameter):
     """Deterministic time-dependent parameter used for yield-curve fitting.
 
     # C++ parity: ``class TermStructureFittingParameter`` in
-    # ql/models/parameter.hpp:145-188 (v1.42.1).
+    # ql/models/parameter.hpp:145-188.
 
     Constructed either from a yield curve (allocates a default
     ``NumericalImpl`` cache) or from a custom Impl. Holds zero free

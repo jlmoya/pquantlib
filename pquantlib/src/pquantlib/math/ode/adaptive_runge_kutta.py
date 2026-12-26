@@ -1,6 +1,6 @@
 """Adaptive Runge-Kutta (Cash-Karp 4/5) ODE integrator.
 
-# C++ parity: ql/math/ode/adaptiverungekutta.hpp (v1.43) — header-only.
+# C++ parity: ql/math/ode/adaptiverungekutta.hpp — header-only.
 
 Not ``scipy.integrate.solve_ivp(method="RK45")``. Both are embedded
 Runge-Kutta pairs, but the step controller is where the answer comes from and

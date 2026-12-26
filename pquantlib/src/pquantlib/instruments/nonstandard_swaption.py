@@ -112,7 +112,7 @@ class NonstandardSwaption(Option):
     ) -> list[SwaptionHelper]:
         """Standard swaptions to calibrate the model of the engine to, one for each exercise date left.
 
-        # C++ parity: ``NonstandardSwaption::calibrationBasket`` (nonstandardswaption.cpp:89-106).
+        # C++ parity: ``NonstandardSwaption::calibrationBasket`` (nonstandardswaption.cpp:85-99).
         """
         engine = self._engine
         qassert.require(

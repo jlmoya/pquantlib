@@ -1,6 +1,6 @@
 """Covariance <-> (correlation, volatilities) conversion.
 
-# C++ parity: ql/math/matrixutilities/getcovariance.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/getcovariance.{hpp,cpp}.
 
 :func:`get_covariance` combines a correlation matrix with a vector of standard
 deviations; :class:`CovarianceDecomposition` goes the other way. Both use only
@@ -75,7 +75,7 @@ def get_covariance(std_devs: Sequence[float], corr: Matrix, tolerance: float = 1
 class CovarianceDecomposition:
     """Split a covariance matrix into variances and a correlation matrix.
 
-    # C++ parity: ``class CovarianceDecomposition`` (getcovariance.hpp:95-110,
+    # C++ parity: ``class CovarianceDecomposition`` (getcovariance.hpp:95-111,
     # getcovariance.cpp:24-49).
 
     Args:
@@ -119,20 +119,20 @@ class CovarianceDecomposition:
     def variances(self) -> Array:
         """The diagonal of the covariance matrix.
 
-        # C++ parity: ``variances()`` (getcovariance.hpp:102).
+        # C++ parity: ``variances()`` (getcovariance.hpp:103).
         """
         return self._variances
 
     def standard_deviations(self) -> Array:
         """Square roots of :meth:`variances`.
 
-        # C++ parity: ``standardDeviations()`` (getcovariance.hpp:104).
+        # C++ parity: ``standardDeviations()`` (getcovariance.hpp:105).
         """
         return self._std_devs
 
     def correlation_matrix(self) -> Matrix:
         """The implied correlation matrix.
 
-        # C++ parity: ``correlationMatrix()`` (getcovariance.hpp:106).
+        # C++ parity: ``correlationMatrix()`` (getcovariance.hpp:107).
         """
         return self._correlation_matrix

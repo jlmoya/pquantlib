@@ -1,6 +1,6 @@
 """Tree and lattice classes used by binomial/trinomial pricers.
 
-# C++ parity: ql/methods/lattices/ (v1.43) — tree.hpp, binomialtree.hpp,
+# C++ parity: ql/methods/lattices/ — tree.hpp, binomialtree.hpp,
 #             trinomialtree.hpp, lattice.hpp, lattice1d.hpp, lattice2d.hpp,
 #             bsmlattice.hpp, tflattice.hpp.
 

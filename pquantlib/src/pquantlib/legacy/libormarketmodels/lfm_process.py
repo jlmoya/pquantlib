@@ -1,6 +1,6 @@
 """LiborForwardModelProcess — the LFM stochastic process (rolling forward measure).
 
-# C++ parity: ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lfmprocess.{hpp,cpp}.
 
 References:
 

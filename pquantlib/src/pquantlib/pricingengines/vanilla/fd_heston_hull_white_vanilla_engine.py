@@ -1,7 +1,7 @@
 """FdHestonHullWhiteVanillaEngine — 3-D FD Heston / Hull-White vanilla engine.
 
 # C++ parity: ql/pricingengines/vanilla/fdhestonhullwhitevanillaengine.{hpp,cpp}
-# (v1.43) — ``class FdHestonHullWhiteVanillaEngine : public
+# — ``class FdHestonHullWhiteVanillaEngine : public
 #  GenericModelEngine<HestonModel, VanillaOption::arguments,
 #  VanillaOption::results>``.
 
@@ -138,7 +138,7 @@ class FdHestonHullWhiteVanillaEngine(
 
     def calculate(self) -> None:  # noqa: PLR0915 — one C++ function, kept whole
         """# C++ parity: ``FdHestonHullWhiteVanillaEngine::calculate``
-        # (fdhestonhullwhitevanillaengine.cpp:75-230).
+        # (fdhestonhullwhitevanillaengine.cpp:75-218).
         """
         args = self._arguments
         results = self._results

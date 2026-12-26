@@ -1,6 +1,6 @@
 """Pseudo square roots of a real symmetric matrix, with salvaging algorithms.
 
-# C++ parity: ql/math/matrixutilities/pseudosqrt.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/pseudosqrt.{hpp,cpp}.
 
 The root ``B`` of ``M`` satisfies ``B @ B.T == M``. A matrix with negative
 eigenvalues has none; the salvaging algorithm then says what to do instead.
@@ -86,7 +86,7 @@ def rank_reduced_sqrt(
 ) -> Matrix:
     """Square root with at most ``max_rank`` columns, by principal components.
 
-    # C++ parity: ``rankReducedSqrt`` (pseudosqrt.cpp:455-541).
+    # C++ parity: ``rankReducedSqrt`` (pseudosqrt.cpp:457-536).
 
     Keeps the largest eigenvalues, as many as it takes to reach the given part
     of their sum. The rows are scaled so that the diagonal of ``B @ B.T`` is

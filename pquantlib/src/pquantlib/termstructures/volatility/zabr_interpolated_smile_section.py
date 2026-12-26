@@ -1,6 +1,6 @@
 """ZabrInterpolatedSmileSection — ZABR fitted to the volatilities of one expiry.
 
-# C++ parity: ql/termstructures/volatility/zabrinterpolatedsmilesection.hpp (v1.43).
+# C++ parity: ql/termstructures/volatility/zabrinterpolatedsmilesection.hpp.
 """
 
 from __future__ import annotations

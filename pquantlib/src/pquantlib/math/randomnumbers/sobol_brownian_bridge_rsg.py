@@ -1,6 +1,6 @@
 """Sobol Brownian-bridge sequence generators.
 
-# C++ parity: ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp} (v1.43)
+# C++ parity: ql/math/randomnumbers/sobolbrownianbridgersg.{hpp,cpp}
 #             ``SobolBrownianBridgeRsg`` / ``Burley2020SobolBrownianBridgeRsg``.
 
 Adapters that present a ``SobolBrownianGenerator`` — a path-shaped object with

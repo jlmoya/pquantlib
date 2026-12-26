@@ -1,6 +1,6 @@
 """Galambos copula.
 
-# C++ parity: ql/math/copulas/galamboscopula.hpp + galamboscopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/galamboscopula.hpp + galamboscopula.cpp.
 """
 
 from __future__ import annotations

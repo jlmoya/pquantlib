@@ -1,6 +1,6 @@
 """BatesDetJumpModel — Bates with deterministic jump intensity.
 
-# C++ parity: ql/models/equity/batesmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/batesmodel.{hpp,cpp}.
 
 Extends ``BatesModel`` by laying a deterministic Ornstein-Uhlenbeck
 jump-intensity process on top of the base log-normal jumps::
@@ -38,7 +38,7 @@ class BatesDetJumpModel(BatesModel):
     """Bates model with deterministic jump intensity.
 
     # C++ parity: ``class BatesDetJumpModel : public BatesModel`` in
-    # ql/models/equity/batesmodel.hpp:56-64 (v1.42.1).
+    # ql/models/equity/batesmodel.hpp:56-64.
     """
 
     # 8 inherited Bates slots + 2 new OU-intensity slots.

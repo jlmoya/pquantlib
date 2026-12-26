@@ -1,7 +1,6 @@
 """Black-formula cap/floor engine.
 
-# C++ parity: ql/pricingengines/capfloor/blackcapfloorengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/capfloor/blackcapfloorengine.{hpp,cpp}.
 
 For each optionlet (forward-rate fixing) in the cap/floor leg, applies
 the Black-76 formula (or Bachelier for the Normal counterpart) with
@@ -84,7 +83,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         self._vol: OptionletVolatilityStructure
         self._displacement: float
         if isinstance(vol, OptionletVolatilityStructure):
-            # # C++ parity: blackcapfloorengine.cpp:56-74, bacheliercapfloorengine.cpp:50-59.
+            # # C++ parity: blackcapfloorengine.cpp:54-72, bacheliercapfloorengine.cpp:48-57.
             qassert.require(
                 day_counter is None, "the day counter comes from the volatility structure"
             )
@@ -98,7 +97,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
             self._vol = vol
             self._displacement = vol.displacement()
         else:
-            # # C++ parity: blackcapfloorengine.cpp:33-54. Zero settlement days, so
+            # # C++ parity: blackcapfloorengine.cpp:33-52. Zero settlement days, so
             # the reference date is the evaluation date and moves with it.
             self._vol = ConstantOptionletVolatility(
                 business_day_convention=BusinessDayConvention.Following,
@@ -130,7 +129,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
         # C++ parity: ``BlackCapFloorEngine::termStructure()`` /
         # ``BachelierCapFloorEngine::termStructure()`` (blackcapfloorengine.hpp:52,
         # bacheliercapfloorengine.hpp:50). ``MakeCapFloor`` reads it back off the
-        # engine to compute an ATM strike (makecapfloor.cpp:60-85), so the
+        # engine to compute an ATM strike (makecapfloor.cpp:69-94), so the
         # accessor is not optional.
         """
         return self._discount_curve
@@ -149,7 +148,7 @@ class BlackStyleCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
     # --- engine -------------------------------------------------------
 
     def calculate(self) -> None:  # noqa: PLR0915 (faithful port of C++ per-optionlet loop)
-        # # C++ parity: blackcapfloorengine.cpp:76-168.
+        # # C++ parity: blackcapfloorengine.cpp:74-166.
         args = self._arguments
         results = self._results
         results.reset()
@@ -313,7 +312,7 @@ class BlackCapFloorEngine(BlackStyleCapFloorEngine):
     """Shifted-lognormal Black-76 cap/floor engine.
 
     # C++ parity: ``class BlackCapFloorEngine`` in
-    # blackcapfloorengine.hpp:38-60 (v1.42.1).
+    # blackcapfloorengine.hpp:38-60.
     """
 
     def __init__(
@@ -336,7 +335,7 @@ class BachelierCapFloorEngine(BlackStyleCapFloorEngine):
     """Normal (Bachelier) cap/floor engine.
 
     # C++ parity: ``class BachelierCapFloorEngine`` in
-    # bacheliercapfloorengine.hpp (v1.42.1).
+    # bacheliercapfloorengine.hpp.
     """
 
     def __init__(

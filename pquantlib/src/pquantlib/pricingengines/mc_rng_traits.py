@@ -3,7 +3,7 @@
 # C++ parity: the ``template <class RNG = PseudoRandom, class S = Statistics>``
 # head of ``MCEverestEngine`` / ``MCHimalayaEngine`` / ``MCPagodaEngine`` /
 # ``MCPathBasketEngine`` / ``MCAmericanPathEngine`` and of the matching
-# ``MakeMC*`` factories (v1.43).
+# ``MakeMC*`` factories.
 
 C++ instantiates those engines on a *traits type*, not on an instance: the
 engine reads ``RNG::allowsErrorEstimate`` at compile time and calls

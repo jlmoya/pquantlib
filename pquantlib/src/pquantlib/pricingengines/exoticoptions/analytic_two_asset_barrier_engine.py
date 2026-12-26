@@ -1,7 +1,6 @@
 """AnalyticTwoAssetBarrierEngine — Heynen-Kat closed form (1994).
 
-# C++ parity: ql/pricingengines/barrier/analytictwoassetbarrierengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/barrier/analytictwoassetbarrierengine.{hpp,cpp}.
 
 Closed-form pricing for a barrier option where the payoff is on the
 first asset (S1) and the barrier is monitored on the second asset (S2).
@@ -27,7 +26,7 @@ The C++ implementation has the following structure:
 
   (The C++ ``B(eta, phi)`` helper is hard-coded to return 0 because
   the rebate functionality of Heynen-Kat is not exposed by this
-  engine — matches v1.42.1.)
+  engine — matches v1.44.1.)
 """
 
 from __future__ import annotations

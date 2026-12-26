@@ -1,7 +1,6 @@
 """InterpolatedDefaultDensityCurve — default density at known dates.
 
-# C++ parity: ql/termstructures/credit/interpolateddefaultdensitycurve.hpp
-   (v1.42.1).
+# C++ parity: ql/termstructures/credit/interpolateddefaultdensitycurve.hpp.
 
 Default interpolator is ``Linear``. Validation: ``density[i] >= 0``.
 

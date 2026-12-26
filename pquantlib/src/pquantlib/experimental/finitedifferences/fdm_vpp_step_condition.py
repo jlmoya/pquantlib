@@ -1,7 +1,7 @@
 """FdmVPPStepCondition — backward-induction step condition for VPP.
 
 # C++ parity:
-# ql/experimental/finitedifferences/fdmvppstepcondition.{hpp,cpp} (v1.42.1).
+# ql/experimental/finitedifferences/fdmvppstepcondition.{hpp,cpp}.
 
 At each backward step the VPP step condition:
 

@@ -1,8 +1,8 @@
 """ForwardVanillaEngine — engine decorator for strike-resetting vanillas.
 
-# C++ parity: ql/pricingengines/forward/forwardengine.hpp (v1.43).
+# C++ parity: ql/pricingengines/forward/forwardengine.hpp.
 # (In v1.42.1 and earlier the same class lived in
-# ql/pricingengines/forward/forwardvanillaengine.hpp; v1.43 merged the two
+# ql/pricingengines/forward/forwardvanillaengine.hpp. QuantLib v1.43 merged the two
 # headers into forwardengine.hpp. The class name is unchanged.)
 
 A forward-starting option fixes its strike at ``moneyness * S(reset)``.
@@ -11,7 +11,7 @@ date* — dividend and risk-free curves implied forward
 (``ImpliedTermStructure``), Black vol implied forward
 (``ImpliedVolTermStructure``) — pricing an ordinary vanilla with strike
 ``moneyness * S(0)`` on that process, then discounting and rescaling the
-results back to today (``getOriginalResults``, forwardengine.hpp:145-172).
+results back to today (``getOriginalResults``, forwardengine.hpp:140-167).
 
 C++ takes the wrapped engine as a template parameter ``Engine`` and
 instantiates it internally over the forward-started process. Python has no
@@ -76,7 +76,7 @@ class ForwardVanillaEngine(GenericEngine[ForwardOptionArguments, OneAssetOptionR
         """Build the forward-started process + wrapped engine.
 
         # C++ parity: ``ForwardVanillaEngine<Engine>::setup``
-        # (forwardengine.hpp:76-134).
+        # (forwardengine.hpp:76-129).
         """
         args = self._arguments
         qassert.require(isinstance(args.payoff, StrikedTypePayoff), "wrong payoff given")
@@ -118,7 +118,7 @@ class ForwardVanillaEngine(GenericEngine[ForwardOptionArguments, OneAssetOptionR
         """Discount + rescale the reset-date results back to today.
 
         # C++ parity: ``ForwardVanillaEngine<Engine>::getOriginalResults``
-        # (forwardengine.hpp:143-172).
+        # (forwardengine.hpp:138-167).
         """
         args = self._arguments
         results = self._results

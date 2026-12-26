@@ -1,6 +1,6 @@
 """CPIBond — zero-inflation-indexed-ratio-with-base bond.
 
-# C++ parity: ql/instruments/bonds/cpibond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/cpibond.{hpp,cpp}.
 
 Each coupon pays ``fixedRate * I(t - lag) / baseCPI`` on the notional, and the
 leg always ends with a :class:`CPICashFlow
@@ -12,7 +12,7 @@ the coupons and adopts that last flow as the redemption
 (cpibond.cpp:97-101).
 
 # C++ parity note — the ``growth_only`` argument:
-# v1.43 has two constructors, one of which takes ``growthOnly`` as its third
+# v1.44.1 has two constructors, one of which takes ``growthOnly`` as its third
 # positional argument and is deprecated ("Use the overload without the
 # growthOnly parameter", deprecated in 1.40); the non-deprecated one forwards
 # ``growthOnly = false``. Python cannot overload, so the flag is a trailing

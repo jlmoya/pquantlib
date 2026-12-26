@@ -1,6 +1,6 @@
 """Line-search abstract base.
 
-# C++ parity: ql/math/optimization/linesearch.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/linesearch.{hpp,cpp}.
 
 A ``LineSearch`` is the inner one-dimensional minimizer that
 ``LineSearchBasedMethod`` (and hence ``SteepestDescent``,
@@ -45,7 +45,7 @@ class LineSearch(ABC):
     """Base class for line searches.
 
     # C++ parity: ``class LineSearch`` in
-    # ql/math/optimization/linesearch.hpp:38-78 (v1.43).
+    # ql/math/optimization/linesearch.hpp:38-78.
     """
 
     __slots__ = ("_gradient", "_qpt", "_qt", "_search_direction", "_succeed", "_xtd")
@@ -137,7 +137,7 @@ class LineSearch(ABC):
 
         # C++ parity: linesearch.cpp:26-45 — ``LineSearch::update``. This
         # duplicates ``Constraint::update`` (constraint.cpp:27-43) in
-        # v1.43; the two are byte-for-byte the same algorithm with a
+        # v1.44.1; the two are byte-for-byte the same algorithm with a
         # different failure message, and the duplication is preserved here
         # so a caller-visible difference in the message stays faithful.
 

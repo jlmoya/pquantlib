@@ -1,6 +1,6 @@
 """Soft-barrier option (one asset).
 
-# C++ parity: ql/instruments/softbarrieroption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/softbarrieroption.{hpp,cpp}.
 
 A soft-barrier option gets knocked in/out *proportionally* over a
 barrier range, instead of being knocked in/out in full at a hard

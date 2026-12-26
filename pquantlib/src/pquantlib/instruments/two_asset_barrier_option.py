@@ -1,6 +1,6 @@
 """TwoAssetBarrierOption — barrier option on two assets.
 
-# C++ parity: ql/instruments/twoassetbarrieroption.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/instruments/twoassetbarrieroption.{hpp,cpp}
 # (moved out of ``experimental/exoticoptions`` in QL 1.38, kept as a
 # deprecated header there).
 

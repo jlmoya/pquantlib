@@ -1,6 +1,6 @@
 """Gaussian-assumption risk measures layered over a statistics tool.
 
-# C++ parity: ql/math/statistics/gaussianstatistics.hpp (v1.43).
+# C++ parity: ql/math/statistics/gaussianstatistics.hpp.
 
 C++ spells the layering as a template that inherits from its parameter::
 

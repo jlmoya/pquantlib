@@ -1,8 +1,7 @@
 """MultiStepCoinitialSwaps — the family of coinitial swaps as a product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepcoinitialswaps.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepcoinitialswaps.{hpp,cpp}.
 
 ``lastIndex`` products, one per coinitial swap (all starting at index 0,
 ending at increasing rate times). At step ``i`` every product ``j >= i``

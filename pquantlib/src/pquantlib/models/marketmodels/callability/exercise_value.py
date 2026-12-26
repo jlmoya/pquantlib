@@ -1,6 +1,6 @@
 """MarketModelExerciseValue — abstract value-received-on-exercise object.
 
-# C++ parity: ql/models/marketmodels/callability/exercisevalue.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/exercisevalue.hpp.
 
 The callability "what do I get if I exercise now" object. Concretes
 (``NothingExerciseValue``, ``BermudanSwaptionExerciseValue``) drive the LS

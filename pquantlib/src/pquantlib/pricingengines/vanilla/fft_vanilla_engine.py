@@ -1,7 +1,6 @@
 """FFTVanillaEngine — Carr-Madan FFT engine under a Black-Scholes process.
 
-# C++ parity: ql/experimental/variancegamma/fftvanillaengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/variancegamma/fftvanillaengine.{hpp,cpp}.
 
 Specialises :class:`FFTEngine` for a
 :class:`GeneralizedBlackScholesProcess` with a *constant* Black vol. The

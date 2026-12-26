@@ -1,7 +1,7 @@
 """ImpliedVolTermStructure — a Black vol surface seen from a future date.
 
 # C++ parity: ql/termstructures/volatility/equityfx/impliedvoltermstructure.hpp
-# (v1.43, header-only).
+# (v1.44.1, header-only).
 
 Wraps an existing :class:`BlackVolTermStructure` and re-anchors it at a
 future ``reference_date``. The variance quoted at time ``t`` from the new

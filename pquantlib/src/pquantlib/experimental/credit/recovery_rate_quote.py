@@ -1,6 +1,6 @@
 """RecoveryRateQuote — Quote subclass storing a recovery rate + seniority.
 
-# C++ parity: ql/experimental/credit/recoveryratequote.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/recoveryratequote.{hpp,cpp}.
 
 Behaves as an Observable Quote. The C++ class adds a small static helper
 for conventional ISDA recoveries indexed by seniority; we re-expose those

@@ -1,7 +1,6 @@
 """AtmAdjustedSmileSection — base smile recentered around a target ATM.
 
-# C++ parity: ql/termstructures/volatility/atmadjustedsmilesection.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/atmadjustedsmilesection.{hpp,cpp}.
 
 Wraps an existing :class:`SmileSection` and overrides ``atm_level()`` to
 return a caller-supplied target. When ``recenter_smile=True`` the

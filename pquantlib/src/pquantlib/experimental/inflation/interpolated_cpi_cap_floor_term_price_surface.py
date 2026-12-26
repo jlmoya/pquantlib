@@ -1,7 +1,7 @@
 """InterpolatedCPICapFloorTermPriceSurface — concrete CPI price surface.
 
 # C++ parity: ql/experimental/inflation/cpicapfloortermpricesurface.hpp
-   (v1.42.1) — ``InterpolatedCPICapFloorTermPriceSurface<Interpolator2D>``.
+    — ``InterpolatedCPICapFloorTermPriceSurface<Interpolator2D>``.
 
 Completes the cap/floor price matrices across **all** combined strikes by
 put/call parity (CPI options have a single flow, so parity holds exactly

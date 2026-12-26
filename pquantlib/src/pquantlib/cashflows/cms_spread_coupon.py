@@ -1,7 +1,6 @@
 """CmsSpreadCoupon — a coupon paying a CMS spread.
 
-# C++ parity: ql/experimental/coupons/cmsspreadcoupon.hpp + .cpp (v1.42.1,
-# 099987f0).
+# C++ parity: ql/experimental/coupons/cmsspreadcoupon.hpp + .cpp.
 
 A :class:`~pquantlib.cashflows.floating_rate_coupon.FloatingRateCoupon` whose
 underlying index is a

@@ -1,6 +1,6 @@
 """G2 — Brigo-Mercurio two-additive-factor Gaussian short-rate model (G2++).
 
-# C++ parity: ql/models/shortrate/twofactormodels/g2.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/twofactormodels/g2.{hpp,cpp}.
 
 Dynamics:
 
@@ -68,8 +68,7 @@ _PHI = CumulativeNormalDistribution()
 class _FittingParameter:
     """Analytical phi(t) for the G2++ fitting parameter.
 
-    # C++ parity: nested ``G2::FittingParameter`` in g2.hpp:142-180
-    # (v1.42.1). The C++ class derives from ``TermStructureFittingParameter``
+    # C++ parity: nested ``G2::FittingParameter`` in g2.hpp:142-180. The C++ class derives from ``TermStructureFittingParameter``
     # with a custom ``Impl`` that evaluates phi(t) closed-form; pquantlib
     # wraps the same closed-form as a plain callable since the only
     # consumer is the ``Dynamics`` nested class.
@@ -139,7 +138,7 @@ class _SwaptionPricingFunction:
     """Inner integrand for G2.swaption.
 
     # C++ parity: nested ``G2::SwaptionPricingFunction`` in
-    # g2.cpp:111-216 (v1.42.1).
+    # g2.cpp:111-216.
     """
 
     __slots__ = (

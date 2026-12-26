@@ -1,6 +1,6 @@
 """IterativeBootstrap — generic piecewise-term-structure bootstrapper.
 
-# C++ parity: ql/termstructures/iterativebootstrap.hpp (v1.43) — the
+# C++ parity: ql/termstructures/iterativebootstrap.hpp — the
    ``IterativeBootstrap<Curve>`` template that drives the per-pillar
    Brent root-find used by ``PiecewiseYieldCurve`` /
    ``PiecewiseDefaultCurve`` / ``PiecewiseZeroInflationCurve`` /

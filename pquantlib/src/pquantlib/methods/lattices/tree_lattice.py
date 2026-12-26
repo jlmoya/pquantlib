@@ -1,6 +1,6 @@
 """TreeLattice — tree-based lattice-method base class.
 
-# C++ parity: ql/methods/lattices/lattice.hpp (v1.43) —
+# C++ parity: ql/methods/lattices/lattice.hpp —
 #             ``template <class Impl> class TreeLattice``.
 
 C++ makes this a CRTP template: ``TreeLattice<Impl>`` derives from
@@ -53,7 +53,7 @@ class TreeLattice(Lattice):
     """Tree-based lattice able to roll a discretized asset back with discount.
 
     # C++ parity: ``TreeLattice<Impl>`` (lattice.hpp:56-92 + the template
-    # definitions at lattice.hpp:97-179).
+    # definitions at lattice.hpp:97-183).
 
     ``n_branches`` is the C++ ``n_`` constructor argument — the number of
     children each node has (2 for binomial, 3 for trinomial, 9 for the
@@ -171,7 +171,7 @@ class TreeLattice(Lattice):
     def stepback(self, i: int, values: Array) -> Array:
         """One-step backward induction with per-node discount.
 
-        # C++ parity: ``TreeLattice<Impl>::stepback`` (lattice.hpp:166-179).
+        # C++ parity: ``TreeLattice<Impl>::stepback`` (lattice.hpp:166-183).
 
         For each node ``j`` at slice ``i``, the new value is
         ``discount(i, j)`` times the probability-weighted sum of the

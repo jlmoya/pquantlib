@@ -1,6 +1,6 @@
 """Kofr — Korea Overnight Financing Repo rate.
 
-# C++ parity: ql/indexes/ibor/kofr.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/kofr.{hpp,cpp}.
 
 Note the fixing calendar is the South-Korean *settlement* calendar, not the
 KRX exchange calendar that ``SouthKorea()`` defaults to.

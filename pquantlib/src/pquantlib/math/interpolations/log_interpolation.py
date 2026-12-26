@@ -1,6 +1,6 @@
 """Log-linear, log-cubic and log-mixed-linear-cubic interpolation.
 
-# C++ parity: ql/math/interpolations/loginterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/loginterpolation.hpp.
 
 Every class here is the same idea: interpolate ``log(y)`` with some inner
 scheme, then exponentiate. C++ expresses that once, in the templated

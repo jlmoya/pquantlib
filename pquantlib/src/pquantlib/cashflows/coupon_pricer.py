@@ -1,6 +1,6 @@
 """CouponPricer hierarchy — pricers for floating-rate coupons.
 
-# C++ parity: ql/cashflows/couponpricer.hpp + .cpp (v1.42.1).
+# C++ parity: ql/cashflows/couponpricer.hpp + .cpp.
 
 The C++ hierarchy:
 

@@ -1,7 +1,7 @@
 """Farlie-Gumbel-Morgenstern copula.
 
 # C++ parity: ql/math/copulas/farliegumbelmorgensterncopula.hpp +
-#             farliegumbelmorgensterncopula.cpp (v1.42.1).
+#             farliegumbelmorgensterncopula.cpp.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """ConstantSwaptionVolatility — constant swaption vol.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionconstantvol.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionconstantvol.{hpp,cpp}.
 """
 
 from __future__ import annotations

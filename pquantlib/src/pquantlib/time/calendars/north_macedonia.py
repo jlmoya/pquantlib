@@ -1,7 +1,7 @@
 """Macedonian Stock Exchange calendar — new in C++ QuantLib v1.43.
 
 Faithful port of ``ql/time/calendars/northmacedonia.{hpp,cpp}`` from QuantLib
-v1.43 @ ``6b57206e04598f092efee66e3b367efc84771995``. Uses the tabulated
+ @ ``6b57206e04598f092efee66e3b367efc84771995``. Uses the tabulated
 moon-sighting Islamic holidays (see ``islamic_holidays``).
 """
 

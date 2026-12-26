@@ -1,7 +1,6 @@
 """FdmSimpleProcess1dMesher — process-driven 1-D mesher.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmsimpleprocess1dmesher.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmsimpleprocess1dmesher.{hpp,cpp}.
 
 Builds a 1-D mesh anchored at the process's ``x0`` by averaging the
 inverse-normal quantiles of the process's evolution at ``tAvgSteps``

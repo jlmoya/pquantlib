@@ -1,7 +1,6 @@
 """FdmHestonFwdOp — Heston Fokker-Planck (forward) operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmhestonfwdop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmhestonfwdop.{hpp,cpp}.
 
 Two-dimensional forward operator for the Heston model in log-spot
 (direction 0) and variance (direction 1, in one of the

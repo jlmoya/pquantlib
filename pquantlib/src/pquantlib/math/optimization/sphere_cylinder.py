@@ -1,6 +1,6 @@
 """Sphere-cylinder closest-point optimizer.
 
-# C++ parity: ql/math/optimization/spherecylinder.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/math/optimization/spherecylinder.{hpp,cpp}.
 
 Given a sphere centred at the origin (radius ``r``), a vertical cylinder centred
 at ``(alpha, 0)`` (radius ``s``) and a point ``Z`` in R^3, find the point on the

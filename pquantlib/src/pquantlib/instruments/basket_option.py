@@ -1,7 +1,7 @@
 """Basket option (multi-asset).
 
 # C++ parity: ql/instruments/basketoption.{hpp,cpp} +
-# ql/instruments/multiassetoption.{hpp,cpp} (v1.42.1).
+# ql/instruments/multiassetoption.{hpp,cpp}.
 
 C++ design:
 

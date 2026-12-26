@@ -1,6 +1,6 @@
 """General linear least squares by singular value decomposition.
 
-# C++ parity: ql/math/generallinearleastsquares.hpp (v1.43) — header-only
+# C++ parity: ql/math/generallinearleastsquares.hpp — header-only
 #             template.
 
 Fit ``y ~ sum_j a_j v_j(x)`` for an arbitrary set of basis functions ``v``.

@@ -1,6 +1,6 @@
 """EurLiborSwapIsdaFixB — EUR LIBOR ISDA-Fix B swap index.
 
-# C++ parity: ql/indexes/swap/eurliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/eurliborswap.{hpp,cpp}
 
 ISDA-Fix B swap quoted at 12pm Frankfurt.
 

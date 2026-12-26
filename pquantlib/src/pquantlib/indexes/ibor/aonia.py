@@ -1,6 +1,6 @@
 """Aonia — Australia Overnight Index Average, fixed by the RBA.
 
-# C++ parity: ql/indexes/ibor/aonia.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/aonia.hpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """IntegralEngine — European vanilla pricing by direct numerical integration.
 
-# C++ parity: ql/pricingengines/vanilla/integralengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/integralengine.{hpp,cpp} —
 # ``class IntegralEngine : public VanillaOption::engine``.
 
 Prices by integrating the payoff against the risk-neutral lognormal density
@@ -17,7 +17,7 @@ Two things a port must not "improve"
    intervals.  That number is part of the answer — an adaptive integrator
    converges to a slightly different value and will not reproduce the
    reference.  (The C++ header's ``\\todo define tolerance for calculate()``
-   is still open in v1.43.)
+   is still open in v1.44.1.)
 2. The integrand applies ``arguments_.payoff`` — the *raw* payoff object,
    not the ``StrikedTypePayoff`` the engine just validated.  Binary payoffs
    therefore work, and are covered by the cross-validation.

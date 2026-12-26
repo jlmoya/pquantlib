@@ -1,6 +1,6 @@
 """IntegralCdsEngine — Riemann-integral CDS engine.
 
-# C++ parity: ql/pricingengines/credit/integralcdsengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/credit/integralcdsengine.{hpp,cpp}.
 
 Refines the midpoint engine by partitioning each accrual period into
 ``integration_step``-sized sub-intervals and accumulating both the

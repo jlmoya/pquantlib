@@ -1,7 +1,6 @@
 """MCPathBasketEngine — European path-dependent basket MC engine.
 
-# C++ parity: ql/experimental/mcbasket/mcpathbasketengine.{hpp,cpp}
-#             (v1.43).
+# C++ parity: ql/experimental/mcbasket/mcpathbasketengine.{hpp,cpp}.
 
 Monte Carlo engine for a :class:`~pquantlib.experimental.mcbasket.path_multi_asset_option.PathMultiAssetOption`
 whose payoff is a :class:`~pquantlib.experimental.mcbasket.path_payoff.PathPayoff`.

@@ -1,6 +1,6 @@
 """Random-number-generation policies.
 
-# C++ parity: ql/math/randomnumbers/rngtraits.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/rngtraits.hpp —
 # ``GenericPseudoRandom`` / ``GenericLowDiscrepancy`` and the three concrete
 # typedefs ``PseudoRandom``, ``PoissonPseudoRandom``, ``LowDiscrepancy``.
 

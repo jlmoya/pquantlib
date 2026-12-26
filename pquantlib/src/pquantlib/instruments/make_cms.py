@@ -139,94 +139,94 @@ class MakeCms:
     # CMS leg ---------------------------------------------------------------
 
     def with_cms_leg_tenor(self, t: Period) -> MakeCms:
-        """# C++ parity: ``withCmsLegTenor`` (makecms.cpp:199-202)."""
+        """# C++ parity: ``withCmsLegTenor`` (makecms.cpp:198-201)."""
         self._cms_tenor = t
         return self
 
     def with_cms_leg_calendar(self, cal: Calendar) -> MakeCms:
-        """# C++ parity: ``withCmsLegCalendar`` (makecms.cpp:204-208)."""
+        """# C++ parity: ``withCmsLegCalendar`` (makecms.cpp:203-207)."""
         self._cms_calendar = cal
         return self
 
     def with_cms_leg_convention(self, bdc: BusinessDayConvention) -> MakeCms:
-        """# C++ parity: ``withCmsLegConvention`` (makecms.cpp:210-214)."""
+        """# C++ parity: ``withCmsLegConvention`` (makecms.cpp:209-213)."""
         self._cms_convention = bdc
         return self
 
     def with_cms_leg_termination_date_convention(self, bdc: BusinessDayConvention) -> MakeCms:
-        """# C++ parity: ``withCmsLegTerminationDateConvention`` (makecms.cpp:216-220)."""
+        """# C++ parity: ``withCmsLegTerminationDateConvention`` (makecms.cpp:215-219)."""
         self._cms_termination_date_convention = bdc
         return self
 
     def with_cms_leg_rule(self, r: DateGeneration) -> MakeCms:
-        """# C++ parity: ``withCmsLegRule`` (makecms.cpp:222-225)."""
+        """# C++ parity: ``withCmsLegRule`` (makecms.cpp:221-224)."""
         self._cms_rule = r
         return self
 
     def with_cms_leg_end_of_month(self, flag: bool = True) -> MakeCms:
-        """# C++ parity: ``withCmsLegEndOfMonth`` (makecms.cpp:227-230)."""
+        """# C++ parity: ``withCmsLegEndOfMonth`` (makecms.cpp:226-229)."""
         self._cms_end_of_month = flag
         return self
 
     def with_cms_leg_first_date(self, d: Date) -> MakeCms:
-        """# C++ parity: ``withCmsLegFirstDate`` (makecms.cpp:232-235)."""
+        """# C++ parity: ``withCmsLegFirstDate`` (makecms.cpp:231-234)."""
         self._cms_first_date = d
         return self
 
     def with_cms_leg_next_to_last_date(self, d: Date) -> MakeCms:
-        """# C++ parity: ``withCmsLegNextToLastDate`` (makecms.cpp:237-241)."""
+        """# C++ parity: ``withCmsLegNextToLastDate`` (makecms.cpp:236-240)."""
         self._cms_next_to_last_date = d
         return self
 
     def with_cms_leg_day_count(self, dc: DayCounter) -> MakeCms:
-        """# C++ parity: ``withCmsLegDayCount`` (makecms.cpp:243-247)."""
+        """# C++ parity: ``withCmsLegDayCount`` (makecms.cpp:242-246)."""
         self._cms_day_count = dc
         return self
 
     # floating leg ----------------------------------------------------------
 
     def with_floating_leg_tenor(self, t: Period) -> MakeCms:
-        """# C++ parity: ``withFloatingLegTenor`` (makecms.cpp:249-252)."""
+        """# C++ parity: ``withFloatingLegTenor`` (makecms.cpp:248-251)."""
         self._float_tenor = t
         return self
 
     def with_floating_leg_calendar(self, cal: Calendar) -> MakeCms:
-        """# C++ parity: ``withFloatingLegCalendar`` (makecms.cpp:254-258)."""
+        """# C++ parity: ``withFloatingLegCalendar`` (makecms.cpp:253-257)."""
         self._float_calendar = cal
         return self
 
     def with_floating_leg_convention(self, bdc: BusinessDayConvention) -> MakeCms:
-        """# C++ parity: ``withFloatingLegConvention`` (makecms.cpp:260-264)."""
+        """# C++ parity: ``withFloatingLegConvention`` (makecms.cpp:259-263)."""
         self._float_convention = bdc
         return self
 
     def with_floating_leg_termination_date_convention(self, bdc: BusinessDayConvention) -> MakeCms:
-        """# C++ parity: ``withFloatingLegTerminationDateConvention`` (makecms.cpp:266-270)."""
+        """# C++ parity: ``withFloatingLegTerminationDateConvention`` (makecms.cpp:265-269)."""
         self._float_termination_date_convention = bdc
         return self
 
     def with_floating_leg_rule(self, r: DateGeneration) -> MakeCms:
-        """# C++ parity: ``withFloatingLegRule`` (makecms.cpp:272-275)."""
+        """# C++ parity: ``withFloatingLegRule`` (makecms.cpp:271-274)."""
         self._float_rule = r
         return self
 
     def with_floating_leg_end_of_month(self, flag: bool = True) -> MakeCms:
-        """# C++ parity: ``withFloatingLegEndOfMonth`` (makecms.cpp:277-280)."""
+        """# C++ parity: ``withFloatingLegEndOfMonth`` (makecms.cpp:276-279)."""
         self._float_end_of_month = flag
         return self
 
     def with_floating_leg_first_date(self, d: Date) -> MakeCms:
-        """# C++ parity: ``withFloatingLegFirstDate`` (makecms.cpp:282-286)."""
+        """# C++ parity: ``withFloatingLegFirstDate`` (makecms.cpp:281-285)."""
         self._float_first_date = d
         return self
 
     def with_floating_leg_next_to_last_date(self, d: Date) -> MakeCms:
-        """# C++ parity: ``withFloatingLegNextToLastDate`` (makecms.cpp:288-292)."""
+        """# C++ parity: ``withFloatingLegNextToLastDate`` (makecms.cpp:287-291)."""
         self._float_next_to_last_date = d
         return self
 
     def with_floating_leg_day_count(self, dc: DayCounter) -> MakeCms:
-        """# C++ parity: ``withFloatingLegDayCount`` (makecms.cpp:294-298)."""
+        """# C++ parity: ``withFloatingLegDayCount`` (makecms.cpp:293-297)."""
         self._float_day_count = dc
         return self
 
@@ -235,7 +235,7 @@ class MakeCms:
     def with_atm_spread(self, flag: bool = True) -> MakeCms:
         """Solve the float spread that zeroes the swap NPV.
 
-        # C++ parity: ``withAtmSpread`` (makecms.cpp:300-303).
+        # C++ parity: ``withAtmSpread`` (makecms.cpp:299-302).
         """
         self._use_atm_spread = flag
         return self

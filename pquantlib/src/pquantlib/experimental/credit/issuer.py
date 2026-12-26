@@ -1,6 +1,6 @@
 """Issuer — credit-name with probability curves and event history.
 
-# C++ parity: ql/experimental/credit/issuer.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/issuer.{hpp,cpp}.
 
 The C++ class is a vector of (DefaultProbKey -> DefaultProbabilityTermStructure)
 pairs (vector preferred over map for performance) plus a set of past

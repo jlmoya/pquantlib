@@ -1,6 +1,6 @@
 """BaseCorrelationLossModel — base-correlation tranche loss model.
 
-# C++ parity: ql/experimental/credit/basecorrelationlossmodel.hpp:91-290 (v1.43).
+# C++ parity: ql/experimental/credit/basecorrelationlossmodel.hpp:91-290.
 
 Interpolation is performed by portfolio (live) amount percentage. The tranche
 [A, D] expected loss is the difference of two *equity* tranche losses, each

@@ -1,6 +1,6 @@
 """MCDiscreteAveragingAsianEngineBase — MC engine base for discrete-average Asians.
 
-# C++ parity: ql/pricingengines/asian/mcdiscreteasianenginebase.hpp (v1.43) —
+# C++ parity: ql/pricingengines/asian/mcdiscreteasianenginebase.hpp —
 # ``template <template <class> class MC, class RNG = PseudoRandom,
 #            class S = Statistics>
 #  class MCDiscreteAveragingAsianEngineBase : public
@@ -92,7 +92,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
     """Abstract MC engine base for discrete-average Asian options.
 
     # C++ parity: ``MCDiscreteAveragingAsianEngineBase<MC,RNG,S>``
-    # (mcdiscreteasianenginebase.hpp:53-128, 133-206).
+    # (mcdiscreteasianenginebase.hpp:53-127, 132-205).
     """
 
     def __init__(
@@ -125,7 +125,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
             antithetic_variate=antithetic_variate,
             control_variate=control_variate,
         )
-        # C++ parity: mcdiscreteasianenginebase.hpp:133-151.
+        # C++ parity: mcdiscreteasianenginebase.hpp:132-150.
         self._process: StochasticProcess = process
         self._brownian_bridge: bool = brownian_bridge
         self._required_samples: int | None = required_samples
@@ -185,7 +185,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
         """Build a time grid from the option's fixing dates.
 
         # C++ parity: ``MCDiscreteAveragingAsianEngineBase::timeGrid``
-        # (mcdiscreteasianenginebase.hpp:153-185).
+        # (mcdiscreteasianenginebase.hpp:152-184).
 
         Fixing times come from ``process.time(date)`` — i.e. the *risk-free*
         curve's day counter and reference date — and only non-negative ones
@@ -226,7 +226,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
         """Build a fresh path generator per ``calculate()``.
 
         # C++ parity: ``MCDiscreteAveragingAsianEngineBase::pathGenerator``
-        # (mcdiscreteasianenginebase.hpp:110-119) — the dimension is
+        # (mcdiscreteasianenginebase.hpp:110-118) — the dimension is
         # ``process->factors() * (grid.size()-1)`` and the generator comes from
         # ``RNG::make_sequence_generator(dimensions, seed_)``.
         """
@@ -266,7 +266,7 @@ class MCDiscreteAveragingAsianEngineBase[PathT](
         """Run the control pricing engine on our arguments and return its NPV.
 
         # C++ parity: ``MCDiscreteAveragingAsianEngineBase::controlVariateValue``
-        # (mcdiscreteasianenginebase.hpp:187-206) — ``*controlArguments =
+        # (mcdiscreteasianenginebase.hpp:186-205) — ``*controlArguments =
         # arguments_; controlPE->calculate();`` then
         # ``dynamic_cast<const DiscreteAveragingAsianOption::results*>(...)->value``.
         """

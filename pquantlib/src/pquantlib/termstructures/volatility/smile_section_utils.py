@@ -1,7 +1,6 @@
 """SmileSectionUtils — sanitised strike grid + arbitrage-free window.
 
-# C++ parity: ql/termstructures/volatility/smilesectionutils.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/smilesectionutils.{hpp,cpp}.
 
 Samples a :class:`SmileSection` on a moneyness grid and reports the
 maximal contiguous run of strikes over which the resulting call prices

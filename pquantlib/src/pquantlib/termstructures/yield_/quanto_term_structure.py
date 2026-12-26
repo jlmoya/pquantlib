@@ -1,6 +1,6 @@
 """QuantoTermStructure — quanto-adjusted dividend curve.
 
-# C++ parity: ql/termstructures/yield/quantotermstructure.hpp (v1.43).
+# C++ parity: ql/termstructures/yield/quantotermstructure.hpp.
 
 Ported as a dependency of ``QuantoEngine``: pricing a quanto option is
 pricing the *same* option under a dividend curve shifted by the domestic /

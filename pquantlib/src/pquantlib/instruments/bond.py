@@ -61,7 +61,7 @@ _NULL_DATE: Date = Date()
 
 
 class BondPriceType(IntEnum):
-    """C++ parity: nested enum ``Bond::Price::Type`` (bond.hpp:64)."""
+    """C++ parity: nested enum ``Bond::Price::Type`` (bond.hpp:70)."""
 
     Dirty = 0
     Clean = 1
@@ -70,7 +70,7 @@ class BondPriceType(IntEnum):
 class BondPrice:
     """Bond price + type carrier.
 
-    # C++ parity: ``Bond::Price`` nested class (bond.hpp:62-76). The C++
+    # C++ parity: ``Bond::Price`` nested class (bond.hpp:68-82). The C++
     # class uses ``Null<Real>()`` for "no amount given"; the Python port
     # uses ``None`` and exposes ``is_valid`` accordingly.
     """
@@ -98,7 +98,7 @@ class BondPrice:
 class BondArguments(PricingEngineArguments):
     """Engine-arguments carrier for Bond.
 
-    # C++ parity: ``Bond::arguments`` (bond.hpp:295-301).
+    # C++ parity: ``Bond::arguments`` (bond.hpp:301-307).
     """
 
     def __init__(self) -> None:
@@ -119,7 +119,7 @@ class BondArguments(PricingEngineArguments):
 class BondResults(InstrumentResults):
     """Engine-results carrier for Bond.
 
-    # C++ parity: ``Bond::results`` (bond.hpp:303-310).
+    # C++ parity: ``Bond::results`` (bond.hpp:309-316).
     """
 
     def __init__(self) -> None:

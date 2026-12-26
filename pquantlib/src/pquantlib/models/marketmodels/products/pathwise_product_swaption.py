@@ -1,8 +1,7 @@
 """Pathwise (Greeks-aware) coterminal swaptions.
 
 # C++ parity:
-# ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/pathwise/pathwiseproductswaption.{hpp,cpp}.
 
 Payer, coterminal swaptions used mainly to test market pathwise vegas. Two
 classes:

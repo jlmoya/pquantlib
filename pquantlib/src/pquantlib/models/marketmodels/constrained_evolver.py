@@ -1,6 +1,6 @@
 """ConstrainedEvolver — constrained market-model evolver (abstract).
 
-# C++ parity: ql/models/marketmodels/constrainedevolver.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/constrainedevolver.hpp.
 
 Abstract ``MarketModelEvolver`` variant adding the two extra methods needed
 to fix rates via importance sampling, for the Fries-Joshi proxy-simulation

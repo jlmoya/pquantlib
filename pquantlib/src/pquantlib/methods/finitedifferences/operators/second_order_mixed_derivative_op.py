@@ -1,7 +1,6 @@
 """SecondOrderMixedDerivativeOp — 2-D mixed-derivative operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/secondordermixedderivativeop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/secondordermixedderivativeop.{hpp,cpp}.
 
 On a non-uniform 2-D grid with backward / forward steps ``hm_d0``,
 ``hp_d0`` along direction ``d0`` and ``hm_d1``, ``hp_d1`` along

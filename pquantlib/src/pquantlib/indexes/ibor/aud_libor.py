@@ -1,6 +1,6 @@
 """AUDLibor — Australian Dollar LIBOR (discontinued as of 2013).
 
-# C++ parity: ql/indexes/ibor/audlibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/audlibor.hpp.
 """
 
 from __future__ import annotations

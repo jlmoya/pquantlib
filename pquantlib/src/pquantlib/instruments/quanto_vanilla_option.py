@@ -1,6 +1,6 @@
 """QuantoVanillaOption + the quanto results carrier.
 
-# C++ parity: ql/instruments/quantovanillaoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/quantovanillaoption.{hpp,cpp}.
 
 A quanto option is written on a foreign-currency asset but pays out in
 domestic currency at a fixed exchange rate. Beyond the usual greeks it

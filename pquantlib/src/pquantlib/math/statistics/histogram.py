@@ -1,7 +1,7 @@
 """Histogram of a data set.
 
 # C++ parity: ql/math/statistics/histogram.hpp +
-#             ql/math/statistics/histogram.cpp (v1.43).
+#             ql/math/statistics/histogram.cpp.
 
 The caller supplies either an explicit bin count, an explicit list of break
 points, or one of three bin-count rules (Sturges, Freedman-Diaconis,

@@ -1,6 +1,6 @@
 """Least-square problem abstraction and its non-linear solver.
 
-# C++ parity: ql/math/optimization/leastsquare.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/leastsquare.{hpp,cpp}.
 
 A ``LeastSquareProblem`` supplies, for a parameter vector ``x``, both a
 target vector ``b`` and the model values ``phi(x)`` (plus, optionally,
@@ -21,7 +21,7 @@ where ``diff = target - phi(x)``. So a gradient-based method
 (``ConjugateGradient``) minimizes the sum of squares, while a
 least-squares method fed the same object (``LevenbergMarquardt``, which
 reads ``values``) minimizes the sum of the FOURTH powers. That asymmetry
-is in v1.43 and is reproduced here.
+is in C++ and is reproduced here.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ class LeastSquareProblem(ABC):
     """Target vector + model values (+ their derivatives) at a parameter vector.
 
     # C++ parity: ``class LeastSquareProblem`` in
-    # ql/math/optimization/leastsquare.hpp:38-54 (v1.43).
+    # ql/math/optimization/leastsquare.hpp:38-54.
 
     ``target`` and ``fct2fit`` are C++ out-parameters (``Array&``); the
     Python port keeps them as pre-allocated arrays the implementation
@@ -103,13 +103,13 @@ class LeastSquareFunction(CostFunction):
     """``CostFunction`` view of a :class:`LeastSquareProblem`.
 
     # C++ parity: ``class LeastSquareFunction`` in
-    # ql/math/optimization/leastsquare.{hpp,cpp} (v1.43).
+    # ql/math/optimization/leastsquare.{hpp,cpp}.
     """
 
     __slots__ = ("_lsp",)
 
     def __init__(self, lsp: LeastSquareProblem) -> None:
-        # C++ parity: leastsquare.hpp:63 — stored by reference.
+        # C++ parity: leastsquare.hpp:64 — stored by reference.
         self._lsp: LeastSquareProblem = lsp
 
     def value(self, x: npt.NDArray[np.float64]) -> float:
@@ -173,7 +173,7 @@ class NonLinearLeastSquare:
     """Non-linear least-square solver over a :class:`LeastSquareProblem`.
 
     # C++ parity: ``class NonLinearLeastSquare`` in
-    # ql/math/optimization/leastsquare.{hpp,cpp} (v1.43).
+    # ql/math/optimization/leastsquare.{hpp,cpp}.
 
     Minimizes ``r(x) = |f(x)|^2`` with a supplied ``OptimizationMethod``
     (default: :class:`~pquantlib.math.optimization.conjugate_gradient.ConjugateGradient`).
@@ -216,29 +216,29 @@ class NonLinearLeastSquare:
         self._nb_iterations: int = 0
 
     def set_initial_value(self, initial_value: npt.NDArray[np.float64]) -> None:
-        """Set the starting parameter vector. # C++ parity: leastsquare.hpp:114-116."""
+        """Set the starting parameter vector. # C++ parity: leastsquare.hpp:115-117."""
         self._initial_value = initial_value.astype(np.float64, copy=True)
 
     @property
     def results(self) -> npt.NDArray[np.float64]:
-        """Solution vector. # C++ parity: leastsquare.hpp:119."""
+        """Solution vector. # C++ parity: leastsquare.hpp:120."""
         return self._results
 
     @property
     def residual_norm(self) -> float:
-        """Least-square residual norm. # C++ parity: leastsquare.hpp:122."""
+        """Least-square residual norm. # C++ parity: leastsquare.hpp:123."""
         return self._resnorm
 
     @property
     def last_value(self) -> float:
-        """Last function value. # C++ parity: leastsquare.hpp:125."""
+        """Last function value. # C++ parity: leastsquare.hpp:126."""
         return self._best_accuracy
 
     @property
     def exit_flag(self) -> int:
         """The ``EndCriteria.Type`` the optimizer returned, as an int.
 
-        # C++ parity: leastsquare.hpp:128 — ``Integer exitFlag()``; the
+        # C++ parity: leastsquare.hpp:129 — ``Integer exitFlag()``; the
         # field is assigned straight from ``om_->minimize(...)``, so it is
         # an ``EndCriteria::Type`` widened to an int, and -1 before the
         # first ``perform``.
@@ -249,7 +249,7 @@ class NonLinearLeastSquare:
     def iterations_number(self) -> int:
         """Iterations performed.
 
-        # C++ parity: leastsquare.hpp:131 — the assignment that would fill
+        # C++ parity: leastsquare.hpp:132 — the assignment that would fill
         # this is COMMENTED OUT in leastsquare.cpp:109, so C++ returns an
         # uninitialised value. pquantlib reports 0 rather than garbage.
         """

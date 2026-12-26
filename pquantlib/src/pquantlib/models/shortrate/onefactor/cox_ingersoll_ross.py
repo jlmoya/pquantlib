@@ -1,6 +1,6 @@
 """Cox-Ingersoll-Ross (1985) single-factor short-rate model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/coxingersollross.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodels/coxingersollross.{hpp,cpp}.
 
 Implements the SDE
 
@@ -57,7 +57,7 @@ class _CIRFellerVolatilityConstraint(Constraint):
     """Composite constraint: sigma>0 AND sigma^2 < 2*k*theta (Feller).
 
     # C++ parity: nested ``CoxIngersollRoss::VolatilityConstraint`` in
-    # coxingersollross.cpp:26-41 (v1.42.1).
+    # coxingersollross.cpp:26-41.
     """
 
     __slots__ = ("_k", "_theta")
@@ -101,7 +101,7 @@ class CoxIngersollRoss(OneFactorAffineModel):
     """Cox-Ingersoll-Ross (1985) short-rate model.
 
     # C++ parity: ``class CoxIngersollRoss : public OneFactorAffineModel``
-    # in coxingersollross.hpp:44-79 + .cpp:43-123 (v1.42.1).
+    # in coxingersollross.hpp:44-79 + .cpp:43-123.
 
     Four free Parameter slots: ``theta`` (positive), ``k`` (positive),
     ``sigma`` (positive, optionally Feller-constrained), and ``r0``

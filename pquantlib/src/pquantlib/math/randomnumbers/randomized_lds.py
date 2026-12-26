@@ -1,6 +1,6 @@
 """Randomised (random-shift) low-discrepancy sequence.
 
-# C++ parity: ql/math/randomnumbers/randomizedlds.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/randomizedlds.hpp —
 # ``template <class LDS, class PRS> class RandomizedLDS``.
 
 Random-shifts a uniform low-discrepancy sequence of dimension N by adding,
@@ -52,7 +52,7 @@ class RandomizedLDS[
 ]:
     """Random-shifted low-discrepancy sequence.
 
-    # C++ parity: ``RandomizedLDS<LDS, PRS>`` (randomizedlds.hpp:59-85).
+    # C++ parity: ``RandomizedLDS<LDS, PRS>`` (randomizedlds.hpp:57-85).
 
     Args:
         ldsg: the low-discrepancy generator.
@@ -74,7 +74,7 @@ class RandomizedLDS[
     )
 
     def __init__(self, ldsg: Lds, prsg: Prs | None = None) -> None:
-        # C++ parity: randomizedlds.hpp:87-113 (both reference constructors).
+        # C++ parity: randomizedlds.hpp:88-114 (both reference constructors).
         self._ldsg: Lds = copy.deepcopy(ldsg)
         self._pristine_ldsg: Lds = copy.deepcopy(ldsg)
         self._dimension: int = ldsg.dimension()
@@ -107,7 +107,7 @@ class RandomizedLDS[
         """Build both generators from a dimension and two seeds.
 
         # C++ parity: ``RandomizedLDS(Size, BigNatural, BigNatural)``
-        # (randomizedlds.hpp:115-124).
+        # (randomizedlds.hpp:116-125).
 
         C++ names the LDS type as a template argument; Python takes it as
         ``lds_factory``, defaulting to ``SobolRsg`` — the type every QuantLib
@@ -127,7 +127,7 @@ class RandomizedLDS[
     def next_randomizer(self) -> None:
         """Draw a new shift and rewind the low-discrepancy generator.
 
-        # C++ parity: ``nextRandomizer`` (randomizedlds.hpp:74-77).
+        # C++ parity: ``nextRandomizer`` (randomizedlds.hpp:75-78).
         """
         self._draw_randomizer()
         self._ldsg = copy.deepcopy(self._pristine_ldsg)
@@ -135,7 +135,7 @@ class RandomizedLDS[
     def next_sequence(self) -> SequenceSample:
         """Next shifted point.
 
-        # C++ parity: ``nextSequence`` (randomizedlds.hpp:126-140).
+        # C++ parity: ``nextSequence`` (randomizedlds.hpp:121-133).
         """
         values, weight = sequence_parts(self._ldsg.next_sequence())
         x = self._randomizer + np.asarray(values)
@@ -146,14 +146,14 @@ class RandomizedLDS[
     def last_sequence(self) -> SequenceSample:
         """Most recent shifted point.
 
-        # C++ parity: ``lastSequence`` (randomizedlds.hpp:71-73).
+        # C++ parity: ``lastSequence`` (randomizedlds.hpp:72-74).
         """
         return SequenceSample(value=self._x.copy(), weight=self._x_weight)
 
     def dimension(self) -> int:
         """Output vector dimension.
 
-        # C++ parity: ``dimension`` (randomizedlds.hpp:78).
+        # C++ parity: ``dimension`` (randomizedlds.hpp:79).
         """
         return self._dimension
 

@@ -1,7 +1,6 @@
 """FdmDupire1dOp — 1-D Dupire local-volatility FD operator.
 
-# C++ parity: ql/experimental/finitedifferences/fdmdupire1dop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmdupire1dop.{hpp,cpp}.
 
 The Dupire forward PDE in spot-space ``S`` (with time reversed so a
 backward solver can be used) for a call price ``C(S, t)`` under a

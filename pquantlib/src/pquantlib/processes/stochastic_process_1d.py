@@ -1,6 +1,6 @@
 """StochasticProcess1D — 1-D specialization of StochasticProcess.
 
-# C++ parity: ql/stochasticprocess.{hpp,cpp} (v1.42.1) ``class
+# C++ parity: ql/stochasticprocess.{hpp,cpp} ``class
 # StochasticProcess1D : public StochasticProcess``.
 
 The C++ class adds scalar-valued methods (``Real`` instead of ``Array``)

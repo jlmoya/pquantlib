@@ -1,6 +1,6 @@
 """SwapIndex — swap-rate index referencing an IborIndex.
 
-# C++ parity: ql/indexes/swapindex.hpp + .cpp (v1.43).
+# C++ parity: ql/indexes/swapindex.hpp + .cpp.
 
 C++ keeps the last underlying swap and returns it again for the same fixing
 date; here every call builds one.
@@ -64,7 +64,7 @@ class SwapIndex(InterestRateIndex):
     def maturity_date(self, value_date: Date) -> Date:
         """The maturity of the swap that starts on ``value_date``.
 
-        # C++ parity: ``SwapIndex::maturityDate`` (swapindex.cpp:112-115).
+        # C++ parity: ``SwapIndex::maturityDate`` (swapindex.cpp:114-117).
         """
         return self.underlying_swap(self.fixing_date(value_date)).maturity_date()
 
@@ -158,7 +158,7 @@ class SwapIndex(InterestRateIndex):
         """Same index at a different swap tenor.
 
         # C++ parity: the ``SwapIndex::clone(const Period&)`` overload
-        # (swapindex.cpp:152-176). Python has no overloading, so the tenor
+        # (swapindex.cpp:154-178). Python has no overloading, so the tenor
         # variant gets its own name; everything else is carried across
         # unchanged, and the discount curve only when it was exogenous —
         # otherwise the clone would acquire an exogenous discount curve the

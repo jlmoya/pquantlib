@@ -1,7 +1,6 @@
 """FdmExtOUJumpModelInnerValue — inner-value calculator for ExtOU+Jump payoffs.
 
-# C++ parity: ql/experimental/finitedifferences/fdmextoujumpmodelinnervalue.hpp
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmextoujumpmodelinnervalue.hpp.
 
 The Kluge / Extended-Ornstein-Uhlenbeck-with-Jumps model represents
 the log-spot as a sum of three components

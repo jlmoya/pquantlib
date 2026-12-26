@@ -1,7 +1,6 @@
 """DiscountingPerpetualFuturesEngine — discounting engine for perpetual futures.
 
-# C++ parity: ql/pricingengines/futures/discountingperpetualfuturesengine.{hpp,cpp}
-(v1.43).
+# C++ parity: ql/pricingengines/futures/discountingperpetualfuturesengine.{hpp,cpp}.
 
 The engine evaluates the perpetual-futures price factor
 
@@ -77,7 +76,7 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
     """Discounting engine for perpetual futures.
 
     # C++ parity: ``DiscountingPerpetualFuturesEngine``
-    (discountingperpetualfuturesengine.hpp:38-68, .cpp:30-267).
+    (discountingperpetualfuturesengine.hpp:39-68, .cpp:30-259).
     """
 
     def __init__(
@@ -142,7 +141,7 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
 
     def _select_interpolation(self, times: Sequence[float], values: Sequence[float]) -> Interpolation:
         """# C++ parity: ``selectInterpolation``
-        (discountingperpetualfuturesengine.cpp:246-265)."""
+        (discountingperpetualfuturesengine.cpp:240-259)."""
         xs = np.asarray(times, dtype=np.float64)
         ys = np.asarray(values, dtype=np.float64)
         if self._funding_interp_type == FundingInterpolationType.Linear:

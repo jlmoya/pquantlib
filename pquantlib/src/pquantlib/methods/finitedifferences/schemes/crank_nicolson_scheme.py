@@ -1,7 +1,6 @@
 """CrankNicolsonScheme — theta-weighted explicit + implicit stepping.
 
-# C++ parity: ql/methods/finitedifferences/schemes/cranknicolsonscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/cranknicolsonscheme.{hpp,cpp}.
 
     (I - theta*dt*L) a_new = (I + (1-theta)*dt*L) a_old
 

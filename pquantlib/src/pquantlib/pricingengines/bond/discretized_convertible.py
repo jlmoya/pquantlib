@@ -152,7 +152,7 @@ class DiscretizedConvertible(DiscretizedAsset):
         ]
 
     def reset(self, size: int) -> None:
-        # C++ parity: discretizedconvertible.cpp:100-130.
+        # C++ parity: discretizedconvertible.cpp:96-126.
         assert self._arguments.redemption is not None
         self._values = np.full(size, self._arguments.redemption, dtype=np.float64)
         self._conversion_probability = np.zeros(size, dtype=np.float64)
@@ -182,7 +182,7 @@ class DiscretizedConvertible(DiscretizedAsset):
         )
 
     def _post_adjust_values_impl(self) -> None:
-        # C++ parity: discretizedconvertible.cpp:132-166.
+        # C++ parity: discretizedconvertible.cpp:128-162.
         convertible = False
         exercise = self._arguments.exercise
         assert exercise is not None
@@ -214,7 +214,7 @@ class DiscretizedConvertible(DiscretizedAsset):
     # -- helpers ----------------------------------------------------------
 
     def _apply_convertibility(self) -> None:
-        # C++ parity: discretizedconvertible.cpp:168-177.
+        # C++ parity: discretizedconvertible.cpp:164-173.
         grid = self._adjusted_grid()
         assert self._arguments.conversion_ratio is not None
         ratio = self._arguments.conversion_ratio
@@ -226,7 +226,7 @@ class DiscretizedConvertible(DiscretizedAsset):
         )
 
     def _apply_callability(self, i: int, convertible: bool) -> None:
-        # C++ parity: discretizedconvertible.cpp:179-224.
+        # C++ parity: discretizedconvertible.cpp:175-220.
         grid = self._adjusted_grid()
         assert self._arguments.conversion_ratio is not None
         assert self._arguments.redemption is not None
@@ -259,11 +259,11 @@ class DiscretizedConvertible(DiscretizedAsset):
             qassert.fail("unknown callability type")
 
     def _add_coupon(self, i: int) -> None:
-        # C++ parity: discretizedconvertible.cpp:226-228.
+        # C++ parity: discretizedconvertible.cpp:222-224.
         self._values = self._values + self._coupon_amounts[i]
 
     def _adjusted_grid(self) -> Array:
-        # C++ parity: discretizedconvertible.cpp:230-246.
+        # C++ parity: discretizedconvertible.cpp:226-242.
         t = self.time
         method = self._require_method()
         grid = method.grid(t)

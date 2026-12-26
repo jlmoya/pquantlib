@@ -1,6 +1,6 @@
 """MCVarianceSwapEngine — Monte Carlo variance-swap engine.
 
-# C++ parity: ql/pricingengines/forward/mcvarianceswapengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/forward/mcvarianceswapengine.hpp —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCVarianceSwapEngine : public VarianceSwap::engine,
 #                               public McSimulation<SingleVariate, RNG, S>``
@@ -30,7 +30,7 @@ What this engine adds on top of the path pricer, and what a port gets wrong
   ``multiplier = ±1 * riskFreeDiscount * notional`` and then assigns
   ``results_.errorEstimate = multiplier * varianceError``. For a *short*
   position that error estimate is **negative** — an odd quantity, but it is what
-  v1.43 produces and the reference pins it
+  v1.44.1 produces and the reference pins it
   (``vs_short_steps52_pr``: ``errorEstimate = -1.38...e-11``). A port that takes
   an absolute value passes the long tests and fails the short one.
 
@@ -43,8 +43,8 @@ What this engine adds on top of the path pricer, and what a port gets wrong
 
 * **The engine does not register with the process.** Every other MC engine in
   this wave ends its constructor with ``registerWith(process_)``; this one does
-  not (mcvarianceswapengine.hpp:177-193). So a quote bump does not invalidate a
-  cached NPV here. Reproduced deliberately — it is v1.43 behaviour, not a port
+  not (mcvarianceswapengine.hpp:178-194). So a quote bump does not invalidate a
+  cached NPV here. Reproduced deliberately — it is v1.44.1 behaviour, not a port
   oversight.
 """
 
@@ -76,7 +76,7 @@ class MCVarianceSwapEngine(
     """Monte Carlo variance-swap engine.
 
     # C++ parity: ``MCVarianceSwapEngine<RNG, S>``
-    # (mcvarianceswapengine.hpp:48-126, 166-221).
+    # (mcvarianceswapengine.hpp:48-125, 167-220).
     """
 
     def __init__(
@@ -99,11 +99,11 @@ class MCVarianceSwapEngine(
         McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
             self,
             antithetic_variate=antithetic_variate,
-            # C++ passes a literal ``false`` (mcvarianceswapengine.hpp:177).
+            # C++ passes a literal ``false`` (mcvarianceswapengine.hpp:178).
             control_variate=False,
         )
 
-        # C++ parity: mcvarianceswapengine.hpp:181-192 — the four guards.
+        # C++ parity: mcvarianceswapengine.hpp:182-193 — the four guards.
         qassert.require(
             (time_steps is not None) or (time_steps_per_year is not None),
             "no time steps provided",
@@ -179,7 +179,7 @@ class MCVarianceSwapEngine(
         """Uniform grid over ``[0, t(maturity)]``.
 
         # C++ parity: ``MCVarianceSwapEngine::timeGrid``
-        # (mcvarianceswapengine.hpp:196-209).
+        # (mcvarianceswapengine.hpp:197-210).
         """
         t = self._process.time(self._arguments.maturity_date)
         if self._time_steps is not None:
@@ -193,7 +193,7 @@ class MCVarianceSwapEngine(
 
     def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
         """# C++ parity: ``MCVarianceSwapEngine::pathGenerator``
-        # (mcvarianceswapengine.hpp:107-118)."""
+        # (mcvarianceswapengine.hpp:107-117)."""
         grid = self.time_grid()
         dimensions = self._process.factors() * (len(grid) - 1)
         generator = self._rng_traits.make_sequence_generator(dimensions, self._seed)
@@ -203,7 +203,7 @@ class MCVarianceSwapEngine(
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCVarianceSwapEngine::pathPricer``
-        # (mcvarianceswapengine.hpp:212-221)."""
+        # (mcvarianceswapengine.hpp:213-220)."""
         return VariancePathPricer(self._process)
 
 
@@ -211,7 +211,7 @@ class MakeMCVarianceSwapEngine:
     """Fluent builder for :class:`MCVarianceSwapEngine`.
 
     # C++ parity: ``MakeMCVarianceSwapEngine<RNG, S>``
-    # (mcvarianceswapengine.hpp:131-152, 224-309).
+    # (mcvarianceswapengine.hpp:130-153, 223-307).
 
     Note the conversion-time message: "number of steps overspecified", with no
     trailing explanation — unlike the forward-start builders, which append
@@ -248,7 +248,7 @@ class MakeMCVarianceSwapEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCVarianceSwapEngine:
-        """# C++ parity: ``withSteps`` (mcvarianceswapengine.hpp:230-235)."""
+        """# C++ parity: ``withSteps`` (mcvarianceswapengine.hpp:229-234)."""
         self._steps = steps
         return self
 

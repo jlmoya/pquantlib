@@ -1,6 +1,6 @@
 """AnalyticHestonForwardEuropeanEngine — forward-starting European options under Heston.
 
-# C++ parity: ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/forward/analytichestonforwardeuropeanengine.{hpp,cpp}.
 
 Implements S. Kruse (2003), "On the Pricing of Forward Starting Options under Stochastic Volatility". The strike is
 fixed at the reset date, so the two probabilities of the Heston formula are averaged over the variance at that date. Its

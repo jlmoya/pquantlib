@@ -1,7 +1,6 @@
 """FdmSpreadPayoffInnerValue — spread payoff inner-value calculator.
 
-# C++ parity: ql/experimental/finitedifferences/fdmspreadpayoffinnervalue.hpp
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmspreadpayoffinnervalue.hpp.
 
 Wraps a ``BasketPayoff`` and two per-axis inner-value calculators
 (``calc1`` for asset 0 along one direction, ``calc2`` for asset 1

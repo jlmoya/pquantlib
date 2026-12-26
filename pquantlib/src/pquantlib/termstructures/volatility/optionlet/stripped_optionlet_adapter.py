@@ -1,7 +1,6 @@
 """StrippedOptionletAdapter — stripped optionlets as a volatility structure.
 
-# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionletadapter.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionletadapter.{hpp,cpp}.
 
 Volatilities are linear in the strike for each fixing date, and then linear in
 the fixing time. Smile sections put a cubic spline through the volatilities at

@@ -1,7 +1,7 @@
 """BlackVolTimeExtrapolation — time-extrapolation policies for Black vol.
 
 # C++ parity: ql/termstructures/volatility/equityfx/blackvoltimeextrapolation.hpp +
-#             blackvoltimeextrapolation.cpp (v1.43).
+#             blackvoltimeextrapolation.cpp.
 
 Static strategy holder used by Black volatility term structures when a
 query lands past the last quoted maturity. Three policies:

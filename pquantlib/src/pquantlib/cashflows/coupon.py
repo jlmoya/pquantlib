@@ -1,6 +1,6 @@
 """Coupon — abstract coupon accruing over a fixed period.
 
-# C++ parity: ql/cashflows/coupon.hpp + ql/cashflows/coupon.cpp (v1.42.1).
+# C++ parity: ql/cashflows/coupon.hpp + ql/cashflows/coupon.cpp.
 
 The C++ ``Coupon`` adds nominal, accrual_start_date, accrual_end_date,
 ref_period_start, ref_period_end, ex_coupon_date and provides

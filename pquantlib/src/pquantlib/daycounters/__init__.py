@@ -1,4 +1,4 @@
 """Day-counter implementations.
 
-# C++ parity: ql/time/daycounters/* (v1.42.1).
+# C++ parity: ql/time/daycounters/*.
 """

@@ -1,6 +1,6 @@
 """VolatilityTermStructure — abstract base for vol-anchored term structures.
 
-# C++ parity: ql/termstructures/voltermstructure.hpp + voltermstructure.cpp (v1.42.1).
+# C++ parity: ql/termstructures/voltermstructure.hpp + voltermstructure.cpp.
 
 C++ defines three construction modes (delegated, fixed reference date,
 moving reference date with settlement-days offset from the global

@@ -1,6 +1,6 @@
 """MultidimIntegrator — tensor-product multi-dimensional integration.
 
-# C++ parity: ql/experimental/math/multidimintegrator.{hpp,cpp} @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/multidimintegrator.{hpp,cpp}.
 
 Integrates a scalar function of a vector domain using a collection of arbitrary
 1-D integrators, one per dimension. The C++ class uses template recursion over

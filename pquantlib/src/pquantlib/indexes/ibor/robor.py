@@ -1,6 +1,6 @@
 """Robor — Romanian Interbank Offered Rate, fixed by the National Bank of Romania.
 
-# C++ parity: ql/indexes/ibor/robor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/robor.hpp.
 
 The number of fixing days is tenor-dependent: 0 for the overnight (1-day)
 tenor, 2 otherwise.

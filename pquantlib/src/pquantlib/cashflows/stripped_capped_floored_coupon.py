@@ -1,7 +1,6 @@
 """StrippedCappedFlooredCoupon — extract the embedded optionality value.
 
-# C++ parity: ql/experimental/coupons/strippedcapflooredcoupon.{hpp,cpp}
-# (v1.42.1, 099987f0).
+# C++ parity: ql/experimental/coupons/strippedcapflooredcoupon.{hpp,cpp}.
 
 Given a :class:`~pquantlib.cashflows.capped_floored_coupon.CappedFlooredCoupon`,
 this coupon's ``rate()`` returns *only* the value of the embedded cap/floor —

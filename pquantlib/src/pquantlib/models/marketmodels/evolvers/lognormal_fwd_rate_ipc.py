@@ -1,7 +1,6 @@
 """LogNormalFwdRateIpc — iterative predictor-corrector forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateipc.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateipc.{hpp,cpp}.
 
 Requires the terminal measure. Evolves the log-forwards backward from the last
 rate down to the first alive rate, building the predictor drift ``drifts2``

@@ -1,8 +1,7 @@
 """AnalyticHolderExtensibleOptionEngine — Haug 2007 closed-form.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticholderextensibleoptionengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/exotic/analyticholderextensibleoptionengine.{hpp,cpp}.
 
 Haug 2007 ``Option Pricing Formulas`` closed-form for holder-extensible
 options under Black-Scholes. The formula has the structure:

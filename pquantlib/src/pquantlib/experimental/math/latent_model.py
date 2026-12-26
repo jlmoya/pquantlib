@@ -1,6 +1,6 @@
 """LatentModel — the generic multifactor latent variable model.
 
-# C++ parity: ql/experimental/math/latentmodel.hpp @ v1.43.
+# C++ parity: ql/experimental/math/latentmodel.hpp.
 
 The latent model describes a set of latent (random) variables
 
@@ -240,7 +240,7 @@ class LatentModel(Observable):
     """Generic multifactor latent variable model parameterised on a copula.
 
     # C++ parity: ``template <class copulaPolicyImpl> class LatentModel``
-    # (latentmodel.hpp:277-611).
+    # (latentmodel.hpp:277-615).
 
     :param factor_weights: the factor-loading matrix
         ``factor_weights[i_variable][i_factor]``, or a quote for the
@@ -306,7 +306,7 @@ class LatentModel(Observable):
 
         # C++ parity: the partial specialisation ``LatentModel<TC>::
         # FactorSampler<RandomSequenceGenerator<BoxMullerGaussianRng<URNG> >,
-        # dummy>`` (latentmodel.hpp:735-757).
+        # dummy>`` (latentmodel.hpp:739-761).
 
         The C++ warning applies verbatim: QuantLib's Box-Muller is the
         rejection (polar) variant, so do not use this inside a multithreaded
@@ -318,14 +318,14 @@ class LatentModel(Observable):
         __slots__ = ("_box_mull_rng",)
 
         def __init__(self, copula: CopulaPolicy, seed: int = 0) -> None:
-            # C++ parity: latentmodel.hpp:745-748.
+            # C++ parity: latentmodel.hpp:749-752.
             self._box_mull_rng = RandomSequenceGenerator(
                 copula.num_factors(),
                 BoxMullerGaussianRng(MersenneTwisterUniformRng(seed)),
             )
 
         def next_sequence(self) -> SequenceSample:
-            """# C++ parity: ``nextSequence`` (latentmodel.hpp:749-751)."""
+            """# C++ parity: ``nextSequence`` (latentmodel.hpp:753-755)."""
             return self._box_mull_rng.next_sequence()
 
     class PolarStudentTFactorSampler:
@@ -333,12 +333,12 @@ class LatentModel(Observable):
 
         # C++ parity: the partial specialisation ``LatentModel<TC>::
         # FactorSampler<RandomSequenceGenerator<PolarStudentTRng<URNG> >,
-        # dummy>`` (latentmodel.hpp:766-800).
+        # dummy>`` (latentmodel.hpp:770-804).
 
         # C++ parity note (DEFECT, reproduced verbatim): every per-factor
         # generator receives a **copy of the same just-seeded uniform RNG**
         # (``trng_.push_back(PolarStudentTRng<urng_type>(..., urng_))`` at
-        # latentmodel.hpp:786, where ``PolarStudentTRng`` stores its generator
+        # latentmodel.hpp:790, where ``PolarStudentTRng`` stores its generator
         # by value). All the factors therefore consume the *same* uniform
         # stream and come out perfectly dependent — deterministic monotone
         # functions of one another — rather than independent.
@@ -355,7 +355,7 @@ class LatentModel(Observable):
         __slots__ = ("_n_factors", "_trng")
 
         def __init__(self, copula: TCopulaLike, seed: int = 0) -> None:
-            # C++ parity: latentmodel.hpp:775-787.
+            # C++ parity: latentmodel.hpp:779-791.
             self._n_factors = copula.num_factors()
             urng = MersenneTwisterUniformRng(seed)
             self._trng: list[PolarStudentTRng] = [
@@ -364,7 +364,7 @@ class LatentModel(Observable):
             ]
 
         def next_sequence(self) -> SequenceSample:
-            """# C++ parity: ``nextSequence`` (latentmodel.hpp:788-795).
+            """# C++ parity: ``nextSequence`` (latentmodel.hpp:792-799).
 
             The first ``len(trng)`` entries (systemic factors plus one
             idiosyncratic) come from their own generator; every remaining
@@ -533,7 +533,7 @@ class LatentModel(Observable):
         """The integration facility.
 
         # C++ parity: the protected virtual ``integration()``
-        # (latentmodel.hpp:600-604), whose base implementation fails with
+        # (latentmodel.hpp:604-608), whose base implementation fails with
         # "Integration non implemented in Latent model."
         """
         if self._integration is None:
@@ -606,7 +606,7 @@ class LatentModel(Observable):
     ) -> float:
         """``E[f(M)] = integral copula.density(x) * f(x) dx`` over the factors.
 
-        # C++ parity: ``integratedExpectedValue`` (latentmodel.hpp:580-587) —
+        # C++ parity: ``integratedExpectedValue`` (latentmodel.hpp:584-591) —
         # function composition: the integrand is composed with the density
         # through a product.
         """
@@ -619,7 +619,7 @@ class LatentModel(Observable):
     ) -> list[float]:
         """Vector-valued ``E[f(M)]`` over the factor density.
 
-        # C++ parity: ``integratedExpectedValueV`` (latentmodel.hpp:588-597).
+        # C++ parity: ``integratedExpectedValueV`` (latentmodel.hpp:592-601).
         Only the Gauss-Hermite facility implements vector integration; the
         trapezoid one fails with "No vector integration provided", as in C++.
         """

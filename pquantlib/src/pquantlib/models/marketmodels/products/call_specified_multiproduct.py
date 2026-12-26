@@ -1,8 +1,7 @@
 """CallSpecifiedMultiProduct — wrap a product with a callable exercise schedule.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/callspecifiedmultiproduct.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/callspecifiedmultiproduct.{hpp,cpp}.
 
 Wraps an underlying ``MarketModelMultiProduct`` with an ``ExerciseStrategy``
 (when to call) and a rebate product (what is paid on call). Before the call the

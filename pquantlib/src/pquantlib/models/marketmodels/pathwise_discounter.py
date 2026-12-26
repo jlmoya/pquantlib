@@ -1,6 +1,6 @@
 """MarketModelPathwiseDiscounter — pathwise (Greeks-aware) discounter.
 
-# C++ parity: ql/models/marketmodels/pathwisediscounter.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/pathwisediscounter.{hpp,cpp}.
 
 Returns the number of units of the discretely-compounding money-market
 account that one unit of cash at the payment time can buy, *plus* the

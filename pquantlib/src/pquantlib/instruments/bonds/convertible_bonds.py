@@ -1,6 +1,6 @@
 """Convertible bonds — base + fixed-coupon / zero-coupon / floating variants.
 
-# C++ parity: ql/instruments/bonds/convertiblebonds.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/convertiblebonds.{hpp,cpp}.
 
 A :class:`ConvertibleBond` is a :class:`~pquantlib.instruments.bond.Bond`
 carrying an embedded conversion right (``conversion_ratio``) plus an optional
@@ -290,7 +290,7 @@ class ConvertibleFloatingRateBond(ConvertibleBond):
     """Convertible floating-rate (IBOR-indexed) bond.
 
     # C++ parity: ``ConvertibleFloatingRateBond`` (convertiblebonds.hpp:128-142,
-    # convertiblebonds.cpp:112-150) @ v1.43.
+    # convertiblebonds.cpp:112-150).
     """
 
     def __init__(

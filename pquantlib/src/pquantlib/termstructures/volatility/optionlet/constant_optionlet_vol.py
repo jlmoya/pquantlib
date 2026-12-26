@@ -1,7 +1,6 @@
 """ConstantOptionletVolatility — constant caplet/floorlet vol.
 
-# C++ parity: ql/termstructures/volatility/optionlet/constantoptionletvol.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/optionlet/constantoptionletvol.{hpp,cpp}.
 
 C++ exposes four constructors (floating/fixed reference x Quote/Vol);
 PQuantLib mirrors them via ``Quote | float`` polymorphism on

@@ -1,6 +1,6 @@
 """DiscreteAveragingAsianOption — discrete-average Asian option.
 
-# C++ parity: ql/instruments/asianoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/asianoption.{hpp,cpp}.
 
 A discrete-average Asian option pays
 ``max(opt * (A_n - K), 0)`` where ``A_n`` is the arithmetic (or
@@ -194,7 +194,7 @@ class ContinuousAveragingAsianOptionArguments(OptionArguments):
     """Engine arguments for continuous-averaging Asian options.
 
     # C++ parity: ``ContinuousAveragingAsianOption::arguments``
-    # (asianoption.hpp, v1.42.1).
+    # (asianoption.hpp, v1.44.1).
     """
 
     def __init__(self) -> None:

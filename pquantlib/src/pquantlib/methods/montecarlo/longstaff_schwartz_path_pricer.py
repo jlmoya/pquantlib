@@ -1,6 +1,6 @@
 """LongstaffSchwartzPathPricer — regression-based early-exercise pricer.
 
-# C++ parity: ql/methods/montecarlo/longstaffschwartzpathpricer.hpp (v1.42.1).
+# C++ parity: ql/methods/montecarlo/longstaffschwartzpathpricer.hpp.
 
 Implements the Longstaff-Schwartz (2001) least-squares Monte Carlo
 algorithm for American / Bermudan options:

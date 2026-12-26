@@ -1,6 +1,6 @@
 """Rebonato's abcd functional form for the instantaneous volatility.
 
-# C++ parity: ql/termstructures/volatility/abcd.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/abcd.{hpp,cpp}.
 
 .. math::
 

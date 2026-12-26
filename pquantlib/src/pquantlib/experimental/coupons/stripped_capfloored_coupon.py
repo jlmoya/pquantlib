@@ -1,6 +1,6 @@
 """StrippedCappedFlooredCouponLeg — strip the optionality out of a whole leg.
 
-# C++ parity: ql/experimental/coupons/strippedcapflooredcoupon.{hpp,cpp} (v1.43),
+# C++ parity: ql/experimental/coupons/strippedcapflooredcoupon.{hpp,cpp},
 # class ``StrippedCappedFlooredCouponLeg`` (hpp:74-80, cpp:115-131).
 
 Wraps an existing ``Leg``: every entry that is a

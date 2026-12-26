@@ -1,6 +1,6 @@
 """StulzEngine — 2-asset basket option closed form (Stulz 1982).
 
-# C++ parity: ql/pricingengines/basket/stulzengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/basket/stulzengine.{hpp,cpp}.
 
 Closed-form pricing for 2D European min/max basket options under
 Black-Scholes dynamics. Reference: R. Stulz, "Options on the Minimum

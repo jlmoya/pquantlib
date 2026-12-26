@@ -1,7 +1,6 @@
 """MultiProductMultiStep — abstract base for multiple-step BGM products.
 
-# C++ parity: ql/models/marketmodels/products/multiproductmultistep.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multiproductmultistep.{hpp,cpp}.
 
 A ``MarketModelMultiProduct`` evaluated in more than one step (Rebonato's
 "long jump"). Builds the canonical per-rate-time ``EvolutionDescription`` and a

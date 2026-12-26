@@ -1,6 +1,6 @@
 """LocalBootstrap — localised piecewise-term-structure bootstrapper.
 
-# C++ parity: ql/termstructures/localbootstrap.hpp (v1.43).
+# C++ parity: ql/termstructures/localbootstrap.hpp.
 
 An alternative to :class:`IterativeBootstrap` for a *global* interpolation such
 as the convex-monotone spline. Instead of one node after the other it fits a

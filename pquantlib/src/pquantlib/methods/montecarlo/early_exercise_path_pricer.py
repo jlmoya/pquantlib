@@ -1,6 +1,6 @@
 """EarlyExercisePathPricer — abstract base for early-exercise pricers.
 
-# C++ parity: ql/methods/montecarlo/earlyexercisepathpricer.hpp (v1.42.1).
+# C++ parity: ql/methods/montecarlo/earlyexercisepathpricer.hpp.
 
 C++ uses a templated abstract class
 ``template <class PathType, class TimeType=Size, class ValueType=Real>
@@ -22,7 +22,7 @@ The Python port keeps the same role but flattens the type parameters:
 * ``StateType`` becomes a second generic parameter (since for
   ``Path`` it's ``float`` and for ``MultiPath`` it's
   ``ndarray[float64]``).
-* ``TimeType`` is always ``int`` (no other QL pricer in v1.42.1 uses a
+* ``TimeType`` is always ``int`` (no other QL pricer in C++ uses a
   non-int time index).
 * ``ValueType`` is always ``float``.
 

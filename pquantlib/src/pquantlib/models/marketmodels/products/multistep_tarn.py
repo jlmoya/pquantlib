@@ -1,8 +1,7 @@
 """MultiStepTarn — a target-redemption note as a multi-step product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multisteptarn.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multisteptarn.{hpp,cpp}.
 
 A single product. At step ``i`` it pays a floating coupon
 ``(libor + spread) * floatingAccrual`` (time index ``lastIndex + i`` into the

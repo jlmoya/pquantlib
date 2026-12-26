@@ -1,6 +1,6 @@
 """Rank-1 lattice sequence generator.
 
-# C++ parity: ql/math/randomnumbers/latticersg.{hpp,cpp} (v1.43) —
+# C++ parity: ql/math/randomnumbers/latticersg.{hpp,cpp} —
 # ``class LatticeRsg``.
 
 The ``i``-th point of a rank-1 lattice rule is ``frac(i * z / N)`` coordinate

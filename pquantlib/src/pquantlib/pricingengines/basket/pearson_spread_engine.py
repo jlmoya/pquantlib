@@ -95,7 +95,7 @@ class PearsonSpreadEngine(SpreadBlackScholesVanillaEngine):
             effective_strike = f2z + strike
 
             if effective_strike <= 0.0:
-                # Reproduced verbatim from C++ v1.43, *including* the fact that
+                # Reproduced verbatim from C++, *including* the fact that
                 # this branch returns the CALL intrinsic whatever option_type
                 # is. For a sufficiently negative strike a put therefore picks
                 # up a non-zero value here where zero is correct, and put-call

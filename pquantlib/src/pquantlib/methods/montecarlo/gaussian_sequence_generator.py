@@ -2,7 +2,7 @@
 
 # C++ parity: ql/math/randomnumbers/inversecumulativersg.hpp +
 # ql/math/randomnumbers/randomsequencegenerator.hpp +
-# ql/math/randomnumbers/rngtraits.hpp (v1.42.1).
+# ql/math/randomnumbers/rngtraits.hpp.
 
 C++ composes Gaussian sequences via a template stack:
 

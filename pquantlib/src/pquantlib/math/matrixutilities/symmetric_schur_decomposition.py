@@ -1,6 +1,6 @@
 """SymmetricSchurDecomposition — symmetric threshold Jacobi eigen-decomposition.
 
-# C++ parity: ql/math/matrixutilities/symmetricschurdecomposition.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/symmetricschurdecomposition.{hpp,cpp}.
 
 For a real symmetric ``S`` this finds ``U`` and ``D`` with ``S == U @ D @ U.T``.
 

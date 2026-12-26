@@ -1,6 +1,6 @@
 """JpyLiborSwapIsdaFixAm — JPY LIBOR ISDA-Fix AM swap index.
 
-# C++ parity: ql/indexes/swap/jpyliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/jpyliborswap.{hpp,cpp}
 
 ISDA-Fix AM swap quoted at 10am Tokyo: semi-annual Actual/Actual (ISDA)
 fixed leg against 6M JPY LIBOR at every tenor — no 3M/6M ternary here.

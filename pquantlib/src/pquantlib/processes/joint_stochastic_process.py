@@ -1,6 +1,6 @@
 """JointStochasticProcess — several processes stacked into one hybrid process.
 
-# C++ parity: ql/processes/jointstochasticprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/jointstochasticprocess.{hpp,cpp} —
 # ``class JointStochasticProcess : public StochasticProcess``
 # (jointstochasticprocess.hpp:34-97, jointstochasticprocess.cpp:31-309).
 
@@ -18,7 +18,7 @@ The class is ABSTRACT — five hooks must be supplied by a subclass:
 * ``correlation_is_state_dependent()`` — controls the correlation cache
 * ``cross_model_correlation(t0, x0)``
 
-QuantLib v1.43 ships **no** concrete subclass of this class anywhere in
+QuantLib ships **no** concrete subclass of this class anywhere in
 ``ql/`` or its test-suite, so the cross-validation defines one on both sides.
 
 ``evolve`` is the substantial method. It:

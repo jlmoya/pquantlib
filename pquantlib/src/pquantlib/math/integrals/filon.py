@@ -1,6 +1,6 @@
 """Filon's formulae for sine and cosine integrals.
 
-# C++ parity: ql/math/integrals/filonintegral.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/integrals/filonintegral.{hpp,cpp}.
 
 Given an even number of intervals ``N = 2n`` over ``[a, b]``, computes
 
@@ -32,11 +32,11 @@ _NULL_REAL: float = 3.4028234663852886e38
 class FilonIntegral(Integrator):
     """Filon's sine / cosine quadrature on ``intervals`` (even) panels.
 
-    # C++ parity: filonintegral.hpp:47-61, filonintegral.cpp:33-88.
+    # C++ parity: filonintegral.hpp:46-58, filonintegral.cpp:33-86.
     """
 
     class Type(IntEnum):
-        """# C++ parity: ``enum Type { Sine, Cosine }`` (filonintegral.hpp:49)."""
+        """# C++ parity: ``enum Type { Sine, Cosine }`` (filonintegral.hpp:48)."""
 
         Sine = 0
         Cosine = 1
@@ -53,7 +53,7 @@ class FilonIntegral(Integrator):
         qassert.require(not (intervals & 1), "number of intervals must be even")
 
     def _integrate(self, f: RealFunction, a: float, b: float) -> float:
-        # C++ parity: filonintegral.cpp:42-88.
+        # C++ parity: filonintegral.cpp:42-86.
         n = self._n
         t = self._t
         h = (b - a) / (2 * n)

@@ -1,6 +1,6 @@
 """TRBDF2 — TR-BDF2 evolver for the operator-algebra FD framework.
 
-# C++ parity: ql/methods/finitedifferences/trbdf2.hpp (v1.43) — header-only,
+# C++ parity: ql/methods/finitedifferences/trbdf2.hpp — header-only,
 # ``template <class Operator> class TRBDF2``.
 
 See <http://ssrn.com/abstract=1648878> for the scheme itself. One step is a

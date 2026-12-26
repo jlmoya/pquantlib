@@ -1,6 +1,6 @@
 """LmLinearExponentialVolatilityModel — linear-exponential caplet volatilities.
 
-# C++ parity: ql/legacy/libormarketmodels/lmlinexpvolmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmlinexpvolmodel.{hpp,cpp}.
 
     sigma_i(t) = (a (T_i - t) + d) exp(-b (T_i - t)) + c   for T_i > t
                = 0                                          otherwise

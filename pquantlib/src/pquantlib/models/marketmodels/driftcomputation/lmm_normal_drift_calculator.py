@@ -1,8 +1,7 @@
 """LMMNormalDriftCalculator — normal LIBOR market model drift.
 
 # C++ parity:
-# ql/models/marketmodels/driftcomputation/lmmnormaldriftcalculator.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/driftcomputation/lmmnormaldriftcalculator.{hpp,cpp}.
 
 Computes the per-step drift ``mu * dt`` for the *normal* (rather than
 log-normal) LIBOR market model. Identical structure to

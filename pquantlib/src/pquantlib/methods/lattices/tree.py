@@ -1,6 +1,6 @@
 """Tree base class for lattice methods.
 
-# C++ parity: ql/methods/lattices/tree.hpp (v1.42.1) — ``template <class T>
+# C++ parity: ql/methods/lattices/tree.hpp — ``template <class T>
 #             class Tree`` (Curiously Recurring Template Pattern).
 
 C++ uses CRTP — ``Tree<T>`` where ``T`` is the concrete derived class —

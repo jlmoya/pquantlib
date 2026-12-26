@@ -1,7 +1,6 @@
 """FdmHestonHullWhiteSolver — Heston equity with a Hull-White short rate.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmhestonhullwhitesolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmhestonhullwhitesolver.{hpp,cpp}.
 
 Three state variables — log-spot, variance, short rate — on an
 ``FdmHestonHullWhiteOp``, read back through an

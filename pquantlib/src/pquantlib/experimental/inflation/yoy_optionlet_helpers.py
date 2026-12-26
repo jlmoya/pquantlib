@@ -1,7 +1,7 @@
 """YoYOptionletHelper — bootstrap helper for YoY-vol stripping.
 
 # C++ parity: ql/experimental/inflation/yoyoptionlethelpers.{hpp,cpp}
-   (v1.42.1) — ``YoYOptionletHelper``.
+    — ``YoYOptionletHelper``.
 
 Builds a standard YoY cap/floor (via :func:`make_yoy_inflation_cap_floor`)
 to reprice; ``set_term_structure`` re-binds the cap/floor pricer's vol

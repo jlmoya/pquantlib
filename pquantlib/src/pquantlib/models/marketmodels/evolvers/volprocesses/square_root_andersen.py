@@ -1,7 +1,7 @@
 """SquareRootAndersen — Andersen QE square-root variance process.
 
 # C++ parity: ql/models/marketmodels/evolvers/volprocesses/
-# squarerootandersen.{hpp,cpp} (v1.42.1).
+# squarerootandersen.{hpp,cpp}.
 
 Andersen's Quadratic-Exponential (QE) discretization of a square-root (CIR-type)
 variance process ``dv = k (theta - v) dt + epsilon sqrt(v) dW``, used as the

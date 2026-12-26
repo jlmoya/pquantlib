@@ -1,6 +1,6 @@
 """Random seed generator.
 
-# C++ parity: ql/math/randomnumbers/seedgenerator.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/randomnumbers/seedgenerator.{hpp,cpp}.
 
 ``SeedGenerator`` is the singleton every QuantLib RNG falls back to when it is
 constructed with ``seed == 0``.

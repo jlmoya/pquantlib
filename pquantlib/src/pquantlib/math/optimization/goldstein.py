@@ -1,6 +1,6 @@
 """Goldstein and Price line search.
 
-# C++ parity: ql/math/optimization/goldstein.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/goldstein.{hpp,cpp}.
 
 Unlike Armijo, which only ever shrinks the step, Goldstein brackets it:
 it maintains ``tl`` (a step known to be too short) and ``tr`` (one known
@@ -37,7 +37,7 @@ class GoldsteinLineSearch(LineSearch):
     """Goldstein and Price line search.
 
     # C++ parity: ``class GoldsteinLineSearch`` in
-    # ql/math/optimization/goldstein.hpp:30-48 (v1.43). Constructor
+    # ql/math/optimization/goldstein.hpp:30-48. Constructor
     # defaults ``eps = 1e-8``, ``alpha = 0.05``, ``beta = 0.65``,
     # ``extrapolation = 1.5``; ``eps`` is forwarded to ``LineSearch``
     # which discards it.

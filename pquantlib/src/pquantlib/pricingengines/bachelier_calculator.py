@@ -1,6 +1,6 @@
 """BachelierCalculator — normal-model (Bachelier 1900) Greeks calculator.
 
-# C++ parity: ql/pricingengines/bacheliercalculator.{hpp,cpp} (v1.43),
+# C++ parity: ql/pricingengines/bacheliercalculator.{hpp,cpp},
 #             ``class BachelierCalculator``.
 
 The normal-model analogue of :class:`~pquantlib.pricingengines.black_calculator.BlackCalculator`.

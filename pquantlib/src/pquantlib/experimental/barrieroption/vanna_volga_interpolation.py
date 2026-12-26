@@ -1,7 +1,7 @@
 """VannaVolga 3-point smile interpolation.
 
 # C++ parity: ql/experimental/barrieroption/vannavolgainterpolation.hpp
-#             (v1.43) — ``VannaVolgaInterpolation`` (line 39),
+# — ``VannaVolgaInterpolation`` (line 39),
 #             ``VannaVolga`` (line 58), ``detail::VannaVolgaInterpolationImpl``
 #             (line 82).
 

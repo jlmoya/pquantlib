@@ -1,7 +1,7 @@
 """KInterpolatedYoYOptionletVolatilitySurface — strike-interpolated YoY vol.
 
 # C++ parity: ql/experimental/inflation/kinterpolatedyoyoptionletvolatilitysurface.hpp
-   (v1.42.1) — ``KInterpolatedYoYOptionletVolatilitySurface<Interpolator1D>``.
+    — ``KInterpolatedYoYOptionletVolatilitySurface<Interpolator1D>``.
 
 Wraps a :class:`YoYOptionletStripper`: the stripper provides curves in the
 T direction along each K; this class interpolates *in the K direction* a
@@ -69,7 +69,7 @@ class KInterpolatedYoYOptionletVolatilitySurface(YoYOptionletVolatilitySurface):
             observation_lag=lag,
             frequency=cap_floor_prices.yoy_index().frequency(),
             # C++ parity: kinterpolatedyoyoptionletvolatilitysurface.hpp:115
-            # (v1.43) — the yoy index's ``interpolated()`` flag was replaced
+            # — the yoy index's ``interpolated()`` flag was replaced
             # by a literal false. Indexes no longer interpolate; coupons do.
             index_is_interpolated=False,
             volatility_type=vol_type,

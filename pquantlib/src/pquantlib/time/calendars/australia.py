@@ -1,6 +1,6 @@
 """Australian calendar — Settlement / ASX markets.
 
-# C++ parity: ql/time/calendars/australia.hpp + australia.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/australia.hpp + australia.cpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Average — averaging-algorithm enumeration for Asian options.
 
-# C++ parity: ql/instruments/averagetype.hpp (v1.42.1) —
+# C++ parity: ql/instruments/averagetype.hpp —
 # ``struct Average { enum Type { Arithmetic, Geometric }; }``.
 
 The C++ ``struct`` wraps the enum just for namespacing.  The Python

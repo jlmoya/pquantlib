@@ -1,6 +1,6 @@
 """Inflation volatility term-structures (CPI + YoY).
 
-# C++ parity: ql/termstructures/volatility/inflation/ (v1.42.1).
+# C++ parity: ql/termstructures/volatility/inflation/.
 """
 
 from pquantlib.termstructures.volatility.inflation.constant_cpi_volatility import (

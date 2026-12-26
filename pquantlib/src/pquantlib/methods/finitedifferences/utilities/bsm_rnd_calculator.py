@@ -1,7 +1,6 @@
 """BSMRNDCalculator — lognormal terminal density of a GBSM process.
 
-# C++ parity: ql/methods/finitedifferences/utilities/bsmrndcalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/bsmrndcalculator.{hpp,cpp}.
 
 The density is taken in ``x = ln(S)``: a normal with
 
@@ -75,7 +74,7 @@ class BSMRNDCalculator(RiskNeutralDensityCalculator):
 
         C++ passes the *probability* into ``distributionParams`` as if it were
         an ``x``, so the volatility is read at strike ``exp(p)``. That looks
-        like a slip, but it is v1.43 behaviour and the source of truth, so it
+        like a slip, but it is v1.44.1 behaviour and the source of truth, so it
         is reproduced exactly — including the argument name ``x`` in the .cpp.
         """
         mean, std_dev = self._distribution_params(p, t)

@@ -1,6 +1,6 @@
 """Householder transformation and Householder reflection.
 
-# C++ parity: ql/math/matrixutilities/householder.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/householder.{hpp,cpp}.
 
 :class:`HouseholderTransformation` is the plain reflection ``x -> x - 2 (v.x) v``
 for a given ``v``.

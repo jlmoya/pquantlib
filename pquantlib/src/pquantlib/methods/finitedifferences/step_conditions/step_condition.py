@@ -1,7 +1,7 @@
 """StepCondition — abstract per-step in-place transform.
 
 # C++ parity: ql/methods/finitedifferences/stepcondition.hpp
-# (v1.42.1) — ``template <class array_type> class StepCondition``.
+# — ``template <class array_type> class StepCondition``.
 
 The C++ template is parameterised on the array type; concrete step
 conditions (FdmAmericanStepCondition, FdmBermudanStepCondition, ...)

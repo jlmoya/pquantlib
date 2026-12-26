@@ -1,6 +1,6 @@
 """TimeSeries — sparse historical data indexed by Date.
 
-# C++ parity: ql/timeseries.hpp (v1.42.1).
+# C++ parity: ql/timeseries.hpp.
 
 The C++ class is templated on the value type and on the underlying
 ``Container`` (default ``std::map<Date, T>``); the Python port is generic

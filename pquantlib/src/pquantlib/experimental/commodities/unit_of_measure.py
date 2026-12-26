@@ -1,7 +1,7 @@
 """UnitOfMeasure — commodity unit-of-measure specification.
 
 # C++ parity: ql/experimental/commodities/unitofmeasure.hpp +
-#             unitofmeasure.cpp (v1.42.1).
+#             unitofmeasure.cpp.
 
 The C++ class uses a ``shared_ptr<Data>`` PIMPL plus a static
 ``unitsOfMeasure_`` map keyed on ``name`` to give flyweight semantics:

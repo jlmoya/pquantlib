@@ -1,6 +1,6 @@
 """Swaption — option on a fixed-vs-floating interest rate swap.
 
-# C++ parity: ql/instruments/swaption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/swaption.{hpp,cpp}.
 
 C++ ``Swaption`` is an ``Option`` (which itself is an ``Instrument``)
 that carries a ``FixedVsFloatingSwap`` underlying and a settlement
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 class SettlementType(IntEnum):
     """Whether a swaption settles physically or in cash.
 
-    # C++ parity: ``Settlement::Type`` in swaption.hpp:41-42 (v1.42.1).
+    # C++ parity: ``Settlement::Type`` in swaption.hpp:41-42.
     """
 
     Physical = 0
@@ -79,7 +79,7 @@ class SwaptionPriceType(IntEnum):
 class SettlementMethod(IntEnum):
     """How the settlement actually happens.
 
-    # C++ parity: ``Settlement::Method`` in swaption.hpp:43-48 (v1.42.1).
+    # C++ parity: ``Settlement::Method`` in swaption.hpp:43-48.
     """
 
     PhysicalOTC = 0
@@ -97,7 +97,7 @@ def check_settlement_type_and_method_consistency(
     """Reject (Physical, ParYieldCurve)-style invalid combinations.
 
     # C++ parity: ``Settlement::checkTypeAndMethodConsistency`` in
-    # swaption.cpp:207-220 (v1.42.1).
+    # swaption.cpp:207-220.
     """
     if settlement_type == SettlementType.Physical:
         qassert.require(
@@ -143,7 +143,7 @@ class SwaptionArguments(FixedVsFloatingSwapArguments, OptionArguments):
     """Engine argument carrier for Swaption.
 
     # C++ parity: ``Swaption::arguments`` in swaption.hpp:141-149
-    # (v1.42.1) — multi-inherits ``FixedVsFloatingSwap::arguments``
+    # — multi-inherits ``FixedVsFloatingSwap::arguments``
     # and ``Option::arguments``.
     """
 
@@ -158,7 +158,7 @@ class SwaptionArguments(FixedVsFloatingSwapArguments, OptionArguments):
 
     def validate(self) -> None:
         # # C++ parity: ``Swaption::arguments::validate`` in
-        # # swaption.cpp:175-180 (v1.42.1).
+        # # swaption.cpp:175-180.
         FixedVsFloatingSwapArguments.validate(self)
         qassert.require(self.swap is not None, "swap not set")
         qassert.require(self.exercise is not None, "exercise not set")
@@ -180,7 +180,7 @@ class Swaption(Option):
     """Option on a fixed-vs-floating interest rate swap.
 
     # C++ parity: ``class Swaption : public Option`` in
-    # swaption.hpp:89-138 (v1.42.1).
+    # swaption.hpp:89-138.
     """
 
     def __init__(

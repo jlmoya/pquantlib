@@ -1,6 +1,6 @@
 """MCLongstaffSchwartzPathEngine — MC engine for early-exercise basket options.
 
-# C++ parity: ql/experimental/mcbasket/mclongstaffschwartzpathengine.hpp (v1.43).
+# C++ parity: ql/experimental/mcbasket/mclongstaffschwartzpathengine.hpp.
 
 References:
     Francis Longstaff, Eduardo Schwartz, 2001. *Valuing American Options by
@@ -153,7 +153,7 @@ class MCLongstaffSchwartzPathEngine(
         # generator is seeded with the same ``seed_``. So (a) the calibration
         # samples never reach ``results_.value``, and (b) the pricing paths
         # are the very paths the regression was fitted on: this engine prices
-        # in-sample. Reproduced verbatim; it is C++ v1.43 behaviour.
+        # in-sample. Reproduced verbatim; it is C++ behaviour.
         """
         pricer = self.lsm_path_pricer()
         self._lsm_path_pricer = pricer

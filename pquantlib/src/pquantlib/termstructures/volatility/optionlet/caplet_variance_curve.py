@@ -1,7 +1,6 @@
 """CapletVarianceCurve — optionlet vol curve backed by a BlackVarianceCurve.
 
-# C++ parity: ql/termstructures/volatility/optionlet/capletvariancecurve.hpp
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/optionlet/capletvariancecurve.hpp.
 
 The class wraps a ``BlackVarianceCurve`` and exposes it
 through the optionlet API. The strike axis is ignored (the curve is

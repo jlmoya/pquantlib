@@ -1,6 +1,6 @@
 """TimeBasket — a distribution of cash amounts over a number of dates.
 
-# C++ parity: ql/cashflows/timebasket.{hpp,cpp} (v1.43).
+# C++ parity: ql/cashflows/timebasket.{hpp,cpp}.
 
 C++ ``TimeBasket`` *privately* derives from ``std::map<Date, Real>`` and
 re-exports part of the map surface with ``using`` declarations

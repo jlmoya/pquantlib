@@ -1,6 +1,6 @@
 """Ridder 1-D solver.
 
-# C++ parity: ql/math/solvers1d/ridder.hpp (v1.42.1) class ``Ridder``.
+# C++ parity: ql/math/solvers1d/ridder.hpp class ``Ridder``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,
 *Numerical Recipes in C*, 2nd ed., Cambridge University Press.

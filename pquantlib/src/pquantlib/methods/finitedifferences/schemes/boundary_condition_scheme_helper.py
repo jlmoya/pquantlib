@@ -1,7 +1,7 @@
 """BoundaryConditionSchemeHelper — fan-out of a boundary-condition set.
 
 # C++ parity: ql/methods/finitedifferences/schemes/boundaryconditionschemehelper.hpp
-# (v1.43) — header-only.
+# — header-only.
 
 Every operator-splitting scheme in this package holds one of these and calls
 it at the four points a boundary condition can intervene (before/after an

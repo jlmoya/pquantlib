@@ -1,6 +1,6 @@
 """EuropeanOption — vanilla option that *requires* European exercise.
 
-# C++ parity: ql/instruments/europeanoption.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/instruments/europeanoption.{hpp,cpp} —
 # ``class EuropeanOption : public VanillaOption``.
 
 Trivial subclass that exists to discriminate at the type level

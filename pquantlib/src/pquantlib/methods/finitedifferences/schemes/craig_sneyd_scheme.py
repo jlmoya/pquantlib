@@ -1,7 +1,6 @@
 """CraigSneydScheme — Craig-Sneyd operator splitting.
 
-# C++ parity: ql/methods/finitedifferences/schemes/craigsneydscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/craigsneydscheme.{hpp,cpp}.
 
 Craig-Sneyd is Douglas plus a second corrector pass whose predictor carries a
 ``mu``-weighted **mixed-derivative** update::

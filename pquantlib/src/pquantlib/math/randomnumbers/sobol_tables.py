@@ -2,7 +2,7 @@
 
 # C++ parity: ql/math/randomnumbers/primitivepolynomials.cpp and the
 # anonymous-namespace tables at the top of ql/math/randomnumbers/sobolrsg.cpp
-# and ql/math/randomnumbers/latticerules.cpp (v1.43).
+# and ql/math/randomnumbers/latticerules.cpp.
 
 The C++ tables are ~7.9 MB of literal data: 21 200 primitive polynomials
 modulo two, ten families of Sobol free-direction integers (Joe-Kuo D6 alone

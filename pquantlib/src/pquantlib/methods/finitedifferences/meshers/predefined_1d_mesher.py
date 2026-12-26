@@ -1,7 +1,7 @@
 """Predefined1dMesher — 1-D mesher built from an explicit list of points.
 
 # C++ parity: ql/methods/finitedifferences/meshers/predefined1dmesher.hpp
-# (v1.43) — header-only.
+# — header-only.
 """
 
 from __future__ import annotations

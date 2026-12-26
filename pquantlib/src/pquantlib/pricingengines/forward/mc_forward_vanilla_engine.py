@@ -1,6 +1,6 @@
 """MCForwardVanillaEngine — abstract MC engine for forward-starting vanillas.
 
-# C++ parity: ql/pricingengines/forward/mcforwardvanillaengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/forward/mcforwardvanillaengine.hpp —
 # ``template <template <class> class MC, class RNG = PseudoRandom,
 #  class S = Statistics> class MCForwardVanillaEngine
 #  : public GenericEngine<ForwardOptionArguments<VanillaOption::arguments>,
@@ -79,7 +79,7 @@ class MCForwardVanillaEngine[PathT](
     """Abstract MC engine for forward-starting (strike-resetting) vanillas.
 
     # C++ parity: ``MCForwardVanillaEngine<MC, RNG, S>``
-    # (mcforwardvanillaengine.hpp:35-87).
+    # (mcforwardvanillaengine.hpp:35-86).
     """
 
     def __init__(
@@ -110,7 +110,7 @@ class MCForwardVanillaEngine[PathT](
             control_variate=control_variate,
         )
 
-        # C++ parity: mcforwardvanillaengine.hpp:105-116 — the four guards,
+        # C++ parity: mcforwardvanillaengine.hpp:104-115 — the four guards,
         # verbatim.
         qassert.require(
             (time_steps is not None) or (time_steps_per_year is not None),
@@ -170,7 +170,7 @@ class MCForwardVanillaEngine[PathT](
         """Mandatory-point grid over ``{t(reset), t(exercise)}``.
 
         # C++ parity: ``MCForwardVanillaEngine::timeGrid``
-        # (mcforwardvanillaengine.hpp:120-141).
+        # (mcforwardvanillaengine.hpp:119-140).
         """
         args = self._arguments
         qassert.require(args.reset_date is not None, "null reset date given")
@@ -195,7 +195,7 @@ class MCForwardVanillaEngine[PathT](
         """Build a fresh path generator per ``calculate()``.
 
         # C++ parity: ``MCForwardVanillaEngine::pathGenerator``
-        # (mcforwardvanillaengine.hpp:71-80).
+        # (mcforwardvanillaengine.hpp:71-79).
         """
         return self._build_path_generator(self._seed, self.time_grid())
 
@@ -218,7 +218,7 @@ class MCForwardVanillaEngine[PathT](
         """Price a *plain* vanilla struck at ``moneyness * spot``.
 
         # C++ parity: ``MCForwardVanillaEngine::controlVariateValue``
-        # (mcforwardvanillaengine.hpp:143-175).
+        # (mcforwardvanillaengine.hpp:142-173).
 
         This is NOT the same as ``MCVanillaEngine::controlVariateValue``, which
         copies the whole arguments bundle across. Here the control instrument is
@@ -272,7 +272,7 @@ class MCForwardVanillaEngine[PathT](
     ) -> PathGeneratorTypeProtocol[PathT]:
         """Wire ``factors * (grid.size() - 1)`` Gaussians into a path generator.
 
-        # C++ parity: mcforwardvanillaengine.hpp:73-79 — the dimension is
+        # C++ parity: mcforwardvanillaengine.hpp:73-78 — the dimension is
         # ``process->factors() * (grid.size()-1)`` and the generator comes from
         # ``RNG::make_sequence_generator(dimensions, seed_)``.
         """

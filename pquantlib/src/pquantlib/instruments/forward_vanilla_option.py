@@ -1,6 +1,6 @@
 """ForwardVanillaOption — forward-starting (strike-resetting) vanilla.
 
-# C++ parity: ql/instruments/forwardvanillaoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/forwardvanillaoption.{hpp,cpp}.
 
 A forward-start option fixes its strike to ``moneyness * S(reset_date)``
 at a future ``reset_date``, then pays a plain-vanilla payoff at maturity.

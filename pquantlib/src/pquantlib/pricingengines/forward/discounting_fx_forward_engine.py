@@ -1,7 +1,7 @@
 """DiscountingFxForwardEngine — discount-curve FX-forward pricer.
 
 # C++ parity: ql/pricingengines/forward/discountingfxforwardengine.{hpp,cpp}
-#             (v1.43), ``class DiscountingFxForwardEngine : public FxForward::engine``.
+# , ``class DiscountingFxForwardEngine : public FxForward::engine``.
 
 Discounts the two legs of an :class:`~pquantlib.instruments.fx_forward.FxForward`
 on their own currency curves. Everything is measured **from the settlement
@@ -22,7 +22,7 @@ Three things a port gets wrong if it reasons from first principles instead of
 reading the source:
 
 * the fair forward rate is ``S * dfSource / dfTarget``, not the reciprocal —
-  v1.43 inverted this ratio relative to the older engine;
+  v1.43 inverted this ratio relative to the older engine.
 * ``npvTargetCurrency`` is **not** ``npvSourceCurrency * S``: the two use
   different settlement discount factors (``D_src(tau)`` vs ``D_tgt(tau)``);
 * seven ``additionalResults`` are published under exact C++ keys, and there are

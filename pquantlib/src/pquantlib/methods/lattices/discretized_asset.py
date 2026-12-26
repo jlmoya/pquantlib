@@ -1,6 +1,6 @@
 """DiscretizedAsset — base for tree/FD-discretized financial assets.
 
-# C++ parity: ql/discretizedasset.{hpp,cpp} (v1.42.1) — ``class
+# C++ parity: ql/discretizedasset.{hpp,cpp} — ``class
 #             DiscretizedAsset``. Logical home is ``ql/methods/`` even
 #             though the C++ source file is at the root of ``ql/``.
 
@@ -53,7 +53,7 @@ class CouponAdjustment(IntEnum):
     """Pre vs post coupon adjustment toggle.
 
     # C++ parity: ``enum class CouponAdjustment { pre, post }`` in
-    # ql/discretizedasset.hpp:128 (v1.42.1).
+    # ql/discretizedasset.hpp:128.
 
     Used by ``DiscretizedSwap`` (per fixed / floating coupon) and
     ``DiscretizedSwaption`` (its date-snapping algorithm picks ``post``

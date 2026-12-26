@@ -73,7 +73,7 @@ from pquantlib.time.time_grid import TimeGrid
 # but that fallback is DEAD CODE, and reproducing the documented intent instead
 # of the actual behaviour gets every American MC price wrong. ``seedCalibration``
 # is a ``BigNatural`` whose default is ``Null<Size>()``, and the guard compares
-# it against ``Null<Real>()`` -- a different specialisation. In v1.43
+# it against ``Null<Real>()`` -- a different specialisation. In v1.44.1
 # ``Null<T>`` yields ``numeric_limits<int>::max()`` for integral ``T`` and
 # ``numeric_limits<float>::max()`` for floating-point ``T``, so the default
 # ``2147483647`` never equals ``3.4028235e38`` and the ternary always takes its
@@ -197,7 +197,7 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
         """Run calibration + pricing MC; fill ``self._results``.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::calculate``
-        # (mclongstaffschwartzengine.hpp:178-210).
+        # (mclongstaffschwartzengine.hpp:178-207).
         """
         # 1) Build pricer (LSM); cache for the pricing-phase path_pricer() hook.
         self._cached_lsm_pricer = self.lsm_path_pricer()
@@ -238,7 +238,7 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
             self._cached_lsm_pricer.exercise_probability()
         )
         # C++ parity: ``if constexpr (RNG::allowsErrorEstimate)``
-        # (mclongstaffschwartzengine.hpp:206-209).
+        # (mclongstaffschwartzengine.hpp:203-206).
         if self._rng_traits.allows_error_estimate:
             self._results.error_estimate = accumulator.error_estimate()
 
@@ -248,7 +248,7 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
         """Build the engine's TimeGrid covering all exercise dates.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::timeGrid``
-        # (mclongstaffschwartzengine.hpp:214-240).
+        # (mclongstaffschwartzengine.hpp:211-237).
         """
         qassert.require(self._arguments.exercise is not None, "no exercise given")
         assert self._arguments.exercise is not None
@@ -274,7 +274,7 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
         """Build a fresh pricing-phase path generator per ``calculate()``.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::pathGenerator``
-        # (mclongstaffschwartzengine.hpp:247-256).
+        # (mclongstaffschwartzengine.hpp:244-252).
         """
         return self._build_path_generator(self._seed, self.time_grid())
 
@@ -298,7 +298,7 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
 
         # C++ parity: surfaced by C++ via
         # ``results_.additionalResults["exerciseProbability"]``
-        # (mclongstaffschwartzengine.hpp:204-205) only.
+        # (mclongstaffschwartzengine.hpp:201-202) only.
 
         Returns the post-pricing exercise probability tracked by the
         LSM pricer. Raises if ``calculate()`` hasn't run yet.
@@ -333,9 +333,9 @@ class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
         """Build a path generator over ``grid`` with the given seed.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::pathGenerator``
-        # (mclongstaffschwartzengine.hpp:247-256) for the pricing pass and
+        # (mclongstaffschwartzengine.hpp:244-252) for the pricing pass and
         # the inline generator construction in ``calculate()``
-        # (mclongstaffschwartzengine.hpp:182-190) for the calibration pass.
+        # (mclongstaffschwartzengine.hpp:182-188) for the calibration pass.
         # Dimension is ``factors * (grid.size() - 1)`` in both.
 
         The seed is passed through untouched: seed 0 reaches ``SeedGenerator``

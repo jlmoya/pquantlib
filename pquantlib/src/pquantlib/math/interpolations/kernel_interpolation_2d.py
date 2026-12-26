@@ -1,6 +1,6 @@
 """2-D kernel interpolation over a rectangular grid.
 
-# C++ parity: ql/math/interpolations/kernelinterpolation2d.hpp (v1.43).
+# C++ parity: ql/math/interpolations/kernelinterpolation2d.hpp.
 
 The 2-D analogue of
 :class:`~pquantlib.math.interpolations.kernel_interpolation.KernelInterpolation`

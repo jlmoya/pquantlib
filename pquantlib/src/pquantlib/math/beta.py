@@ -1,6 +1,6 @@
 """Beta function and incomplete beta function.
 
-# C++ parity: ql/math/beta.hpp + ql/math/beta.cpp (v1.42.1).
+# C++ parity: ql/math/beta.hpp + ql/math/beta.cpp.
 
 - ``beta_function(z, w)``: closed-form Beta(z, w) = Γ(z)Γ(w)/Γ(z+w).
 - ``incomplete_beta_function(a, b, x, accuracy, max_iteration)``:

@@ -1,6 +1,6 @@
 """HestonModel — Heston stochastic-volatility model for equity options.
 
-# C++ parity: ql/models/equity/hestonmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/hestonmodel.{hpp,cpp}.
 
 Subclass of ``CalibratedModel`` that wraps a ``HestonProcess`` and
 exposes its parameters (theta, kappa, sigma, rho, v0) to the
@@ -50,7 +50,7 @@ class FellerConstraint(Constraint):
     """Feller-condition constraint: ``sigma^2 < 2 * kappa * theta``.
 
     # C++ parity: ``HestonModel::FellerConstraint`` in
-    # ql/models/equity/hestonmodel.hpp:66-82 (v1.42.1).
+    # ql/models/equity/hestonmodel.hpp:66-82.
 
     Tests the Feller condition on a ``(theta, kappa, sigma, ...)``
     parameter vector. Used as the *optional* extra constraint passed
@@ -70,7 +70,7 @@ class HestonModel(CalibratedModel):
     """Heston stochastic-volatility model.
 
     # C++ parity: ``class HestonModel : public CalibratedModel`` in
-    # ql/models/equity/hestonmodel.hpp:42-64 (v1.42.1).
+    # ql/models/equity/hestonmodel.hpp:42-64.
     """
 
     # Reserve a slot for the process so subclasses (BatesModel) can

@@ -1,6 +1,6 @@
 """AlphaFinder — solve for the alpha parameter matching a calibration target.
 
-# C++ parity: ql/models/marketmodels/models/alphafinder.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/alphafinder.{hpp,cpp}.
 
 Given a rate-one vol vector, a rate-two homogeneous vol vector and their
 correlations (plus the swap-rate weights ``w0, w1``), AlphaFinder solves for the

@@ -1,7 +1,6 @@
 """FdmLocalVolFwdOp — local-volatility Fokker-Planck (forward) operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmlocalvolfwdop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmlocalvolfwdop.{hpp,cpp}.
 
 Same forward equation as :mod:`fdm_black_scholes_fwd_op`, but the
 local-vol surface is supplied directly instead of being pulled off a

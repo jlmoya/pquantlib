@@ -1,6 +1,6 @@
 """HullWhiteForwardProcess — Hull-White short-rate under the T-forward measure.
 
-# C++ parity: ql/processes/hullwhiteprocess.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/processes/hullwhiteprocess.{hpp,cpp} —
 # the ``HullWhiteForwardProcess`` declared alongside ``HullWhiteProcess``.
 
 The base 1-D process is an Ornstein-Uhlenbeck process whose long-run
@@ -34,7 +34,7 @@ class HullWhiteForwardProcess(ForwardMeasureProcess1D):
     """Hull-White process under the T-forward measure.
 
     # C++ parity: ``class HullWhiteForwardProcess`` in
-    # ql/processes/hullwhiteprocess.hpp:61-86 (v1.42.1).
+    # ql/processes/hullwhiteprocess.hpp:61-86.
     """
 
     __slots__ = ("_a", "_h", "_process", "_sigma")

@@ -1,7 +1,7 @@
 """AnalyticGJRGARCHEngine — Edgeworth-expansion European-option engine.
 
 # C++ parity: ql/pricingengines/vanilla/analyticgjrgarchengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticGJRGARCHEngine : public
+# — ``class AnalyticGJRGARCHEngine : public
 # GenericModelEngine<GJRGARCHModel, VanillaOption::arguments,
 # VanillaOption::results>``.
 
@@ -36,7 +36,7 @@ Divergences from C++:
 
 Only ``results.value`` is filled — the C++ ``calculate()`` assigns nothing else,
 so ``option.delta()`` raises "delta not provided"
-(``gjrgarch_no_greeks`` in the v1.43 reference pins that).
+(``gjrgarch_no_greeks`` in the v1.44.1 reference pins that).
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
     """European-option engine for GJR-GARCH via Edgeworth expansion.
 
     # C++ parity: ``class AnalyticGJRGARCHEngine`` in
-    # analyticgjrgarchengine.hpp:52-83 (v1.43).
+    # analyticgjrgarchengine.hpp:52-83.
     """
 
     def __init__(self, model: GJRGARCHModel) -> None:
@@ -357,7 +357,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             s_ehh1_2eh = _add(s_ehh1_2eh, np.outer(ehh3_2, v1 * m1a[: n - 1])[in_loop])
             s_eh1_2eh1_2eh = _add(s_eh1_2eh1_2eh, np.outer(eh1_2eh3_2, v1 * m1a[: n - 1])[in_loop])
 
-        # Final moments — verbatim from gjrgarchengine.cpp:228-256.
+        # Final moments — analyticgjrgarchengine.cpp:228-256.
         ex = big_t * r - 0.5 * s_eh
         sd1 = 2.0 * s_ehh + s_eh2
         sd2 = s_eh
@@ -408,7 +408,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         """Run the engine: fill ``results.value`` for a European vanilla.
 
         # C++ parity: ``AnalyticGJRGARCHEngine::calculate`` in
-        # analyticgjrgarchengine.cpp:38-298.
+        # analyticgjrgarchengine.cpp:42-283.
         """
         args = self._arguments
         results = self._results

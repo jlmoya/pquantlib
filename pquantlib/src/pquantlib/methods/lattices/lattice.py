@@ -1,6 +1,6 @@
 """Lattice base class — abstract numerical-method interface.
 
-# C++ parity: ql/numericalmethod.hpp (v1.42.1) — ``class Lattice``.
+# C++ parity: ql/numericalmethod.hpp — ``class Lattice``.
 #             Header lives at ``ql/numericalmethod.hpp`` but the class
 #             is the canonical base for tree-based lattices in
 #             ``ql/methods/lattices/lattice.hpp`` (TreeLattice<Impl>).

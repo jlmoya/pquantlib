@@ -1,7 +1,6 @@
 """Gaussian1d cap/floor engine — payoff-replication under a Gaussian1d model.
 
-# C++ parity: ql/pricingengines/capfloor/gaussian1dcapfloorengine.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/pricingengines/capfloor/gaussian1dcapfloorengine.{hpp,cpp}.
 
 Algorithm (per-coupon, matches gaussian1dcapfloorengine.cpp:26-220):
 
@@ -72,7 +71,7 @@ class Gaussian1dCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
     """Cap/floor engine under a one-factor Gaussian short-rate model.
 
     # C++ parity: ``class Gaussian1dCapFloorEngine`` in
-    # gaussian1dcapfloorengine.hpp:38-60 (v1.42.1).
+    # gaussian1dcapfloorengine.hpp:38-60.
 
     Reads the model's term-structure ``referenceDate`` to gate already-
     fixed coupons; uses the model's ``forward_rate``, ``zerobond``,

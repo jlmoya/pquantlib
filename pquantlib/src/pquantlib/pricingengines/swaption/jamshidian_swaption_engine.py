@@ -9,7 +9,7 @@ function is monotonic in the state variable (Vasicek, HullWhite,
 ExtendedCIR). The technique reduces the swaption price to a portfolio
 of zero-coupon bond options.
 
-Algorithm (matches C++ jamshidianswaptionengine.cpp:93-162):
+Algorithm (matches C++ jamshidianswaptionengine.cpp:91-159):
 
 1. Solve for the critical short-rate ``r*`` such that the swap value
    at expiry equals zero (Brent solver over ratios of discount bonds, see
@@ -59,7 +59,7 @@ class TermStructureConsistentModelLike(Protocol):
 class _RStarFinder:
     """The value of the swap at exercise as a function of the short rate.
 
-    # C++ parity: ``rStarFinder`` (jamshidianswaptionengine.cpp:26-91). The
+    # C++ parity: ``rStarFinder`` (jamshidianswaptionengine.cpp:27-89). The
     # discount bonds of an affine model are ``A(T) exp(-B(T) r)``, so that the
     # ratio of two of them is ``c exp(d r)``. The bonds at the rates 0 and 1
     # give ``c`` and ``d`` of each payment once and for all.
@@ -105,7 +105,7 @@ class JamshidianSwaptionEngine(
     """Analytic European swaption via Jamshidian's decomposition.
 
     # C++ parity: ``class JamshidianSwaptionEngine`` in
-    # jamshidianswaptionengine.hpp:44-65 (v1.44.1).
+    # jamshidianswaptionengine.hpp:44-64 (v1.44.1).
     """
 
     def __init__(
@@ -121,7 +121,7 @@ class JamshidianSwaptionEngine(
             register(self)
 
     def calculate(self) -> None:
-        # # C++ parity: jamshidianswaptionengine.cpp:93-162 (v1.44.1).
+        # # C++ parity: jamshidianswaptionengine.cpp:91-159 (v1.44.1).
         args = self._arguments
         results = self._results
         results.reset()

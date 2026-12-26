@@ -1,6 +1,6 @@
 """MCHimalayaEngine — Monte Carlo pricing engine for Himalaya options.
 
-# C++ parity: ql/experimental/exoticoptions/mchimalayaengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/exoticoptions/mchimalayaengine.{hpp,cpp}.
 
 Drives a multi-asset MC simulation with the basket processes packed
 into a :class:`pquantlib.processes.stochastic_process_array.StochasticProcessArray`,

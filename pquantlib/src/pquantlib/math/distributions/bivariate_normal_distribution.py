@@ -1,7 +1,6 @@
 """Bivariate cumulative normal distribution — Drezner 1978 and West 2004.
 
-# C++ parity: ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}
-#             (v1.43).
+# C++ parity: ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}.
 
 ``scipy.stats.multivariate_normal.cdf`` is no replacement: its error is absolute.
 At ``rho = -0.95, a = -6, b = 2`` it gives ``5.55e-17`` for ``1.55e-42``.
@@ -123,7 +122,7 @@ class _Eqn3:
     """Integrand of eqn (3), Genz 2004.
 
     # C++ parity: anonymous-namespace ``class eqn3`` —
-    # bivariatenormaldistribution.cpp:113-125.
+    # bivariatenormaldistribution.cpp:118-129.
     """
 
     __slots__ = ("_asr", "_hk", "_hs")
@@ -142,7 +141,7 @@ class _Eqn6:
     """Integrand of eqn (6), Genz 2004.
 
     # C++ parity: anonymous-namespace ``class eqn6`` —
-    # bivariatenormaldistribution.cpp:127-147.
+    # bivariatenormaldistribution.cpp:131-150.
     """
 
     __slots__ = ("_a", "_bs", "_c", "_d", "_hk")
@@ -175,8 +174,8 @@ class BivariateCumulativeNormalDistributionWe04DP:
     """``P[X <= x, Y <= y]`` by West (2004) / Genz (2004) — near double precision.
 
     # C++ parity: ``class BivariateCumulativeNormalDistributionWe04DP`` —
-    # bivariatenormaldistribution.hpp:85-93,
-    # bivariatenormaldistribution.cpp:150-260.
+    # bivariatenormaldistribution.hpp:93-102,
+    # bivariatenormaldistribution.cpp:154-257.
     """
 
     __slots__ = ("_correlation", "_cumnorm")
@@ -188,7 +187,7 @@ class BivariateCumulativeNormalDistributionWe04DP:
         self._cumnorm: CumulativeNormalDistribution = CumulativeNormalDistribution()
 
     def __call__(self, x: float, y: float) -> float:
-        # C++ parity: bivariatenormaldistribution.cpp:167-259.
+        # C++ parity: bivariatenormaldistribution.cpp:165-257.
         gauss_legendre_quad = TabulatedGaussLegendre(20)
         if math.fabs(self._correlation) < 0.3:
             gauss_legendre_quad.set_order(6)
@@ -269,7 +268,7 @@ class BivariateCumulativeNormalDistributionWe04DP:
         return bvn
 
 
-# C++ parity: bivariatenormaldistribution.hpp:96-97 —
+# C++ parity: bivariatenormaldistribution.hpp:105-106 —
 # ``typedef BivariateCumulativeNormalDistributionWe04DP
 #          BivariateCumulativeNormalDistribution;``
 BivariateCumulativeNormalDistribution = BivariateCumulativeNormalDistributionWe04DP

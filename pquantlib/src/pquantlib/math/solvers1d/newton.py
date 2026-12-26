@@ -1,6 +1,6 @@
 """Newton 1-D solver.
 
-# C++ parity: ql/math/solvers1d/newton.hpp (v1.42.1) class ``Newton``.
+# C++ parity: ql/math/solvers1d/newton.hpp class ``Newton``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,
 *Numerical Recipes in C*, 2nd ed., Cambridge University Press.

@@ -1,6 +1,6 @@
 """ZABR closed-form short-maturity volatility.
 
-# C++ parity: ql/termstructures/volatility/zabr.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/termstructures/volatility/zabr.{hpp,cpp} —
 # ``ZabrModel::lognormalVolatility`` + ``ZabrModel::normalVolatility``.
 
 The ZABR model (Andreasen & Huge, *ZABR — Expansions for the Masses*,
@@ -28,9 +28,9 @@ matches :func:`pquantlib.math.interpolations.sabr_formula.sabr_volatility`.
 
 **Lognormal vol (short-maturity, gamma != 1):** uses the
 Andreasen-Huge ``x(K)`` transform — for ``gamma == 1`` the transform
-has a closed form (cf. ``zabr.cpp:316-339`` and the standard SABR
+has a closed form (cf. ``zabr.cpp:321-344`` and the standard SABR
 ``x(z)`` formula); for ``gamma != 1`` C++ uses an Adaptive
-Runge-Kutta to integrate the ``F(y, u)`` ODE (``zabr.cpp:340-358``).
+Runge-Kutta to integrate the ``F(y, u)`` ODE (``zabr.cpp:345-363``).
 
 **gamma != 1 ODE integration.** The C++ implementation uses an
 ``AdaptiveRungeKutta<Real>(1e-8, 1e-5, 0.0)`` integrator stepping in ``y``
@@ -68,7 +68,7 @@ class ZabrEvaluation(IntEnum):
 
     # C++ parity: the four tag structs ``ZabrShortMaturityLognormal``,
     # ``ZabrShortMaturityNormal``, ``ZabrLocalVolatility``, ``ZabrFullFd``
-    # in ``zabrsmilesection.hpp:42-46``.
+    # in ``ql/termstructures/volatility/zabrsmilesection.hpp:42-45``.
     """
 
     ShortMaturityLognormal = 0
@@ -105,7 +105,7 @@ def _zabr_y(
 ) -> float:
     """Internal ``y(strike)`` transform.
 
-    # C++ parity: ``ZabrModel::y`` (zabr.cpp:363-375).
+    # C++ parity: ``ZabrModel::y`` (zabr.cpp:368-380).
     """
     if math.isclose(beta, 1.0, abs_tol=1e-15, rel_tol=1e-13):
         return ieee.log(forward / strike) * (ieee.power(alpha, gamma - 2.0))
@@ -120,7 +120,7 @@ def _zabr_y(
 def _zabr_f_ode(y: float, u: float, nu: float, rho: float, gamma: float) -> float:
     """The ODE right-hand side ``du/dy = F(y, u)`` for gamma != 1.
 
-    # C++ parity: ``ZabrModel::F`` (zabr.cpp:377-385).
+    # C++ parity: ``ZabrModel::F`` (zabr.cpp:382-390).
 
     .. code-block:: text
 
@@ -148,7 +148,7 @@ def _zabr_x_general(
 ) -> float:
     """The Andreasen-Huge ``x(K)`` transform.
 
-    # C++ parity: ``ZabrModel::x`` (zabr.cpp:312-361).
+    # C++ parity: ``ZabrModel::x`` (zabr.cpp:317-366).
 
     For ``gamma == 1`` there is a closed form. For ``gamma != 1`` the
     transform is the solution at ``y(strike)`` of the ODE
@@ -162,7 +162,7 @@ def _zabr_x_general(
     # we must apply that transform here too.
     nu_transformed = nu * (ieee.power(alpha, 1.0 - gamma))
     if math.isclose(gamma, 1.0, abs_tol=1e-15, rel_tol=1e-13):
-        # Closed form (zabr.cpp:332-338):
+        # Closed form (zabr.cpp:337-343):
         #   J = sqrt(1 + nu^2 y^2 - 2 rho nu y)
         #   x = log((J + nu y - rho) / (1 - rho)) / nu
         # Note the C++ code uses the *transformed* nu (alpha^(1-gamma) = 1
@@ -252,7 +252,7 @@ def zabr_volatility(
     """
     _validate_zabr_parameters(alpha, beta, nu, rho, gamma, forward, expiry_time)
     if mode in (ZabrEvaluation.LocalVolatility, ZabrEvaluation.FullFd):
-        # C++ declares all four evaluation tags in zabrsmilesection.hpp:42-45,
+        # C++ declares all four evaluation tags in ql/termstructures/volatility/zabrsmilesection.hpp:42-45,
         # not in the interpolation: LocalVolatility and FullFd price a strike
         # grid off a PDE and interpolate, so they are properties of a whole
         # smile *section*, not of a pointwise volatility formula. They are

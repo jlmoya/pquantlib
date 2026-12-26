@@ -1,6 +1,6 @@
 """LmExtLinearExponentialVolModel — per-forward-scaled linear-exponential vols.
 
-# C++ parity: ql/legacy/libormarketmodels/lmextlinexpvolmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmextlinexpvolmodel.{hpp,cpp}.
 
     sigma_i(t) = k_i ((a (T_i - t) + d) exp(-b (T_i - t)) + c)
 

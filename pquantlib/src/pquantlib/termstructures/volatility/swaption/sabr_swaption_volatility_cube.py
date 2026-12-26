@@ -3,7 +3,7 @@
 # C++ parity: ql/termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp
 # ``typedef XabrSwaptionVolatilityCube<SwaptionVolCubeSabrModel>
 #  SabrSwaptionVolatilityCube`` (hpp:1270-1277), the classic Hagan 2002
-# SABR instantiation. (v1.43).
+# SABR instantiation.
 
 Thin wrapper around :class:`XabrSwaptionVolatilityCube` that fixes
 ``model_kind`` to :attr:`XabrModelKind.SABR`.

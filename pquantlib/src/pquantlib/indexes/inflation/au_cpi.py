@@ -1,6 +1,6 @@
 """Australian CPI zero-inflation index + YoY sibling.
 
-# C++ parity: ql/indexes/inflation/aucpi.hpp (v1.43).
+# C++ parity: ql/indexes/inflation/aucpi.hpp.
 
 Unlike the European and American families, the Australian CPI takes its
 frequency and revision flag from the caller — the ABS publishes quarterly, but

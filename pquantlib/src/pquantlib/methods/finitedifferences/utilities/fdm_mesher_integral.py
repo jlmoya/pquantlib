@@ -1,7 +1,6 @@
 """FdmMesherIntegral — tensor-product integral of a grid function.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmmesherintegral.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmmesherintegral.{hpp,cpp}.
 
 Integrates a flat, layout-ordered ``Array`` over the whole composite mesh by
 recursing on the *last* 1-D mesher: the values are sliced into

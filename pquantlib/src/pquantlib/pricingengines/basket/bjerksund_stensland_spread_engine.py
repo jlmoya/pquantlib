@@ -1,7 +1,7 @@
 """BjerksundStenslandSpreadEngine — Bjerksund-Stensland (2014) spread formula.
 
 # C++ parity:
-# ql/pricingengines/basket/bjerksundstenslandspreadengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/bjerksundstenslandspreadengine.{hpp,cpp},
 # ``QuantLib::BjerksundStenslandSpreadEngine``.
 
 P. Bjerksund and G. Stensland, *Closed form spread option valuation*,

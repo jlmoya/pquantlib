@@ -1,7 +1,6 @@
 """FdmShoutLogInnerValueCalculator — exercise value of a shout option.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmshoutloginnervaluecalculator.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmshoutloginnervaluecalculator.{hpp,cpp}.
 
 Shouting at time ``t`` locks in the intrinsic value while keeping the
 optionality alive to maturity, so the exercise value is::

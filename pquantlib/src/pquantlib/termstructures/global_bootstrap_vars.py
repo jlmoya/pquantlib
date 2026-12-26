@@ -1,6 +1,6 @@
 """Concrete ``AdditionalBootstrapVariables`` backed by ``SimpleQuote``s.
 
-# C++ parity: ql/termstructures/globalbootstrapvars.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/globalbootstrapvars.{hpp,cpp}
 
 The canonical use is a futures convexity adjustment: the volatility that
 feeds ``FuturesConvAdjustmentQuote`` is not a curve value, but it does

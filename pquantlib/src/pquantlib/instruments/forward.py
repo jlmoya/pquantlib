@@ -1,6 +1,6 @@
 """Forward — abstract base for forward contracts + ForwardTypePayoff.
 
-# C++ parity: ql/instruments/forward.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/forward.{hpp,cpp}.
 
 The C++ design:
 

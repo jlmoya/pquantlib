@@ -1,6 +1,6 @@
 """Commodities.
 
-# C++ parity: ql/experimental/commodities/* (v1.42.1).
+# C++ parity: ql/experimental/commodities/*.
 
 This sub-package hosts the commodity-domain foundation types: units of
 measure (and petroleum UOM concretes), UOM conversions + a singleton

@@ -1,6 +1,6 @@
 """VanillaOption — single-asset option with no discrete dividends or barriers.
 
-# C++ parity: ql/instruments/vanillaoption.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/instruments/vanillaoption.{hpp,cpp} —
 # ``class VanillaOption : public OneAssetOption``.
 
 A vanilla option is a OneAssetOption whose payoff is a

@@ -1,6 +1,6 @@
 """AmortizingCmsRateBond — CMS-rate bond with a per-period notional vector.
 
-# C++ parity: ql/instruments/bonds/amortizingcmsratebond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/amortizingcmsratebond.{hpp,cpp}.
 
 Same leg machinery as :class:`~pquantlib.instruments.bonds.cms_rate_bond.CmsRateBond`,
 but the notional is a vector (one entry per coupon period, the last entry

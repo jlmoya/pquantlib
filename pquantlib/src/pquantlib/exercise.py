@@ -1,6 +1,6 @@
 """Option exercise classes.
 
-# C++ parity: ql/exercise.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/exercise.{hpp,cpp}.
 
 Three concrete exercise variants:
 

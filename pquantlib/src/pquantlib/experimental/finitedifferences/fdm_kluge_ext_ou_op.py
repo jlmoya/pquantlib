@@ -1,7 +1,6 @@
 """FdmKlugeExtOUOp — 3-D FD operator for the correlated Kluge + ExtOU process.
 
-# C++ parity: ql/experimental/finitedifferences/fdmklugeextouop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmklugeextouop.{hpp,cpp}.
 
 For the three-factor system
 

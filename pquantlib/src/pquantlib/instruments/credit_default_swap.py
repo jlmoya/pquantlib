@@ -1,6 +1,6 @@
 """CreditDefaultSwap — vanilla CDS.
 
-# C++ parity: ql/instruments/creditdefaultswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/creditdefaultswap.{hpp,cpp}.
 
 A CDS exchanges a stream of fixed coupon payments (premium leg) for a
 contingent default payment (protection leg) over a defined schedule.

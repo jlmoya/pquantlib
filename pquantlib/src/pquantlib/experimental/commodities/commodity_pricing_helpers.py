@@ -1,7 +1,7 @@
 """CommodityPricingHelper — static helpers for commodity pricing engines.
 
 # C++ parity: ql/experimental/commodities/commoditypricinghelpers.hpp +
-#             commoditypricinghelpers.cpp (v1.43).
+#             commoditypricinghelpers.cpp.
 
 Self-contained date/UOM/FX arithmetic helpers used by commodity engines.
 """

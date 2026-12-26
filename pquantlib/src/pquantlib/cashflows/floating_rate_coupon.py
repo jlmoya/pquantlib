@@ -1,6 +1,6 @@
 """FloatingRateCoupon — coupon paying an index-based rate.
 
-# C++ parity: ql/cashflows/floatingratecoupon.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/floatingratecoupon.hpp + .cpp.
 
 The C++ class binds an InterestRateIndex pointer plus fixingDays /
 gearing / spread / isInArrears / fixingConvention; ``rate()`` delegates

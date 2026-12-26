@@ -1,6 +1,6 @@
 """FxForward — foreign-exchange forward contract.
 
-# C++ parity: ql/instruments/fxforward.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/fxforward.{hpp,cpp}.
 
 An FxForward agrees to exchange ``sourceNominal`` units of
 ``sourceCurrency`` for ``targetNominal`` units of ``targetCurrency`` at

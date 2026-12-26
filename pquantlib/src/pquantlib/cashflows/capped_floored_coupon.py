@@ -1,6 +1,6 @@
 """CappedFlooredCoupon family — floating coupons wrapped with a cap/floor.
 
-# C++ parity: ql/cashflows/capflooredcoupon.{hpp,cpp} (v1.42.1, 099987f0) +
+# C++ parity: ql/cashflows/capflooredcoupon.{hpp,cpp} +
 # ql/cashflows/overnightindexedcoupon.{hpp,cpp} (the overnight variant).
 
 A :class:`CappedFlooredCoupon` wraps a

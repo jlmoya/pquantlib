@@ -1,6 +1,6 @@
 """BondForward — forward contract on a Bond.
 
-# C++ parity: ql/instruments/bondforward.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bondforward.{hpp,cpp}.
 
 The forward value is ``(spot value - spot income) / discount(delivery)``: the spot value is the
 dirty price of the bond, the spot income are the coupons between settlement and delivery,

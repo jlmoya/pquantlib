@@ -1,7 +1,6 @@
 """InterestRateVolSurface — interest-rate volatility (smile) surface base.
 
-# C++ parity: ql/experimental/volatility/interestratevolsurface.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/volatility/interestratevolsurface.{hpp,cpp}.
 
 This abstract class extends :class:`BlackVolSurface` with an
 :class:`InterestRateIndex` reference. The index drives the

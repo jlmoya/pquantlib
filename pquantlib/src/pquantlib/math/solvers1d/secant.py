@@ -1,6 +1,6 @@
 """Secant 1-D solver.
 
-# C++ parity: ql/math/solvers1d/secant.hpp (v1.42.1) class ``Secant``.
+# C++ parity: ql/math/solvers1d/secant.hpp class ``Secant``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,
 *Numerical Recipes in C*, 2nd ed., Cambridge University Press.

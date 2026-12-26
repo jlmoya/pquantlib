@@ -1,6 +1,6 @@
 """SquareRootCLVModel — Collocating Local Volatility with a CIR kernel.
 
-# C++ parity: ql/experimental/models/squarerootclvmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/models/squarerootclvmodel.{hpp,cpp}.
 
 The square-root flavour of the CLV framework (Grzelak 2016) collocates a
 square-root (Cox-Ingersoll-Ross) kernel onto the market terminal

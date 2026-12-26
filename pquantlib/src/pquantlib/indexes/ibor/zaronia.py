@@ -2,7 +2,7 @@
 
 Fixed by the South African Reserve Bank.
 
-# C++ parity: ``ql/indexes/ibor/zaronia.{hpp,cpp}`` @ v1.43.
+# C++ parity: ``ql/indexes/ibor/zaronia.{hpp,cpp}``.
 """
 
 from __future__ import annotations

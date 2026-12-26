@@ -1,7 +1,6 @@
 """DouglasScheme — Douglas operator splitting.
 
-# C++ parity: ql/methods/finitedifferences/schemes/douglasscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/douglasscheme.{hpp,cpp}.
 
 One step is an explicit Euler predictor followed by one implicit correction
 per direction::

@@ -1,8 +1,7 @@
 """TimeHomogeneousForwardCorrelation — time-homogeneous evolved correlation.
 
 # C++ parity:
-# ql/models/marketmodels/correlations/timehomogeneousforwardcorrelation.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/correlations/timehomogeneousforwardcorrelation.{hpp,cpp}.
 
 Wraps a single forward-rate correlation matrix into the time-homogeneous
 family of per-step instantaneous-correlation matrices. At step ``k`` the

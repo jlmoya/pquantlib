@@ -1,6 +1,6 @@
 """Date-generation rule enum for Schedule construction.
 
-# C++ parity: ql/time/dategenerationrule.hpp (v1.42.1) —
+# C++ parity: ql/time/dategenerationrule.hpp —
 # struct DateGeneration { enum Rule { ... } };
 
 The C++ wraps the enum in a ``DateGeneration`` namespace-class so values

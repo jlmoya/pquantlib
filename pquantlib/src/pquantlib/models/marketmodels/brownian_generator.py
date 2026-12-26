@@ -1,6 +1,6 @@
 """BrownianGenerator — abstract Gaussian-increment generator + factory.
 
-# C++ parity: ql/models/marketmodels/browniangenerator.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/browniangenerator.hpp.
 
 A ``BrownianGenerator`` produces, per step, a vector of independent standard
 Gaussian variates driving the market-model evolution. ``next_step`` fills a

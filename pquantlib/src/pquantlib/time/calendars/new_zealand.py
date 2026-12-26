@@ -1,6 +1,6 @@
 """New Zealand calendar — Wellington / Auckland markets.
 
-# C++ parity: ql/time/calendars/newzealand.hpp + newzealand.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/newzealand.hpp + newzealand.cpp.
 """
 
 from __future__ import annotations

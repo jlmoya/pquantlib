@@ -1,7 +1,7 @@
 """Double-barrier option (one asset).
 
 # C++ parity: ql/instruments/doublebarrieroption.{hpp,cpp} +
-# ql/instruments/doublebarriertype.hpp (v1.42.1).
+# ql/instruments/doublebarriertype.hpp.
 
 C++ design:
 

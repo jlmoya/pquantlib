@@ -1,6 +1,6 @@
 """Plackett copula.
 
-# C++ parity: ql/math/copulas/plackettcopula.hpp + plackettcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/plackettcopula.hpp + plackettcopula.cpp.
 """
 
 from __future__ import annotations

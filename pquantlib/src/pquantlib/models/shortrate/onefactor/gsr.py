@@ -1,7 +1,6 @@
 """GSR — Gaussian one-factor short-rate model (forward-measure formulation).
 
-# C++ parity: ql/models/shortrate/onefactormodels/gsr.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/models/shortrate/onefactormodels/gsr.{hpp,cpp}.
 
 Subclasses ``Gaussian1dModel`` and ``CalibratedModel``. Holds a
 piecewise-constant volatility ``sigma(t)`` and a (potentially
@@ -112,7 +111,7 @@ class Gsr(Gaussian1dModel, CalibratedModel):
     """Gaussian short-rate (GSR) 1-factor model — forward-measure formulation.
 
     # C++ parity: ``class Gsr : public Gaussian1dModel, public
-    # CalibratedModel`` in gsr.hpp (v1.42.1).
+    # CalibratedModel`` in gsr.hpp.
 
     Diamond-inheritance note: in C++ both bases are independent
     ``public`` parents. Python's MRO linearizes them as

@@ -1,7 +1,6 @@
 """CapHelper — BlackCalibrationHelper concrete for ATM caps.
 
-# C++ parity: ql/models/shortrate/calibrationhelpers/caphelper.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/shortrate/calibrationhelpers/caphelper.{hpp,cpp}.
 
 The helper builds a fixed schedule + floating schedule, computes the
 fair (ATM) rate using a plain swap, then constructs a Cap at that
@@ -63,7 +62,7 @@ class CapHelper(BlackCalibrationHelper):
     """Calibration helper for ATM interest-rate caps.
 
     # C++ parity: ``class CapHelper : public BlackCalibrationHelper``
-    # in caphelper.hpp:35-62 (v1.42.1).
+    # in caphelper.hpp:35-62.
     """
 
     def __init__(
@@ -97,7 +96,7 @@ class CapHelper(BlackCalibrationHelper):
     # --- LazyObject hooks ----------------------------------------------
 
     def _perform_calculations(self) -> None:
-        # # C++ parity: caphelper.cpp:91-144 (v1.42.1).
+        # # C++ parity: caphelper.cpp:91-144.
         index_tenor = self._index.tenor()
         fixed_rate = 0.04  # dummy value used to extract the fair rate
         ref_date = self._term_structure.reference_date()
@@ -187,7 +186,7 @@ class CapHelper(BlackCalibrationHelper):
     def model_value(self) -> float:
         """NPV under the user-attached model engine.
 
-        # C++ parity: caphelper.cpp:63-67 (v1.42.1).
+        # C++ parity: caphelper.cpp:63-67.
         """
         self.calculate()
         qassert.require(self._cap is not None, "cap not constructed")
@@ -200,7 +199,7 @@ class CapHelper(BlackCalibrationHelper):
     def black_price(self, volatility: float) -> float:
         """Black (or Bachelier) price at ``volatility``.
 
-        # C++ parity: caphelper.cpp:69-89 (v1.42.1).
+        # C++ parity: caphelper.cpp:69-89.
         """
         self.calculate()
         qassert.require(self._cap is not None, "cap not constructed")

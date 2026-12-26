@@ -1,6 +1,6 @@
 """BondFunctions — Bond adapters of the CashFlows functions.
 
-# C++ parity: ql/pricingengines/bond/bondfunctions.{hpp,cpp} (v1.43),
+# C++ parity: ql/pricingengines/bond/bondfunctions.{hpp,cpp},
 #             ``struct BondFunctions`` — an all-static free-function surface.
 
 Every method here calls into :class:`~pquantlib.cashflows.cash_flows.CashFlows`

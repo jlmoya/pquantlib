@@ -1,6 +1,6 @@
 """Libor — base for ICE LIBOR indexes (all currencies but EUR).
 
-# C++ parity: ql/indexes/ibor/libor.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/indexes/ibor/libor.{hpp,cpp}
 
 LIBOR conventions:
 - Fixing calendar = UK Exchange (London).

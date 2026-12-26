@@ -1,6 +1,6 @@
 """Region — geographical area, used for inflation indexes.
 
-# C++ parity: ql/indexes/region.{hpp,cpp} (v1.43) — class ``Region`` holds a
+# C++ parity: ql/indexes/region.{hpp,cpp} — class ``Region`` holds a
   ``(name, code)`` pair behind ``name()`` / ``code()`` accessors, with one
   subclass per region and equality defined on ``name()`` alone.
 

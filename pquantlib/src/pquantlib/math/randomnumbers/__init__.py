@@ -1,6 +1,6 @@
 """Random number generators (uniform, Gaussian, low-discrepancy).
 
-# C++ parity: ql/math/randomnumbers/* (v1.43).
+# C++ parity: ql/math/randomnumbers/*.
 
 Everything in the C++ directory is here:
 

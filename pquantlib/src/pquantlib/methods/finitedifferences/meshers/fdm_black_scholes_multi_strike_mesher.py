@@ -1,7 +1,6 @@
 """FdmBlackScholesMultiStrikeMesher — log-spot mesher spanning several strikes.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmblackscholesmultistrikemesher.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmblackscholesmultistrikemesher.{hpp,cpp}.
 
 Used when one FD grid must price a whole strike ladder. The grid is built in
 ``x = ln(S)`` over

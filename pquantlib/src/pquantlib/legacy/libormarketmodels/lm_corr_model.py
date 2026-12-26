@@ -1,6 +1,6 @@
 """LmCorrelationModel — abstract forward-rate correlation model.
 
-# C++ parity: ql/legacy/libormarketmodels/lmcorrmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmcorrmodel.{hpp,cpp}.
 
 Concrete subclasses supply the correlation matrix at a given time; the base
 derives a pseudo-square-root from it and provides a (deliberately inefficient)

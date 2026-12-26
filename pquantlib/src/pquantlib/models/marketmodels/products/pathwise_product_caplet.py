@@ -1,8 +1,7 @@
 """MarketModelPathwiseMultiCaplet — pathwise (Greeks-aware) caplets.
 
 # C++ parity:
-# ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/pathwise/pathwiseproductcaplet.{hpp,cpp}.
 
 Essentially a test class (we have better ways of computing caplet Greeks), but
 the canonical demonstration of the pathwise methodology. Three classes:

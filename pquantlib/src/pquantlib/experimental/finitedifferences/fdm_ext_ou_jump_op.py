@@ -1,7 +1,6 @@
 """FdmExtOUJumpOp — FD operator for the Kluge ExtOU + jump SDE.
 
-# C++ parity: ql/experimental/finitedifferences/fdmextoujumpop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmextoujumpop.{hpp,cpp}.
 
 For the two-factor Kluge ExtOU + jump process
 

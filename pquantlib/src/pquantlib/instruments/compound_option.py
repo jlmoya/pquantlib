@@ -1,6 +1,6 @@
 """CompoundOption — option on an option.
 
-# C++ parity: ql/instruments/compoundoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/compoundoption.{hpp,cpp}.
 
 A compound option is an option whose underlying is itself an option:
 ``CompoundOption(mother_payoff, mother_exercise, daughter_payoff,
@@ -64,7 +64,7 @@ class CompoundOptionArguments(OptionArguments):
 class CompoundOption(OneAssetOption):
     """Compound option (option on option) on a single asset.
 
-    # C++ parity: ``CompoundOption`` (compoundoption.hpp:35-51 v1.42.1).
+    # C++ parity: ``CompoundOption`` (compoundoption.hpp:35-51 v1.44.1).
     """
 
     def __init__(

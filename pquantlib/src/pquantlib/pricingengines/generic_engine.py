@@ -1,7 +1,7 @@
 """Generic engine — typed pricing engine via PEP 695 generics.
 
 # C++ parity: ql/pricingengine.hpp ``template<class ArgumentsType,
-# class ResultsType> class GenericEngine`` (v1.42.1).
+# class ResultsType> class GenericEngine``.
 
 The C++ template binds the engine to its own ``arguments`` /
 ``results`` types (e.g. ``GenericEngine<VanillaOption::arguments,

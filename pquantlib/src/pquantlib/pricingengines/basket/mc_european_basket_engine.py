@@ -1,7 +1,7 @@
 """MCEuropeanBasketEngine — Monte Carlo engine for European basket options.
 
 # C++ parity:
-# ql/pricingengines/basket/mceuropeanbasketengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/mceuropeanbasketengine.{hpp,cpp},
 # ``QuantLib::MCEuropeanBasketEngine``, ``QuantLib::EuropeanMultiPathPricer``
 # and ``QuantLib::MakeMCEuropeanBasketEngine``.
 
@@ -53,7 +53,7 @@ class EuropeanMultiPathPricer(PathPricer[MultiPath]):
     """Discounted basket payoff on the terminal asset vector.
 
     # C++ parity: ``EuropeanMultiPathPricer``
-    # (mceuropeanbasketengine.hpp:124-132, mceuropeanbasketengine.cpp:27-45).
+    # (mceuropeanbasketengine.hpp:123-131, mceuropeanbasketengine.cpp:27-45).
     """
 
     __slots__ = ("_discount", "_payoff")
@@ -80,7 +80,7 @@ class MCEuropeanBasketEngine(
     """Monte Carlo engine for European basket options.
 
     # C++ parity: ``MCEuropeanBasketEngine<RNG, S>``
-    # (mceuropeanbasketengine.hpp:43-96, 137-201).
+    # (mceuropeanbasketengine.hpp:43-95, 136-198).
 
     Args:
         processes: the correlated basket drivers.
@@ -114,7 +114,7 @@ class MCEuropeanBasketEngine(
         McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, antithetic_variate=antithetic_variate, control_variate=False
         )
-        # C++ parity: mceuropeanbasketengine.hpp:152-164.
+        # C++ parity: mceuropeanbasketengine.hpp:151-163.
         qassert.require(
             (time_steps is not None) or (time_steps_per_year is not None),
             "no time steps provided",
@@ -164,7 +164,7 @@ class MCEuropeanBasketEngine(
     # --- McSimulation hooks -------------------------------------------------
 
     def time_grid(self) -> TimeGrid:
-        """# C++ parity: ``timeGrid`` (mceuropeanbasketengine.hpp:167-180)."""
+        """# C++ parity: ``timeGrid`` (mceuropeanbasketengine.hpp:166-179)."""
         exercise = self._arguments.exercise
         qassert.require(exercise is not None, "no exercise given")
         assert exercise is not None
@@ -176,7 +176,7 @@ class MCEuropeanBasketEngine(
         return TimeGrid.regular(residual, max(steps, 1))
 
     def path_generator(self) -> PathGeneratorTypeProtocol[MultiPath]:
-        """# C++ parity: ``pathGenerator`` (mceuropeanbasketengine.hpp:76-86)."""
+        """# C++ parity: ``pathGenerator`` (mceuropeanbasketengine.hpp:76-85)."""
         num_assets = self._processes.size()
         grid = self.time_grid()
         gsg = self._rng_traits.make_sequence_generator(num_assets * (len(grid) - 1), self._seed)
@@ -185,7 +185,7 @@ class MCEuropeanBasketEngine(
         )
 
     def path_pricer(self) -> PathPricer[MultiPath]:
-        """# C++ parity: ``pathPricer`` (mceuropeanbasketengine.hpp:182-201)."""
+        """# C++ parity: ``pathPricer`` (mceuropeanbasketengine.hpp:181-198)."""
         payoff = self._arguments.payoff
         qassert.require(isinstance(payoff, BasketPayoff), "non-basket payoff given")
         assert isinstance(payoff, BasketPayoff)
@@ -211,7 +211,7 @@ class MakeMCEuropeanBasketEngine:
     """Named-parameter factory for :class:`MCEuropeanBasketEngine`.
 
     # C++ parity: ``MakeMCEuropeanBasketEngine<RNG, S>``
-    # (mceuropeanbasketengine.hpp:100-121, 204-290).
+    # (mceuropeanbasketengine.hpp:99-120, 201-286).
 
     Every setter returns ``self``, and :meth:`engine` performs the same
     validation as C++'s ``operator ext::shared_ptr<PricingEngine>()``.
@@ -286,7 +286,7 @@ class MakeMCEuropeanBasketEngine:
         """Build the engine.
 
         # C++ parity: ``operator ext::shared_ptr<PricingEngine>()``
-        # (mceuropeanbasketengine.hpp:273-290).
+        # (mceuropeanbasketengine.hpp:270-286).
         """
         qassert.require(
             self._steps is not None or self._steps_per_year is not None,

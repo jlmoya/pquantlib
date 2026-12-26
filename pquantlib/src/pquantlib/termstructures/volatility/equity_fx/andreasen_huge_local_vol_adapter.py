@@ -1,7 +1,7 @@
 """LocalVolTermStructure view of an Andreasen-Huge interpolation.
 
 # C++ parity: ql/termstructures/volatility/equityfx/andreasenhugelocalvoladapter.hpp +
-#             andreasenhugelocalvoladapter.cpp (v1.43).
+#             andreasenhugelocalvoladapter.cpp.
 
 The thin half of the pair: :class:`AndreasenHugeVolatilityInterpl` already
 produces local volatility, so this class only has to present it through the

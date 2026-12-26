@@ -1,7 +1,6 @@
 """FdmBackwardSolver — back-propagate a maturity payoff to t=0.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmbackwardsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmbackwardsolver.{hpp,cpp}.
 
 C++ is a dispatcher over ``FiniteDifferenceModel<Evolver>``: it picks the
 evolver named by the ``FdmSchemeDesc`` tag and rolls the array back. The

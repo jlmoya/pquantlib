@@ -1,7 +1,7 @@
 """L'Ecuyer combined LCG with Bays-Durham shuffle.
 
 # C++ parity: ql/math/randomnumbers/lecuyeruniformrng.hpp +
-# lecuyeruniformrng.cpp (v1.42.1) — QuantLib's port of ``ran2`` from
+# lecuyeruniformrng.cpp — QuantLib's port of ``ran2`` from
 # Numerical Recipes in C (Press et al., 2nd ed., Section 7.1).
 
 Two parallel linear-congruential streams ``temp1`` (m1=2147483563,
@@ -46,7 +46,7 @@ class LecuyerUniformRng:
     """L'Ecuyer's combined LCG with Bays-Durham shuffle.
 
     # C++ parity: ``LecuyerUniformRng`` in
-    # ql/math/randomnumbers/lecuyeruniformrng.{hpp,cpp} (v1.42.1).
+    # ql/math/randomnumbers/lecuyeruniformrng.{hpp,cpp}.
 
     Seed 0 defers to the clock-seeded ``SeedGenerator``, as in C++.
     """

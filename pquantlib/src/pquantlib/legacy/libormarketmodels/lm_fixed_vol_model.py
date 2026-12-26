@@ -1,6 +1,6 @@
 """LmFixedVolatilityModel — piecewise-constant, time-homogeneous caplet vols.
 
-# C++ parity: ql/legacy/libormarketmodels/lmfixedvolmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmfixedvolmodel.{hpp,cpp}.
 
 Given a volatility array and a strictly increasing start-time grid, the
 volatility of forward ``i`` at time ``t`` is ``volatilities[i - ti]``, where

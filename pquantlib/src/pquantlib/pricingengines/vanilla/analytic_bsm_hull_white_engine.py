@@ -1,7 +1,7 @@
 """AnalyticBSMHullWhiteEngine — European vanilla under Black-Scholes + Hull-White rates.
 
 # C++ parity: ql/pricingengines/vanilla/analyticbsmhullwhiteengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticBSMHullWhiteEngine : public
+# — ``class AnalyticBSMHullWhiteEngine : public
 # GenericModelEngine<HullWhite, VanillaOption::arguments, VanillaOption::results>``.
 
 When the short rate follows Hull-White
@@ -163,7 +163,7 @@ class AnalyticBSMHullWhiteEngine(GenericEngine[OptionArguments, OneAssetOptionRe
 
     def calculate(self) -> None:
         """# C++ parity: ``AnalyticBSMHullWhiteEngine::calculate`` at
-        # analyticbsmhullwhiteengine.cpp:79-131.
+        # analyticbsmhullwhiteengine.cpp:79-128.
         """
         args = self._arguments
         results = self._results

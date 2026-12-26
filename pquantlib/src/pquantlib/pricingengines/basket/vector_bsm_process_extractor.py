@@ -1,7 +1,7 @@
 """VectorBsmProcessExtractor — per-asset market data out of a process vector.
 
 # C++ parity:
-# ql/pricingengines/basket/vectorbsmprocessextractor.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/vectorbsmprocessextractor.{hpp,cpp},
 # ``QuantLib::detail::VectorBsmProcessExtractor``.
 
 Public helper shared by :class:`SingleFactorBsmBasketEngine`,

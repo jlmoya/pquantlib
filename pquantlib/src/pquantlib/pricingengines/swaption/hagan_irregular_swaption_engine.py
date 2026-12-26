@@ -1,7 +1,6 @@
 """HaganIrregularSwaptionEngine — Hagan linear-TSR engine for irregular swaptions.
 
-# C++ parity: ql/experimental/swaptions/haganirregularswaptionengine.hpp + .cpp
-# (v1.43).
+# C++ parity: ql/experimental/swaptions/haganirregularswaptionengine.hpp + .cpp.
 
 Prices an irregular (e.g. step-down notional) European swaption by
 super-replication: the irregular swap is decomposed into a basket of standard

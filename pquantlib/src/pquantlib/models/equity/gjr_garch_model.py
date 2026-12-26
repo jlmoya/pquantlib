@@ -1,6 +1,6 @@
 """GJRGARCHModel — Glosten-Jagannathan-Runkle GARCH(1,1) calibrated model.
 
-# C++ parity: ql/models/equity/gjrgarchmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/gjrgarchmodel.{hpp,cpp}.
 
 Subclass of ``CalibratedModel`` that wraps a ``GJRGARCHProcess`` and
 exposes its parameters (omega, alpha, beta, gamma, lambda, v0) to the
@@ -71,7 +71,7 @@ class GJRGARCHModel(CalibratedModel):
     """GJR-GARCH(1,1) calibrated model.
 
     # C++ parity: ``class GJRGARCHModel : public CalibratedModel`` in
-    # gjrgarchmodel.hpp:42-67 (v1.42.1).
+    # gjrgarchmodel.hpp:42-67.
     """
 
     __slots__ = ("_process",)

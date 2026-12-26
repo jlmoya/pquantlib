@@ -1,7 +1,6 @@
 """LogNormalCotSwapRatePc — coterminal-swap-rate predictor-corrector evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalcotswapratepc.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalcotswapratepc.{hpp,cpp}.
 
 Predictor-corrector evolver for the coterminal-swap market model: the state
 variables are the coterminal swap rates (all swaps share the final payment

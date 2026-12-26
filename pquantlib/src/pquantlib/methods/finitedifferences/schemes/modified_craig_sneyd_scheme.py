@@ -1,8 +1,7 @@
 """ModifiedCraigSneydScheme — modified Craig-Sneyd operator splitting.
 
 # C++ parity:
-# ql/methods/finitedifferences/schemes/modifiedcraigsneydscheme.{hpp,cpp}
-# (v1.43).
+# ql/methods/finitedifferences/schemes/modifiedcraigsneydscheme.{hpp,cpp}.
 
 References:
     K. J. in 't Hout and S. Foulon, *ADI finite difference schemes for option

@@ -1,7 +1,7 @@
 """FdmKlugeExtOUSolver — solver wrapper for the FdmKlugeExtOUOp.
 
 # C++ parity: ql/experimental/finitedifferences/fdmklugeextousolver.hpp
-# (v1.43) — header-only ``template <Size N=3> class FdmKlugeExtOUSolver``.
+# — header-only ``template <Size N=3> class FdmKlugeExtOUSolver``.
 
 A lazy-object wrapper around :class:`FdmNdimSolver`: it builds an
 :class:`FdmKlugeExtOUOp` over the description's mesher and hands it to the

@@ -1,8 +1,7 @@
 """MultiProductPathwiseWrapper — treat a pathwise product as an ordinary one.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multisteppathwisewrapper.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multisteppathwisewrapper.{hpp,cpp}.
 
 Pathwise products do everything ordinary products do and more, so a pathwise
 product can be wrapped as an ordinary ``MarketModelMultiProduct`` (discarding

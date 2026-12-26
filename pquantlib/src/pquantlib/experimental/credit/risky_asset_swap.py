@@ -1,6 +1,6 @@
 """RiskyAssetSwap — credit-risky asset-swap instrument.
 
-# C++ parity: ql/experimental/credit/riskyassetswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/riskyassetswap.{hpp,cpp}.
 
 A risky asset swap is an asset swap where the underlying bond is
 subject to default risk. The instrument pays the spread + the

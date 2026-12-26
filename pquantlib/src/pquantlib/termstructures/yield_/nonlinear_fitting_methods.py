@@ -1,6 +1,6 @@
 """Nonlinear methods to fit a bond discount function.
 
-# C++ parity: ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/yield/nonlinearfittingmethods.{hpp,cpp}
 
 Seven concrete :class:`~pquantlib.termstructures.yield_.fitted_bond_discount_curve.FittingMethod`
 strategies for :class:`~pquantlib.termstructures.yield_.fitted_bond_discount_curve.FittedBondDiscountCurve`:

@@ -1,7 +1,7 @@
 """ExerciseStrategy — abstract early-exercise decision rule over a CurveState.
 
 # C++ parity: ql/methods/montecarlo/exercisestrategy.hpp
-# ExerciseStrategy<CurveState> (v1.42.1).
+# ExerciseStrategy<CurveState>.
 
 The decision rule a callable product consults: at each exercise time it answers
 "exercise now?" given the current ``CurveState``. Concretes

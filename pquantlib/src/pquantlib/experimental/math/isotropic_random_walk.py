@@ -1,6 +1,6 @@
 """Isotropic random-walk step generator.
 
-# C++ parity: ql/experimental/math/isotropicrandomwalk.hpp (v1.42.1)
+# C++ parity: ql/experimental/math/isotropicrandomwalk.hpp
 # (Copyright 2015 Andres Hernandez).
 
 A draw from the supplied ``distribution`` gives the *radius* of a step
@@ -54,7 +54,7 @@ class IsotropicRandomWalk[Engine]:
 
     # C++ parity: ``template <Distribution, Engine> class
     # IsotropicRandomWalk`` in
-    # ql/experimental/math/isotropicrandomwalk.hpp:38-122 (v1.42.1).
+    # ql/experimental/math/isotropicrandomwalk.hpp:43-117.
 
     Parameters
     ----------
@@ -114,7 +114,7 @@ class IsotropicRandomWalk[Engine]:
         """Write the next ``dim``-dimensional step into ``out`` (in place).
 
         # C++ parity: ``template<InputIterator> nextReal(first)``
-        # isotropicrandomwalk.hpp:62-83 — the iterator-target ``first``
+        # isotropicrandomwalk.hpp:57-78 — the iterator-target ``first``
         # becomes the numpy buffer ``out`` (length ``dim``).
         """
         radius = self._distribution(self._engine)
@@ -144,7 +144,7 @@ class IsotropicRandomWalk[Engine]:
 
         # C++ parity: the two-arg overloads
         # ``setDimension(Size)`` / ``setDimension(Size, const Array&)``
-        # isotropicrandomwalk.hpp:84-94.
+        # isotropicrandomwalk.hpp:79-87.
         """
         if weights is None:
             self._dim = dim
@@ -163,7 +163,7 @@ class IsotropicRandomWalk[Engine]:
         """Reset ``dim`` with weights derived from a parameter box.
 
         # C++ parity: ``setDimension(Size, lowerBound, upperBound)``
-        # isotropicrandomwalk.hpp:100-117. Weights are the per-dimension
+        # isotropicrandomwalk.hpp:93-110. Weights are the per-dimension
         # box widths normalised by the largest width, turning the sphere
         # into a box-aspect ellipsoid.
         """

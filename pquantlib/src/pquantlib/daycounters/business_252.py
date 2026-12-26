@@ -1,6 +1,6 @@
 """Business252 — business/252 day counter (calendar-dependent).
 
-# C++ parity: ql/time/daycounters/business252.hpp + business252.cpp (v1.43).
+# C++ parity: ql/time/daycounters/business252.hpp + business252.cpp.
 
 day_count counts business days between d1 and d2 against the supplied
 calendar. year_fraction = day_count / 252.

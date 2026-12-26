@@ -1,7 +1,6 @@
 """FdmOrnsteinUhlenbeckOp — 1-D Ornstein-Uhlenbeck FD operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmornsteinuhlenbeckop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/fdmornsteinuhlenbeckop.{hpp,cpp}.
 
 The OU PDE for a value ``V(x, t)`` under
 

@@ -1,6 +1,6 @@
 """SimpleCashFlow — fixed amount on a known date.
 
-# C++ parity: ql/cashflows/simplecashflow.hpp (v1.42.1).
+# C++ parity: ql/cashflows/simplecashflow.hpp.
 """
 
 from __future__ import annotations

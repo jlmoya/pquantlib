@@ -1,7 +1,6 @@
 """SingleProductComposite — composite collapsing sub-products into one product.
 
-# C++ parity: ql/models/marketmodels/products/singleproductcomposite.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/singleproductcomposite.{hpp,cpp}.
 
 The composite's ``number_of_products`` is 1; every sub-product's cash flows are
 concatenated into product 0's buffer (running offset across sub-products and

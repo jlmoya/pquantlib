@@ -1,7 +1,7 @@
 """EnergyVanillaSwap — fixed-vs-floating energy swap.
 
 # C++ parity: ql/experimental/commodities/energyvanillaswap.hpp +
-#             energyvanillaswap.cpp (v1.42.1).
+#             energyvanillaswap.cpp.
 
 A self-pricing :class:`EnergySwap` that exchanges a fixed price for the
 floating index price over each pricing period. For each business day in a

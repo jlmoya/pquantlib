@@ -1,7 +1,7 @@
 """CTSMMCapletAlphaFormCalibration — alpha-form caplet calibration.
 
 # C++ parity: ql/models/marketmodels/models/
-# capletcoterminalalphacalibration.{hpp,cpp} (v1.42.1).
+# capletcoterminalalphacalibration.{hpp,cpp}.
 
 A coterminal-swap-market-model caplet calibration that, for each forward rate,
 runs an :class:`AlphaFinder` to choose the alpha-form parameter (and the

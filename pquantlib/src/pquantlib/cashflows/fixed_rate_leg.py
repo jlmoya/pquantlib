@@ -1,6 +1,6 @@
 """fixed_rate_leg — keyword-argument façade over :class:`FixedRateLeg`.
 
-# C++ parity: ql/cashflows/fixedratecoupon.hpp class ``FixedRateLeg`` (v1.43).
+# C++ parity: ql/cashflows/fixedratecoupon.hpp class ``FixedRateLeg``.
 
 The chained builder itself lives next to the coupon it builds, in
 :mod:`pquantlib.cashflows.fixed_rate_coupon`. This module gives it as a

@@ -1,6 +1,6 @@
 """AnalyticPDFHestonEngine — prices any European payoff with the density of the Heston model.
 
-# C++ parity: ql/pricingengines/vanilla/analyticpdfhestonengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/pricingengines/vanilla/analyticpdfhestonengine.{hpp,cpp}.
 
 The price is the discounted integral of the payoff times the density of ``ln(S)``, which
 :class:`~pquantlib.methods.finitedifferences.utilities.heston_rnd_calculator.HestonRNDCalculator`

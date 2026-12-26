@@ -1,6 +1,6 @@
 """InterpolatedDiscountCurve — yield curve from discount factors directly.
 
-# C++ parity: ql/termstructures/yield/discountcurve.hpp (v1.42.1)
+# C++ parity: ql/termstructures/yield/discountcurve.hpp
 
 C++ templates ``InterpolatedDiscountCurve<Interpolator>``; Python takes
 an ``InterpolationFactory``. Default is ``LogLinearInterpolation`` (the

@@ -1,6 +1,6 @@
 """BlackScholesProcess — Black-Scholes (1973) process (no dividends).
 
-# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} —
 # ``class BlackScholesProcess : public GeneralizedBlackScholesProcess``.
 
 Trivial specialization that injects a zero-yield FlatForward in place

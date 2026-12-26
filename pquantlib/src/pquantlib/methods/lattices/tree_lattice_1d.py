@@ -1,6 +1,6 @@
 """TreeLattice1D — one-dimensional tree-based lattice.
 
-# C++ parity: ql/methods/lattices/lattice1d.hpp (v1.43) —
+# C++ parity: ql/methods/lattices/lattice1d.hpp —
 #             ``template <class Impl> class TreeLattice1D``.
 
 C++ layers the lattice machinery in two: ``TreeLattice<Impl>``

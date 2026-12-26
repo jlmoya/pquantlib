@@ -1,6 +1,6 @@
 """GeneralizedBlackScholesProcess — Black-Scholes process with dividends.
 
-# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp}.
 
 The C++ process describes the stock S governed by::
 

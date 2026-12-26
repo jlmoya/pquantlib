@@ -1,6 +1,6 @@
 """FdHestonBarrierEngine — finite-differences Heston barrier-option engine.
 
-# C++ parity: ql/pricingengines/barrier/fdhestonbarrierengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/barrier/fdhestonbarrierengine.{hpp,cpp}
 # — ``class FdHestonBarrierEngine : public GenericModelEngine<HestonModel,
 #    BarrierOption::arguments, BarrierOption::results>``.
 
@@ -120,7 +120,7 @@ class FdHestonBarrierEngine(
 
     def calculate(self) -> None:  # noqa: PLR0915 — one C++ function, kept whole
         """# C++ parity: ``FdHestonBarrierEngine::calculate``
-        # (fdhestonbarrierengine.cpp:68-207).
+        # (fdhestonbarrierengine.cpp:68-201).
         """
         args = self._arguments
         results = self._results

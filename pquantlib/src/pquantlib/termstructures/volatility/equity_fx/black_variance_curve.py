@@ -1,7 +1,7 @@
 """BlackVarianceCurve — Black vol curve modelled as a variance curve.
 
 # C++ parity: ql/termstructures/volatility/equityfx/blackvariancecurve.hpp +
-#             blackvariancecurve.cpp (v1.43).
+#             blackvariancecurve.cpp.
 
 Inputs: a reference date, a list of dates, a list of Black volatilities
 at those dates, and a day counter. The class converts each (date, vol)

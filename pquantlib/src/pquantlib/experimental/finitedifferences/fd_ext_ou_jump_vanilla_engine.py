@@ -1,7 +1,6 @@
 """FdExtOUJumpVanillaEngine — FD vanilla engine under the Kluge spot model.
 
-# C++ parity: ql/experimental/finitedifferences/fdextoujumpvanillaengine.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdextoujumpvanillaengine.{hpp,cpp}.
 
 Prices a :class:`VanillaOption` when the log spot price is the Kluge
 process ``X(t) + Y(t)``: an extended Ornstein-Uhlenbeck factor plus an

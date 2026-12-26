@@ -1,7 +1,7 @@
 """PiecewiseYoYOptionletVolatilityCurve — bootstrapped YoY vol curve.
 
 # C++ parity: ql/experimental/inflation/piecewiseyoyoptionletvolatility.hpp
-   (v1.43) — ``YoYInflationVolatilityTraits`` +
+    — ``YoYInflationVolatilityTraits`` +
    ``PiecewiseYoYOptionletVolatilityCurve<Interpolator, Bootstrap, Traits>``.
 
 A flat-smile YoY optionlet vol curve bootstrapped from

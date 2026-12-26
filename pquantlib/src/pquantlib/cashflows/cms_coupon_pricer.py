@@ -1,6 +1,6 @@
 """CmsCouponPricer — base pricer for CMS coupons.
 
-# C++ parity: ql/cashflows/couponpricer.hpp (v1.42.1, 099987f0) —
+# C++ parity: ql/cashflows/couponpricer.hpp —
 # ``CmsCouponPricer`` + the ``MeanRevertingPricer`` mix-in.
 
 ``CmsCouponPricer`` is the abstract base for CMS-coupon pricers; it holds a

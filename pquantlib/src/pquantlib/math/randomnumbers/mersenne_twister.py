@@ -1,7 +1,7 @@
 """Mersenne Twister MT19937 uniform random number generator.
 
 # C++ parity: ql/math/randomnumbers/mt19937uniformrng.hpp +
-# mt19937uniformrng.cpp (v1.43) — the QuantLib wrapper around the
+# mt19937uniformrng.cpp — the QuantLib wrapper around the
 # canonical 1997-2002 Matsumoto/Nishimura implementation.
 
 Period 2^19937 - 1, 32-bit output via Tempering, 624-word state.
@@ -40,7 +40,7 @@ class MersenneTwisterUniformRng:
     """MT19937 uniform RNG over (0.0, 1.0).
 
     # C++ parity: ``MersenneTwisterUniformRng`` in
-    # ql/math/randomnumbers/mt19937uniformrng.{hpp,cpp} (v1.43).
+    # ql/math/randomnumbers/mt19937uniformrng.{hpp,cpp}.
 
     Construct with a nonzero seed for deterministic sequences. Seed 0 means
     "pick a seed from ``SeedGenerator``", which is clock-derived and therefore

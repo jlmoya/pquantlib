@@ -1,7 +1,7 @@
 """ChoiAsianEngine — discrete arithmetic Asian option via the Choi basket.
 
 # C++ parity:
-# ql/pricingengines/asian/choiasianengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/asian/choiasianengine.{hpp,cpp},
 # ``QuantLib::ChoiAsianEngine``.
 
 Jaehyuk Choi, *Sum of all Black-Scholes-Merton Models: An efficient Pricing

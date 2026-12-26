@@ -1,6 +1,6 @@
 """CdsOption — option on a CreditDefaultSwap.
 
-# C++ parity: ql/experimental/credit/cdsoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/cdsoption.{hpp,cpp}.
 
 A CDS option grants the holder the right (but not the obligation) to
 enter into an underlying CDS at the option's exercise date. The

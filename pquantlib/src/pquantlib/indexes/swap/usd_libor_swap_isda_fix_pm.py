@@ -1,6 +1,6 @@
 """UsdLiborSwapIsdaFixPm — USDLibor ISDA-Fix PM swap index.
 
-# C++ parity: ql/indexes/swap/usdliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/usdliborswap.{hpp,cpp}
 
 ISDA-Fix PM swap quoted at 3pm NYC: semi-annual 30/360 (Bond Basis) fixed leg
 against 3M USD LIBOR at every tenor.

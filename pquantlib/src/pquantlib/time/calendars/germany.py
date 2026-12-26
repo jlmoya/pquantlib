@@ -1,6 +1,6 @@
 """Germany — Settlement + Frankfurt/Xetra/Eurex/Euwax exchange calendars.
 
-# C++ parity: ql/time/calendars/germany.hpp + germany.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/germany.hpp + germany.cpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Backward-flat (piecewise-constant, right-continuous) interpolation.
 
-# C++ parity: ql/math/interpolations/backwardflatinterpolation.hpp (v1.42.1).
+# C++ parity: ql/math/interpolations/backwardflatinterpolation.hpp.
 
 For ``xs[i] < x <= xs[i+1]`` the value is ``ys[i+1]`` — i.e. each step
 takes the *right-hand* y value (constant going backward from the next

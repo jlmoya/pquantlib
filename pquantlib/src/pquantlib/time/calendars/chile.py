@@ -1,6 +1,6 @@
 """Chilean calendar — Santiago Stock Exchange (SSE).
 
-# C++ parity: ql/time/calendars/chile.hpp + chile.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/chile.hpp + chile.cpp.
 """
 
 from __future__ import annotations

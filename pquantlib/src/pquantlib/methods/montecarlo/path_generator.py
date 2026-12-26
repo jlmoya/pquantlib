@@ -1,6 +1,6 @@
 """PathGenerator — single-asset path generation from a 1-D process.
 
-# C++ parity: ql/methods/montecarlo/pathgenerator.hpp (v1.42.1) —
+# C++ parity: ql/methods/montecarlo/pathgenerator.hpp —
 # ``template <class GSG> class PathGenerator``.
 
 The C++ class is templated on the Gaussian sequence generator type
@@ -172,7 +172,7 @@ class PathGenerator:
         return self._next(antithetic=True)
 
     def _next(self, *, antithetic: bool) -> PathSample:
-        # C++ parity: ``PathGenerator::next(bool)`` (pathgenerator.hpp:122-154).
+        # C++ parity: ``PathGenerator::next(bool)`` (pathgenerator.hpp:122-151).
         values, weight = sequence_parts(
             self._generator.last_sequence()
             if antithetic

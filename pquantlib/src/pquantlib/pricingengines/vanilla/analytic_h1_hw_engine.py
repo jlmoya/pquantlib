@@ -1,6 +1,6 @@
 """AnalyticH1HWEngine — Grzelak-Oosterlee H1-HW Heston/Hull-White approximation.
 
-# C++ parity: ql/pricingengines/vanilla/analytich1hwengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/analytich1hwengine.{hpp,cpp} —
 # ``class AnalyticH1HWEngine : public AnalyticHestonHullWhiteEngine``.
 
 Extends :class:`~pquantlib.pricingengines.vanilla.analytic_heston_hull_white_engine.AnalyticHestonHullWhiteEngine`

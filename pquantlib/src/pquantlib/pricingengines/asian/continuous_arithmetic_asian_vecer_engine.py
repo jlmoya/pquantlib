@@ -1,6 +1,6 @@
 """ContinuousArithmeticAsianVecerEngine — Vecer 2001 PDE engine.
 
-# C++ parity: ql/experimental/exoticoptions/continuousarithmeticasianvecerengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/exoticoptions/continuousarithmeticasianvecerengine.{hpp,cpp}.
 
 A change of variables turns the equation in the spot and the average into one
 with a single state. Crank-Nicolson steps solve it. The value is zero at the

@@ -1,6 +1,6 @@
 """NoArbSabrInterpolation — fit no-arbitrage SABR to a strike-vol slice.
 
-# C++ parity: ql/experimental/volatility/noarbsabrinterpolation.hpp (v1.43).
+# C++ parity: ql/experimental/volatility/noarbsabrinterpolation.hpp.
 
 :class:`NoArbSabrSpecs` is the model policy, :class:`NoArbSabrInterpolation`
 the calibration of :class:`XabrInterpolation` with that policy, and

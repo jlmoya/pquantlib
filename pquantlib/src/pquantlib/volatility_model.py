@@ -1,6 +1,6 @@
 """Root-level volatility-model abstract bases.
 
-# C++ parity: ql/volatilitymodel.hpp @ v1.43.
+# C++ parity: ql/volatilitymodel.hpp.
 
 Two unrelated interfaces live in this header, and the difference between
 them is the whole point:

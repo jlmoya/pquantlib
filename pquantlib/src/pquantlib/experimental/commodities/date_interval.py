@@ -1,7 +1,7 @@
 """DateInterval — a [start, end] date interval helper.
 
 # C++ parity: ql/experimental/commodities/dateinterval.hpp +
-#             dateinterval.cpp (v1.42.1).
+#             dateinterval.cpp.
 
 Supports membership tests (``is_date_between``), intersection, and equality.
 ``end >= start`` is enforced at construction.

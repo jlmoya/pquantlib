@@ -1,7 +1,7 @@
 """FdmSolverDesc — config DTO for the backward FD solver.
 
 # C++ parity: ql/methods/finitedifferences/solvers/fdmsolverdesc.hpp
-# @ v1.43 (6b57206e0) — ``struct FdmSolverDesc``.
+# — ``struct FdmSolverDesc``.
 
 Bundles a mesher, a boundary-condition set, a step-condition composite, an
 inner-value calculator, the maturity time, and the (time-step /

@@ -1,6 +1,6 @@
 """FixedRateBond — bond with fixed-rate coupons from a Schedule.
 
-# C++ parity: ql/instruments/bonds/fixedratebond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/fixedratebond.{hpp,cpp}.
 """
 
 from __future__ import annotations

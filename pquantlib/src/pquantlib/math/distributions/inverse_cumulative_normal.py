@@ -140,7 +140,7 @@ InvCumulativeNormalDistribution = InverseCumulativeNormal
 
 
 # --- Moro (1995) ---------------------------------------------------------
-# C++ parity: normaldistribution.cpp:143-159 (constants) and :161-190
+# C++ parity: normaldistribution.cpp:120-138 (constants) and :140-172
 # (evaluation). Beasley-Springer in the central region, a degree-8 polynomial
 # in log(-log(tail)) outside it. Strictly less accurate than Acklam's above —
 # the C++ docstring says so — and kept because published models are specified
@@ -171,7 +171,7 @@ class MoroInverseCumulativeNormal:
     """Inverse normal CDF via Beasley-Springer with Moro's tail.
 
     # C++ parity: ``class MoroInverseCumulativeNormal`` —
-    # normaldistribution.hpp:167-190, normaldistribution.cpp:161-190.
+    # normaldistribution.hpp:219-245, normaldistribution.cpp:120-172.
     """
 
     average: float = 0.0
@@ -181,7 +181,7 @@ class MoroInverseCumulativeNormal:
         qassert.require(self.sigma > 0.0, f"sigma must be greater than 0.0 ({self.sigma:g} not allowed)")
 
     def __call__(self, x: float) -> float:
-        # C++ parity: normaldistribution.cpp:162-189.
+        # C++ parity: normaldistribution.cpp:140-172.
         qassert.require(x > 0.0 and x < 1.0, f"MoroInverseCumulativeNormal({x:g}) undefined: must be 0<x<1")
 
         temp = x - 0.5

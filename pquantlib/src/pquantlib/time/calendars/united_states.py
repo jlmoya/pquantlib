@@ -1,6 +1,6 @@
 """United States calendars — seven distinct markets.
 
-# C++ parity: ql/time/calendars/unitedstates.hpp + unitedstates.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/unitedstates.hpp + unitedstates.cpp.
 
 Markets supported (matching C++ ``UnitedStates::Market``):
 - ``Settlement`` — generic settlement calendar.

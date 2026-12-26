@@ -1,6 +1,6 @@
 """EulerDiscretization — first-order time-stepping discretization.
 
-# C++ parity: ql/processes/eulerdiscretization.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/eulerdiscretization.{hpp,cpp}.
 
 C++ multi-inherits both ``StochasticProcess::discretization`` and
 ``StochasticProcess1D::discretization``. The single C++ class

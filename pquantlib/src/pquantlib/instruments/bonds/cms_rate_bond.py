@@ -1,6 +1,6 @@
 """CmsRateBond — bond whose coupons pay a CMS (swap-rate) fixing.
 
-# C++ parity: ql/instruments/bonds/cmsratebond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/cmsratebond.{hpp,cpp}.
 
 The class is a pure pass-through: it forwards every constructor argument to
 :class:`~pquantlib.cashflows.cms_coupon.CmsLeg` and then builds the single
@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 class CmsRateBond(Bond):
     """CMS-rate bond.
 
-    # C++ parity: cmsratebond.cpp:31-70.
+    # C++ parity: cmsratebond.cpp:30-66.
     """
 
     def __init__(

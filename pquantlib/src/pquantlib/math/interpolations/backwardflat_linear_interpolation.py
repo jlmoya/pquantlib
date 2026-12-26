@@ -1,6 +1,6 @@
 """Backward-flat in x, linear in y, over a 2-D grid.
 
-# C++ parity: ql/math/interpolations/backwardflatlinearinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/backwardflatlinearinterpolation.hpp.
 
 A hybrid 2-D interpolation: piecewise constant in the first component,
 taking the value at the *right* end of each x-interval (backward-flat), and

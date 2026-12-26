@@ -1,7 +1,6 @@
 """Concentrating1dMesher — 1-D grid concentrated around critical points.
 
-# C++ parity: ql/methods/finitedifferences/meshers/concentrating1dmesher.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/meshers/concentrating1dmesher.{hpp,cpp}.
 
 Two constructors, which are two different algorithms:
 

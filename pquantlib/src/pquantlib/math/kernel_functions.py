@@ -1,6 +1,6 @@
 """Kernel functions in the statistical sense.
 
-# C++ parity: ql/math/kernelfunctions.hpp (v1.43).
+# C++ parity: ql/math/kernelfunctions.hpp.
 
 A kernel function is a non-negative, symmetric, real-valued function that
 integrates to one. C++ declares the concept as an abstract functor base

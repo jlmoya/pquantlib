@@ -1,6 +1,6 @@
 """Kernel interpolation between discrete points.
 
-# C++ parity: ql/math/interpolations/kernelinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/kernelinterpolation.hpp.
 
 Hakala/Wystup, *Foreign Exchange Risk*, p. 256. The interpolant is a
 gamma-normalised kernel expansion::

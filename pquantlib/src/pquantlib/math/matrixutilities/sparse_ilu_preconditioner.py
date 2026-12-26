@@ -1,6 +1,6 @@
 """SparseILUPreconditioner — ILU(p) preconditioner with level-of-fill control.
 
-# C++ parity: ql/math/matrixutilities/sparseilupreconditioner.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/sparseilupreconditioner.{hpp,cpp}.
 
 Incomplete LU factorisation in the level-of-fill formulation of Saad (1996):
 an entry is allowed to fill in only while its *level* stays at or below

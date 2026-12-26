@@ -1,7 +1,6 @@
 """SwapRateTrigger — exercise when the coterminal swap rate beats a trigger.
 
-# C++ parity: ql/models/marketmodels/callability/swapratetrigger.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/swapratetrigger.{hpp,cpp}.
 
 A naive exercise strategy: at exercise opportunity ``k`` (with associated rate
 index ``rateIndex[k]``) it exercises iff ``swapTriggers[k] < coterminalSwapRate(

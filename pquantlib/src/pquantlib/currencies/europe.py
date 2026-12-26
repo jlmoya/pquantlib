@@ -1,8 +1,8 @@
 """European currencies.
 
-# C++ parity: ql/currencies/europe.hpp + europe.cpp (v1.43).
+# C++ parity: ql/currencies/europe.hpp + europe.cpp.
 
-All 42 currencies C++ v1.43 declares in this header, in source order.
+All 42 currencies C++ declares in this header, in source order.
 Data (name / ISO code / numeric code / symbol / fraction symbol / fractions
 per unit / rounding / triangulation currency) is transcribed from
 ``europe.cpp`` and cross-validated against the ``currencies/all`` probe.

@@ -1,7 +1,7 @@
 """FdBlackScholesAsianEngine — FD Black-Scholes arithmetic-average Asian engine.
 
 # C++ parity: ql/pricingengines/asian/fdblackscholesasianengine.{hpp,cpp}
-# (v1.43) — ``class FdBlackScholesAsianEngine : public
+# — ``class FdBlackScholesAsianEngine : public
 # GenericEngine<DiscreteAveragingAsianOption::arguments,
 #               DiscreteAveragingAsianOption::results>``.
 

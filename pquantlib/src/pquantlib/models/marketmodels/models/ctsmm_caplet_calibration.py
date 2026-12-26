@@ -1,7 +1,6 @@
 """CTSMMCapletCalibration — coterminal-swap-market-model caplet calibration base.
 
-# C++ parity: ql/models/marketmodels/models/ctsmmcapletcalibration.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/ctsmmcapletcalibration.{hpp,cpp}.
 
 The abstract base of the caplet-coterminal calibration family. Concrete
 subclasses implement :meth:`calibration_impl` (the single-pass calibration that

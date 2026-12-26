@@ -1,6 +1,6 @@
 """Abstract base class for 1-D root solvers.
 
-# C++ parity: ql/math/solver1d.hpp (v1.42.1) class ``Solver1D<Impl>``.
+# C++ parity: ql/math/solver1d.hpp class ``Solver1D<Impl>``.
 
 The C++ implementation uses the Barton-Nackman / curiously-recurring template
 pattern (CRTP) to dispatch the per-algorithm step ``solveImpl`` without

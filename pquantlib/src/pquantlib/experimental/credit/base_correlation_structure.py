@@ -1,7 +1,7 @@
 """BaseCorrelationTermStructure — 2-D base-correlation surface.
 
 # C++ parity: ql/experimental/credit/basecorrelationstructure.hpp:50-198
-# + basecorrelationstructure.cpp:28-47 (v1.43).
+# + basecorrelationstructure.cpp:28-47.
 
 Base-correlation surfaces map (tranche-tenor, loss-level) -> correlation
 quote. The C++ class is templated on a 2-D interpolator (bilinear or

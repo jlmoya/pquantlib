@@ -1,8 +1,7 @@
 """CMSMMDriftCalculator — constant-maturity-swap market model drift.
 
 # C++ parity:
-# ql/models/marketmodels/driftcomputation/cmsmmdriftcalculator.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/driftcomputation/cmsmmdriftcalculator.{hpp,cpp}.
 
 Computes the per-step drift ``mu * dt`` for the constant-maturity-swap market
 model (CMS-MM). See Mark Joshi, *Rapid Computation of Drifts in a Reduced

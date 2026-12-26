@@ -1,6 +1,6 @@
 """Gaussian copula.
 
-# C++ parity: ql/math/copulas/gaussiancopula.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/copulas/gaussiancopula.{hpp,cpp}.
 
 ``C(x, y) = Phi_2(Phi^{-1}(x), Phi^{-1}(y); rho)``, built specifically from
 ``BivariateCumulativeNormalDistributionWe04DP`` and ``InverseCumulativeNormal``

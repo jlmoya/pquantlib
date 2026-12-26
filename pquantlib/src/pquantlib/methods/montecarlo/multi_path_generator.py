@@ -1,6 +1,6 @@
 """MultiPathGenerator — multi-asset MC path generation.
 
-# C++ parity: ql/methods/montecarlo/multipathgenerator.hpp (v1.42.1) —
+# C++ parity: ql/methods/montecarlo/multipathgenerator.hpp —
 # ``template <class GSG> class MultiPathGenerator``.
 
 Used for multi-D processes (Heston, G2) where each step needs
@@ -125,7 +125,7 @@ class MultiPathGenerator:
         return self._next(antithetic=True)
 
     def _next(self, *, antithetic: bool) -> MultiPathSample:
-        # C++ parity: ``MultiPathGenerator::next(bool)`` (multipathgenerator.hpp:103-150).
+        # C++ parity: ``MultiPathGenerator::next(bool)`` (multipathgenerator.hpp:103-149).
         if self._brownian_bridge:
             # C++ parity: ``QL_FAIL("Brownian bridge not supported")``.
             raise LibraryException("Brownian bridge not supported")

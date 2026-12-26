@@ -1,6 +1,6 @@
 """MarketModelPathwiseMultiProduct — pathwise (Greeks-aware) product base.
 
-# C++ parity: ql/models/marketmodels/pathwisemultiproduct.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/pathwisemultiproduct.hpp.
 
 Like ``MarketModelMultiProduct``, but each cash flow also carries the
 derivative of the pay-off with respect to each forward rate (so the

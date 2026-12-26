@@ -1,7 +1,6 @@
 """FdmSimple2dBSSolver — Black-Scholes on a 2-D mesh (spot x auxiliary state).
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmsimple2dbssolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmsimple2dbssolver.{hpp,cpp}.
 
 The operator is the ordinary one-direction ``FdmBlackScholesOp`` built on a
 two-dimensional mesher, so the second axis carries a path-dependent state

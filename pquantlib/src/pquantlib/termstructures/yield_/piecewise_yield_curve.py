@@ -1,6 +1,6 @@
 """PiecewiseYieldCurve — bootstrap-from-helpers yield curve.
 
-# C++ parity: ql/termstructures/yield/piecewiseyieldcurve.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/piecewiseyieldcurve.hpp
 
 C++ ``PiecewiseYieldCurve<Traits, Interpolator, Bootstrap>`` is the
 production-grade piecewise-bootstrap yield curve. It chains

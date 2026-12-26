@@ -1,6 +1,6 @@
 """OvernightIndex — fixed-1*Day IborIndex with ``Following``/EOM=False.
 
-# C++ parity: ql/indexes/iborindex.hpp lines 88-98 + iborindex.cpp lines 76-94
+# C++ parity: ql/indexes/iborindex.hpp lines 88-98 + iborindex.cpp lines 76-93
 """
 
 from __future__ import annotations

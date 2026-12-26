@@ -1,6 +1,6 @@
 """QuantoForwardVanillaOption — quanto version of a forward-starting vanilla.
 
-# C++ parity: ql/instruments/quantoforwardvanillaoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/quantoforwardvanillaoption.{hpp,cpp}.
 
 Combines the two decorations: the strike resets to ``moneyness *
 S(reset_date)`` (from :class:`ForwardVanillaOption`) *and* the payout is

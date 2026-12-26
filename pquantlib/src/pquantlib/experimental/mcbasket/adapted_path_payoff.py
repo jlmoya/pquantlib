@@ -1,7 +1,6 @@
 """AdaptedPathPayoff — convenience adapter over PathPayoff.
 
-# C++ parity: ql/experimental/mcbasket/adaptedpathpayoff.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/mcbasket/adaptedpathpayoff.{hpp,cpp}.
 
 ``AdaptedPathPayoff`` lets a concrete payoff author work against a
 small, *adapted* accessor object (:class:`ValuationData`) rather than

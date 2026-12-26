@@ -1,7 +1,7 @@
 """AnalyticPTDHestonEngine — analytic piecewise-time-dependent Heston engine.
 
 # C++ parity: ql/pricingengines/vanilla/analyticptdhestonengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticPTDHestonEngine : public
+# — ``class AnalyticPTDHestonEngine : public
 # GenericModelEngine<PiecewiseTimeDependentHestonModel,
 # VanillaOption::arguments, VanillaOption::results>``.
 
@@ -261,7 +261,7 @@ class AnalyticPTDHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResul
     """European-vanilla engine for the piecewise-time-dependent Heston model.
 
     # C++ parity: ``class AnalyticPTDHestonEngine`` in
-    # ql/pricingengines/vanilla/analyticptdhestonengine.hpp:52-98 (v1.43).
+    # ql/pricingengines/vanilla/analyticptdhestonengine.hpp:52-98.
     """
 
     # C++ spelling: AnalyticPTDHestonEngine::Integration is a typedef of

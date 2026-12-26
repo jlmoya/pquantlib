@@ -1,6 +1,6 @@
 """SABRInterpolation — fits SABR (alpha, beta, nu, rho) to a strike-vol slice.
 
-# C++ parity: ql/math/interpolations/sabrinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/sabrinterpolation.hpp.
 
 :class:`SABRSpecs` is the model policy, :class:`SABRInterpolation` the
 calibration (:class:`~pquantlib.math.interpolations.xabr_interpolation.XabrInterpolation`)
@@ -47,7 +47,7 @@ def xabr_interpolation_error(
     """RMS-like fit error every XABR interpolation reports.
 
     # C++ parity: ``XABRInterpolationImpl::interpolationError``
-    # (xabrinterpolation.hpp:246-251 @ v1.43)::
+    # (xabrinterpolation.hpp:246-251)::
     #
     #     squaredError = sum_i w_i * e_i^2
     #     error        = sqrt(n * squaredError / (n == 1 ? 1 : n - 1))

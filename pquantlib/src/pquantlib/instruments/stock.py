@@ -1,6 +1,6 @@
 """Stock — an instrument whose NPV is a quote.
 
-# C++ parity: ql/instruments/stock.hpp + .cpp (v1.43).
+# C++ parity: ql/instruments/stock.hpp + .cpp.
 """
 
 from __future__ import annotations

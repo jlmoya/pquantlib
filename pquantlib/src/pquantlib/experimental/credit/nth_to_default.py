@@ -1,6 +1,6 @@
 """NthToDefault — n-th-to-default basket CDS instrument.
 
-# C++ parity: ql/experimental/credit/nthtodefault.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/nthtodefault.{hpp,cpp}.
 
 An NTD swap exchanges protection against the n-th default in a
 basket of underlying credits for premium payments over the

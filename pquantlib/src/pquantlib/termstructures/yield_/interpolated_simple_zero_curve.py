@@ -1,6 +1,6 @@
 """InterpolatedSimpleZeroCurve — curve interpolating SIMPLE (not compounded) zero rates.
 
-# C++ parity: ql/termstructures/yield/interpolatedsimplezerocurve.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/interpolatedsimplezerocurve.hpp
 
 Unlike :class:`InterpolatedZeroCurve`, whose data are continuously-compounded
 zero rates, the data here are SIMPLE rates: the discount factor is

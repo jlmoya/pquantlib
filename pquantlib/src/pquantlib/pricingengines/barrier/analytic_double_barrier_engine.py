@@ -2,8 +2,7 @@
 double-barrier pricing.
 
 # C++ parity:
-# ql/pricingengines/barrier/analyticdoublebarrierengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/barrier/analyticdoublebarrierengine.{hpp,cpp}.
 
 Closed-form pricing for single-asset double-barrier european options
 under Black-Scholes dynamics, following Ikeda-Kunitomo:

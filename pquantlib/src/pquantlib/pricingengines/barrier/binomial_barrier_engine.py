@@ -1,6 +1,6 @@
 """BinomialBarrierEngine — binomial-tree pricing for single-barrier options.
 
-# C++ parity: ql/pricingengines/barrier/binomialbarrierengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/barrier/binomialbarrierengine.hpp —
 # ``template <class T, class D> class BinomialBarrierEngine``.
 
 C++ has **two** template parameters and gives neither a default:
@@ -163,7 +163,7 @@ class BinomialBarrierEngine(
     def _boyle_lau_steps(self, s0: float, vol: float, maturity: float) -> int:
         """Promote ``time_steps`` to the first Boyle-Lau local minimum.
 
-        # C++ parity: binomialbarrierengine.hpp:131-156.
+        # C++ parity: binomialbarrierengine.hpp:127-152.
 
         Only ever called when the tree is (or derives from)
         ``CoxRossRubinstein``; the caller owns that guard, exactly as the
@@ -190,7 +190,7 @@ class BinomialBarrierEngine(
         """Build one tree, roll the discretized asset back, read the Greeks off.
 
         # C++ parity: ``BinomialBarrierEngine<T,D>::calculate``
-        # (binomialbarrierengine.hpp:87-214).
+        # (binomialbarrierengine.hpp:87-209).
         """
         args = self._arguments
         results = self._results

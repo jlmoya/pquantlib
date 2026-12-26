@@ -1,6 +1,6 @@
 """Interpolation of a volatility curve by a fitted abcd form.
 
-# C++ parity: ql/math/interpolations/abcdinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/abcdinterpolation.hpp.
 
 The value at ``t`` is the average (Black) volatility over ``[0, t]`` of the
 instantaneous volatility ``(a + b s) e^{-c s} + d``, not that volatility itself.

@@ -1,6 +1,6 @@
 """GMRES — generalized minimal residual method.
 
-# C++ parity: ql/math/matrixutilities/gmres.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/gmres.{hpp,cpp}.
 
 **This is not ``scipy.sparse.linalg.gmres``.** The C++ is the plain
 Arnoldi + Givens-rotation formulation of Saad (1996) / Kanzow, and it differs

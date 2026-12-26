@@ -1,6 +1,6 @@
 """Denmark — Danish calendar.
 
-# C++ parity: ql/time/calendars/denmark.hpp + denmark.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/denmark.hpp + denmark.cpp.
 
 Holidays:
 - Saturdays

@@ -1,7 +1,7 @@
 """FdCIRVanillaEngine — finite-difference vanilla engine with CIR stochastic rates.
 
 # C++ parity: ql/pricingengines/vanilla/fdcirvanillaengine.{hpp,cpp}
-# (v1.43) — ``class FdCIRVanillaEngine : public VanillaOption::engine`` and
+# — ``class FdCIRVanillaEngine : public VanillaOption::engine`` and
 # ``class MakeFdCIRVanillaEngine``.
 
 Two state variables: log-spot on an ``FdmBlackScholesMesher`` and the CIR

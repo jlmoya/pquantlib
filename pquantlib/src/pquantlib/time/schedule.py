@@ -1,6 +1,6 @@
 """Schedule — payment / coupon date list.
 
-# C++ parity: ql/time/schedule.hpp + ql/time/schedule.cpp (v1.42.1).
+# C++ parity: ql/time/schedule.hpp + ql/time/schedule.cpp.
 
 The C++ class has two constructors:
 
@@ -691,7 +691,7 @@ class Schedule:
 class MakeSchedule:
     """Fluent builder for ``Schedule.from_rule(...)``.
 
-    # C++ parity: ql/time/schedule.hpp ``class MakeSchedule`` (v1.42.1).
+    # C++ parity: ql/time/schedule.hpp ``class MakeSchedule``.
     """
 
     def __init__(self) -> None:

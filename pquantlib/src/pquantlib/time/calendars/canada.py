@@ -1,6 +1,6 @@
 """Canadian calendar — Settlement / TSX (Toronto Stock Exchange) markets.
 
-# C++ parity: ql/time/calendars/canada.hpp + canada.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/canada.hpp + canada.cpp.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """Option payoffs.
 
-# C++ parity: ql/payoff.hpp + ql/option.hpp + ql/instruments/payoffs.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/payoff.hpp + ql/option.hpp + ql/instruments/payoffs.{hpp,cpp}.
 
 Three abstract levels:
 

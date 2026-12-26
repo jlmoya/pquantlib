@@ -1,6 +1,6 @@
 """Faure low-discrepancy sequence generator.
 
-# C++ parity: ql/math/randomnumbers/faurersg.{hpp,cpp} (v1.43) —
+# C++ parity: ql/math/randomnumbers/faurersg.{hpp,cpp} —
 # ``class FaureRsg``.
 
 Faure sequences in base ``b`` = the smallest prime >= dimensionality, built

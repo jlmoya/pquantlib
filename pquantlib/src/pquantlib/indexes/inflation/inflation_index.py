@@ -1,6 +1,6 @@
 """InflationIndex / ZeroInflationIndex / YoYInflationIndex abstracts.
 
-# C++ parity: ql/indexes/inflationindex.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/inflationindex.{hpp,cpp}.
 
 C++ structure:
 
@@ -102,7 +102,7 @@ def inflation_year_fraction(
     """Compute the year-fraction between two inflation dates.
 
     # C++ parity: ``inflationYearFraction`` in
-    # ql/termstructures/inflationtermstructure.cpp (v1.42.1).
+    # ql/termstructures/inflationtermstructure.cpp.
 
     For *interpolated* indexes, the year-fraction is the raw
     ``dayCounter.year_fraction(d1, d2)``. For *non-interpolated*
@@ -248,8 +248,8 @@ class InflationIndex(Index):
            Indexes no longer interpolate, coupons do.
 
         # C++ parity: ``YoYInflationIndex::interpolated`` was marked
-        # ``[[deprecated("Indexes no longer interpolate, coupons do")]]`` in
-        # v1.43 (inflationindex.hpp:235-239), along with the ``interpolated_``
+        # ``[[deprecated("Indexes no longer interpolate, coupons do")]]`` in C++
+        # (inflationindex.hpp:235-239), along with the ``interpolated_``
         # member itself. In C++ only ``YoYInflationIndex`` has it.
         # ``ZeroInflationIndex`` always returns ``False``.
         """

@@ -1,6 +1,6 @@
 """HybridHestonHullWhiteProcess — 3-factor Heston + Hull-White process.
 
-# C++ parity: ql/processes/hybridhestonhullwhiteprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/hybridhestonhullwhiteprocess.{hpp,cpp} —
 # ``class HybridHestonHullWhiteProcess : public StochasticProcess``.
 
 Joins a 2-factor :class:`~pquantlib.processes.heston_process.HestonProcess`

@@ -1,6 +1,6 @@
 """Independent copula.
 
-# C++ parity: ql/math/copulas/independentcopula.hpp + independentcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/independentcopula.hpp + independentcopula.cpp.
 """
 
 from __future__ import annotations

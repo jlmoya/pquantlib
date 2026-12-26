@@ -143,7 +143,7 @@ class RiemannLiouvilleWeights:
 def riemann_liouville_integral[T: (float, complex, Array)](y: Sequence[T], alpha: float, dt: float) -> T:
     """Integral of order ``alpha`` up to the end of a uniform grid, exact for a piecewise linear function.
 
-    # C++ parity: ``riemannLiouvilleIntegral`` (fractionaladams.hpp:216-223).
+    # C++ parity: ``riemannLiouvilleIntegral`` (fractionaladams.hpp:206-213).
 
     ``alpha = 1`` is the trapezoidal rule, and ``alpha = 0`` gives the last value.
     """

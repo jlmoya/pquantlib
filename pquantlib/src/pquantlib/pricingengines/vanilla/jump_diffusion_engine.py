@@ -1,6 +1,6 @@
 """JumpDiffusionEngine — Merton (1976) jump-diffusion European option engine.
 
-# C++ parity: ql/pricingengines/vanilla/jumpdiffusionengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/jumpdiffusionengine.{hpp,cpp}
 # — ``class JumpDiffusionEngine : public VanillaOption::engine``.
 
 Merton's series: a jump-diffusion price is a Poisson-weighted sum of

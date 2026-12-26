@@ -1,6 +1,6 @@
 """MarketModelMultiProduct — abstract product termsheet + cash-flow generator.
 
-# C++ parity: ql/models/marketmodels/multiproduct.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/multiproduct.hpp.
 
 Encapsulates the termsheet of a (multi-)product: for each evolution time it
 generates the cash flows associated with that time for the current

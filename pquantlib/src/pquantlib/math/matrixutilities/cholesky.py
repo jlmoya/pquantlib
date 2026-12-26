@@ -1,6 +1,6 @@
 """Cholesky decomposition and the matching triangular solve.
 
-# C++ parity: ql/math/matrixutilities/choleskydecomposition.{hpp,cpp} (v1.43) —
+# C++ parity: ql/math/matrixutilities/choleskydecomposition.{hpp,cpp} —
 # ``Matrix CholeskyDecomposition(const Matrix& S, bool flexible)`` and
 # ``Array CholeskySolveFor(const Matrix& L, const Array& b)``.
 

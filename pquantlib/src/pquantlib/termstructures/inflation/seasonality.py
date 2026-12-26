@@ -1,6 +1,6 @@
 """Seasonality + MultiplicativePriceSeasonality for inflation curves.
 
-# C++ parity: ql/termstructures/inflation/seasonality.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/termstructures/inflation/seasonality.{hpp,cpp}.
 
 C++ exposes an abstract ``Seasonality`` interface with
 ``correctZeroRate``/``correctYoYRate``/``isConsistent`` and the concrete
@@ -271,7 +271,7 @@ class MultiplicativePriceSeasonality(Seasonality):
 class KerkhofSeasonality(MultiplicativePriceSeasonality):
     """Kerkhof seasonality: a running product of monthly factors.
 
-    # C++ parity: ``class KerkhofSeasonality`` in seasonality.{hpp,cpp} (v1.43).
+    # C++ parity: ``class KerkhofSeasonality`` in seasonality.{hpp,cpp}.
 
     Requires exactly 12 monthly factors. The factor between the seasonality
     base date and a target date is the product of the factors for the months

@@ -1,6 +1,6 @@
 """CapFloor — interest-rate caps, floors, and collars.
 
-# C++ parity: ql/instruments/capfloor.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/capfloor.{hpp,cpp}.
 
 Three concrete shapes:
 
@@ -72,7 +72,7 @@ def repeat_last(rates: Sequence[float] | None, count: int, none_given: str) -> l
 class CapFloorType(IntEnum):
     """Cap / Floor / Collar.
 
-    # C++ parity: ``CapFloor::Type`` in capfloor.hpp:57 (v1.42.1).
+    # C++ parity: ``CapFloor::Type`` in capfloor.hpp:57.
     """
 
     Cap = 0

@@ -1,6 +1,6 @@
 """DefaultType — atomic credit-event types.
 
-# C++ parity: ql/experimental/credit/defaulttype.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/defaulttype.{hpp,cpp}.
 
 The C++ header defines three things:
 

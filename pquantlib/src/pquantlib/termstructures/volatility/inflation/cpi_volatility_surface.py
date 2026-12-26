@@ -1,7 +1,6 @@
 """CPIVolatilitySurface — abstract base for zero-CPI (lognormal-style) vol.
 
-# C++ parity: ql/termstructures/volatility/inflation/cpivolatilitystructure.{hpp,cpp}
-   (v1.42.1).
+# C++ parity: ql/termstructures/volatility/inflation/cpivolatilitystructure.{hpp,cpp}.
 
 Concrete subclasses implement ``_volatility_impl(t, strike)``; C++ has one,
 ``ConstantCPIVolatility``. The public ``volatility(date, strike, ...)`` handles

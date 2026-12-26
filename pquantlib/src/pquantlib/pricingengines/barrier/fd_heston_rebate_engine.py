@@ -1,6 +1,6 @@
 """FdHestonRebateEngine — FD Heston barrier-option rebate helper engine.
 
-# C++ parity: ql/pricingengines/barrier/fdhestonrebateengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/barrier/fdhestonrebateengine.{hpp,cpp}
 # — ``class FdHestonRebateEngine : public GenericModelEngine<HestonModel,
 #    BarrierOption::arguments, BarrierOption::results>``.
 
@@ -98,7 +98,7 @@ class FdHestonRebateEngine(
 
     def calculate(self) -> None:
         """# C++ parity: ``FdHestonRebateEngine::calculate``
-        # (fdhestonrebateengine.cpp:69-159).
+        # (fdhestonrebateengine.cpp:69-152).
         """
         args = self._arguments
         results = self._results

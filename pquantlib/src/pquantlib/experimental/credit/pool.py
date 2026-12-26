@@ -1,6 +1,6 @@
 """Pool — collection of Issuers backing a basket / CDO.
 
-# C++ parity: ql/experimental/credit/pool.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/pool.{hpp,cpp}.
 
 A Pool stores a set of Issuers keyed by name, the contract-trigger
 DefaultProbKey under which each name enters the basket, and a

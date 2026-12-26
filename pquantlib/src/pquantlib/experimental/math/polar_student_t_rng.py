@@ -1,6 +1,6 @@
 """PolarStudentTRng — polar-method Student-t random-number generator.
 
-# C++ parity: ql/experimental/math/polarstudenttrng.hpp @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/polarstudenttrng.hpp.
 
 Polar-transformation Student-t generator (Bailey 1994; the variant from
 *Random Number Generation and Monte Carlo Methods*, Springer 2003, p. 185).

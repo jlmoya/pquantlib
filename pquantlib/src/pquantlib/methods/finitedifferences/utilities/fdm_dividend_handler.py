@@ -1,7 +1,6 @@
 """FdmDividendHandler — discrete-dividend step condition for one equity axis.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmdividendhandler.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmdividendhandler.{hpp,cpp}.
 
 At a dividend time the grid values are re-sampled: the value that used to
 sit at spot ``S`` now sits at ``S - d``, so ``a[k]`` is refreshed by

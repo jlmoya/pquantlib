@@ -1,7 +1,7 @@
 """InterpolatedAffineHazardRateCurve + the AffineHazardRate bootstrap trait.
 
 # C++ parity: ql/experimental/credit/interpolatedaffinehazardratecurve.hpp
-# :61-234 (v1.43).
+# :61-234.
 
 A default-probability structure whose intensity is the sum of a *deterministic*
 interpolated hazard rate (the thing this curve tabulates and that a bootstrap
@@ -17,11 +17,11 @@ confusing but is what the bootstrap needs (and what C++ documents).
 # as ``pow(model_->dynamics()->process()->x0(), 2)``
 # (interpolatedaffinehazardratecurve.hpp:297) — squared — while the base class
 # ``OneFactorAffineSurvivalStructure`` uses
-# ``dynamics()->shortRate(0., process()->x0())``, which for every v1.43
+# ``dynamics()->shortRate(0., process()->x0())``, which for every v1.44.1
 # one-factor affine model is ``x0`` itself. The two therefore disagree
 # (0.0004 vs 0.02 for a CIR with r0 = 0.02). The comment in the C++ source
 # ("the way x0 is defined") points at an older CoxIngersollRoss::Dynamics whose
-# ``shortRate`` was ``y*y``; v1.43's is the identity. The square is reproduced,
+# ``shortRate`` was ``y*y``; v1.44.1's is the identity. The square is reproduced,
 # and it moves every survival probability this class returns.
 """
 
@@ -199,7 +199,7 @@ class AffineHazardRate:
     """Bootstrap trait for :class:`InterpolatedAffineHazardRateCurve`.
 
     # C++ parity: ``struct AffineHazardRate`` at
-    # interpolatedaffinehazardratecurve.hpp:152-234 (v1.43).
+    # interpolatedaffinehazardratecurve.hpp:152-234.
 
     Same shape as the ``HazardRate`` / ``DefaultDensity`` / ``SurvivalProbability``
     traits in ``pquantlib.termstructures.credit.probability_traits``: all

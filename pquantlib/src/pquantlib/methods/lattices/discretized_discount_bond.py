@@ -1,6 +1,6 @@
 """DiscretizedDiscountBond — pays 1 unit at maturity.
 
-# C++ parity: ql/discretizedasset.hpp (v1.42.1) — ``class
+# C++ parity: ql/discretizedasset.hpp — ``class
 #             DiscretizedDiscountBond``.
 
 Trivial subclass of ``DiscretizedAsset``: ``reset(size)`` produces a

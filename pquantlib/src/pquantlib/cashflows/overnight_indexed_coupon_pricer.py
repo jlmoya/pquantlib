@@ -1,6 +1,6 @@
 """Overnight-indexed coupon pricers — compounding + arithmetic average.
 
-# C++ parity: ql/cashflows/overnightindexedcouponpricer.{hpp,cpp} (v1.43).
+# C++ parity: ql/cashflows/overnightindexedcouponpricer.{hpp,cpp}.
 
 - :class:`OvernightIndexedCouponPricer` — abstract base: the coupon being
   priced and the optionlet volatility the Black pricers use.
@@ -415,7 +415,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
     def average_rate(self, date: Date) -> float:
         """Arithmetic-average rate up to ``date``.
 
-        # C++ parity: overnightindexedcouponpricer.cpp:265-367.
+        # C++ parity: overnightindexedcouponpricer.cpp:231-322.
         """
         coupon = self._coupon_required()
         index = coupon.overnight_index()
@@ -459,7 +459,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         return coupon.gearing() * rate + coupon.spread()
 
     def _payment_delay_adjustment(self, start: float, end: float, payment: float) -> float:
-        """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:356-360)."""
+        """# C++ parity: ``convAdj`` (overnightindexedcouponpricer.cpp:312-314)."""
         mrs = self._mrs
         return ieee.exp(
             0.5
@@ -471,7 +471,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         )
 
     def _conv_adj1(self, ts: float, te: float) -> float:
-        """# C++ parity: ``convAdj1`` (overnightindexedcouponpricer.cpp:369-372)."""
+        """# C++ parity: ``convAdj1`` (overnightindexedcouponpricer.cpp:324-327)."""
         mrs = self._mrs
         return (
             self._vol
@@ -482,7 +482,7 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         )
 
     def _conv_adj2(self, ts: float, te: float) -> float:
-        """# C++ parity: ``convAdj2`` (overnightindexedcouponpricer.cpp:374-378)."""
+        """# C++ parity: ``convAdj2`` (overnightindexedcouponpricer.cpp:329-333)."""
         mrs = self._mrs
         return (
             self._vol

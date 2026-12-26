@@ -1,6 +1,6 @@
 """BrownianBridge — Wiener-path construction by bisection.
 
-# C++ parity: ql/methods/montecarlo/brownianbridge.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/methods/montecarlo/brownianbridge.{hpp,cpp}.
 
 Implements Peter Jaeckel's Brownian-bridge construction (see
 "Monte Carlo Methods in Finance", 2002).  The bridge maps an input

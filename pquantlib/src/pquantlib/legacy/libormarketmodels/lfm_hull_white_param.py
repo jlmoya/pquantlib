@@ -1,6 +1,6 @@
 """LfmHullWhiteParameterization — LFM covariance from a caplet volatility curve.
 
-# C++ parity: ql/legacy/libormarketmodels/lfmhullwhiteparam.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lfmhullwhiteparam.{hpp,cpp}.
 
 Reference: Hull, John, White, Alan, 1999, *Forward Rate Volatilities, Swap
 Rate Volatilities and the Implementation of the Libor Market Model*.

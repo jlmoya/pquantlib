@@ -1,6 +1,6 @@
 """HullWhiteProcess — Hull-White short rate under the risk-neutral measure.
 
-# C++ parity: ql/processes/hullwhiteprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/hullwhiteprocess.{hpp,cpp} —
 # ``class HullWhiteProcess : public StochasticProcess1D``
 # (hullwhiteprocess.hpp:35-57, hullwhiteprocess.cpp:24-80).
 

@@ -1,6 +1,6 @@
 """MarketModels (BGM) callability — exercise values, strategies, basis systems.
 
-# C++ parity: ql/models/marketmodels/callability/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/.
 
 Bermudan callability for the LIBOR market model: exercise values
 (``NothingExerciseValue`` / ``BermudanSwaptionExerciseValue``), exercise

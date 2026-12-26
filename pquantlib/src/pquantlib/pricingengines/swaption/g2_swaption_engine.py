@@ -1,6 +1,6 @@
 """G2++ two-factor swaption engine.
 
-# C++ parity: ql/pricingengines/swaption/g2swaptionengine.hpp (v1.43).
+# C++ parity: ql/pricingengines/swaption/g2swaptionengine.hpp.
 
 A thin engine: the numerical integration is a method of the model. Only
 physically settled swaptions are priced, and the exercise date is taken

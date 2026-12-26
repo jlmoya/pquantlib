@@ -1,6 +1,6 @@
 """MultipleResetsCoupon — coupon compounding or averaging multiple fixings.
 
-# C++ parity: ql/cashflows/multipleresetscoupon.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/multipleresetscoupon.hpp + .cpp.
 
 A ``MultipleResetsCoupon`` accrues over one coupon period but takes several
 index fixings inside it, one per period of a *reset schedule*. The reset

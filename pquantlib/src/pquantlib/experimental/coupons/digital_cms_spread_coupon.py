@@ -1,6 +1,6 @@
 """DigitalCmsSpreadCoupon + DigitalCmsSpreadLeg.
 
-# C++ parity: ql/experimental/coupons/digitalcmsspreadcoupon.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/coupons/digitalcmsspreadcoupon.{hpp,cpp}.
 
 :class:`DigitalCmsSpreadCoupon` is a
 :class:`~pquantlib.cashflows.digital_coupon.DigitalCoupon` over a

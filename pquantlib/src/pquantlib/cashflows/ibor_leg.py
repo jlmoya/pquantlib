@@ -1,6 +1,6 @@
 """ibor_leg — keyword-argument façade over :class:`IborLeg`.
 
-# C++ parity: ql/cashflows/iborcoupon.hpp class ``IborLeg`` (v1.43).
+# C++ parity: ql/cashflows/iborcoupon.hpp class ``IborLeg``.
 
 The chained builder itself lives next to the coupon it builds, in
 :mod:`pquantlib.cashflows.ibor_coupon`. This module gives it as a function with

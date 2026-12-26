@@ -1,6 +1,6 @@
 """DiscretizedSwaption — option on a discretized swap.
 
-# C++ parity: ql/pricingengines/swaption/discretizedswaption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/swaption/discretizedswaption.{hpp,cpp}.
 
 Owns a ``DiscretizedSwap`` underlying plus the swaption's exercise
 schedule. The date-snapping logic from the C++ source is preserved:

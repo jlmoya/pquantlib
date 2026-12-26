@@ -1,6 +1,6 @@
 """Max copula (upper Frechet bound).
 
-# C++ parity: ql/math/copulas/maxcopula.hpp + maxcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/maxcopula.hpp + maxcopula.cpp.
 
 Per the C++ source: ``MaxCopula::operator()(x, y)`` returns ``min(x, y)`` —
 the upper Frechet-Hoeffding bound (the "maximum" of the dependence ordering,

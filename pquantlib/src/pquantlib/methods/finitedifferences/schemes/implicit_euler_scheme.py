@@ -1,7 +1,6 @@
 """ImplicitEulerScheme — implicit-Euler time stepping.
 
-# C++ parity: ql/methods/finitedifferences/schemes/impliciteulerscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/impliciteulerscheme.{hpp,cpp}.
 
 One step solves ``(I - theta*dt*L(t)) a_new = a_old``.
 

@@ -1,6 +1,6 @@
 """Shibor — Shanghai Interbank Offered Rate.
 
-# C++ parity: ql/indexes/ibor/shibor.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/shibor.{hpp,cpp}.
 
 Two tenor-dependent settings: 0 fixing days for the overnight tenor and 1
 otherwise, and ``Following`` for Days/Weeks vs ``ModifiedFollowing`` for

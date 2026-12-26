@@ -1,6 +1,6 @@
 """Flat-extrapolation decorator for 2-D interpolations.
 
-# C++ parity: ql/math/interpolations/flatextrapolation2d.hpp (v1.43).
+# C++ parity: ql/math/interpolations/flatextrapolation2d.hpp.
 
 Turns any :class:`~pquantlib.math.interpolations.interpolation_2d.Interpolation2D`
 into one that extrapolates flat: outside the grid, both coordinates are
@@ -41,7 +41,7 @@ class FlatExtrapolator2D(Interpolation2D):
     """Decorator making any 2-D interpolation extrapolate flat.
 
     # C++ parity: ``class FlatExtrapolator2D : public Interpolation2D``
-    # (flatextrapolation2d.hpp:36-89), Impl at lines 43-88.
+    # (flatextrapolation2d.hpp:36-90), Impl at lines 43-88.
     """
 
     __slots__ = ("_decorated",)
@@ -58,7 +58,7 @@ class FlatExtrapolator2D(Interpolation2D):
         )
         self._decorated: Interpolation2D = decorated_interpolation
         # C++ parity: FlatExtrapolator2DImpl's ctor calls calculate(), which is
-        # decoratedInterp_->update() (flatextrapolation2d.hpp:47, 61-63).
+        # decoratedInterp_->update() (flatextrapolation2d.hpp:48, 62-64).
         self._decorated.update()
 
     @property
@@ -106,17 +106,17 @@ class FlatExtrapolator2D(Interpolation2D):
         return self._decorated.is_in_range(x, y)
 
     def update(self) -> None:
-        # C++ parity: FlatExtrapolator2DImpl::calculate (flatextrapolation2d.hpp:61-63).
+        # C++ parity: FlatExtrapolator2DImpl::calculate (flatextrapolation2d.hpp:62-64).
         self._decorated.update()
 
     # ----- the decorated value -------------------------------------------
 
     def _value(self, x: float, y: float) -> float:
-        # C++ parity: flatextrapolation2d.hpp:64-68.
+        # C++ parity: flatextrapolation2d.hpp:65-69.
         return self._decorated(self._bind_x(x), self._bind_y(y))
 
     def _bind_x(self, x: float) -> float:
-        # C++ parity: flatextrapolation2d.hpp:73-79.
+        # C++ parity: flatextrapolation2d.hpp:74-80.
         if x < self.x_min:
             return self.x_min
         if x > self.x_max:
@@ -124,7 +124,7 @@ class FlatExtrapolator2D(Interpolation2D):
         return x
 
     def _bind_y(self, y: float) -> float:
-        # C++ parity: flatextrapolation2d.hpp:80-86.
+        # C++ parity: flatextrapolation2d.hpp:81-87.
         if y < self.y_min:
             return self.y_min
         if y > self.y_max:

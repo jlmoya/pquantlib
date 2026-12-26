@@ -1,6 +1,6 @@
 """False-position (regula falsi) 1-D solver.
 
-# C++ parity: ql/math/solvers1d/falseposition.hpp (v1.42.1) class
+# C++ parity: ql/math/solvers1d/falseposition.hpp class
 # ``FalsePosition``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,

@@ -1,6 +1,6 @@
 """Abstract base for 1-D interpolations.
 
-# C++ parity: ql/math/interpolation.hpp (v1.42.1) — ``class Interpolation``.
+# C++ parity: ql/math/interpolation.hpp — ``class Interpolation``.
 
 C++ ``Interpolation`` is a thin handle around a PIMPL ``Impl`` exposing
 ``value(x)``, ``primitive(x)``, ``derivative(x)``, ``secondDerivative(x)``,

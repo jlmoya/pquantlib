@@ -1,7 +1,7 @@
 """MCAmericanBasketEngine — Longstaff-Schwartz MC for American baskets.
 
 # C++ parity:
-# ql/pricingengines/basket/mcamericanbasketengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/mcamericanbasketengine.{hpp,cpp},
 # ``QuantLib::MCAmericanBasketEngine``, ``QuantLib::AmericanBasketPathPricer``
 # and ``QuantLib::MakeMCAmericanBasketEngine``.
 
@@ -290,7 +290,7 @@ class MCAmericanBasketEngine(MCLongstaffSchwartzEngine[MultiPath, Array, BasketO
     # --- LSM contract -------------------------------------------------------
 
     def lsm_path_pricer(self) -> LongstaffSchwartzPathPricer[MultiPath, Array]:
-        """# C++ parity: ``lsmPathPricer`` (mcamericanbasketengine.hpp:155-188)."""
+        """# C++ parity: ``lsmPathPricer`` (mcamericanbasketengine.hpp:155-187)."""
         qassert.require(
             self._processes.size() > 0, "Stochastic process array required"
         )
@@ -340,7 +340,7 @@ class MakeMCAmericanBasketEngine:
     """Named-parameter factory for :class:`MCAmericanBasketEngine`.
 
     # C++ parity: ``MakeMCAmericanBasketEngine<RNG>``
-    # (mcamericanbasketengine.hpp:73-100, 191-303).
+    # (mcamericanbasketengine.hpp:73-100, 190-301).
     """
 
     __slots__ = (

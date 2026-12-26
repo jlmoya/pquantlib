@@ -1,6 +1,6 @@
 """MCAmericanEngine — Monte Carlo pricing for American vanilla options.
 
-# C++ parity: ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/vanilla/mcamericanengine.{hpp,cpp}.
 
 Implements the Longstaff-Schwartz American option algorithm:
 calibrate a per-step exercise rule on a calibration MC pass, then
@@ -217,7 +217,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine[Path, float, OneAssetOptionResu
         """Build the AmericanPathPricer + LSM wrapper.
 
         # C++ parity: ``MCAmericanEngine::lsmPathPricer``
-        # (mcamericanengine.hpp:186-209).
+        # (mcamericanengine.hpp:186-208).
         """
         qassert.require(
             isinstance(self._process, GeneralizedBlackScholesProcess),
@@ -260,7 +260,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine[Path, float, OneAssetOptionResu
         """European-payoff path pricer used as the CV path pricer.
 
         # C++ parity: ``MCAmericanEngine::controlPathPricer``
-        # (mcamericanengine.hpp:213-230).
+        # (mcamericanengine.hpp:212-227).
         """
         if not self._control_variate:
             return None
@@ -289,7 +289,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine[Path, float, OneAssetOptionResu
         """Analytic European engine supplying the CV reference value.
 
         # C++ parity: ``MCAmericanEngine::controlPricingEngine``
-        # (mcamericanengine.hpp:234-242).
+        # (mcamericanengine.hpp:231-238).
         """
         qassert.require(
             isinstance(self._process, GeneralizedBlackScholesProcess),
@@ -303,7 +303,7 @@ class MCAmericanEngine(MCLongstaffSchwartzEngine[Path, float, OneAssetOptionResu
         """Analytic European NPV used as the CV reference value.
 
         # C++ parity: ``MCAmericanEngine::controlVariateValue``
-        # (mcamericanengine.hpp:244-265). Note the C++ override does NOT
+        # (mcamericanengine.hpp:240-260). Note the C++ override does NOT
         # simply delegate to ``MCVanillaEngine::controlVariateValue``: it
         # copies the arguments and then *replaces* the exercise with a fresh
         # ``EuropeanExercise(arguments_.exercise->lastDate())``, because the
@@ -347,7 +347,7 @@ class MakeMCAmericanEngine:
     """Fluent builder for :class:`MCAmericanEngine`.
 
     # C++ parity: ``MakeMCAmericanEngine<RNG, S, RNG_Calibration>``
-    # (mcamericanengine.hpp:108-139, 268-399).
+    # (mcamericanengine.hpp:108-139, 263-393).
 
     Defaults reproduce the C++ member initialisers exactly::
 
@@ -404,23 +404,23 @@ class MakeMCAmericanEngine:
         self._seed_calibration: int | None = None
 
     def with_steps(self, steps: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withSteps`` (mcamericanengine.hpp:288-293)."""
+        """# C++ parity: ``withSteps`` (mcamericanengine.hpp:283-288)."""
         self._steps = steps
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withStepsPerYear`` (mcamericanengine.hpp:295-301)."""
+        """# C++ parity: ``withStepsPerYear`` (mcamericanengine.hpp:290-296)."""
         self._steps_per_year = steps
         return self
 
     def with_samples(self, samples: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withSamples`` (mcamericanengine.hpp:303-310)."""
+        """# C++ parity: ``withSamples`` (mcamericanengine.hpp:298-305)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withAbsoluteTolerance`` (mcamericanengine.hpp:312-323)."""
+        """# C++ parity: ``withAbsoluteTolerance`` (mcamericanengine.hpp:307-318)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -430,54 +430,54 @@ class MakeMCAmericanEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withMaxSamples`` (mcamericanengine.hpp:325-331)."""
+        """# C++ parity: ``withMaxSamples`` (mcamericanengine.hpp:320-326)."""
         self._max_samples = samples
         return self
 
     def with_calibration_samples(self, samples: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withCalibrationSamples`` (mcamericanengine.hpp:333-339)."""
+        """# C++ parity: ``withCalibrationSamples`` (mcamericanengine.hpp:328-334)."""
         self._calibration_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withSeed`` (mcamericanengine.hpp:341-346)."""
+        """# C++ parity: ``withSeed`` (mcamericanengine.hpp:336-341)."""
         self._seed = seed
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withAntitheticVariate`` (mcamericanengine.hpp:348-354)."""
+        """# C++ parity: ``withAntitheticVariate`` (mcamericanengine.hpp:343-349)."""
         self._antithetic = b
         return self
 
     def with_control_variate(self, b: bool = True) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withControlVariate`` (mcamericanengine.hpp:356-361)."""
+        """# C++ parity: ``withControlVariate`` (mcamericanengine.hpp:351-356)."""
         self._control_variate = b
         return self
 
     def with_polynomial_order(self, polynomial_order: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withPolynomialOrder`` (mcamericanengine.hpp:274-279)."""
+        """# C++ parity: ``withPolynomialOrder`` (mcamericanengine.hpp:269-274)."""
         self._polynomial_order = polynomial_order
         return self
 
     def with_basis_system(self, polynomial_type: PolynomialType) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withBasisSystem`` (mcamericanengine.hpp:281-286)."""
+        """# C++ parity: ``withBasisSystem`` (mcamericanengine.hpp:276-281)."""
         self._polynomial_type = polynomial_type
         return self
 
     def with_antithetic_variate_calibration(self, b: bool = True) -> MakeMCAmericanEngine:
         """# C++ parity: ``withAntitheticVariateCalibration``
-        # (mcamericanengine.hpp:363-368)."""
+        # (mcamericanengine.hpp:358-363)."""
         self._antithetic_calibration = b
         return self
 
     def with_seed_calibration(self, seed: int) -> MakeMCAmericanEngine:
-        """# C++ parity: ``withSeedCalibration`` (mcamericanengine.hpp:370-376)."""
+        """# C++ parity: ``withSeedCalibration`` (mcamericanengine.hpp:365-371)."""
         self._seed_calibration = seed
         return self
 
     def engine(self) -> MCAmericanEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mcamericanengine.hpp:378-399)."""
+        # (mcamericanengine.hpp:373-393)."""
         qassert.require(
             (self._steps is not None) or (self._steps_per_year is not None),
             "number of steps not given",

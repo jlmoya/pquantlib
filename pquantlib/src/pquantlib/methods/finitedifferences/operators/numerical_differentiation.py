@@ -1,7 +1,6 @@
 """NumericalDifferentiation — finite-difference weights on arbitrary grids.
 
-# C++ parity: ql/methods/finitedifferences/operators/numericaldifferentiation.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/numericaldifferentiation.{hpp,cpp}.
 
 References:
 

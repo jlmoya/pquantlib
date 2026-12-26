@@ -1,6 +1,6 @@
 """Bernstein polynomial basis.
 
-# C++ parity: ql/math/bernsteinpolynomial.hpp + bernsteinpolynomial.cpp (v1.42.1).
+# C++ parity: ql/math/bernsteinpolynomial.hpp + bernsteinpolynomial.cpp.
 
 ``BernsteinPolynomial.get(i, n, x)`` returns the i-th Bernstein basis
 polynomial of degree n evaluated at x:

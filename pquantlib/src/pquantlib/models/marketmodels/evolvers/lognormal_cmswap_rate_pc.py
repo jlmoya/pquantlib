@@ -1,7 +1,6 @@
 """LogNormalCmSwapRatePc — constant-maturity-swap-rate PC evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalcmswapratepc.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalcmswapratepc.{hpp,cpp}.
 
 Predictor-corrector evolver for the constant-maturity-swap (CMS) market model:
 the state variables are CM swap rates each spanning ``spanning_forwards``

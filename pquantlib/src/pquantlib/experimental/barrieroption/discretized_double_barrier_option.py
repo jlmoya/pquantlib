@@ -1,7 +1,6 @@
 """Discretized double-barrier options — lattice helpers.
 
-# C++ parity: ql/experimental/barrieroption/discretizeddoublebarrieroption.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/barrieroption/discretizeddoublebarrieroption.{hpp,cpp}.
 
 Two ``DiscretizedAsset`` subclasses used by ``BinomialDoubleBarrierEngine``:
 

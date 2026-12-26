@@ -1,6 +1,6 @@
 """Switzerland — Swiss calendar.
 
-# C++ parity: ql/time/calendars/switzerland.hpp + switzerland.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/switzerland.hpp + switzerland.cpp.
 
 Holidays:
 - Saturdays

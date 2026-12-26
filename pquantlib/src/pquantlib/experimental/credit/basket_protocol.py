@@ -1,6 +1,6 @@
 """The methods of a basket that ``NthToDefault`` and its engine call.
 
-# C++ parity: ql/experimental/credit/basket.hpp (v1.42.1).
+# C++ parity: ql/experimental/credit/basket.hpp.
 
 :class:`~pquantlib.experimental.credit.basket.Basket` has them all. C++ names
 that class itself.

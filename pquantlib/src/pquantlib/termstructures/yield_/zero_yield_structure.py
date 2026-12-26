@@ -1,7 +1,7 @@
 """ZeroYieldStructure — adapter from zero-yield-impl to discount-impl.
 
 # C++ parity: ql/termstructures/yield/zeroyieldstructure.hpp +
-#             ql/termstructures/yield/zeroyieldstructure.cpp (v1.42.1)
+#             ql/termstructures/yield/zeroyieldstructure.cpp
 
 Abstract class that lets concrete curves provide ``_zero_yield_impl(t)``
 (continuously-compounded zero yield) and derives ``_discount_impl(t)``

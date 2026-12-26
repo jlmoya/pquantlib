@@ -1,6 +1,6 @@
 """StochasticProcess — multi-dimensional stochastic process abstract base.
 
-# C++ parity: ql/stochasticprocess.{hpp,cpp} (v1.42.1) ``class
+# C++ parity: ql/stochasticprocess.{hpp,cpp} ``class
 # StochasticProcess : public Observer, public Observable``.
 
 The C++ class describes

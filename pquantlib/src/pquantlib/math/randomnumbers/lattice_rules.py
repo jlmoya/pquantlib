@@ -1,6 +1,6 @@
 """Rank-1 lattice-rule generating vectors.
 
-# C++ parity: ql/math/randomnumbers/latticerules.{hpp,cpp} (v1.43) —
+# C++ parity: ql/math/randomnumbers/latticerules.{hpp,cpp} —
 # ``class LatticeRule``.
 
 Cools, Kuo and Nuyens, "Constructing embedded lattice rules for multivariate

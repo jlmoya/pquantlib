@@ -1,6 +1,6 @@
 """MultipleResetsSwap — fixed leg vs a multiple-resets floating leg.
 
-# C++ parity: ql/instruments/multipleresetsswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/multipleresetsswap.{hpp,cpp}.
 
 The floating leg carries coupons whose rate compounds or averages
 ``resets_per_coupon`` consecutive Ibor fixings taken inside each accrual period

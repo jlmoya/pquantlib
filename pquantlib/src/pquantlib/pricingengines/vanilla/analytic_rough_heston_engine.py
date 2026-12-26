@@ -543,7 +543,7 @@ class AnalyticRoughHestonEngine(GenericModelEngine[RoughHestonModel, OptionArgum
         return self._price(payoff, process.risk_free_rate().time_from_reference(maturity), fwd)
 
     def _price(self, payoff: PlainVanillaPayoff, maturity: float, fwd: float) -> float:
-        """# C++ parity: the private ``priceVanillaPayoff`` (analyticroughhestonengine.cpp:688-752)."""
+        """# C++ parity: the private ``priceVanillaPayoff`` (analyticroughhestonengine.cpp:603-661)."""
         qassert.require(maturity > 0.0, "maturity must be positive")
         model = self._rough_heston
         process = model.process()

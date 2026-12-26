@@ -1,7 +1,6 @@
 """Quantity — amount of a commodity in a given unit of measure.
 
-# C++ parity: ql/experimental/commodities/quantity.hpp + quantity.cpp
-#             (v1.42.1).
+# C++ parity: ql/experimental/commodities/quantity.hpp + quantity.cpp.
 
 Arithmetic (+, -, *, /) and comparisons combine quantities; when the two
 operands carry different units of measure the behavior is governed by the

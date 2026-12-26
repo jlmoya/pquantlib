@@ -1,7 +1,7 @@
 """Experimental barrier-option instruments and engines.
 
 # C++ parity: ql/experimental/barrieroption/* + ql/instruments/
-#   {partialtimebarrieroption,softbarrieroption}.hpp (v1.42.1).
+#   {partialtimebarrieroption,softbarrieroption}.hpp.
 
 Hosts the barrier-option family that lives in ``ql/experimental`` plus
 two instruments (``PartialTimeBarrierOption`` and ``SoftBarrierOption``)

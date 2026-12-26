@@ -1,7 +1,6 @@
 """HestonRNDCalculator — terminal density of ``ln(S)`` under the Heston model.
 
-# C++ parity: ql/methods/finitedifferences/utilities/hestonrndcalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/hestonrndcalculator.{hpp,cpp}.
 
 Dragulescu-Yakovenko (2002) closed form. The density is the inverse Fourier
 transform of ``phi(p_x)``; C++ maps the semi-infinite ``p_x`` integral onto

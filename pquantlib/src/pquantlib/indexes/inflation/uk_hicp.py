@@ -1,6 +1,6 @@
 """UK HICP zero-inflation index.
 
-# C++ parity: ql/indexes/inflation/ukhicp.hpp (v1.42.1).
+# C++ parity: ql/indexes/inflation/ukhicp.hpp.
 
 C++ has no year-on-year index next to it.
 """

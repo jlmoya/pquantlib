@@ -1,6 +1,6 @@
 """Gaussian1dSmileSection — the smile of the swaptions of a Gaussian1d model.
 
-# C++ parity: ql/termstructures/volatility/gaussian1dsmilesection.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/gaussian1dsmilesection.{hpp,cpp}.
 
 The constructor of C++ for an Ibor index is not here: it asks ``MakeCapFloor`` for a cap at the money without an
 engine, and that is always refused.
@@ -70,7 +70,7 @@ class Gaussian1dSmileSection(SmileSection):
     def option_price(self, strike: float, option_type: int = 1, discount: float = 1.0) -> float:
         """The price of the swaption over the annuity.
 
-        # C++ parity: gaussian1dsmilesection.cpp:75-95.
+        # C++ parity: gaussian1dsmilesection.cpp:75-96.
         """
         from pquantlib.instruments.make_swaption import MakeSwaption  # noqa: PLC0415
         from pquantlib.instruments.swap import SwapType  # noqa: PLC0415
@@ -84,7 +84,7 @@ class Gaussian1dSmileSection(SmileSection):
         return divide(swaption.npv(), self._annuity) * discount
 
     def _volatility_impl(self, strike: float) -> float:
-        """0 if there is none, as in C++ (gaussian1dsmilesection.cpp:97-107)."""
+        """0 if there is none, as in C++ (gaussian1dsmilesection.cpp:98-108)."""
         option_type = OptionType.Call if strike >= self._atm else OptionType.Put
         try:
             price = self.option_price(strike, option_type)

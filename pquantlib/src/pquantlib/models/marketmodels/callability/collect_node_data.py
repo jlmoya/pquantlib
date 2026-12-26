@@ -3,7 +3,7 @@
 # C++ parity:
 # ql/models/marketmodels/callability/collectnodedata.{hpp,cpp} +
 # ql/methods/montecarlo/nodedata.hpp +
-# ql/methods/montecarlo/genericlsregression.{hpp,cpp} (v1.42.1).
+# ql/methods/montecarlo/genericlsregression.{hpp,cpp}.
 
 ``collect_node_data`` runs the (single-product) market-model simulation over
 ``number_of_paths`` paths, recording per-exercise ``NodeData`` (the deflated

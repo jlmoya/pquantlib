@@ -1,7 +1,6 @@
 """historical_rates_analysis — historical-rate covariance/correlation extraction.
 
-# C++ parity: ql/models/marketmodels/historicalratesanalysis.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/historicalratesanalysis.{hpp,cpp}.
 
 Walks a historical date range (stepping by ``step``, snapping to business
 days with ``Following``), reads each index's fixing on each date, forms the

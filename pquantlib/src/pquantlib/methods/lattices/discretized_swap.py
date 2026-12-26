@@ -1,6 +1,6 @@
 """DiscretizedSwap — vanilla swap reflected on a tree/FD lattice.
 
-# C++ parity: ql/pricingengines/swap/discretizedswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/swap/discretizedswap.{hpp,cpp}.
 
 Discretizes a ``VanillaSwap`` (a.k.a. ``FixedVsFloatingSwap``) on the
 lattice. At each fixed/floating reset time the discretization adds
@@ -64,7 +64,7 @@ if TYPE_CHECKING:
 class DiscretizedSwap(DiscretizedAsset):
     """Discretized vanilla swap on the lattice.
 
-    # C++ parity: ``class DiscretizedSwap`` (discretizedswap.{hpp,cpp}, v1.42.1).
+    # C++ parity: ``class DiscretizedSwap`` (discretizedswap.{hpp,cpp}, v1.44.1).
     """
 
     def __init__(

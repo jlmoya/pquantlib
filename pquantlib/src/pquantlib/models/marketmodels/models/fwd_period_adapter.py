@@ -1,7 +1,6 @@
 """FwdPeriodAdapter — fine-grid -> coarse-period forward MarketModel.
 
-# C++ parity: ql/models/marketmodels/models/fwdperiodadapter.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/fwdperiodadapter.{hpp,cpp}.
 
 Adapts a fine-grid (e.g. semi-annual) forward ``MarketModel`` onto a coarser
 periodic grid (e.g. annual), keeping every ``period`` rate starting at

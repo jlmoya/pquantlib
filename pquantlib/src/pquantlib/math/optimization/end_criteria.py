@@ -1,6 +1,6 @@
 """Optimization end criteria + outcome enum.
 
-# C++ parity: ql/math/optimization/endcriteria.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/endcriteria.{hpp,cpp}.
 
 ``EndCriteria`` bundles the five thresholds that every QuantLib
 optimization method consults: max iterations, max stationary-state
@@ -62,7 +62,7 @@ class Type(IntEnum):
     """Optimization termination outcome.
 
     # C++ parity: ``EndCriteria::Type`` in
-    # ql/math/optimization/endcriteria.hpp:42-49 (v1.43):
+    # ql/math/optimization/endcriteria.hpp:42-49:
     # ``{None, MaxIterations, StationaryPoint, StationaryFunctionValue,
     # StationaryFunctionAccuracy, ZeroGradientNorm,
     # FunctionEpsilonTooSmall, Unknown}``.
@@ -90,7 +90,7 @@ class EndCriteria:
     """Stop-condition bundle for optimization methods.
 
     # C++ parity: ``class EndCriteria`` in
-    # ql/math/optimization/endcriteria.{hpp,cpp} (v1.43).
+    # ql/math/optimization/endcriteria.{hpp,cpp}.
 
     The C++ class declares ``maxStationaryStateIterations_`` ``mutable``
     but only the constructor ever writes it, so the Python port stays a

@@ -1,6 +1,6 @@
 """DigitalCmsCoupon + digital_cms_leg — digital option on a CMS coupon.
 
-# C++ parity: ql/cashflows/digitalcmscoupon.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/digitalcmscoupon.{hpp,cpp}.
 
 :class:`DigitalCmsCoupon` is a :class:`~pquantlib.cashflows.digital_coupon.DigitalCoupon`
 whose underlying is a :class:`~pquantlib.cashflows.cms_coupon.CmsCoupon`.

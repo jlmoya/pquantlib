@@ -1,7 +1,7 @@
 """FdBlackScholesVanillaEngine — finite-difference Black-Scholes vanilla engine.
 
 # C++ parity: ql/pricingengines/vanilla/fdblackscholesvanillaengine.{hpp,cpp}
-# (v1.43) — ``class FdBlackScholesVanillaEngine : public VanillaOption::engine``
+# — ``class FdBlackScholesVanillaEngine : public VanillaOption::engine``
 # and ``class MakeFdBlackScholesVanillaEngine``.
 
 ``calculate()`` builds an ``FdmSolverDesc`` (mesher / calculator /

@@ -1,7 +1,6 @@
 """MarketModelVolProcess — abstract stochastic-vol process for SVD evolvers.
 
-# C++ parity: ql/models/marketmodels/evolvers/marketmodelvolprocess.hpp
-# (v1.42.1). (Header-only in C++; the .cpp is empty.)
+# C++ parity: ql/models/marketmodels/evolvers/marketmodelvolprocess.hpp. (Header-only in C++; the .cpp is empty.)
 
 The external, uncorrelated volatility process driving the displaced-diffusion
 ``SVDDFwdRatePc`` evolver ("Shifted BGM" with a stochastic vol process, after

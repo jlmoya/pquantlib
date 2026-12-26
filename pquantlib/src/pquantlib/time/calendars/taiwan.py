@@ -1,6 +1,6 @@
 """Taiwan (Taiwan Stock Exchange — TSEC) calendar.
 
-# C++ parity: ql/time/calendars/taiwan.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/taiwan.hpp + .cpp.
 
 Sat+Sun weekend. The C++ ``TsecImpl`` derives from the generic
 ``Calendar::Impl`` (not ``WesternImpl``), but it still uses the

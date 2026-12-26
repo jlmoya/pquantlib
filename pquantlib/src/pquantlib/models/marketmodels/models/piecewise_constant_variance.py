@@ -1,7 +1,6 @@
 """PiecewiseConstantVariance — abstract piecewise-constant variance.
 
-# C++ parity: ql/models/marketmodels/models/piecewiseconstantvariance.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/piecewiseconstantvariance.{hpp,cpp}.
 
 Abstract base for a per-rate variance structure that is constant on each
 rate-time interval. Subclasses supply ``variances()`` / ``volatilities()`` /

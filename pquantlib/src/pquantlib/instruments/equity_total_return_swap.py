@@ -1,6 +1,6 @@
 """EquityTotalReturnSwap — equity total return against a floating leg.
 
-# C++ parity: ql/instruments/equitytotalreturnswap.hpp + .cpp (v1.43).
+# C++ parity: ql/instruments/equitytotalreturnswap.hpp + .cpp.
 
 The equity leg pays
 

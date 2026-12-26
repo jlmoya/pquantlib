@@ -1,6 +1,6 @@
 """PiecewiseConstantCorrelation — abstract piecewise-constant correlation.
 
-# C++ parity: ql/models/marketmodels/piecewiseconstantcorrelation.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/piecewiseconstantcorrelation.hpp.
 
 Abstract base for an instantaneous-correlation structure that is constant on
 each ``[times[i-1], times[i]]`` interval. ``corr_times`` must include all

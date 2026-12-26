@@ -1,7 +1,6 @@
 """NinePointLinearOp — 9-stencil 2-D linear operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/ninepointlinearop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/ninepointlinearop.{hpp,cpp}.
 
 A nine-point operator stores, per flat-index ``i``, nine coefficients
 ``a_{ab}`` and eight neighbour indices ``i_{ab}`` (where ``ab`` are

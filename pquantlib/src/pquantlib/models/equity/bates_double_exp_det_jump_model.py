@@ -1,6 +1,6 @@
 """BatesDoubleExpDetJumpModel — double-exp Bates + deterministic intensity.
 
-# C++ parity: ql/models/equity/batesmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/batesmodel.{hpp,cpp}.
 
 Combines the double-exponential jump law of ``BatesDoubleExpModel``
 with the deterministic Ornstein-Uhlenbeck intensity dynamics of
@@ -36,8 +36,7 @@ class BatesDoubleExpDetJumpModel(BatesDoubleExpModel):
     """Bates double-exp + deterministic-intensity model.
 
     # C++ parity: ``class BatesDoubleExpDetJumpModel : public
-    # BatesDoubleExpModel`` in ql/models/equity/batesmodel.hpp:80-89
-    # (v1.42.1).
+    # BatesDoubleExpModel`` in ql/models/equity/batesmodel.hpp:80-89.
     """
 
     # 9 inherited DoubleExp slots + 2 new OU-intensity slots.

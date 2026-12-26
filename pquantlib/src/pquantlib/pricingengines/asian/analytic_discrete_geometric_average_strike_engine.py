@@ -1,7 +1,7 @@
 """AnalyticDiscreteGeometricAverageStrikeAsianEngine — Levy (1997) closed form.
 
 # C++ parity: ql/pricingengines/asian/analytic_discr_geom_av_strike.{hpp,cpp}
-# (v1.43) — ``class AnalyticDiscreteGeometricAverageStrikeAsianEngine :
+# — ``class AnalyticDiscreteGeometricAverageStrikeAsianEngine :
 # public DiscreteAveragingAsianOption::engine``.
 
 Closed form for a European discrete geometric **average-strike** Asian:

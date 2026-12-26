@@ -1,6 +1,6 @@
 """OneDayCounter — 1/1 convention (sign-only day count).
 
-# C++ parity: ql/time/daycounters/one.hpp (v1.42.1).
+# C++ parity: ql/time/daycounters/one.hpp.
 
 ``day_count`` returns the sign of ``d2 - d1`` (+1 if ``d2 >= d1``, -1
 otherwise). ``year_fraction`` returns the same value as a float.

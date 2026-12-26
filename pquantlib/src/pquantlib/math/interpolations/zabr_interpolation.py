@@ -1,6 +1,6 @@
 """ZabrInterpolation — fits ZABR (alpha, beta, nu, rho, gamma) to a strike-vol slice.
 
-# C++ parity: ql/math/interpolations/zabrinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/zabrinterpolation.hpp.
 
 :class:`ZabrSpecs` is the model policy, :class:`ZabrInterpolation` the
 calibration (:class:`~pquantlib.math.interpolations.xabr_interpolation.XabrInterpolation`)

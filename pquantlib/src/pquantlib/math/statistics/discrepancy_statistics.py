@@ -1,7 +1,7 @@
 """Sequence statistics with an L2 discrepancy calculation.
 
 # C++ parity: ql/math/statistics/discrepancystatistics.hpp +
-#             ql/math/statistics/discrepancystatistics.cpp (v1.43).
+#             ql/math/statistics/discrepancystatistics.cpp.
 
 The discrepancy is *not* recomputed from the point set on demand: ``add``
 folds each new point into two running sums (``adiscr_``, ``cdiscr_``) and

@@ -1,6 +1,6 @@
 """Money — a cash amount in a given currency.
 
-# C++ parity: ql/money.hpp + ql/money.cpp (v1.43).
+# C++ parity: ql/money.hpp + ql/money.cpp.
 
 Same-currency arithmetic (+, -, *, /) and comparisons are exact. Combining
 amounts in *different* currencies is governed by ``Money.Settings`` (a

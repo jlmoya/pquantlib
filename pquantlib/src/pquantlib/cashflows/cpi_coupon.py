@@ -1,6 +1,6 @@
 """CPICoupon + CPICashFlow — coupons / cashflows paying a CPI ratio.
 
-# C++ parity: ql/cashflows/cpicoupon.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/cpicoupon.{hpp,cpp}.
 
 The C++ ``CPICoupon`` provides three overloaded constructors:
 

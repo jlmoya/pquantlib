@@ -1,7 +1,7 @@
 """FdndimBlackScholesVanillaEngine — n-dimensional FD Black-Scholes basket engine.
 
 # C++ parity: ql/pricingengines/basket/fdndimblackscholesvanillaengine.{hpp,cpp}
-# (v1.43) — ``class FdndimBlackScholesVanillaEngine : public BasketOption::engine``.
+# — ``class FdndimBlackScholesVanillaEngine : public BasketOption::engine``.
 
 The engine does **not** discretise the n correlated log-spots directly. It
 diagonalises the covariance matrix (``SymmetricSchurDecomposition`` of
@@ -113,7 +113,7 @@ class FdmPCABasketInnerValue(FdmInnerValueCalculator):
         # C++ parity: ``cachedT_(Null<Real>())``. C++ never *assigns*
         # ``cachedT_`` anywhere, so the guard below is always true and the
         # discount factors are re-read on every call — the cache is dead code
-        # in v1.43. The port reproduces the behaviour, not the intent.
+        # in v1.44.1. The port reproduces the behaviour, not the intent.
         self._cached_t: float | None = None
         self._qf: Array = np.zeros(self._n, dtype=np.float64)
         self._rf: float = 0.0

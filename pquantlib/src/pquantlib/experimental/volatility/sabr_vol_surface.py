@@ -1,6 +1,6 @@
 """SabrVolSurface — interpolated SABR vol surface from market vol spreads.
 
-# C++ parity: ql/experimental/volatility/sabrvolsurface.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/sabrvolsurface.{hpp,cpp}.
 
 An :class:`InterestRateVolSurface` whose per-expiry smile is a SABR fit
 to market data expressed as *spreads*:

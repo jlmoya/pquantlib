@@ -1,6 +1,6 @@
 """Incomplete Gamma function.
 
-# C++ parity: ql/math/incompletegamma.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/incompletegamma.{hpp,cpp}.
 
 The regularized lower incomplete Gamma function ``P(a, x)``, evaluated by
 the Numerical Recipes (2nd ed., ch. 6) pair of representations: the power

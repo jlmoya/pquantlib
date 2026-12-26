@@ -1,6 +1,6 @@
 """Claim — default-event claim hierarchy.
 
-# C++ parity: ql/instruments/claim.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/claim.{hpp,cpp}.
 
 A Claim computes the payoff at default time given the notional and
 recovery rate. The default convention (``FaceValueClaim``) is

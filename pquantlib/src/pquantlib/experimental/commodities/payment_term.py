@@ -1,7 +1,7 @@
 """PaymentTerm — payment-term flyweight (e.g. "Pricing end + 5 days").
 
 # C++ parity: ql/experimental/commodities/paymentterm.hpp +
-#             paymentterm.cpp (v1.42.1).
+#             paymentterm.cpp.
 
 Flyweight keyed on ``name`` (static ``paymentTerms_`` map in C++; a
 module-level ``_payment_terms`` dict here). A payment term resolves a

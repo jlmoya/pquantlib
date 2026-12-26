@@ -1,6 +1,6 @@
 """GeometricBrownianMotionProcess — plain geometric Brownian motion.
 
-# C++ parity: ql/processes/geometricbrownianprocess.{hpp,cpp} (v1.43).
+# C++ parity: ql/processes/geometricbrownianprocess.{hpp,cpp}.
 
 Describes the SDE
 

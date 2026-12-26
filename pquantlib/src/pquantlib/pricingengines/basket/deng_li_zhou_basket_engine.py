@@ -1,7 +1,7 @@
 """DengLiZhouBasketEngine — Deng-Li-Zhou (2008) multi-asset spread option.
 
 # C++ parity:
-# ql/pricingengines/basket/denglizhoubasketengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/denglizhoubasketengine.{hpp,cpp},
 # ``QuantLib::DengLiZhouBasketEngine``.
 
 S. Deng, M. Li, J. Zhou, *Multi-asset Spread Option Pricing and Hedging* (2008),

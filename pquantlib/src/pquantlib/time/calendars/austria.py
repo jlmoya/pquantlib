@@ -1,6 +1,6 @@
 """Austria — Settlement + Vienna Stock Exchange calendars.
 
-# C++ parity: ql/time/calendars/austria.hpp + austria.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/austria.hpp + austria.cpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """SviSmileSection — raw-SVI smile at one expiry.
 
-# C++ parity: ql/experimental/volatility/svismilesection.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/svismilesection.{hpp,cpp}.
 
 A SmileSection whose volatility comes from the raw-SVI total-variance
 slice (:func:`svi_volatility`). The 5 SVI parameters are supplied as a

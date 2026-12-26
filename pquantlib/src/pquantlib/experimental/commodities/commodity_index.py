@@ -1,7 +1,7 @@
 """CommodityIndex — observable commodity spot/forward index.
 
 # C++ parity: ql/experimental/commodities/commodityindex.hpp +
-#             commodityindex.cpp (v1.42.1).
+#             commodityindex.cpp.
 
 An :class:`~pquantlib.indexes.index.Index` whose past fixings are held in
 the shared index history (``IndexManager``) and whose *forward* price is

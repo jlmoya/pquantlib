@@ -1,7 +1,6 @@
 """SwaptionVolatilityCube — abstract Xabr-style swaption vol cube.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionvolcube.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionvolcube.{hpp,cpp}.
 
 Extends :class:`SwaptionVolatilityDiscrete` with a strike-spread
 dimension. The cube is the standard Xabr scaffolding: an ATM vol

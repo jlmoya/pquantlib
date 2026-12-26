@@ -1,6 +1,6 @@
 """Jibar — Johannesburg Interbank Agreed Rate, fixed by SAFEX.
 
-# C++ parity: ql/indexes/ibor/jibar.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/jibar.hpp.
 """
 
 from __future__ import annotations

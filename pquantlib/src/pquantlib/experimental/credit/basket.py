@@ -1,6 +1,6 @@
 """Basket — a tranche on a pool of credit issuers.
 
-# C++ parity: ql/experimental/credit/basket.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/basket.{hpp,cpp}.
 
 A basket holds a notional for each issuer of a ``Pool`` and the attachment and
 detachment ratio of a tranche. It keeps account of the names that have

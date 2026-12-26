@@ -1,6 +1,6 @@
 """BootstrapHelper — abstract base for instruments used to bootstrap a curve.
 
-# C++ parity: ql/termstructures/bootstraphelper.hpp (v1.42.1)
+# C++ parity: ql/termstructures/bootstraphelper.hpp
 
 C++ uses ``template <class TS> class BootstrapHelper`` to parameterize on
 the term-structure type. PQuantLib uses PEP 695 generics
@@ -126,7 +126,7 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], KeepsObservables, ABC
     """Bootstrap helper with dates derived from the global evaluation date.
 
     # C++ parity: ql/termstructures/bootstraphelper.hpp ``class
-    # RelativeDateBootstrapHelper`` (v1.42.1) — a thin subclass that
+    # RelativeDateBootstrapHelper`` — a thin subclass that
     # registers with ``Settings::instance().evaluationDate()`` so that
     # the helper's earliest/latest/pillar dates re-initialize whenever
     # the global evaluation date moves.

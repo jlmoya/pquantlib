@@ -1,6 +1,6 @@
 """MCHestonHullWhiteEngine — Monte Carlo European pricing under Heston + Hull-White.
 
-# C++ parity: ql/pricingengines/vanilla/mchestonhullwhiteengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mchestonhullwhiteengine.{hpp,cpp} —
 # ``template <class RNG, class S> class MCHestonHullWhiteEngine``,
 # ``class HestonHullWhitePathPricer``, and
 # ``template <class RNG, class S> class MakeMCHestonHullWhiteEngine``.
@@ -19,17 +19,17 @@ C++ wires three pieces:
 
 ``controlPathPricer()``
     another :class:`HestonHullWhitePathPricer` on the *same* process
-    (mchestonhullwhiteengine.hpp:159-183);
+    (mchestonhullwhiteengine.hpp:158-181);
 
 ``controlPathGenerator()``
     a generator over a **second** ``HybridHestonHullWhiteProcess`` built with
     ``corrEquityShortRate = 0`` and the same discretization, driven by the
-    **same seed** as the pricing generator (mchestonhullwhiteengine.hpp:203-222)
+    **same seed** as the pricing generator (mchestonhullwhiteengine.hpp:198-215)
     -- so the control paths are a different process fed the same numbers;
 
 ``controlPricingEngine()``
     ``AnalyticHestonHullWhiteEngine(hestonModel, hwModel, 144)``
-    (mchestonhullwhiteengine.hpp:187-201).
+    (mchestonhullwhiteengine.hpp:185-196).
 
 All three are ported. The control-variate reference value comes from
 :class:`~pquantlib.pricingengines.vanilla.analytic_heston_hull_white_engine.AnalyticHestonHullWhiteEngine`
@@ -95,7 +95,7 @@ class MCHestonHullWhiteEngine(MCVanillaEngine[MultiPath]):
     """Monte Carlo European engine on a hybrid Heston / Hull-White process.
 
     # C++ parity: ``MCHestonHullWhiteEngine<RNG, S>``
-    # (mchestonhullwhiteengine.hpp:36-68, 111-222).
+    # (mchestonhullwhiteengine.hpp:36-68, 111-215).
     """
 
     def __init__(
@@ -142,7 +142,7 @@ class MCHestonHullWhiteEngine(MCVanillaEngine[MultiPath]):
             self._results.value = max(0.0, self._results.value or 0.0)
 
     def path_pricer(self) -> PathPricer[MultiPath]:
-        """# C++ parity: ``pathPricer`` (mchestonhullwhiteengine.hpp:141-156)."""
+        """# C++ parity: ``pathPricer`` (mchestonhullwhiteengine.hpp:141-155)."""
         exercise = self._arguments.exercise
         qassert.require(exercise is not None, "no exercise given")
         assert exercise is not None
@@ -160,11 +160,11 @@ class MCHestonHullWhiteEngine(MCVanillaEngine[MultiPath]):
 
     def control_path_pricer(self) -> PathPricer[MultiPath] | None:
         """# C++ parity: ``controlPathPricer``
-        # (mchestonhullwhiteengine.hpp:159-183) — the same pricer shape, on the
+        # (mchestonhullwhiteengine.hpp:158-181) — the same pricer shape, on the
         # same process; only the *generator* differs."""
         # C++ guards ``QL_REQUIRE(hestonProcess, "first constituent of the
         # joint stochastic process need to be of type HestonProcess")``
-        # (mchestonhullwhiteengine.hpp:166-167). That is a null-check on a
+        # (mchestonhullwhiteengine.hpp:165-166). That is a null-check on a
         # ``dynamic_pointer_cast`` result; the Python process stores a typed
         # ``HestonProcess``, so the condition is unreachable rather than merely
         # unlikely and asserting it would be dead code.
@@ -185,7 +185,7 @@ class MCHestonHullWhiteEngine(MCVanillaEngine[MultiPath]):
         """A generator over the zero-correlation twin of the pricing process.
 
         # C++ parity: ``controlPathGenerator``
-        # (mchestonhullwhiteengine.hpp:203-222). Note it uses ``this->seed_``,
+        # (mchestonhullwhiteengine.hpp:198-215). Note it uses ``this->seed_``,
         # i.e. the *same* stream as the pricing generator, so the control paths
         # are the same numbers pushed through a decorrelated process.
         """
@@ -208,7 +208,7 @@ class MCHestonHullWhiteEngine(MCVanillaEngine[MultiPath]):
         """``AnalyticHestonHullWhiteEngine(hestonModel, hwModel, 144)``.
 
         # C++ parity: ``controlPricingEngine``
-        # (mchestonhullwhiteengine.hpp:187-201). C++ builds the ``HullWhite``
+        # (mchestonhullwhiteengine.hpp:185-196). C++ builds the ``HullWhite``
         # model from the *process* parameters rather than reusing the one the
         # joint process holds, and pins the integration order at 144.
         """
@@ -229,7 +229,7 @@ class MakeMCHestonHullWhiteEngine:
     """Fluent builder for :class:`MCHestonHullWhiteEngine`.
 
     # C++ parity: ``MakeMCHestonHullWhiteEngine<RNG, S>``
-    # (mchestonhullwhiteengine.hpp:71-92, 226-314).
+    # (mchestonhullwhiteengine.hpp:71-92, 219-306).
     """
 
     __slots__ = (
@@ -262,36 +262,36 @@ class MakeMCHestonHullWhiteEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCHestonHullWhiteEngine:
-        """# C++ parity: ``withSteps`` (mchestonhullwhiteengine.hpp:232-236)."""
+        """# C++ parity: ``withSteps`` (mchestonhullwhiteengine.hpp:225-229)."""
         self._steps = steps
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCHestonHullWhiteEngine:
-        """# C++ parity: ``withStepsPerYear`` (mchestonhullwhiteengine.hpp:238-242)."""
+        """# C++ parity: ``withStepsPerYear`` (mchestonhullwhiteengine.hpp:231-235)."""
         self._steps_per_year = steps
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCHestonHullWhiteEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mchestonhullwhiteengine.hpp:244-248)."""
+        # (mchestonhullwhiteengine.hpp:237-241)."""
         self._antithetic = b
         return self
 
     def with_control_variate(self, b: bool = True) -> MakeMCHestonHullWhiteEngine:
         """# C++ parity: ``withControlVariate``
-        # (mchestonhullwhiteengine.hpp:250-254)."""
+        # (mchestonhullwhiteengine.hpp:243-247)."""
         self._control_variate = b
         return self
 
     def with_samples(self, samples: int) -> MakeMCHestonHullWhiteEngine:
-        """# C++ parity: ``withSamples`` (mchestonhullwhiteengine.hpp:256-262)."""
+        """# C++ parity: ``withSamples`` (mchestonhullwhiteengine.hpp:249-255)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCHestonHullWhiteEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mchestonhullwhiteengine.hpp:264-273)."""
+        # (mchestonhullwhiteengine.hpp:257-266)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -301,18 +301,18 @@ class MakeMCHestonHullWhiteEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCHestonHullWhiteEngine:
-        """# C++ parity: ``withMaxSamples`` (mchestonhullwhiteengine.hpp:275-279)."""
+        """# C++ parity: ``withMaxSamples`` (mchestonhullwhiteengine.hpp:268-272)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCHestonHullWhiteEngine:
-        """# C++ parity: ``withSeed`` (mchestonhullwhiteengine.hpp:281-285)."""
+        """# C++ parity: ``withSeed`` (mchestonhullwhiteengine.hpp:274-278)."""
         self._seed = seed
         return self
 
     def engine(self) -> MCHestonHullWhiteEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mchestonhullwhiteengine.hpp:287-314)."""
+        # (mchestonhullwhiteengine.hpp:280-306)."""
         qassert.require(
             (self._steps is not None) or (self._steps_per_year is not None),
             "number of steps not given",

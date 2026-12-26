@@ -1,6 +1,6 @@
 """Swestr — Swedish krona Short-Term Rate, published by the Riksbank.
 
-# C++ parity: ql/indexes/ibor/swestr.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/swestr.hpp.
 """
 
 from __future__ import annotations

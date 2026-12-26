@@ -1,7 +1,6 @@
 """SuoWangDoubleBarrierEngine — Suo/Wang analytic double-barrier engine.
 
-# C++ parity: ql/experimental/barrieroption/suowangdoublebarrierengine.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/barrieroption/suowangdoublebarrierengine.{hpp,cpp}.
 
 Closed-form double-barrier pricing following Wulin Suo and Yong Wang,
 "Barrier Option Pricing". Like the Ikeda-Kunitomo engine it sums an image

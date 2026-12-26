@@ -1,6 +1,6 @@
 """DiscountingSwapEngine — NPV-per-leg pricing engine for Swap instruments.
 
-# C++ parity: ql/pricingengines/swap/discountingswapengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/swap/discountingswapengine.{hpp,cpp}.
 
 The engine discounts every cashflow on every leg of a Swap against a
 single yield curve (``discount_curve``), computes per-leg NPV/BPS,

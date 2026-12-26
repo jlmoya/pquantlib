@@ -1,7 +1,7 @@
 """NoArbSabrSwaptionVolatilityCube — no-arb SABR-fitted swaption vol cube.
 
 # C++ parity: ql/experimental/volatility/noarbsabrswaptionvolatilitycube.hpp
-# = ``XabrSwaptionVolatilityCube<SwaptionVolCubeNoArbSabrModel>`` (v1.43).
+# = ``XabrSwaptionVolatilityCube<SwaptionVolCubeNoArbSabrModel>``.
 
 :class:`SwaptionVolCubeNoArbSabrModel` is the model-policy type the C++
 cube template is instantiated with; :class:`NoArbSabrSwaptionVolatilityCube`

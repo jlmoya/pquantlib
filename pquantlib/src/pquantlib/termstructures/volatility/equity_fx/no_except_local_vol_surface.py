@@ -1,7 +1,7 @@
 """NoExceptLocalVolSurface — Dupire local vol with a fallback on failure.
 
 # C++ parity: ql/termstructures/volatility/equityfx/noexceptlocalvolsurface.hpp
-# (v1.43, header-only).
+# (v1.44.1, header-only).
 
 Thin wrapper around :class:`LocalVolSurface`: when the Dupire calculation
 refuses to produce a number — a non-monotone variance in time, or a

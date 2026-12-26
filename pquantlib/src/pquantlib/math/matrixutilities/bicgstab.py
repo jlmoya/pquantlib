@@ -1,6 +1,6 @@
 """BiCGstab — biconjugate gradient stabilized method.
 
-# C++ parity: ql/math/matrixutilities/bicgstab.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/bicgstab.{hpp,cpp}.
 
 **This is not ``scipy.sparse.linalg.bicgstab``.** The two share a name and a
 textbook, not an implementation:

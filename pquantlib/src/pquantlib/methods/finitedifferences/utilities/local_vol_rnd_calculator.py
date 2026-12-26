@@ -1,7 +1,6 @@
 """LocalVolRNDCalculator — terminal density implied by a local-volatility surface.
 
-# C++ parity: ql/methods/finitedifferences/utilities/localvolrndcalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/localvolrndcalculator.{hpp,cpp}.
 
 Solves the Fokker-Planck (forward) equation for ``x = ln S`` under a local
 volatility surface, on a per-step ``Concentrating1dMesher`` that is *widened

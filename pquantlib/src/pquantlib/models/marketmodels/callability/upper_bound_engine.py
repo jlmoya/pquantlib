@@ -1,7 +1,6 @@
 """UpperBoundEngine — Andersen-Broadie dual upper bound for Bermudan LMM.
 
-# C++ parity: ql/models/marketmodels/callability/upperboundengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/upperboundengine.{hpp,cpp}.
 
 The Andersen-Broadie primal-dual upper-bound estimator for a callable
 LIBOR-market-model product. The engine evolves the underlying, its rebate, a

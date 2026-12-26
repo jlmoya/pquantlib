@@ -1,7 +1,6 @@
 """AtmSmileSection — ATM-locked adapter over a base smile.
 
-# C++ parity: ql/termstructures/volatility/atmsmilesection.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/atmsmilesection.{hpp,cpp}.
 
 Wraps an existing :class:`SmileSection` and overrides ``atm_level()``
 to return a caller-supplied fixed value. Useful when the base smile's

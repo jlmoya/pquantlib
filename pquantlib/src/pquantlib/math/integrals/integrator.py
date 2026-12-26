@@ -1,7 +1,7 @@
 """Abstract integrator base class.
 
 # C++ parity: ql/math/integrals/integral.hpp + ql/math/integrals/integral.cpp
-# (v1.42.1) class ``Integrator``.
+# class ``Integrator``.
 
 Concrete integrators (Simpson, Trapezoid, etc.) override ``_integrate(f, a, b)``
 to implement the per-rule quadrature. The base class's :meth:`__call__`

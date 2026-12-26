@@ -1,6 +1,6 @@
 """Euribor — multi-tenor IBOR index fixed by the ECB.
 
-# C++ parity: ql/indexes/ibor/euribor.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/indexes/ibor/euribor.{hpp,cpp}
 
 C++ exposes one ``Euribor`` parent + one subclass per market tenor
 (``Euribor1W``, ``Euribor1M``, ``Euribor3M``, ``Euribor6M``, ``Euribor1Y``),

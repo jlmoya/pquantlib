@@ -1,6 +1,6 @@
 """MarketModels Brownian generators.
 
-# C++ parity: ql/models/marketmodels/browniangenerators/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/browniangenerators/.
 
 Concrete ``BrownianGenerator`` implementations driving the BGM evolution:
 

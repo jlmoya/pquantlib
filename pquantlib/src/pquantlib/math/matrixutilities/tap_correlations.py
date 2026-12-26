@@ -1,6 +1,6 @@
 """Triangular-Angles-Parametrized correlation matrices and their Frobenius cost.
 
-# C++ parity: ql/math/matrixutilities/tapcorrelations.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/tapcorrelations.{hpp,cpp}.
 
 The angle parametrisations of Rapisarda, Brigo & Mercurio, "Parameterizing
 correlations: a geometric interpretation" — equation (24) for the triangular

@@ -1,6 +1,6 @@
 """Multi-dimensional steepest-descent method.
 
-# C++ parity: ql/math/optimization/steepestdescent.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/steepestdescent.{hpp,cpp}.
 
 The entire class is one line: the search direction is minus the gradient
 at the point the line search just accepted. Everything else — the
@@ -25,7 +25,7 @@ class SteepestDescent(LineSearchBasedMethod):
     """Steepest descent: ``d = -f'(x)``.
 
     # C++ parity: ``class SteepestDescent`` in
-    # ql/math/optimization/steepestdescent.hpp:37-47 (v1.43).
+    # ql/math/optimization/steepestdescent.hpp:37-47.
     """
 
     __slots__ = ()

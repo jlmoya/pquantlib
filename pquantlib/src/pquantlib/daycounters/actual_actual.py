@@ -1,6 +1,6 @@
 """ActualActual — Act/Act day counter with 7 convention aliases.
 
-# C++ parity: ql/time/daycounters/actualactual.hpp + actualactual.cpp (v1.42.1).
+# C++ parity: ql/time/daycounters/actualactual.hpp + actualactual.cpp.
 
 C++ defines 4 distinct Impl classes mapped from 7 ``Convention`` values:
 

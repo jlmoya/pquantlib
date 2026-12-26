@@ -1,8 +1,7 @@
 """OneStepCoterminalSwaps — the family of coterminal swaps in a single step.
 
 # C++ parity:
-# ql/models/marketmodels/products/onestep/onestepcoterminalswaps.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/onestep/onestepcoterminalswaps.{hpp,cpp}.
 
 ``lastIndex`` products, one per coterminal swap. In the single step every
 rate-time ``indexOfTime`` contributes a fixed/floating cash-flow pair to every

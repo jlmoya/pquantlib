@@ -1,7 +1,7 @@
 """EnergyFuture — energy futures contract.
 
 # C++ parity: ql/experimental/commodities/energyfuture.hpp +
-#             energyfuture.cpp (v1.42.1).
+#             energyfuture.cpp.
 
 A self-pricing :class:`EnergyCommodity` whose NPV is
 

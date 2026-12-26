@@ -1,7 +1,7 @@
 """BlackVarianceSurface — Black vol surface modelled as a variance surface.
 
 # C++ parity: ql/termstructures/volatility/equityfx/blackvariancesurface.hpp +
-#             blackvariancesurface.cpp (v1.42.1).
+#             blackvariancesurface.cpp.
 
 Inputs: a reference date, calendar, list of dates (length ``M``), list
 of strikes (length ``K``), a (``K`` x ``M``) ``Matrix`` of Black

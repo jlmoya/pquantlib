@@ -1,7 +1,6 @@
 """MethodOfLinesScheme — method-of-lines time stepping.
 
-# C++ parity: ql/methods/finitedifferences/schemes/methodoflinesscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/methodoflinesscheme.{hpp,cpp}.
 
 Instead of discretising in time, the method of lines hands the semi-discrete
 ODE system ``du/dt = -L(t) u`` to an adaptive ODE integrator and lets it pick

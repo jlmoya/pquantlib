@@ -4,7 +4,7 @@ This module hosts two classes:
 
 * :class:`SpotRecoveryLatentModel` — the faithful port of the C++ class
   template ``SpotRecoveryLatentModel<copulaPolicy>``.
-  # C++ parity: ql/experimental/credit/spotlosslatentmodel.hpp:41-374 (v1.43).
+  # C++ parity: ql/experimental/credit/spotlosslatentmodel.hpp:41-374.
 * :class:`SpotLossLatentModel` — a pre-existing single-factor adaptation.
   Not a port of a C++ class; see its own docstring.
 """
@@ -278,7 +278,7 @@ class SpotRecoveryLatentModel(LatentModel):
         """
         return self.latent_var_value(all_factors, i_name + self._num_names)
 
-    # ---- uninstantiable in C++ v1.43 ----
+    # ---- uninstantiable in C++ ----
 
     _UNINSTANTIABLE = (
         "SpotRecoveryLatentModel::conditionalExpLossRRInv cannot be "

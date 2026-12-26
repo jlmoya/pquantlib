@@ -1,6 +1,6 @@
 """FdmSimple2dExtOUSolver — solver for storage options on an extended Ornstein-Uhlenbeck process.
 
-# C++ parity: ql/experimental/finitedifferences/fdmsimple2dextousolver.hpp (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdmsimple2dextousolver.hpp.
 
 The first direction is the process, the second one a state that only the step conditions change.
 """

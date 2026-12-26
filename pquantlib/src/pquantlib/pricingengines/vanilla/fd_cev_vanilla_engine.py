@@ -1,7 +1,7 @@
 """FdCEVVanillaEngine — finite-difference engine for the CEV model.
 
 # C++ parity: ql/pricingengines/vanilla/fdcevvanillaengine.{hpp,cpp}
-# (v1.43) — ``class FdCEVVanillaEngine : public VanillaOption::engine``.
+# — ``class FdCEVVanillaEngine : public VanillaOption::engine``.
 
 The CEV forward ``dF = alpha F^beta dW`` is discretised on an
 :class:`~pquantlib.methods.finitedifferences.meshers.fdm_cev_1d_mesher.FdmCEV1dMesher`

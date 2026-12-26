@@ -1,6 +1,6 @@
 """NoArbSabrModel — Doust (2012) no-arbitrage SABR.
 
-# C++ parity: ql/experimental/volatility/noarbsabr.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/noarbsabr.{hpp,cpp}.
 
 Reference: Paul Doust, *No-arbitrage SABR*, The Journal of Computational
 Finance, Volume 15/Number 3, Spring 2012 (3-31).

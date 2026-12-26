@@ -1,7 +1,6 @@
 """FdmBatesOp — Bates (Heston + lognormal jumps) partial-integro operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmbatesop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmbatesop.{hpp,cpp}.
 
 Bates adds a compound-Poisson jump ``S -> S e^J`` with
 ``J ~ N(nu, delta^2)`` and intensity ``lambda`` to Heston. On the log-spot

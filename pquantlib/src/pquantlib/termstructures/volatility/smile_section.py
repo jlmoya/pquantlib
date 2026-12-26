@@ -1,6 +1,6 @@
 """SmileSection — abstract volatility smile at one expiry.
 
-# C++ parity: ql/termstructures/volatility/smilesection.hpp + smilesection.cpp (v1.42.1).
+# C++ parity: ql/termstructures/volatility/smilesection.hpp + smilesection.cpp.
 
 The C++ base supports both *date-anchored* construction (an exercise
 ``Date`` plus an optional reference ``Date``; if the reference is left
@@ -182,7 +182,7 @@ class SmileSection(Observable, ABC):
     ) -> float:
         """The volatility at a strike, as one of another type or shift if a type is given.
 
-        # C++ parity: both ``SmileSection::volatility`` (smilesection.cpp:119-148).
+        # C++ parity: both ``SmileSection::volatility`` (smilesection.hpp:102-104, smilesection.cpp:131-155).
         """
         if volatility_type is None or (
             volatility_type == self._volatility_type and close(shift, self.shift())
@@ -260,7 +260,7 @@ class SmileSection(Observable, ABC):
     ) -> float:
         """Black or Bachelier option price using the smile's variance.
 
-        # C++ parity: SmileSection::optionPrice (smilesection.cpp:72-86).
+        # C++ parity: SmileSection::optionPrice (smilesection.cpp:75-89).
 
         ``option_type`` is 1 for Call, -1 for Put — matches the
         ``OptionType`` integer encoding.
@@ -307,7 +307,7 @@ class SmileSection(Observable, ABC):
     def vega(self, strike: float, discount: float = 1.0) -> float:
         """Black vega of the option struck at ``strike``, per 1% of vol.
 
-        # C++ parity: SmileSection::vega (smilesection.cpp:105-116) —
+        # C++ parity: SmileSection::vega (smilesection.cpp:117-128) —
         # ``blackFormulaVolDerivative(strike, atmLevel(), sqrt(variance(strike)),
         # exerciseTime(), discount, shift()) * 0.01``. The trailing ``* 0.01``
         # rescales the derivative to "per volatility point", which is what

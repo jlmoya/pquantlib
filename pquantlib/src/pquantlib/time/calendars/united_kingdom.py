@@ -1,6 +1,6 @@
 """United Kingdom calendars — Settlement / Exchange / Metals markets.
 
-# C++ parity: ql/time/calendars/unitedkingdom.hpp + unitedkingdom.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/unitedkingdom.hpp + unitedkingdom.cpp.
 
 The three C++ Impl classes (``SettlementImpl``, ``ExchangeImpl``,
 ``MetalsImpl``) all share identical rule logic — the Python port collapses

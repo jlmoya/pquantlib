@@ -1,7 +1,7 @@
 """MCForwardEuropeanBSEngine — MC forward-start European under Black-Scholes.
 
 # C++ parity: ql/pricingengines/forward/mcforwardeuropeanbsengine.{hpp,cpp}
-# (v1.43) — ``template <class RNG = PseudoRandom, class S = Statistics>
+# — ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCForwardEuropeanBSEngine
 #      : public MCForwardVanillaEngine<SingleVariate, RNG, S>``,
 # ``class ForwardEuropeanBSPathPricer : public PathPricer<Path>``, and
@@ -136,7 +136,7 @@ class MCForwardEuropeanBSEngine(MCForwardVanillaEngine[Path]):
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCForwardEuropeanBSEngine::pathPricer``
-        # (mcforwardeuropeanbsengine.hpp:130-163)."""
+        # (mcforwardeuropeanbsengine.hpp:130-161)."""
         grid = self.time_grid()
 
         args = self._arguments
@@ -172,7 +172,7 @@ class MakeMCForwardEuropeanBSEngine:
     """Fluent builder for :class:`MCForwardEuropeanBSEngine`.
 
     # C++ parity: ``MakeMCForwardEuropeanBSEngine<RNG, S>``
-    # (mcforwardeuropeanbsengine.hpp:64-86, 167-253).
+    # (mcforwardeuropeanbsengine.hpp:64-86, 165-250).
 
     C++ ends the chain with an implicit conversion operator; Python ends it with
     an explicit :meth:`engine` call. Every guard fires at the same moment as in
@@ -211,7 +211,7 @@ class MakeMCForwardEuropeanBSEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCForwardEuropeanBSEngine:
-        """# C++ parity: ``withSteps`` (mcforwardeuropeanbsengine.hpp:172-177)."""
+        """# C++ parity: ``withSteps`` (mcforwardeuropeanbsengine.hpp:170-175)."""
         self._steps = steps
         return self
 

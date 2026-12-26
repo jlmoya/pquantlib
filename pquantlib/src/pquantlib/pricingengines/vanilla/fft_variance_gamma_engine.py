@@ -1,7 +1,6 @@
 """FFTVarianceGammaEngine — Carr-Madan FFT engine under a VG process.
 
-# C++ parity: ql/experimental/variancegamma/fftvariancegammaengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/variancegamma/fftvariancegammaengine.{hpp,cpp}.
 
 Specialises :class:`FFTEngine` for a :class:`VarianceGammaProcess`. The
 log-spot characteristic function is the Variance-Gamma one::

@@ -1,6 +1,6 @@
 """Hungary — Hungarian calendar.
 
-# C++ parity: ql/time/calendars/hungary.hpp + hungary.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/hungary.hpp + hungary.cpp.
 
 Holidays:
 - Saturdays

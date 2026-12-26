@@ -1,7 +1,6 @@
 """VannaVolgaBarrierEngine — Vanna-Volga FX single-barrier engine.
 
-# C++ parity: ql/experimental/barrieroption/vannavolgabarrierengine.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/barrieroption/vannavolgabarrierengine.{hpp,cpp}.
 
 Prices a single-asset FX barrier option by the Vanna-Volga method
 (Castagna-Mercurio). The Black-Scholes barrier price (at the ATM vol) is

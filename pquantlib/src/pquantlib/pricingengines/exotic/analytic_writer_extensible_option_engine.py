@@ -1,8 +1,7 @@
 """AnalyticWriterExtensibleOptionEngine — Haug 2007 closed-form.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticwriterextensibleoptionengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/exotic/analyticwriterextensibleoptionengine.{hpp,cpp}.
 
 Haug 2007 closed-form for writer-extensible options under Black-Scholes:
 

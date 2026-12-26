@@ -1,6 +1,6 @@
 """ForwardSwapQuote — par rate of a forward-starting swap.
 
-# C++ parity: ql/quotes/forwardswapquote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/forwardswapquote.{hpp,cpp}
 
 The quote snaps three dates off the evaluation date —
 

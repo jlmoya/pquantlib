@@ -1,6 +1,6 @@
 """Hull-White extended Vasicek single-factor short-rate model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/hullwhite.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodels/hullwhite.{hpp,cpp}.
 
 Implements the SDE
 
@@ -80,7 +80,7 @@ class _HullWhiteFittingImpl(ParameterImpl):
     """Analytical Hull-White term-structure fitting parameter ``phi(t)``.
 
     # C++ parity: nested ``HullWhite::FittingParameter::Impl`` in
-    # hullwhite.hpp:134-151 (v1.42.1).
+    # hullwhite.hpp:131-148.
 
     Reads the instantaneous forward rate from the curve and adds the
     closed-form correction ``0.5 * (sigma * B(t))^2`` where
@@ -95,7 +95,7 @@ class _HullWhiteFittingImpl(ParameterImpl):
         self._sigma: float = float(sigma)
 
     def value(self, params: npt.NDArray[np.float64], t: float) -> float:
-        # C++ parity: hullwhite.hpp:139-146 — ``forwardRate(t, t,
+        # C++ parity: hullwhite.hpp:136-143 — ``forwardRate(t, t,
         # Continuous, NoFrequency)`` reads the instantaneous forward
         # rate, then adds the variance-correction term.
         forward = self._term_structure.forward_rate(
@@ -111,7 +111,7 @@ class _HullWhiteFittingImpl(ParameterImpl):
 class _HullWhiteFittingParameter(TermStructureFittingParameter):
     """Parameter wrapping ``_HullWhiteFittingImpl``.
 
-    # C++ parity: ``class HullWhite::FittingParameter`` at hullwhite.hpp:131-157.
+    # C++ parity: ``class HullWhite::FittingParameter`` at hullwhite.hpp:128-154.
 
     Has zero free parameters; just exposes ``phi(t)`` via the Parameter
     call surface.
@@ -124,7 +124,7 @@ class _HullWhiteFittingParameter(TermStructureFittingParameter):
 class _HullWhiteDynamics(ShortRateDynamics):
     """Hull-White short-rate dynamics: OU(0) process + deterministic phi(t).
 
-    # C++ parity: ``class HullWhite::Dynamics`` in hullwhite.hpp:110-122.
+    # C++ parity: ``class HullWhite::Dynamics`` in hullwhite.hpp:107-119.
 
     The state ``x_t`` is a standard mean-reverting OU process with mean
     zero; the short rate is ``r_t = x_t + phi(t)`` where ``phi`` is the
@@ -135,18 +135,18 @@ class _HullWhiteDynamics(ShortRateDynamics):
     __slots__ = ("_fitting",)
 
     def __init__(self, fitting: Parameter, a: float, sigma: float) -> None:
-        # C++ parity: hullwhite.hpp:112-115 — process is OU(a, sigma)
+        # C++ parity: hullwhite.hpp:109-112 — process is OU(a, sigma)
         # with default x0=0 and level=0.
         process = OrnsteinUhlenbeckProcess(speed=a, vol=sigma, x0=0.0, level=0.0)
         super().__init__(process)
         self._fitting: Parameter = fitting
 
     def variable(self, t: float, r: float) -> float:
-        # C++ parity: hullwhite.hpp:117 — ``r - fitting(t)``.
+        # C++ parity: hullwhite.hpp:114 — ``r - fitting(t)``.
         return r - self._fitting(t)
 
     def short_rate(self, t: float, variable: float) -> float:
-        # C++ parity: hullwhite.hpp:118 — ``x + fitting(t)``.
+        # C++ parity: hullwhite.hpp:115 — ``x + fitting(t)``.
         return variable + self._fitting(t)
 
 
@@ -154,7 +154,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     """Hull-White (extended Vasicek) short-rate model.
 
     # C++ parity: ``class HullWhite : public Vasicek, public
-    # TermStructureConsistentModel`` in hullwhite.hpp:49-99 (v1.42.1).
+    # TermStructureConsistentModel`` in hullwhite.hpp:46-96.
 
     Inherits Vasicek's Parameter slots; nulls out the ``b`` and
     ``lambda`` slots (Hull-White has no constant long-run mean — that
@@ -236,7 +236,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     # --- ShortRateModel surface -----------------------------------------
 
     def dynamics(self) -> ShortRateDynamics:
-        # C++ parity: hullwhite.hpp:162-166 inline.
+        # C++ parity: hullwhite.hpp:159-163 inline.
         return _HullWhiteDynamics(self._phi, self.a(), self.sigma())
 
     def tree(self, grid: TimeGrid) -> ShortRateTree:
@@ -339,7 +339,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     ) -> float:
         """4-arg Hull-White discount-bond European option.
 
-        # C++ parity: hullwhite.cpp:89-105.
+        # C++ parity: hullwhite.cpp:90-106.
 
         Uses ``term_structure.discount(...)`` for the forward/strike
         prices (rather than the model's implied discount — they
@@ -367,7 +367,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     ) -> float:
         """5-arg Hull-White discount-bond European option.
 
-        # C++ parity: hullwhite.cpp:107-131.
+        # C++ parity: hullwhite.cpp:108-132.
 
         Computes a richer volatility expression with the bond_start
         time; reduces to the 4-arg result when ``bond_start = maturity``.
@@ -387,7 +387,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
                 + ieee.exp(-2.0 * a * (bond_maturity - maturity))
                 - ieee.exp(-2.0 * a * bond_maturity)
             )
-            # C++ parity (hullwhite.cpp:122-125): the above should be
+            # C++ parity (hullwhite.cpp:123-126): the above should be
             # positive but numerical errors can push it slightly below
             # zero; floor at 0 to avoid NaN under sqrt.
             v = sigma / (a * ieee.sqrt(2.0 * a)) * ieee.sqrt(max(c, 0.0))
@@ -415,7 +415,7 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     ) -> float:
         """Convexity bias for futures-implied vs forward rates.
 
-        # C++ parity: hullwhite.cpp:133-168.
+        # C++ parity: hullwhite.cpp:134-169.
 
         Reference: G. Kirikos, D. Novak, "Convexity Conundrums",
         Risk Magazine, March 1997.

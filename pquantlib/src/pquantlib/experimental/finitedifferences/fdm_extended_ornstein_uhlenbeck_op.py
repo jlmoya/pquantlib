@@ -1,7 +1,6 @@
 """FdmExtendedOrnsteinUhlenbeckOp — FD operator for the ExtOU SDE.
 
-# C++ parity: ql/experimental/finitedifferences/fdmextendedornsteinuhlenbeckop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmextendedornsteinuhlenbeckop.{hpp,cpp}.
 
 For the ExtOU SDE
 

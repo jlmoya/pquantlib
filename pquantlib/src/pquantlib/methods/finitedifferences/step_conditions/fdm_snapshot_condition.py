@@ -1,7 +1,6 @@
 """FdmSnapshotCondition — capture the solution vector at one instant.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsnapshotcondition.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsnapshotcondition.{hpp,cpp}.
 
 A step condition that never modifies the solution: it only records a
 copy of it when the backward sweep passes *exactly* through ``t``.

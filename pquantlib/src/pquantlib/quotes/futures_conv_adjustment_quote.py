@@ -1,6 +1,6 @@
 """FuturesConvAdjustmentQuote — futures/forward convexity adjustment of an index.
 
-# C++ parity: ql/quotes/futuresconvadjustmentquote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/futuresconvadjustmentquote.{hpp,cpp}
 
 ``value()`` is ``HullWhite::convexityBias(futuresPrice, t, T, sigma, a)`` where
 ``t`` and ``T`` are the index-day-count year fractions from the *evaluation

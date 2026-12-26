@@ -1,6 +1,6 @@
 """Differential Evolution global optimizer.
 
-# C++ parity: ql/math/optimization/differentialevolution.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/differentialevolution.{hpp,cpp}.
 
 Price & Storn (1997), *Differential Evolution - A Simple and Efficient
 Heuristic for Global Optimization over Continuous Spaces*, Journal of
@@ -59,7 +59,7 @@ class Strategy(IntEnum):
     """Mutant-population construction strategy.
 
     # C++ parity: ``DifferentialEvolution::Strategy`` in
-    # ql/math/optimization/differentialevolution.hpp:61-69 (v1.43).
+    # ql/math/optimization/differentialevolution.hpp:61-69.
     """
 
     Rand1Standard = 0
@@ -75,7 +75,7 @@ class CrossoverType(IntEnum):
     """Crossover-probability transform.
 
     # C++ parity: ``DifferentialEvolution::CrossoverType`` in
-    # ql/math/optimization/differentialevolution.hpp:70-74 (v1.43).
+    # ql/math/optimization/differentialevolution.hpp:70-74.
     """
 
     Normal = 0
@@ -88,7 +88,7 @@ class Candidate:
     """One population member: a parameter vector and its cost.
 
     # C++ parity: ``DifferentialEvolution::Candidate`` in
-    # ql/math/optimization/differentialevolution.hpp:76-80 (v1.43).
+    # ql/math/optimization/differentialevolution.hpp:76-80.
     """
 
     values: npt.NDArray[np.float64] = field(
@@ -114,7 +114,7 @@ class Configuration:
     """Tuning knobs for :class:`DifferentialEvolution`.
 
     # C++ parity: ``DifferentialEvolution::Configuration`` in
-    # ql/math/optimization/differentialevolution.hpp:82-160 (v1.43).
+    # ql/math/optimization/differentialevolution.hpp:82-160.
 
     The ``with_*`` methods mirror the C++ fluent setters, including their
     validation and the side effect that ``with_population_members``
@@ -210,7 +210,7 @@ class DifferentialEvolution(OptimizationMethod):
     """Differential Evolution optimizer.
 
     # C++ parity: ``class DifferentialEvolution`` in
-    # ql/math/optimization/differentialevolution.{hpp,cpp} (v1.43).
+    # ql/math/optimization/differentialevolution.{hpp,cpp}.
 
     ``Configuration.seed`` defaults to 0, which — in C++ and in pquantlib
     alike — routes ``MersenneTwisterUniformRng`` through the clock-based

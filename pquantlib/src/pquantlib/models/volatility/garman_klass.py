@@ -1,6 +1,6 @@
 """Garman-Klass volatility estimators over OHLC bars.
 
-# C++ parity: ql/models/volatility/garmanklass.hpp @ v1.43
+# C++ parity: ql/models/volatility/garmanklass.hpp
 # (header-only — there is no .cpp).
 
 Estimators from Garman and Klass, "On the Estimation of the Security Price

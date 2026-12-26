@@ -1,6 +1,6 @@
 """Range-accrual coupons, their BGM smile pricer, and the leg builder.
 
-# C++ parity: ql/cashflows/rangeaccrual.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/rangeaccrual.hpp + .cpp.
 
 A range-accrual coupon pays ``gearing * L + spread`` scaled by the fraction of
 the observation dates on which the index fixing landed inside the
@@ -19,7 +19,7 @@ Ported here:
 
 # C++ parity notes:
 #
-# - ``RangeAccrualLeg::operator Leg()`` in v1.43 (rangeaccrual.cpp:619-694)
+# - ``RangeAccrualLeg::operator Leg()`` in C++ (rangeaccrual.cpp:619-694)
 #   opens with ``Leg leg(n);`` — n default-constructed, i.e. NULL,
 #   ``shared_ptr<CashFlow>`` — and then ``push_back``s the n coupons, so the
 #   returned Leg has 2n entries whose first n are null and crash anything that

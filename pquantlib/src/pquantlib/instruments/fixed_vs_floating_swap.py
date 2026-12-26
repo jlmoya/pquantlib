@@ -1,6 +1,6 @@
 """FixedVsFloatingSwap — abstract fixed-rate vs floating-rate swap.
 
-# C++ parity: ql/instruments/fixedvsfloatingswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/fixedvsfloatingswap.{hpp,cpp}.
 
 Intermediate base between ``Swap`` and concrete fixed-vs-floating swaps
 (``VanillaSwap`` for IBOR, ``OvernightIndexedSwap`` for overnight rates).
@@ -40,7 +40,7 @@ from pquantlib.time.schedule import Schedule
 class FixedVsFloatingSwapArguments(SwapArguments):
     """Engine arguments carrier for FixedVsFloatingSwap.
 
-    # C++ parity: ``FixedVsFloatingSwap::arguments`` (fixedvsfloatingswap.hpp:131-151).
+    # C++ parity: ``FixedVsFloatingSwap::arguments`` (fixedvsfloatingswap.hpp:136-156).
     """
 
     def __init__(self) -> None:
@@ -107,7 +107,7 @@ class FixedVsFloatingSwapArguments(SwapArguments):
 class FixedVsFloatingSwapResults(SwapResults):
     """Engine results carrier with fair_rate / fair_spread fields.
 
-    # C++ parity: ``FixedVsFloatingSwap::results`` (fixedvsfloatingswap.hpp:154-159).
+    # C++ parity: ``FixedVsFloatingSwap::results`` (fixedvsfloatingswap.hpp:159-164).
     """
 
     def __init__(self) -> None:
@@ -145,7 +145,7 @@ class FixedVsFloatingSwap(Swap):
         payment_lag: int = 0,
         payment_calendar: Calendar | None = None,
     ) -> None:
-        # C++ parity: FixedVsFloatingSwap::FixedVsFloatingSwap (fixedvsfloatingswap.cpp:33-104).
+        # C++ parity: FixedVsFloatingSwap::FixedVsFloatingSwap (fixedvsfloatingswap.cpp:34-106).
         super().__init__(n_legs=2)
         qassert.require(cast("IborIndexProtocol | None", ibor_index) is not None, "null floating index provided")
 
@@ -230,7 +230,7 @@ class FixedVsFloatingSwap(Swap):
         product-specific fixed-leg fields + delegate floating-leg fields
         to the subclass.
 
-        # C++ parity: ``FixedVsFloatingSwap::setupArguments`` (fixedvsfloatingswap.cpp:106-138).
+        # C++ parity: ``FixedVsFloatingSwap::setupArguments`` (fixedvsfloatingswap.cpp:108-140).
         """
         # Allow the engine to be a plain SwapEngine without our extended
         # argument carrier — in that case skip the product-specific fields.
@@ -263,7 +263,7 @@ class FixedVsFloatingSwap(Swap):
     def setup_expired(self) -> None:
         """Mirror C++ expired setup — zero BPS, null fair_rate / fair_spread.
 
-        # C++ parity: ``FixedVsFloatingSwap::setupExpired`` (fixedvsfloatingswap.cpp:176-182).
+        # C++ parity: ``FixedVsFloatingSwap::setupExpired`` (fixedvsfloatingswap.cpp:178-184).
         """
         super().setup_expired()
         self._leg_bps[0] = 0.0
@@ -279,7 +279,7 @@ class FixedVsFloatingSwap(Swap):
         extended carrier), fair_rate / fair_spread are derived from the
         per-leg BPS + NPV — matches the C++ fallback path.
 
-        # C++ parity: ``FixedVsFloatingSwap::fetchResults`` (fixedvsfloatingswap.cpp:183-207).
+        # C++ parity: ``FixedVsFloatingSwap::fetchResults`` (fixedvsfloatingswap.cpp:185-209).
         """
         super().fetch_results(results)
         if isinstance(results, FixedVsFloatingSwapResults):

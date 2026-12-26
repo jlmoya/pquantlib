@@ -1,6 +1,6 @@
 """ImpliedVolatilityHelper — shared machinery for ``impliedVolatility()``.
 
-# C++ parity: ql/instruments/impliedvolatility.hpp + .cpp (v1.43),
+# C++ parity: ql/instruments/impliedvolatility.hpp + .cpp,
 #             namespace ``QuantLib::detail``.
 
 Two static utilities used by option classes that expose an

@@ -1,6 +1,6 @@
 """LsmBasisSystem: polynomial basis for the Longstaff-Schwartz regression.
 
-# C++ parity: ql/methods/montecarlo/lsmbasissystem.{hpp,cpp} (v1.43).
+# C++ parity: ql/methods/montecarlo/lsmbasissystem.{hpp,cpp}.
 
 Besides the monomials there are the six families of
 :mod:`~pquantlib.math.integrals.gaussian_orthogonal_polynomial`, each multiplied by the square root of its weight. Outside
@@ -78,7 +78,7 @@ def _make_weighted(polynomial: OrthogonalPolynomialBase, order: int) -> Callable
 def _next_order_tuples(tuples: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
     """Generate all unique order-(N+1) tuples from order-N tuples.
 
-    # C++ parity: anonymous ``next_order_tuples`` in lsmbasissystem.cpp:83-103.
+    # C++ parity: anonymous ``next_order_tuples`` in lsmbasissystem.cpp:83-105.
 
     Inputs are tuples of nonneg ints all summing to N; outputs sum to N+1.
     Implemented by lifting each tuple +1 on each axis and de-duplicating
@@ -113,7 +113,7 @@ class LsmBasisSystem:
     ) -> list[Callable[[float], float]]:
         """Return ``order+1`` basis callables ``Real -> Real``.
 
-        # C++ parity: ``LsmBasisSystem::pathBasisSystem`` (lsmbasissystem.cpp:109-157).
+        # C++ parity: ``LsmBasisSystem::pathBasisSystem`` (lsmbasissystem.cpp:111-159).
 
         For ``Monomial`` they are ``x -> x^i``, for the other families
         ``sqrt(w(x)) * value(i, x)``.
@@ -131,7 +131,7 @@ class LsmBasisSystem:
     ) -> list[Callable[[npt.NDArray[np.float64]], float]]:
         """Return multi-dimensional basis callables ``ndarray -> Real``.
 
-        # C++ parity: ``LsmBasisSystem::multiPathBasisSystem`` (lsmbasissystem.cpp:159-182).
+        # C++ parity: ``LsmBasisSystem::multiPathBasisSystem`` (lsmbasissystem.cpp:161-184).
 
         Each callable evaluates a product
         ``prod_k pathBasis[o_k](x_k)`` for some multi-order

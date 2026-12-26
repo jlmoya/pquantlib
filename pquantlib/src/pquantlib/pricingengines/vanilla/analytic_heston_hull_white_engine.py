@@ -1,7 +1,7 @@
 """AnalyticHestonHullWhiteEngine — Heston equity with a Hull-White short rate.
 
 # C++ parity: ql/pricingengines/vanilla/analytichestonhullwhiteengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticHestonHullWhiteEngine : public AnalyticHestonEngine``.
+# — ``class AnalyticHestonHullWhiteEngine : public AnalyticHestonEngine``.
 
 Prices a European vanilla under
 

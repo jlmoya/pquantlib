@@ -1,6 +1,6 @@
 """Simulated annealing over a downhill simplex.
 
-# C++ parity: ql/math/optimization/simulatedannealing.hpp (v1.43) —
+# C++ parity: ql/math/optimization/simulatedannealing.hpp —
 # header-only template ``SimulatedAnnealing<RNG>``.
 
 *Numerical Recipes in C*, 2nd edition, chapter 10.9 (``amebsa``/``amotsa``),
@@ -55,7 +55,7 @@ class Scheme(IntEnum):
     """Cooling schedule.
 
     # C++ parity: ``SimulatedAnnealing::Scheme`` in
-    # ql/math/optimization/simulatedannealing.hpp:50-53 (v1.43).
+    # ql/math/optimization/simulatedannealing.hpp:50-53.
     """
 
     ConstantFactor = 0
@@ -66,7 +66,7 @@ class SimulatedAnnealing(OptimizationMethod):
     """Simulated annealing over a downhill simplex.
 
     # C++ parity: ``template <class RNG> class SimulatedAnnealing`` in
-    # ql/math/optimization/simulatedannealing.hpp:46-93 (v1.43).
+    # ql/math/optimization/simulatedannealing.hpp:46-93.
 
     Prefer the :meth:`constant_factor` / :meth:`constant_budget`
     constructors, which mirror the two C++ constructors; ``__init__``

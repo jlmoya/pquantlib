@@ -1,6 +1,6 @@
 """AbcdAtmVolCurve — Abcd-interpolated ATM (no-smile) IR vol curve.
 
-# C++ parity: ql/experimental/volatility/abcdatmvolcurve.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/volatility/abcdatmvolcurve.{hpp,cpp}.
 
 Concrete :class:`BlackAtmVolCurve` whose ATM volatilities are fitted by the
 Rebonato (a, b, c, d) form. The fit may exclude selected option tenors

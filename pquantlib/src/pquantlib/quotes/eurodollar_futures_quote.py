@@ -1,6 +1,6 @@
 """EurodollarFuturesImpliedStdDevQuote — implied stddev from futures options.
 
-# C++ parity: ql/quotes/eurodollarfuturesquote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/eurodollarfuturesquote.{hpp,cpp}
 
 The quote works in *rate* space while its inputs are quoted in *price* space,
 which produces two inversions that are easy to lose in a port and are both

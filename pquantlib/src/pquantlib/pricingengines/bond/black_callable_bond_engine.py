@@ -1,7 +1,6 @@
 """BlackCallableFixedRateBondEngine — Black engine for callable bonds.
 
-# C++ parity: ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/callablebonds/blackcallablebondengine.{hpp,cpp}.
 
 Prices the embedded *European* call/put on the forward bond price using
 the Black formula (Hull, Fourth Edition, Chapter 20 "European bond
@@ -57,7 +56,7 @@ class BlackCallableFixedRateBondEngine(
     """Black-formula callable fixed-rate bond engine.
 
     # C++ parity: ``class BlackCallableFixedRateBondEngine``
-    # (blackcallablebondengine.{hpp,cpp}, v1.42.1).
+    # (blackcallablebondengine.{hpp,cpp}, v1.44.1).
 
     The first ctor accepts a forward-yield ``Quote`` (wrapped in a flat
     :class:`CallableBondConstantVolatility`); the second accepts a full

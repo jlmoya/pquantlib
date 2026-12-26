@@ -1,6 +1,6 @@
 """IntegralCDOEngine — Riemann-integral CDO engine.
 
-# C++ parity: ql/experimental/credit/integralcdoengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/integralcdoengine.{hpp,cpp}.
 
 Partitions each coupon's accrual period into ``step_size`` sub-intervals
 and approximates the protection + premium legs as a Riemann sum on the

@@ -1,6 +1,6 @@
 """Vasicek 1977 single-factor short-rate model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/vasicek.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodels/vasicek.{hpp,cpp}.
 
 Implements the SDE
 
@@ -24,7 +24,7 @@ Discount-bond European option uses ``blackFormula`` with the bond
 volatility ``v = sigma * B(maturity, bond_maturity) * sqrt(0.5*(1 -
 exp(-2*a*maturity))/a)`` (small-a limit: ``v = sigma * B * sqrt(maturity)``).
 
-# C++ parity for A(t,T): vasicek.cpp:36-49 (v1.43) — the
+# C++ parity for A(t,T): vasicek.cpp:36-49 — the
 # ``_a < sqrt(QL_EPSILON)`` branch returns the analytic ``a -> 0`` limit
 # ``exp(-lambda*sigma*tau^2/2 + sigma^2*tau^3/6)``.
 """
@@ -81,7 +81,7 @@ class Vasicek(OneFactorAffineModel):
     """Vasicek (1977) short-rate model.
 
     # C++ parity: ``class Vasicek : public OneFactorAffineModel`` in
-    # vasicek.hpp:42-72 + vasicek.cpp:26-75 (v1.42.1).
+    # vasicek.hpp:42-72 + vasicek.cpp:26-78.
 
     Four free parameters: ``a`` (positive), ``b``, ``sigma`` (positive),
     ``lambda``. Constructor takes the initial short rate ``r0`` (which
@@ -170,13 +170,13 @@ class Vasicek(OneFactorAffineModel):
     # --- OneFactorAffineModel A(t,T) / B(t,T) ---------------------------
 
     def _a(self, t: float, t_maturity: float) -> float:
-        # C++ parity: vasicek.cpp:36-49 (v1.43).
+        # C++ parity: vasicek.cpp:36-49.
         a = self.a()
         if a < ieee.sqrt(QL_EPSILON):
             # Limit of the general expression as a -> 0. This port used to
             # return 0.0 here — pricing every zero bond at exactly zero —
             # and documented that as C++ parity. It was parity with
-            # v1.42.1, which had the same bug; v1.43 returns the limit.
+            # v1.42.1. QuantLib has returned the limit since v1.43.
             sigma = self.sigma()
             tau = t_maturity - t
             return ieee.exp(
@@ -193,7 +193,7 @@ class Vasicek(OneFactorAffineModel):
         )
 
     def _b(self, t: float, t_maturity: float) -> float:
-        # C++ parity: vasicek.cpp:49-55.
+        # C++ parity: vasicek.cpp:52-58.
         a = self.a()
         if a < ieee.sqrt(QL_EPSILON):
             return t_maturity - t
@@ -210,7 +210,7 @@ class Vasicek(OneFactorAffineModel):
     ) -> float:
         """Closed-form European option on a discount bond.
 
-        # C++ parity: vasicek.cpp:57-75.
+        # C++ parity: vasicek.cpp:60-78.
 
         Uses the standard Vasicek bond-volatility formula and
         delegates to the Black formula. The small-a algebraic limit

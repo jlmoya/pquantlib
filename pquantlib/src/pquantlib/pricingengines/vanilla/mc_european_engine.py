@@ -1,6 +1,6 @@
 """MCEuropeanEngine — Monte Carlo pricing for European vanilla options.
 
-# C++ parity: ql/pricingengines/vanilla/mceuropeanengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mceuropeanengine.hpp —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCEuropeanEngine : public MCVanillaEngine<SingleVariate, RNG, S>``,
 # ``class EuropeanPathPricer``, and
@@ -44,7 +44,7 @@ from pquantlib.processes.generalized_black_scholes_process import (
 class EuropeanPathPricer(PathPricer[Path]):
     """Plain-vanilla terminal-payoff pricer.
 
-    # C++ parity: ``EuropeanPathPricer`` (mceuropeanengine.hpp:93-103, 246-257).
+    # C++ parity: ``EuropeanPathPricer`` (mceuropeanengine.hpp:93-103, 243-254).
 
     Stores a ``PlainVanillaPayoff`` (option type + strike) plus the maturity
     discount factor. Each path prices as ``payoff(path.back()) * discount``.
@@ -58,13 +58,13 @@ class EuropeanPathPricer(PathPricer[Path]):
         strike: float,
         discount: float,
     ) -> None:
-        # C++ parity: ``QL_REQUIRE(strike>=0.0, ...)`` (mceuropeanengine.hpp:250).
+        # C++ parity: ``QL_REQUIRE(strike>=0.0, ...)`` (mceuropeanengine.hpp:247).
         qassert.require(strike >= 0.0, "strike less than zero not allowed")
         self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
         self._discount: float = discount
 
     def __call__(self, path: Path) -> float:
-        # C++ parity: mceuropeanengine.hpp:254-257.
+        # C++ parity: mceuropeanengine.hpp:251-254.
         qassert.require(not path.empty(), "the path cannot be empty")
         return self._payoff(path.back()) * self._discount
 
@@ -111,7 +111,7 @@ class MCEuropeanEngine(MCVanillaEngine[Path]):
         """Build the terminal-payoff pricer with the maturity discount.
 
         # C++ parity: ``MCEuropeanEngine::pathPricer``
-        # (mceuropeanengine.hpp:132-153).
+        # (mceuropeanengine.hpp:132-151).
         """
         payoff = self._arguments.payoff
         qassert.require(isinstance(payoff, PlainVanillaPayoff), "non-plain payoff given")
@@ -141,7 +141,7 @@ class MakeMCEuropeanEngine:
     """Fluent builder for :class:`MCEuropeanEngine`.
 
     # C++ parity: ``MakeMCEuropeanEngine<RNG, S>``
-    # (mceuropeanengine.hpp:69-91, 157-242).
+    # (mceuropeanengine.hpp:69-91, 155-239).
 
     Defaults reproduce the C++ member initialisers exactly:
     ``antithetic_ = false``, ``brownianBridge_ = false``, ``seed_ = 0``, and
@@ -179,7 +179,7 @@ class MakeMCEuropeanEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withSteps`` (mceuropeanengine.hpp:163-167).
+        """# C++ parity: ``withSteps`` (mceuropeanengine.hpp:161-165).
 
         Note there is deliberately no guard here: the mutual exclusion with
         ``withStepsPerYear`` is checked at conversion time, not here.
@@ -188,23 +188,23 @@ class MakeMCEuropeanEngine:
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withStepsPerYear`` (mceuropeanengine.hpp:170-174)."""
+        """# C++ parity: ``withStepsPerYear`` (mceuropeanengine.hpp:168-172)."""
         self._steps_per_year = steps
         return self
 
     def with_brownian_bridge(self, brownian_bridge: bool = True) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withBrownianBridge`` (mceuropeanengine.hpp:212-216)."""
+        """# C++ parity: ``withBrownianBridge`` (mceuropeanengine.hpp:210-214)."""
         self._brownian_bridge = brownian_bridge
         return self
 
     def with_samples(self, samples: int) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withSamples`` (mceuropeanengine.hpp:177-183)."""
+        """# C++ parity: ``withSamples`` (mceuropeanengine.hpp:175-181)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withAbsoluteTolerance`` (mceuropeanengine.hpp:186-195).
+        """# C++ parity: ``withAbsoluteTolerance`` (mceuropeanengine.hpp:184-193).
 
         The ``QL_REQUIRE(RNG::allowsErrorEstimate)`` is a compile-time constant
         in C++; here it is a runtime check on the traits class.
@@ -218,23 +218,23 @@ class MakeMCEuropeanEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withMaxSamples`` (mceuropeanengine.hpp:198-202)."""
+        """# C++ parity: ``withMaxSamples`` (mceuropeanengine.hpp:196-200)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withSeed`` (mceuropeanengine.hpp:205-209)."""
+        """# C++ parity: ``withSeed`` (mceuropeanengine.hpp:203-207)."""
         self._seed = seed
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCEuropeanEngine:
-        """# C++ parity: ``withAntitheticVariate`` (mceuropeanengine.hpp:219-223)."""
+        """# C++ parity: ``withAntitheticVariate`` (mceuropeanengine.hpp:217-221)."""
         self._antithetic = b
         return self
 
     def engine(self) -> MCEuropeanEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mceuropeanengine.hpp:226-242)."""
+        # (mceuropeanengine.hpp:224-239)."""
         qassert.require(
             (self._steps is not None) or (self._steps_per_year is not None),
             "number of steps not given",

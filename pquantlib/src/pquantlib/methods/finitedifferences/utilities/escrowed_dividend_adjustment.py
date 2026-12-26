@@ -1,7 +1,6 @@
 """EscrowedDividendAdjustment — escrowed-dividend spot shift.
 
-# C++ parity: ql/methods/finitedifferences/utilities/escroweddividendadjustment.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/escroweddividendadjustment.{hpp,cpp}.
 
 For the escrowed-dividend model the diffusing variable is the spot net of
 the present value of all dividends still to be paid before maturity::

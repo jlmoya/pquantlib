@@ -1,6 +1,6 @@
 """LMMCurveState — LIBOR-market-model curve state.
 
-# C++ parity: ql/models/marketmodels/curvestates/lmmcurvestate.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/curvestates/lmmcurvestate.{hpp,cpp}.
 
 Stores the yield-curve state for a LIBOR market model. Driven by either
 forward rates (``set_on_forward_rates``) or discount ratios

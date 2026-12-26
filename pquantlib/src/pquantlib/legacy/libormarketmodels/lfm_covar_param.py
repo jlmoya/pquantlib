@@ -1,6 +1,6 @@
 """LfmCovarianceParameterization — abstract LFM covariance parameterization.
 
-# C++ parity: ql/legacy/libormarketmodels/lfmcovarparam.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lfmcovarparam.{hpp,cpp}.
 
 Reference: Brigo, Mercurio, Morini, 2003, *Different Covariance
 Parameterizations of the Libor Market Model and Joint Caps/Swaptions

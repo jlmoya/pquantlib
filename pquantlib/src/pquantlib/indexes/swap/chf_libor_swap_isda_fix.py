@@ -1,6 +1,6 @@
 """ChfLiborSwapIsdaFix — CHF LIBOR ISDA-Fix swap index.
 
-# C++ parity: ql/indexes/swap/chfliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/chfliborswap.{hpp,cpp}
 
 ISDA-Fix swap quoted at 11am Zurich. Annual 30/360 (Bond Basis) fixed leg
 against 3M CHF LIBOR for tenors up to and including 1Y, 6M beyond it.

@@ -1,6 +1,6 @@
 """BlackAtmVolCurve — Black at-the-money (no-smile) volatility curve base.
 
-# C++ parity: ql/experimental/volatility/blackatmvolcurve.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/blackatmvolcurve.{hpp,cpp}.
 
 This abstract class defines the interface of concrete Black
 at-the-money (no-smile) volatility *curves*. Volatilities are expressed

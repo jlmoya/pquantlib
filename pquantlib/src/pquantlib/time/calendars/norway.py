@@ -1,6 +1,6 @@
 """Norway — Norwegian calendar.
 
-# C++ parity: ql/time/calendars/norway.hpp + norway.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/norway.hpp + norway.cpp.
 
 Holidays:
 - Saturdays

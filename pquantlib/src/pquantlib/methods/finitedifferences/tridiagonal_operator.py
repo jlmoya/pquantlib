@@ -1,6 +1,6 @@
 """TridiagonalOperator — tridiagonal-matrix differential operator.
 
-# C++ parity: ql/methods/finitedifferences/tridiagonaloperator.{hpp,cpp} (v1.43).
+# C++ parity: ql/methods/finitedifferences/tridiagonaloperator.{hpp,cpp}.
 
 The framework that was built on this operator is retired and lives in the
 package ``pquantlib_helpers``. C++ still uses the operator itself.

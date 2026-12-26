@@ -1,7 +1,7 @@
 """Black volatility term-structure abstract bases (equity / FX).
 
 # C++ parity: ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp +
-#             blackvoltermstructure.cpp (v1.43).
+#             blackvoltermstructure.cpp.
 
 Three abstract classes in this module:
 
@@ -51,7 +51,7 @@ class _BlackVolSmileSectionAdapter(SmileSection):
     """SmileSection view of a slice through a Black-vol surface.
 
     # C++ parity: the anonymous-namespace ``BlackVolSmileSectionAdapter`` in
-    # blackvoltermstructure.cpp (v1.43). C++ holds the surface by
+    # blackvoltermstructure.cpp. C++ holds the surface by
     # ``shared_ptr`` obtained from ``shared_from_this()`` — and fails loudly
     # if the surface is not owned by a ``shared_ptr`` — purely to keep it
     # alive for the section's lifetime. Python's reference counting makes the
@@ -137,12 +137,12 @@ class BlackVolTermStructure(VolatilityTermStructure):
         self.check_strike(strike, extrapolate)
         return self._black_vol_impl(t, strike)
 
-    # --- smile view (v1.43) ------------------------------------------------
+    # --- smile view ------------------------------------------------
 
     def atm_level(self, t: float) -> float:
         """At-the-money level at time ``t``, or NaN when not known.
 
-        # C++ parity: ``BlackVolTermStructure::atmLevel`` (v1.43), which
+        # C++ parity: ``BlackVolTermStructure::atmLevel``, which
         # returns ``Null<Real>()`` by default. This port's null-Real analogue
         # for a level is NaN — the same sentinel ``SmileSection.option_price``
         # already tests for.
@@ -169,7 +169,7 @@ class BlackVolTermStructure(VolatilityTermStructure):
     def _smile_section_impl(self, t: float) -> SmileSection:
         """Smile-section calculation.
 
-        # C++ parity: ``BlackVolTermStructure::smileSectionImpl`` (v1.43).
+        # C++ parity: ``BlackVolTermStructure::smileSectionImpl``.
         # The default wraps this surface in an adapter; subclasses with a
         # native smile representation override to return self-contained
         # objects.

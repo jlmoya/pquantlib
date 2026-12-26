@@ -1,6 +1,6 @@
 """MakeCreditDefaultSwap — fluent builder for standard market CDS.
 
-# C++ parity: ql/instruments/makecds.{hpp,cpp} ``MakeCreditDefaultSwap`` (v1.43).
+# C++ parity: ql/instruments/makecds.{hpp,cpp} ``MakeCreditDefaultSwap``.
 
 The C++ class has three constructor overloads —
 ``MakeCreditDefaultSwap(tenor, runningSpread)``,

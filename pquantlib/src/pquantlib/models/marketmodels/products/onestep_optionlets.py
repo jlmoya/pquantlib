@@ -1,7 +1,6 @@
 """OneStepOptionlets — caplets / floorlets as a single-step product.
 
-# C++ parity: ql/models/marketmodels/products/onestep/onestepoptionlets.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/onestep/onestepoptionlets.{hpp,cpp}.
 
 One product per payoff. In the single step, each product ``i`` whose
 ``payoff[i](forwardRate(i))`` is strictly positive pays

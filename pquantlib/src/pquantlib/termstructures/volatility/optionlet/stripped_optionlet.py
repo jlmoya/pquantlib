@@ -1,7 +1,6 @@
 """StrippedOptionlet — container for exogenous caplet volatilities.
 
-# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionlet.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionlet.{hpp,cpp}.
 
 One row of quotes for each option date, and strikes that are the same for all
 dates or given date by date.

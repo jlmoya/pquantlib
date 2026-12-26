@@ -1,6 +1,6 @@
 """EquityFXVolSurface — equity/FX volatility (smile) surface base.
 
-# C++ parity: ql/experimental/volatility/equityfxvolsurface.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/equityfxvolsurface.{hpp,cpp}.
 
 This abstract class extends :class:`BlackVolSurface` with the notion of
 *forward (at-the-money) volatility / variance* between two dates. As the

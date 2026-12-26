@@ -1,6 +1,6 @@
 """TARGET — Trans-European Automated Real-time Gross Settlement Express Transfer.
 
-# C++ parity: ql/time/calendars/target.hpp + target.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/target.hpp + target.cpp.
 
 Holidays (see http://www.ecb.int):
 - Saturdays

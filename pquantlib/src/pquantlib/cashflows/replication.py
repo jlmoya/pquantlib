@@ -1,6 +1,6 @@
 """Replication — Sub / Central / Super digital-option replication strategy.
 
-# C++ parity: ql/cashflows/replication.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/replication.{hpp,cpp}.
 
 Specifies how the embedded digital option in a :class:`DigitalCoupon
 <pquantlib.cashflows.digital_coupon.DigitalCoupon>` is replicated by a

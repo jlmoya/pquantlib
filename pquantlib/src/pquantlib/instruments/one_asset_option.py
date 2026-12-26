@@ -1,6 +1,6 @@
 """OneAssetOption — abstract option on a single underlying asset.
 
-# C++ parity: ql/instruments/oneassetoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/oneassetoption.{hpp,cpp}.
 
 Adds Greek accessors (delta / gamma / vega / theta / rho /
 dividend_rho) that delegate to the engine results (``OneAssetOption.results``,

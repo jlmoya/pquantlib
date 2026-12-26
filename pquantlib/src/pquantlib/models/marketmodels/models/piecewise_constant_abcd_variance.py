@@ -1,8 +1,7 @@
 """PiecewiseConstantAbcdVariance — abcd-form piecewise-constant variance.
 
 # C++ parity:
-# ql/models/marketmodels/models/piecewiseconstantabcdvariance.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/models/piecewiseconstantabcdvariance.{hpp,cpp}.
 
 The variance of a single (``resetIndex``) forward rate, decomposed
 interval-by-interval over the rate-time grid, using the Rebonato abcd

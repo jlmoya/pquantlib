@@ -1,6 +1,6 @@
 """PiecewiseFunction — right-continuous piecewise-constant step function.
 
-# C++ parity: ql/experimental/math/piecewisefunction.hpp @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/piecewisefunction.hpp.
 
 The C++ source exposes this as the macro ``QL_PIECEWISE_FUNCTION(X, Y, x)``:
 

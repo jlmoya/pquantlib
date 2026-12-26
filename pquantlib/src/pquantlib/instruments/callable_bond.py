@@ -1,6 +1,6 @@
 """CallableBond — bond with an embedded call/put schedule.
 
-# C++ parity: ql/experimental/callablebonds/callablebond.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/callablebonds/callablebond.{hpp,cpp}.
 
 Base callable-bond class for fixed-rate and zero-coupon bonds.  Only
 European/Bermudan put/call schedules are supported (no American
@@ -154,7 +154,7 @@ class CallableBond(Bond):
     # ------------------------------------------------------------------
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
-        # C++ parity: callablebond.cpp:404-476.
+        # C++ parity: callablebond.cpp:410-482.
         Bond.setup_arguments(self, args)
         qassert.require(isinstance(args, CallableBondArguments), "no arguments given")
         assert isinstance(args, CallableBondArguments)
@@ -188,7 +188,7 @@ class CallableBond(Bond):
                 if c.price().type() == BondPriceType.Clean:
                     # Convert clean call price to dirty using accrued at the
                     # call date (issuer action — ignore ex-coupon conventions).
-                    # C++ parity: callablebond.cpp:447-471.
+                    # C++ parity: callablebond.cpp:453-477.
                     call_date = c.date()
                     call_accrued = 0.0
                     for cf in self._cashflows:
@@ -465,7 +465,7 @@ def _conv_to_continuous(
 class CallableFixedRateBond(CallableBond):
     """Callable/puttable fixed-rate bond.
 
-    # C++ parity: ``CallableFixedRateBond`` (callablebond.cpp:479-509).
+    # C++ parity: ``CallableFixedRateBond`` (callablebond.cpp:485-515).
     """
 
     def __init__(
@@ -518,7 +518,7 @@ class CallableFixedRateBond(CallableBond):
 class CallableZeroCouponBond(CallableBond):
     """Callable/puttable zero-coupon bond.
 
-    # C++ parity: ``CallableZeroCouponBond`` (callablebond.cpp:512-530).
+    # C++ parity: ``CallableZeroCouponBond`` (callablebond.cpp:518-536).
     """
 
     def __init__(

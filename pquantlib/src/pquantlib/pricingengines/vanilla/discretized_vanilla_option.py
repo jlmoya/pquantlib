@@ -1,7 +1,7 @@
 """DiscretizedVanillaOption — vanilla option as a lattice asset.
 
 # C++ parity: ql/pricingengines/vanilla/discretizedvanillaoption.{hpp,cpp}
-# (v1.43) — ``class DiscretizedVanillaOption : public DiscretizedAsset``.
+# — ``class DiscretizedVanillaOption : public DiscretizedAsset``.
 
 The exercise-condition carrier used by the binomial/trinomial tree engines:
 ``BinomialVanillaEngine<T>`` builds a ``BlackScholesLattice``, wraps the

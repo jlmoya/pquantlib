@@ -1,6 +1,6 @@
 """Merton76Process — Merton (1976) jump-diffusion process.
 
-# C++ parity: ql/processes/merton76process.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/merton76process.{hpp,cpp} —
 # ``class Merton76Process : public StochasticProcess1D``
 # (merton76process.hpp:36-68, merton76process.cpp:27-80).
 

@@ -1,7 +1,6 @@
 """Fdm2dBlackScholesSolver — two correlated Black-Scholes assets.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdm2dblackscholessolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdm2dblackscholessolver.{hpp,cpp}.
 
 Builds an ``Fdm2dBlackScholesOp`` (two log-spot directions plus the
 correlation cross term) on the description's mesher and reads the answer

@@ -1,6 +1,6 @@
 """Time-unit enum for Period arithmetic.
 
-# C++ parity: ql/time/timeunit.hpp (v1.42.1) — enum TimeUnit.
+# C++ parity: ql/time/timeunit.hpp — enum TimeUnit.
 
 Values are sequential starting at 0.
 """

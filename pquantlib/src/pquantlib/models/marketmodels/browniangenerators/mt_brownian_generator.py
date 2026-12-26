@@ -1,7 +1,7 @@
 """MTBrownianGenerator — Mersenne-Twister Brownian generator + factory.
 
 # C++ parity: ql/models/marketmodels/browniangenerators/
-# mtbrowniangenerator.{hpp,cpp} (v1.42.1).
+# mtbrowniangenerator.{hpp,cpp}.
 
 Incremental Brownian generator using a Mersenne-twister uniform generator
 and the inverse-cumulative Gaussian method. The underlying uniform sequence

@@ -4,12 +4,12 @@ This module hosts four classes:
 
 * :class:`Root` — the time-inversion target functor.
   # C++ parity: ``namespace detail { class Root; }`` in
-  # ql/experimental/credit/randomdefaultlatentmodel.hpp:747-775 (v1.43).
+  # ql/experimental/credit/randomdefaultlatentmodel.hpp:747-775.
 * :class:`RandomLM` — the copula-agnostic Monte-Carlo base plus the whole
   ``DefaultLossModel`` statistics suite computed off the simulation buffer.
-  # C++ parity: randomdefaultlatentmodel.hpp:94-730 (v1.43).
+  # C++ parity: randomdefaultlatentmodel.hpp:94-730.
 * :class:`RandomDefaultLM` — default-only simulation with fixed recoveries.
-  # C++ parity: randomdefaultlatentmodel.hpp:805-963 (v1.43).
+  # C++ parity: randomdefaultlatentmodel.hpp:805-963.
 * :class:`RandomDefaultLatentModel` — a pre-existing one-factor convenience
   sampler. Not a port of a C++ class; see its own docstring.
 """

@@ -1,6 +1,6 @@
 """Market-model grid utilities — time-grid merge / subset / tau helpers.
 
-# C++ parity: ql/models/marketmodels/utilities.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/utilities.{hpp,cpp}.
 
 Free functions of the market models:
 

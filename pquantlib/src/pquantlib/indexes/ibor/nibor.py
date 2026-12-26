@@ -4,7 +4,7 @@ Published via Oslo Boers. Upstream carries a "Check roll convention and EOM"
 caveat on this index; the port reproduces its settings verbatim (2 fixing days,
 ModifiedFollowing, end_of_month=False, Actual/360).
 
-# C++ parity: ``ql/indexes/ibor/nibor.hpp`` @ v1.43.
+# C++ parity: ``ql/indexes/ibor/nibor.hpp``.
 """
 
 from __future__ import annotations

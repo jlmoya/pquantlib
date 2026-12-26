@@ -6,8 +6,7 @@
 """AnalyticPartialTimeBarrierOptionEngine — Heynen-Kat closed form.
 
 # C++ parity:
-# ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/barrier/analyticpartialtimebarrieroptionengine.{hpp,cpp}.
 
 Closed-form pricing for partial-time barrier options under
 Black-Scholes dynamics.

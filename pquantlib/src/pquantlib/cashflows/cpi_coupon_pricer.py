@@ -1,6 +1,6 @@
 """CPICouponPricer — analytic / Black pricer for CPI coupons.
 
-# C++ parity: ql/cashflows/cpicouponpricer.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/cpicouponpricer.{hpp,cpp}.
 
 C++ class hierarchy:
 

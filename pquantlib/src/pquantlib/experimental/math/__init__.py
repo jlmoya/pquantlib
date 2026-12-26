@@ -1,6 +1,6 @@
 """Experimental math: foundations + heuristic optimizers.
 
-# C++ parity: ql/experimental/math/* (v1.42.1).
+# C++ parity: ql/experimental/math/*.
 
 **Foundations** (latent factor model, copula policies, special functions and
 integration):

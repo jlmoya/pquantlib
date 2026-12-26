@@ -1,8 +1,7 @@
 """DynProgVPPIntrinsicValueEngine — closed-form VPP intrinsic-value engine.
 
 # C++ parity:
-# ql/experimental/finitedifferences/dynprogvppintrinsicvalueengine.{hpp,cpp}
-# (v1.42.1).
+# ql/experimental/finitedifferences/dynprogvppintrinsicvalueengine.{hpp,cpp}.
 
 Computes the *intrinsic* (perfect-foresight) NPV of a VPP via dynamic
 programming over the fuel + power price arrays:

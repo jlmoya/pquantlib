@@ -1,6 +1,6 @@
 """HestonSLVFDMModel — Heston stochastic-local-vol model (Fokker-Planck FDM).
 
-# C++ parity: ql/models/equity/hestonslvfdmmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/models/equity/hestonslvfdmmodel.{hpp,cpp}.
 
 The Heston stochastic-local-volatility model combines a Heston
 stochastic-vol diffusion with a leverage function ``L(S, t)`` chosen so

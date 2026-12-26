@@ -1,7 +1,7 @@
 """Fd2dBlackScholesVanillaEngine — two-dimensional FD Black-Scholes basket engine.
 
 # C++ parity: ql/pricingengines/basket/fd2dblackscholesvanillaengine.{hpp,cpp}
-# (v1.43) — ``class Fd2dBlackScholesVanillaEngine : public BasketOption::engine``.
+# — ``class Fd2dBlackScholesVanillaEngine : public BasketOption::engine``.
 
 Both underlyings get their own ``FdmBlackScholesMesher`` (anchored on their own
 spot, not on a strike — a basket has no single strike), and the correlation

@@ -1,6 +1,6 @@
 """EuriborSwapIsdaFixA — Euribor ISDA-Fix A swap index.
 
-# C++ parity: ql/indexes/swap/euriborswap.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/indexes/swap/euriborswap.{hpp,cpp}
 
 ISDA-Fix A swap quoted at 11am Frankfurt: Annual 30/360 vs 3M (for tenors
 ≤ 1Y) or 6M (for tenors > 1Y) Euribor.

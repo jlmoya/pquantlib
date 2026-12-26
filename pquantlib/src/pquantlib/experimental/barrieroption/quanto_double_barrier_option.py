@@ -1,7 +1,6 @@
 """QuantoDoubleBarrierOption — quanto version of a double-barrier option.
 
-# C++ parity: ql/experimental/barrieroption/quantodoublebarrieroption.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/barrieroption/quantodoublebarrieroption.{hpp,cpp}.
 
 A :class:`~pquantlib.instruments.double_barrier_option.DoubleBarrierOption`
 that additionally publishes the three quanto sensitivities (``qvega``,

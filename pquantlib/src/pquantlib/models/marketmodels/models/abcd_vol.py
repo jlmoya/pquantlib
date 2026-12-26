@@ -1,6 +1,6 @@
 """AbcdVol — Abcd-parametric volatility MarketModel.
 
-# C++ parity: ql/models/marketmodels/models/abcdvol.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/abcdvol.{hpp,cpp}.
 
 Like ``FlatVol`` but the per-rate instantaneous volatility follows the Rebonato
 abcd functional ``f(T-t) = [a + b(T-t)] e^{-c(T-t)} + d`` (shared across all

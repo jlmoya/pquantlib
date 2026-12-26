@@ -1,6 +1,6 @@
 """HestonSLVProcess — Heston stochastic-LOCAL-volatility process.
 
-# C++ parity: ql/processes/hestonslvprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/hestonslvprocess.{hpp,cpp} —
 # ``class HestonSLVProcess : public StochasticProcess``
 # (hestonslvprocess.hpp:33-82, hestonslvprocess.cpp:32-126).
 

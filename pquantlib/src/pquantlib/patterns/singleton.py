@@ -1,6 +1,6 @@
 """Singleton metaclass-based base.
 
-# C++ parity: ql/patterns/singleton.hpp (v1.42.1) — class Singleton<T>.
+# C++ parity: ql/patterns/singleton.hpp — class Singleton<T>.
 
 Subclass ``Singleton`` to get one-instance-per-class semantics:
 

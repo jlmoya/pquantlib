@@ -1,6 +1,6 @@
 """FdmSimple3dExtOUJumpSolver — solver for swing options on the Kluge process.
 
-# C++ parity: ql/experimental/finitedifferences/fdmsimple3dextoujumpsolver.hpp (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdmsimple3dextoujumpsolver.hpp.
 
 The first two directions are the process, the third one a state that only the step conditions change.
 """

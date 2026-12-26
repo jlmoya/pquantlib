@@ -1,7 +1,7 @@
 """FdSimpleBSSwingEngine — finite-difference Black-Scholes engine for simple swing options.
 
 # C++ parity: ql/pricingengines/vanilla/fdsimplebsswingengine.{hpp,cpp}
-# (v1.43) — ``class FdSimpleBSSwingEngine : public
+# — ``class FdSimpleBSSwingEngine : public
 # GenericEngine<VanillaSwingOption::arguments, VanillaSwingOption::results>``.
 
 Two axes: log-spot on an ``FdmBlackScholesMesher``, and the *number of
@@ -15,7 +15,7 @@ The reported value is at ``(spot, 1)``: one right already used, i.e. the value
 of the whole strip seen from a state where the holder still owns
 ``maxExerciseRights`` rights (C++ counts *down* the axis).
 
-**Location divergence (reported, not fixed).** C++ v1.43 declares
+**Location divergence (reported, not fixed).** C++ declares
 ``VanillaSwingOption``/``SwingExercise`` in ``ql/instruments/vanillaswingoption.hpp``;
 this port keeps them under ``pquantlib.experimental.finitedifferences``.
 """

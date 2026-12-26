@@ -1,7 +1,6 @@
 """FdmQuantoHelper — market data for the quanto drift adjustment.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmquantohelper.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmquantohelper.{hpp,cpp}.
 
 The adjustment applied to the drift of a quanto-ed equity between ``t1``
 and ``t2``::

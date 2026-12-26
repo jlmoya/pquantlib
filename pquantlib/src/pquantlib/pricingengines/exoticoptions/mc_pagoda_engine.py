@@ -1,6 +1,6 @@
 """MCPagodaEngine — Monte Carlo pricing engine for Pagoda options.
 
-# C++ parity: ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/exoticoptions/mcpagodaengine.{hpp,cpp}.
 
 The C++ ``PagodaMultiPathPricer`` accumulates over fixings and assets:
 

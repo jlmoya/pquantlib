@@ -1,6 +1,6 @@
 """DerivedQuote — Quote whose value depends on another Quote.
 
-# C++ parity: ql/quotes/derivedquote.hpp (v1.42.1)
+# C++ parity: ql/quotes/derivedquote.hpp
 
 C++ uses a template parameter for the unary function; Python uses
 ``Callable[[float], float]``. C++ lazy-caches the computed value in a

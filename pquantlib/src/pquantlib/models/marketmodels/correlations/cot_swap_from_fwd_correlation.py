@@ -1,8 +1,7 @@
 """CotSwapFromFwdCorrelation — coterminal-swap correlation from forward correlation.
 
 # C++ parity:
-# ql/models/marketmodels/correlations/cotswapfromfwdcorrelation.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/correlations/cotswapfromfwdcorrelation.{hpp,cpp}.
 
 Derives the coterminal-swap-rate instantaneous correlation from a forward-rate
 correlation structure. For each per-step forward correlation matrix ``C``, the

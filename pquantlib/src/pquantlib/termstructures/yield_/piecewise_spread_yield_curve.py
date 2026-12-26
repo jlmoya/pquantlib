@@ -61,7 +61,7 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         instruments: ``BootstrapHelper[YieldTermStructure]`` list.
         interpolator: factory ``(xs, ys) -> Interpolation`` over the
             spread discount factors. Defaults to log-linear, matching the
-            ``SpreadDiscountCurve`` typedef (spreaddiscountcurve.hpp:75)
+            ``SpreadDiscountCurve`` typedef (spreaddiscountcurve.hpp:71)
             — log-linear in the spread means a piecewise-constant spread
             forward.
         accuracy: Brent inner tolerance. Default ``1e-12``.
@@ -142,7 +142,7 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         """Seed spreads that pass ``InterpolatedSpreadDiscountCurve``'s checks.
 
         The constructor requires ``dfs[0] == 1.0`` and ``dfs[i] > 0``
-        (spreaddiscountcurve.hpp:93-100); the real values are installed
+        (spreaddiscountcurve.hpp:90-97); the real values are installed
         immediately afterwards by :meth:`bootstrap_install_grid`.
         """
         return [1.0] + [1.0 / (1.0 + 0.05 * i) for i in range(1, n)]

@@ -1,6 +1,6 @@
 """BlackScholesMertonProcess — Merton 1973 extension of BSM.
 
-# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} —
 # ``class BlackScholesMertonProcess : public GeneralizedBlackScholesProcess``.
 
 Mathematically identical to ``GeneralizedBlackScholesProcess``; the C++

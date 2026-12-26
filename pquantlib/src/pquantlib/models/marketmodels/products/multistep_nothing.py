@@ -1,7 +1,6 @@
 """MultiStepNothing — a product that generates no cash flows (test scaffold).
 
-# C++ parity: ql/models/marketmodels/products/multistep/multistepnothing.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/multistepnothing.{hpp,cpp}.
 
 Produces no cash flows; advances ``currentIndex`` each step and reports done
 once it reaches ``doneIndex``. Used as a no-op test scaffold.

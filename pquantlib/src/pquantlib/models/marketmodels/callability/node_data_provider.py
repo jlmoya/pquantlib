@@ -1,7 +1,6 @@
 """MarketModelNodeDataProvider — abstract per-exercise data supplier.
 
-# C++ parity: ql/models/marketmodels/callability/nodedataprovider.hpp
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/nodedataprovider.hpp.
 
 The common base of ``MarketModelBasisSystem`` (LS regressors) and
 ``MarketModelParametricExercise`` (parametric variables): for each exercise it

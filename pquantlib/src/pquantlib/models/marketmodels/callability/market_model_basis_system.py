@@ -1,7 +1,6 @@
 """MarketModelBasisSystem — abstract Longstaff-Schwartz regression basis.
 
-# C++ parity: ql/models/marketmodels/callability/marketmodelbasissystem.hpp
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/marketmodelbasissystem.hpp.
 
 A ``MarketModelNodeDataProvider`` whose node data are the basis-function values
 used to regress the continuation value in the Longstaff-Schwartz exercise

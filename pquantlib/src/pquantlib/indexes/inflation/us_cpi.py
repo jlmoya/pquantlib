@@ -1,6 +1,6 @@
 """US CPI zero-inflation index + YoY sibling.
 
-# C++ parity: ql/indexes/inflation/uscpi.hpp (v1.43).
+# C++ parity: ql/indexes/inflation/uscpi.hpp.
 """
 
 from __future__ import annotations

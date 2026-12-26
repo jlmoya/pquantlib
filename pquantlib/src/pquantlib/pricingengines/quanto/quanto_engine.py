@@ -1,6 +1,6 @@
 """QuantoEngine — engine decorator adding the quanto adjustment + greeks.
 
-# C++ parity: ql/pricingengines/quanto/quantoengine.hpp (v1.43).
+# C++ parity: ql/pricingengines/quanto/quantoengine.hpp.
 
 The whole quanto effect is a change of dividend curve: the engine wraps
 the underlying's dividend yield in a
@@ -8,7 +8,7 @@ the underlying's dividend yield in a
 (which folds in the foreign risk-free curve, the exchange-rate volatility
 and the correlation), rebuilds the Black-Scholes process around it, and
 delegates the actual pricing to an ordinary engine
-(``QuantoEngine<Instr, Engine>::calculate``, quantoengine.hpp:87-172).
+(``QuantoEngine<Instr, Engine>::calculate``, quantoengine.hpp:87-170).
 
 The delegated results are then re-expressed:
 
@@ -74,7 +74,7 @@ def _copy_arguments(source: PricingEngineArguments, target: PricingEngineArgumen
     """Whole-carrier field copy.
 
     # C++ parity: ``*originalArguments = this->arguments_;``
-    # (quantoengine.hpp:124) — struct assignment. Both carriers are of the
+    # (quantoengine.hpp:122) — struct assignment. Both carriers are of the
     # same type here (the delegate is chosen for the instrument), so
     # copying every field is exactly the C++ semantics.
     """
@@ -160,7 +160,7 @@ class QuantoEngine[ArgsT: OptionArguments](GenericEngine[ArgsT, QuantoOptionResu
         original_arguments = original_engine.get_arguments()
         # C++ dynamic_casts the delegate's argument carrier to the instrument's
         # own arguments type and QL_REQUIREs the cast succeeded
-        # (quantoengine.hpp:119-121). Without the equivalent check
+        # (quantoengine.hpp:117-119). Without the equivalent check
         # `_copy_arguments` below happily merges the fields of two unrelated
         # carriers, so pairing an instrument with the wrong delegate produced a
         # silently malformed bundle instead of an error.

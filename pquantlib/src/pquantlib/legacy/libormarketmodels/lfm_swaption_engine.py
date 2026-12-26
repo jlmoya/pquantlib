@@ -1,6 +1,6 @@
 """LfmSwaptionEngine — Black swaption pricing off a LiborForwardModel.
 
-# C++ parity: ql/legacy/libormarketmodels/lfmswaptionengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lfmswaptionengine.{hpp,cpp}.
 
 Reads the model's Rebonato swaption volatility matrix, looks up the volatility
 at the swaption's (exercise time, swap length) and applies the Black formula

@@ -1,6 +1,6 @@
 """Floating-point closeness predicates.
 
-# C++ parity: ql/math/comparison.hpp ``close(x, y[, n])`` + ``close_enough(x, y[, n])`` (v1.42.1).
+# C++ parity: ql/math/comparison.hpp ``close(x, y[, n])`` + ``close_enough(x, y[, n])``.
 
 Both follow the Knuth-style closeness check, but differ in the connective:
 - ``close`` uses logical AND (|x-y| <= tol*|x| AND |x-y| <= tol*|y|).

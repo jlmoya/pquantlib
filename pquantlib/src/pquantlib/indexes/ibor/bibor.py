@@ -1,6 +1,6 @@
 """Bibor — Bangkok Interbank Offered Rate, fixed by the Bank of Thailand.
 
-# C++ parity: ql/indexes/ibor/bibor.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/bibor.{hpp,cpp}.
 
 The roll convention and end-of-month flag are tenor-dependent: Days and Weeks
 tenors use ``Following`` with EOM off, Months and Years use

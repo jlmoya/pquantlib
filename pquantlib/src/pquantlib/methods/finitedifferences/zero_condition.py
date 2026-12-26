@@ -1,6 +1,6 @@
 """ZeroCondition — floor the solution at zero on every step.
 
-# C++ parity: ql/methods/finitedifferences/zerocondition.hpp (v1.43) —
+# C++ parity: ql/methods/finitedifferences/zerocondition.hpp —
 # ``template <class array_type> class ZeroCondition``.
 
 C++ doc-comment: *"Zero exercise condition. Used in CEV models."* The

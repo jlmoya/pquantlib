@@ -1,6 +1,6 @@
 """SABRVolTermStructure — implied-vol surface backed by a SABR model.
 
-# C++ parity: ql/experimental/volatility/sabrvoltermstructure.hpp (v1.42.1).
+# C++ parity: ql/experimental/volatility/sabrvoltermstructure.hpp.
 
 A :class:`BlackVolatilityTermStructure` whose Black vol at ``(t, strike)``
 is the closed-form Hagan-2002 SABR volatility evaluated at the

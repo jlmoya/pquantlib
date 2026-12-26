@@ -1,7 +1,7 @@
 """InterpolatedYoYCapFloorTermPriceSurface — concrete YoY price surface.
 
 # C++ parity: ql/experimental/inflation/yoycapfloortermpricesurface.hpp
-   (v1.42.1) — ``InterpolatedYoYCapFloorTermPriceSurface<I2D, I1D>``.
+    — ``InterpolatedYoYCapFloorTermPriceSurface<I2D, I1D>``.
 
 Builds two 2-D interpolations (cap + floor prices over maturity-time x
 strike), finds the ATM YoY-swap rate at each maturity as the cap/floor

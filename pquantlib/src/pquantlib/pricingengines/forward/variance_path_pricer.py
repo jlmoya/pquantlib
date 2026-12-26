@@ -1,6 +1,6 @@
 """VariancePathPricer — realised variance of one simulated path.
 
-# C++ parity: ql/pricingengines/forward/mcvarianceswapengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/forward/mcvarianceswapengine.hpp —
 # ``class VariancePathPricer : public PathPricer<Path>`` and the
 # ``detail::Integrand`` functor it integrates.
 

@@ -1,7 +1,6 @@
 """SecondDerivativeOp — central second-derivative banded operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/secondderivativeop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/secondderivativeop.{hpp,cpp}.
 
 On a non-uniform grid with backward step ``hm`` and forward step
 ``hp`` at the interior, the central second-derivative stencil is::

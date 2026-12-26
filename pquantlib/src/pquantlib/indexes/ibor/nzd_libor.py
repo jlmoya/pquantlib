@@ -1,6 +1,6 @@
 """NZDLibor — New Zealand Dollar LIBOR.
 
-# C++ parity: ql/indexes/ibor/nzdlibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/nzdlibor.hpp.
 """
 
 from __future__ import annotations

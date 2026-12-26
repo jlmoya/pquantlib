@@ -1,7 +1,6 @@
 """AnalyticDiscreteGeometricAveragePriceAsianHestonEngine.
 
-# C++ parity: ql/experimental/asian/analytic_discr_geom_av_price_heston.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/asian/analytic_discr_geom_av_price_heston.{hpp,cpp}.
 
 Semi-analytic pricing of a European discrete geometric average-price Asian
 option under the Heston model (Kim & Wee 2014, discrete variant). The

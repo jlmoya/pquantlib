@@ -1,6 +1,6 @@
 """Black pricers for capped / floored overnight-indexed coupons.
 
-# C++ parity: ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp} (v1.43).
+# C++ parity: ql/cashflows/blackovernightindexedcouponpricer.{hpp,cpp}.
 
 Two pricers, one per averaging convention of the underlying
 :class:`~pquantlib.cashflows.overnight_indexed_coupon.OvernightIndexedCoupon`:

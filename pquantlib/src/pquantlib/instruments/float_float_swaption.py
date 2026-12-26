@@ -98,7 +98,7 @@ class FloatFloatSwaption(Option):
     ) -> list[SwaptionHelper]:
         """Standard swaptions to calibrate the model of the engine to, one for each exercise date left.
 
-        # C++ parity: ``FloatFloatSwaption::calibrationBasket`` (floatfloatswaption.cpp:71-88).
+        # C++ parity: ``FloatFloatSwaption::calibrationBasket`` (floatfloatswaption.cpp:71-85).
         """
         engine = self._engine
         qassert.require(

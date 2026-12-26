@@ -1,6 +1,6 @@
 """ProxyIbor — an IborIndex whose fixing is a proxy of another IborIndex.
 
-# C++ parity: ql/experimental/coupons/proxyibor.hpp (v1.42.1, 099987f0).
+# C++ parity: ql/experimental/coupons/proxyibor.hpp.
 
 The forecast fixing is
 

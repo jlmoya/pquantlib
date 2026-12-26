@@ -1,4 +1,4 @@
 """Probability distributions.
 
-# C++ parity: ql/math/distributions/* (v1.42.1).
+# C++ parity: ql/math/distributions/*.
 """

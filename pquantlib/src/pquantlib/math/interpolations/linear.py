@@ -1,6 +1,6 @@
 """Linear interpolation between discrete points.
 
-# C++ parity: ql/math/interpolations/linearinterpolation.hpp (v1.42.1).
+# C++ parity: ql/math/interpolations/linearinterpolation.hpp.
 
 Piecewise linear: between ``xs[i]`` and ``xs[i+1]``, the interpolated
 value is ``ys[i] + (x - xs[i]) * s_i`` where ``s_i = (ys[i+1] - ys[i])

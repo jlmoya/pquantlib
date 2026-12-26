@@ -1,6 +1,6 @@
 """MargrabeOption — option to exchange one asset for another.
 
-# C++ parity: ql/instruments/margrabeoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/margrabeoption.{hpp,cpp}.
 
 The holder has the right to exchange ``q2`` stocks of the second asset
 for ``q1`` stocks of the first at expiration, i.e. the terminal payoff

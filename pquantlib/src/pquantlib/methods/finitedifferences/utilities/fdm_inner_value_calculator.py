@@ -1,7 +1,6 @@
 """Inner-value calculators — the payoff seen by an FD grid node.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdminnervaluecalculator.{hpp,cpp}.
 
 Five classes live in this C++ header:
 

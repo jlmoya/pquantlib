@@ -1,7 +1,6 @@
 """FdmHullWhiteOp — FDM operator for the Hull-White short-rate model.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmhullwhiteop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmhullwhiteop.{hpp,cpp}.
 
 The Hull-White short rate ``r_t = x_t + phi(t)`` with
 

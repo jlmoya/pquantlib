@@ -1,7 +1,6 @@
 """NthOrderDerivativeOp — n-th order derivative operator of arbitrary width.
 
-# C++ parity: ql/methods/finitedifferences/operators/nthorderderivativeop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/nthorderderivativeop.{hpp,cpp}.
 
 Builds a sparse matrix whose row ``i`` holds the ``nPoints``-wide
 Fornberg stencil for the ``order``-th derivative along ``direction``,

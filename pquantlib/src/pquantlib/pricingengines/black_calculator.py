@@ -1,6 +1,6 @@
 """BlackCalculator — Black 1976 Greeks calculator.
 
-# C++ parity: ql/pricingengines/blackcalculator.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/blackcalculator.{hpp,cpp}.
 
 The C++ class precomputes the d1 / d2 / N(d1) / N(d2) / n(d1) / n(d2)
 intermediates from (forward, stdDev, strike, discount), then exposes
@@ -45,7 +45,7 @@ from pquantlib.payoffs import (
 _PHI: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 _QL_MAX_REAL: Final[float] = sys.float_info.max
 # C++ ``#define QL_MIN_REAL -((std::numeric_limits<QL_REAL>::max)())``
-# (qldefines.hpp:176) — the most NEGATIVE double, not the smallest positive one.
+# (qldefines.hpp:178) — the most NEGATIVE double, not the smallest positive one.
 # Cross-validated by ``black_calculator_elasticity_min_real_arm`` in
 # migration-harness/references/v143/pe/bondswap.json.
 _QL_MIN_REAL: Final[float] = -sys.float_info.max

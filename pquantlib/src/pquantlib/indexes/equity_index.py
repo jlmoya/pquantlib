@@ -1,6 +1,6 @@
 """EquityIndex — base class for equity indexes.
 
-# C++ parity: ql/indexes/equityindex.hpp + ql/indexes/equityindex.cpp (v1.43).
+# C++ parity: ql/indexes/equityindex.hpp + ql/indexes/equityindex.cpp.
 
 The index retrieves past fixings from the ``IndexManager`` history and
 projects future fixings in one of two ways:

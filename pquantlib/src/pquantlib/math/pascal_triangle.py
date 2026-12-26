@@ -1,6 +1,6 @@
 """Pascal triangle (binomial coefficients per row).
 
-# C++ parity: ql/math/pascaltriangle.hpp + pascaltriangle.cpp (v1.42.1).
+# C++ parity: ql/math/pascaltriangle.hpp + pascaltriangle.cpp.
 
 ``PascalTriangle.get(order)`` returns the row of binomial coefficients
 ``C(order, 0..order)`` as a tuple. Rows are cached lazily on first request

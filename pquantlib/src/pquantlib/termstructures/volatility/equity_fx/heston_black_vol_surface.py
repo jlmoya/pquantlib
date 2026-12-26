@@ -1,7 +1,7 @@
 """HestonBlackVolSurface — the Black vol surface implied by a Heston model.
 
 # C++ parity: ql/termstructures/volatility/equityfx/hestonblackvolsurface.hpp +
-#             hestonblackvolsurface.cpp (v1.43).
+#             hestonblackvolsurface.cpp.
 
 Prices a European vanilla under the Heston dynamics and inverts the Black
 formula to get the implied volatility, so a Heston model can stand in

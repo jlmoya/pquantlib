@@ -1,7 +1,6 @@
 """FdmSquareRootFwdOp — Fokker-Planck operator for a square-root process.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmsquarerootfwdop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmsquarerootfwdop.{hpp,cpp}.
 
 Forward (Fokker-Planck) operator for
 

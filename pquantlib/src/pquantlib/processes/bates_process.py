@@ -1,6 +1,6 @@
 """BatesProcess — Heston stochastic volatility + Merton log-normal jumps.
 
-# C++ parity: ql/processes/batesprocess.{hpp,cpp} (v1.43).
+# C++ parity: ql/processes/batesprocess.{hpp,cpp}.
 
 The Bates process extends the Heston square-root vol process with a
 compound-Poisson log-normal jump-diffusion in the spot::
@@ -38,7 +38,7 @@ class BatesProcess(HestonProcess):
     """Heston process + Merton compound-Poisson log-normal jumps.
 
     # C++ parity: ``class BatesProcess : public HestonProcess`` in
-    # ql/processes/batesprocess.hpp:49-70 (v1.43).
+    # ql/processes/batesprocess.hpp:49-70.
     """
 
     __slots__ = ("_delta", "_lambda", "_m", "_nu")

@@ -1,6 +1,6 @@
 """MCLookbackEngine — Monte Carlo engine for continuous lookback options.
 
-# C++ parity: ql/pricingengines/lookback/mclookbackengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/lookback/mclookbackengine.{hpp,cpp} —
 # ``template <class I, class RNG = PseudoRandom, class S = Statistics>
 #  class MCLookbackEngine : public I::engine,
 #                           public McSimulation<SingleVariate, RNG, S>``,
@@ -8,7 +8,7 @@
 # the four ``detail::mc_lookback_path_pricer`` overloads, and the four path
 # pricers ``LookbackFixedPathPricer`` / ``LookbackPartialFixedPathPricer`` /
 # ``LookbackFloatingPathPricer`` / ``LookbackPartialFloatingPathPricer``
-# (mclookbackengine.cpp:25-254).
+# (mclookbackengine.cpp:25-250).
 
 The C++ template parameter ``I`` is the *instrument* class, and it selects which
 ``detail::mc_lookback_path_pricer`` overload is compiled in. Python has no
@@ -40,7 +40,7 @@ What a port gets wrong here
    boundary genuinely lands between nodes.
 
 4. **The MC engines ignore ``minmax`` and ``lambda``.** The analytic lookback
-   engines use both; these path pricers never see either. That is v1.43
+   engines use both; these path pricers never see either. That is v1.44.1
    behaviour, pinned by the ``lb_*_ignored`` cases in ``v143/pe/mcfwdlb``: two
    different ``minmax`` values (and two different ``lambda`` values) must give
    bit-identical MC prices. A port that "helpfully" seeds the running extremum
@@ -95,20 +95,20 @@ class LookbackFixedPathPricer(PathPricer[Path]):
     """Fixed-strike lookback: payoff on the running extremum of the whole path.
 
     # C++ parity: ``LookbackFixedPathPricer``
-    # (mclookbackengine.cpp:25-35, 144-169).
+    # (mclookbackengine.cpp:25-35, 140-165).
     """
 
     __slots__ = ("_discount", "_payoff")
 
     def __init__(self, option_type: OptionType, strike: float, discount: float) -> None:
-        # C++ parity: mclookbackengine.cpp:149-150.
+        # C++ parity: mclookbackengine.cpp:145-146.
         qassert.require(strike >= 0.0, "strike less than zero not allowed")
         self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
         self._discount: float = discount
 
     def __call__(self, path: Path) -> float:
         """# C++ parity: ``LookbackFixedPathPricer::operator()``
-        # (mclookbackengine.cpp:153-169)."""
+        # (mclookbackengine.cpp:149-165)."""
         qassert.require(not path.empty(), "the path cannot be empty")
         # C++ scans [begin+1, end): the t=0 spot is NOT part of the extremum.
         window = path.values[1:]
@@ -125,7 +125,7 @@ class LookbackPartialFixedPathPricer(PathPricer[Path]):
     """Partial-time fixed-strike lookback: extremum over ``[start, expiry]``.
 
     # C++ parity: ``LookbackPartialFixedPathPricer``
-    # (mclookbackengine.cpp:37-49, 172-200).
+    # (mclookbackengine.cpp:37-49, 168-196).
     """
 
     __slots__ = ("_discount", "_lookback_start", "_payoff")
@@ -137,7 +137,7 @@ class LookbackPartialFixedPathPricer(PathPricer[Path]):
         strike: float,
         discount: float,
     ) -> None:
-        # C++ parity: mclookbackengine.cpp:178-179.
+        # C++ parity: mclookbackengine.cpp:174-175.
         qassert.require(strike >= 0.0, "strike less than zero not allowed")
         self._lookback_start: float = lookback_start
         self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
@@ -145,7 +145,7 @@ class LookbackPartialFixedPathPricer(PathPricer[Path]):
 
     def __call__(self, path: Path) -> float:
         """# C++ parity: ``LookbackPartialFixedPathPricer::operator()``
-        # (mclookbackengine.cpp:182-200)."""
+        # (mclookbackengine.cpp:178-196)."""
         qassert.require(not path.empty(), "the path cannot be empty")
         start_index = path.time_grid.closest_index(self._lookback_start)
         # C++ scans [begin+startIndex+1, end) -- EXCLUSIVE of the window-start
@@ -164,7 +164,7 @@ class LookbackFloatingPathPricer(PathPricer[Path]):
     """Floating-strike lookback: strike struck at the whole path's extremum.
 
     # C++ parity: ``LookbackFloatingPathPricer``
-    # (mclookbackengine.cpp:51-60, 203-225).
+    # (mclookbackengine.cpp:51-60, 199-221).
     """
 
     __slots__ = ("_discount", "_payoff")
@@ -175,7 +175,7 @@ class LookbackFloatingPathPricer(PathPricer[Path]):
 
     def __call__(self, path: Path) -> float:
         """# C++ parity: ``LookbackFloatingPathPricer::operator()``
-        # (mclookbackengine.cpp:208-225)."""
+        # (mclookbackengine.cpp:204-221)."""
         qassert.require(not path.empty(), "the path cannot be empty")
         terminal_price = path.back()
         window = path.values[1:]
@@ -194,7 +194,7 @@ class LookbackPartialFloatingPathPricer(PathPricer[Path]):
     """Partial-time floating-strike lookback: extremum over ``[0, end]``.
 
     # C++ parity: ``LookbackPartialFloatingPathPricer``
-    # (mclookbackengine.cpp:62-73, 228-254).
+    # (mclookbackengine.cpp:62-73, 224-250).
     """
 
     __slots__ = ("_discount", "_lookback_end", "_payoff")
@@ -208,7 +208,7 @@ class LookbackPartialFloatingPathPricer(PathPricer[Path]):
 
     def __call__(self, path: Path) -> float:
         """# C++ parity: ``LookbackPartialFloatingPathPricer::operator()``
-        # (mclookbackengine.cpp:234-254)."""
+        # (mclookbackengine.cpp:230-250)."""
         qassert.require(not path.empty(), "the path cannot be empty")
         end_index = path.time_grid.closest_index(self._lookback_end)
         terminal_price = path.back()
@@ -234,7 +234,7 @@ def mc_lookback_path_pricer(
     """Build the path pricer matching the lookback flavour of ``arguments``.
 
     # C++ parity: the four ``detail::mc_lookback_path_pricer`` overloads
-    # (mclookbackengine.hpp:162-190 declarations, .cpp:75-141 definitions).
+    # (mclookbackengine.hpp:161-189 declarations, .cpp:75-141 definitions).
 
     C++ resolves the overload statically on the argument type. Python's argument
     classes form an inheritance chain (``...PartialFixed...`` derives from
@@ -306,7 +306,7 @@ class MCLookbackEngine(
     """Monte Carlo engine for continuous lookback options.
 
     # C++ parity: ``MCLookbackEngine<I, RNG, S>``
-    # (mclookbackengine.hpp:37-86, 116-202).
+    # (mclookbackengine.hpp:37-85, 115-201).
 
     Args:
         process: the Black-Scholes process of the underlying.
@@ -335,11 +335,11 @@ class MCLookbackEngine(
         McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
             self,
             antithetic_variate=antithetic_variate,
-            # C++ passes a literal ``false`` (mclookbackengine.hpp:127).
+            # C++ passes a literal ``false`` (mclookbackengine.hpp:126).
             control_variate=False,
         )
 
-        # C++ parity: mclookbackengine.hpp:131-142 — the four guards.
+        # C++ parity: mclookbackengine.hpp:130-141 — the four guards.
         qassert.require(
             (time_steps is not None) or (time_steps_per_year is not None),
             "no time steps provided",
@@ -395,7 +395,7 @@ class MCLookbackEngine(
         """Uniform grid over ``[0, t(last exercise date)]``.
 
         # C++ parity: ``MCLookbackEngine::timeGrid``
-        # (mclookbackengine.hpp:147-159).
+        # (mclookbackengine.hpp:146-158).
         """
         exercise = self._arguments.exercise
         qassert.require(exercise is not None, "no exercise given")
@@ -410,7 +410,7 @@ class MCLookbackEngine(
 
     def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
         """# C++ parity: ``MCLookbackEngine::pathGenerator``
-        # (mclookbackengine.hpp:69-76).
+        # (mclookbackengine.hpp:69-75).
 
         The dimension is ``grid.size() - 1`` with NO ``factors()`` multiplier —
         the C++ text, reproduced. Single-variate engines only ever see a 1-D
@@ -424,7 +424,7 @@ class MCLookbackEngine(
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCLookbackEngine::pathPricer``
-        # (mclookbackengine.hpp:193-202)."""
+        # (mclookbackengine.hpp:192-201)."""
         grid = self.time_grid()
         discount = self._process.risk_free_rate().discount(grid.back())
         return mc_lookback_path_pricer(self._arguments, self._process, discount)
@@ -434,7 +434,7 @@ class MakeMCLookbackEngine:
     """Fluent builder for :class:`MCLookbackEngine`.
 
     # C++ parity: ``MakeMCLookbackEngine<I, RNG, S>``
-    # (mclookbackengine.hpp:91-111, 205-291).
+    # (mclookbackengine.hpp:90-110, 204-289).
 
     ``instrument`` is the Python stand-in for the C++ template parameter ``I``.
     """
@@ -472,7 +472,7 @@ class MakeMCLookbackEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCLookbackEngine:
-        """# C++ parity: ``withSteps`` (mclookbackengine.hpp:211-216)."""
+        """# C++ parity: ``withSteps`` (mclookbackengine.hpp:210-215)."""
         self._steps = steps
         return self
 

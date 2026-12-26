@@ -1,6 +1,6 @@
 """Levenberg-Marquardt optimization method.
 
-# C++ parity: ql/math/optimization/levenbergmarquardt.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/levenbergmarquardt.{hpp,cpp}.
 
 A thin layer over MINPACK's ``lmdif``, ported in ``lmdif.py``. What it adds:
 

@@ -1,6 +1,6 @@
 """NullCalendar — every day is a business day, no weekends.
 
-# C++ parity: ql/time/calendars/nullcalendar.hpp (v1.42.1).
+# C++ parity: ql/time/calendars/nullcalendar.hpp.
 """
 
 from __future__ import annotations

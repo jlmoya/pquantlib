@@ -1,6 +1,6 @@
 """CzechRepublic — Czech calendars (Prague stock exchange).
 
-# C++ parity: ql/time/calendars/czechrepublic.hpp + czechrepublic.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/czechrepublic.hpp + czechrepublic.cpp.
 
 Holidays for the Prague stock exchange:
 - Saturdays

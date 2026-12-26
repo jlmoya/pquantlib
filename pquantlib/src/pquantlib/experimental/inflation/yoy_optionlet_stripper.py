@@ -1,6 +1,6 @@
 """YoYOptionletStripper — interface for YoY-cap stripping.
 
-# C++ parity: ql/experimental/inflation/yoyoptionletstripper.hpp (v1.42.1)
+# C++ parity: ql/experimental/inflation/yoyoptionletstripper.hpp
    — abstract ``YoYOptionletStripper``.
 
 Strippers return K-slices of the YoY optionlet volatility surface at a

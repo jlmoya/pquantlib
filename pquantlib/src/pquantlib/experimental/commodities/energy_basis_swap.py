@@ -1,7 +1,7 @@
 """EnergyBasisSwap — basis swap between two energy indices.
 
 # C++ parity: ql/experimental/commodities/energybasisswap.hpp +
-#             energybasisswap.cpp (v1.42.1).
+#             energybasisswap.cpp.
 
 A self-pricing :class:`EnergySwap` exchanging one index's price (pay leg)
 for another index's price (receive leg), with a fixed *basis* spread added

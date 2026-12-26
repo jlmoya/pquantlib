@@ -1,6 +1,6 @@
 """LastFixingQuote — quote adapter for the last available fixing of an index.
 
-# C++ parity: ql/quotes/lastfixingquote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/lastfixingquote.{hpp,cpp}
 
 ``referenceDate()`` is ``min(timeSeries().lastDate(), evaluationDate())``, so
 the quote reads the newest fixing that is not in the future: move the

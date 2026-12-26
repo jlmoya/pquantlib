@@ -1,6 +1,6 @@
 """CmsCoupon — a coupon paying a CMS (constant-maturity-swap) rate.
 
-# C++ parity: ql/cashflows/cmscoupon.hpp + .cpp (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/cmscoupon.hpp + .cpp.
 
 A :class:`~pquantlib.cashflows.floating_rate_coupon.FloatingRateCoupon` whose
 underlying index is a :class:`~pquantlib.indexes.swap_index.SwapIndex`. The
@@ -87,14 +87,14 @@ class CmsCoupon(FloatingRateCoupon):
 class CmsLeg:
     """Chained builder for a sequence of capped/floored CMS coupons.
 
-    # C++ parity: ``CmsLeg`` (cmscoupon.hpp:69-111, .cpp:59-176).
+    # C++ parity: ``CmsLeg`` (cmscoupon.hpp:71-112, .cpp:59-170).
 
     Every C++ ``withXxx`` setter is present as ``with_xxx`` and returns
     ``self``; C++'s ``operator Leg()`` is :meth:`build`.
 
     Note that ``CmsLeg`` has **no** payment-lag or payment-calendar setter:
     C++ forwards a hard-coded ``paymentLag = 0`` and an empty payment
-    calendar to ``FloatingLeg`` (cmscoupon.cpp:170-176).
+    calendar to ``FloatingLeg`` (cmscoupon.cpp:161-170).
     """
 
     def __init__(self, schedule: Schedule, swap_index: SwapIndex) -> None:
@@ -244,7 +244,7 @@ class CmsLeg:
     def build(self) -> list[CashFlow]:
         """Build the leg.
 
-        # C++ parity: ``CmsLeg::operator Leg()`` (.cpp:162-176).
+        # C++ parity: ``CmsLeg::operator Leg()`` (.cpp:161-170).
         """
         return cfv.floating_leg(
             self._schedule,

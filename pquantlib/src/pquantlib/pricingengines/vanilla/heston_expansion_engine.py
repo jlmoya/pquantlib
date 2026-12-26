@@ -1,7 +1,7 @@
 """Heston analytic-expansion engine and the three expansion formulas.
 
 # C++ parity: ql/pricingengines/vanilla/hestonexpansionengine.{hpp,cpp}
-# (v1.43) — ``class HestonExpansionEngine : public
+# — ``class HestonExpansionEngine : public
 # GenericModelEngine<HestonModel, VanillaOption::arguments,
 # VanillaOption::results>``, plus the ``HestonExpansion`` interface and its
 # three implementations ``LPP2HestonExpansion``, ``LPP3HestonExpansion`` and
@@ -40,7 +40,7 @@ Notes a port gets wrong easily:
   with ``delta = sigma`` and ``y = v0``. The two orderings are NOT the same;
   the names below follow the C++ exactly.
 
-Cross-validated against C++ v1.43 in
+Cross-validated against C++ in
 ``pquantlib/tests/pricingengines/vanilla/test_heston_expansion_engine.py``
 (reference ``migration-harness/references/v143/pe/heston.json``).
 """
@@ -73,7 +73,7 @@ class HestonExpansion(ABC):
     """Interface for a Heston implied-volatility expansion formula.
 
     # C++ parity: ``class HestonExpansion`` in hestonexpansionengine.hpp:70-75
-    # (v1.43) — pure-virtual ``impliedVolatility(strike, forward)``.
+    # — pure-virtual ``impliedVolatility(strike, forward)``.
 
     During calibration an implementation is built once per implied-volatility
     surface slice (i.e. per expiry), then queried for every strike on that
@@ -93,7 +93,7 @@ class LPP2HestonExpansion(HestonExpansion):
     """Lorig-Pagliarani-Pascucci order-2 expansion.
 
     # C++ parity: ``class LPP2HestonExpansion : public HestonExpansion`` in
-    # hestonexpansionengine.hpp:82-95 and .cpp:106-196 (v1.43).
+    # hestonexpansionengine.hpp:82-95 and .cpp:106-196.
 
     ``impliedVolatility`` is the quadratic ``c0 + x*(c1 + x*c2)`` in
     ``x = log(strike / forward)``, floored at ``1e-8``.
@@ -143,7 +143,7 @@ class LPP2HestonExpansion(HestonExpansion):
         """Constant coefficient of the LPP2 expansion polynomial.
 
         # C++ parity: ``LPP2HestonExpansion::z0`` in
-        # hestonexpansionengine.cpp:128 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:128. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -189,7 +189,7 @@ class LPP2HestonExpansion(HestonExpansion):
         """Coefficient of x of the LPP2 expansion polynomial.
 
         # C++ parity: ``LPP2HestonExpansion::z1`` in
-        # hestonexpansionengine.cpp:167 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:167. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -221,7 +221,7 @@ class LPP2HestonExpansion(HestonExpansion):
         """Coefficient of x^2 of the LPP2 expansion polynomial.
 
         # C++ parity: ``LPP2HestonExpansion::z2`` in
-        # hestonexpansionengine.cpp:184 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:184. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -244,7 +244,7 @@ class LPP3HestonExpansion(HestonExpansion):
     """Lorig-Pagliarani-Pascucci order-3 expansion.
 
     # C++ parity: ``class LPP3HestonExpansion : public HestonExpansion`` in
-    # hestonexpansionengine.hpp:102-117 and .cpp:224-738 (v1.43).
+    # hestonexpansionengine.hpp:102-117 and .cpp:224-738.
 
     ``impliedVolatility`` is the cubic ``c0 + x*(c1 + x*(c2 + x*c3))`` in
     ``x = log(strike / forward)``, floored at ``1e-8``.
@@ -294,7 +294,7 @@ class LPP3HestonExpansion(HestonExpansion):
         """Constant coefficient of the LPP3 expansion polynomial.
 
         # C++ parity: ``LPP3HestonExpansion::z0`` in
-        # hestonexpansionengine.cpp:224 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:224. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -444,7 +444,7 @@ class LPP3HestonExpansion(HestonExpansion):
         """Coefficient of x of the LPP3 expansion polynomial.
 
         # C++ parity: ``LPP3HestonExpansion::z1`` in
-        # hestonexpansionengine.cpp:422 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:422. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -573,7 +573,7 @@ class LPP3HestonExpansion(HestonExpansion):
         """Coefficient of x^2 of the LPP3 expansion polynomial.
 
         # C++ parity: ``LPP3HestonExpansion::z2`` in
-        # hestonexpansionengine.cpp:597 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:597. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -640,7 +640,7 @@ class LPP3HestonExpansion(HestonExpansion):
         """Coefficient of x^3 of the LPP3 expansion polynomial.
 
         # C++ parity: ``LPP3HestonExpansion::z3`` in
-        # hestonexpansionengine.cpp:660 (v1.43). The body below is a
+        # hestonexpansionengine.cpp:660. The body below is a
         # token-for-token transliteration of the C++ expression: ``pow`` and
         # ``fastpow`` map to ``_pow``, ``sqrt`` to ``_sqrt``, and the member
         # scalars ``ekt``/``e2kt``/``e3kt``/``e4kt`` are bound as locals so the
@@ -698,7 +698,7 @@ class FordeHestonExpansion(HestonExpansion):
     """Forde-Jacquier-Lee small-time expansion.
 
     # C++ parity: ``class FordeHestonExpansion : public HestonExpansion`` in
-    # hestonexpansionengine.hpp:124-132 and .cpp:198-222 (v1.43).
+    # hestonexpansionengine.hpp:124-132 and .cpp:198-222.
 
     Unlike LPP2/LPP3 the quartic polynomial approximates the implied
     *variance*; ``impliedVolatility`` floors that at ``1e-8`` and then takes the
@@ -787,7 +787,7 @@ class HestonExpansionEngine(GenericEngine[OptionArguments, OneAssetOptionResults
     """European-vanilla Heston engine built on an analytic expansion.
 
     # C++ parity: ``class HestonExpansionEngine`` in
-    # hestonexpansionengine.hpp:39-66 and .cpp:39-104 (v1.43).
+    # hestonexpansionengine.hpp:39-66 and .cpp:39-104.
 
     Fills ``results.value`` only — no Greeks, matching C++.
     """

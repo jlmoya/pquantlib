@@ -1,6 +1,6 @@
 """CEVCalculator + AnalyticCEVEngine — closed-form constant-elasticity-of-variance prices.
 
-# C++ parity: ql/pricingengines/vanilla/analyticcevengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/analyticcevengine.{hpp,cpp} —
 # ``class CEVCalculator`` and
 # ``class AnalyticCEVEngine : public VanillaOption::engine``.
 

@@ -1,6 +1,6 @@
 """ImpliedStdDevQuote — implied standard deviation of an underlying.
 
-# C++ parity: ql/quotes/impliedstddevquote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/impliedstddevquote.{hpp,cpp}
 
 The quote inverts the Black formula for the standard deviation that reprices
 ``price`` given ``forward`` and ``strike`` (undiscounted, undisplaced). It is a

@@ -1,6 +1,6 @@
 """LaplaceInterpolation — Laplace-equation in-filling of missing grid values.
 
-# C++ parity: ql/experimental/math/laplaceinterpolation.{hpp,cpp} @ v1.43.
+# C++ parity: ql/experimental/math/laplaceinterpolation.{hpp,cpp}.
 
 Reconstruction of missing values on an arbitrary-dimensional (``n >= 1``),
 possibly non-equidistant grid by solving the discrete Laplace equation

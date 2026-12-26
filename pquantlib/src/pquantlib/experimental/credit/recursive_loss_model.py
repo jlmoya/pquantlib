@@ -1,6 +1,6 @@
 """RecursiveLossModel — Andersen-Sidenius-Basu recursive loss distribution.
 
-# C++ parity: ql/experimental/credit/recursivelossmodel.hpp (v1.43).
+# C++ parity: ql/experimental/credit/recursivelossmodel.hpp.
 
 Default loss model for a pool that is heterogeneous in default probabilities,
 notionals and recovery rates; the latent model gives the correlations. The

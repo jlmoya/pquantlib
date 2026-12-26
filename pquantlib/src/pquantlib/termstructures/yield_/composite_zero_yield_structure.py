@@ -1,6 +1,6 @@
 """CompositeZeroYieldStructure — two curves combined by a binary function.
 
-# C++ parity: ql/termstructures/yield/compositezeroyieldstructure.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/compositezeroyieldstructure.hpp
 
 C++ templates on ``BinaryFunction``; Python takes a plain
 ``Callable[[float, float], float]``. Both curves' zero rates are read under

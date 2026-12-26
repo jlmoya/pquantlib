@@ -1,6 +1,6 @@
 """MarkovFunctionalSwaptionEngine — swaption engine on top of MarkovFunctional.
 
-# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp:1021-1090
+# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp:1016-1085
 # (``MarkovFunctional::swaptionPriceInternal``) wrapped as a standalone
 # ``PricingEngine`` in PQuantLib (the C++ has no separate
 # ``MarkovFunctionalSwaptionEngine`` class — the swaption pricing logic
@@ -67,7 +67,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
     """European-exercise swaption pricer on top of MarkovFunctional.
 
     # C++ parity: implements ``MarkovFunctional::swaptionPriceInternal``
-    # (markovfunctional.cpp:1021-1090) as a standalone PricingEngine.
+    # (markovfunctional.cpp:1016-1085) as a standalone PricingEngine.
 
     Construction:
 
@@ -135,7 +135,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         # Build the y-grids. y_grid_points uses the model's setting for
         # internal consistency (Gaussian1dModel.y_grid generates a
         # standardized grid).
-        # C++ markovfunctional.cpp:1038-1040.
+        # C++ markovfunctional.cpp:1033-1035.
         model_settings = self._model.settings()
         y_std_devs = model_settings.y_std_devs
         y_grid_points = self._integration_points // 2  # 2*N+1 points total.
@@ -152,7 +152,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         z = self._model.y_grid(std_devs=y_std_devs, grid_points=y_grid_points)
 
         # Compute the deflated payoff p[j] at each y[j].
-        # C++ markovfunctional.cpp:1041-1052.
+        # C++ markovfunctional.cpp:1036-1047.
         # We need swap_rate(expiry, tenor, y) and swap_annuity, plus
         # numeraire(expiry_time, y). The model's swap_rate /
         # swap_annuity accept a SwapIndex and the tenor of the swap.
@@ -182,11 +182,11 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
             p[j] = annuity * max(sign * (atm - fixed_rate), 0.0) / n
 
         # Cubic-spline-interpolate the payoff on the standardized z axis.
-        # C++ markovfunctional.cpp:1054-1057.
+        # C++ markovfunctional.cpp:1049-1052.
         payoff_interp = payoff_interpolation(z, p)
 
         # Sum segment integrals.
-        # C++ markovfunctional.cpp:1059-1064.
+        # C++ markovfunctional.cpp:1054-1059.
         price = 0.0
         # C++ parity: the per-segment cubic coefficients come from
         # ``CubicInterpolation::cCoefficients()`` / ``bCoefficients()`` /
@@ -206,7 +206,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
             )
 
         # Payoff extrapolation tail correction.
-        # C++ markovfunctional.cpp:1065-1087.
+        # C++ markovfunctional.cpp:1060-1082.
         if not model_settings.has(Adjustments.NoPayoffExtrapolation):
             if model_settings.has(Adjustments.ExtrapolatePayoffFlat):
                 # Flat extrapolation at both edges — use a constant
@@ -252,7 +252,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
                 )
 
         # Scale by numeraire(reference_time, y=0).
-        # C++ markovfunctional.cpp:1089.
+        # C++ markovfunctional.cpp:1084.
         results.value = self._model.numeraire(reference_time, 0.0) * price
 
 

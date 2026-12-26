@@ -2,8 +2,7 @@
 
 # C++ parity:
 # - ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}
-# - ql/termstructures/volatility/gaussian1dsmilesection.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# - ql/termstructures/volatility/gaussian1dsmilesection.{hpp,cpp}.
 
 Given a ``Gaussian1dModel`` (e.g. ``Gsr``) and a swaption pricing
 engine, ``Gaussian1dSwaptionVolatility`` returns the Black-implied
@@ -16,7 +15,7 @@ volatility at each ``(expiry, tenor, strike)`` by:
    price to recover the lognormal vol.
 
 The C++ smile section catches all exceptions and returns ``0.0`` on
-inversion failure (gaussian1dsmilesection.cpp:97-107). PQuantLib
+inversion failure (gaussian1dsmilesection.cpp:98-108). PQuantLib
 mirrors that defensive behavior — calibration loops can tolerate a
 0 vol at pathological strikes without halting.
 """
@@ -106,8 +105,7 @@ class Gaussian1dSwaptionVolatility(SwaptionVolatilityStructure):
     """Swaption-volatility surface implied by a Gaussian1dModel + pricing engine.
 
     # C++ parity: ``class Gaussian1dSwaptionVolatility`` in
-    # ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}
-    # (v1.42.1).
+    # ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.{hpp,cpp}.
 
     The volatilities are those behind the prices of ``swaption_engine``, or of the model without one.
 

@@ -215,7 +215,7 @@ def black_formula_forward_derivative(
     """Black derivative wrt the forward (Black delta on the forward).
 
     # C++ parity: ``blackFormulaForwardDerivative(Option::Type, ...)``
-    # (blackformula.cpp:109-136, v1.43).
+    # (blackformula.cpp:109-136, v1.44.1).
     """
     _check_parameters(strike, forward, displacement)
     if not std_dev >= 0.0:
@@ -249,7 +249,7 @@ def bachelier_black_formula_forward_derivative(
     """Bachelier derivative wrt the forward.
 
     # C++ parity: ``bachelierBlackFormulaForwardDerivative``
-    # (blackformula.cpp:738-751, v1.43).
+    # (blackformula.cpp:746-759, v1.44.1).
 
     Unlike the lognormal variant there is no ``checkParameters`` call —
     the normal model happily takes negative forwards and strikes.

@@ -3,7 +3,6 @@
 # C++ parity: ql/termstructures/volatility/swaption/zabrswaptionvolatilitycube.hpp
 #             typedef
 #             ``XabrSwaptionVolatilityCube<SwaptionVolCubeZabrModel<>>``.
-#             (v1.43).
 
 Thin wrapper around :class:`XabrSwaptionVolatilityCube` that fixes
 ``model_kind`` to :attr:`XabrModelKind.ZABR`. Fits a 5-parameter

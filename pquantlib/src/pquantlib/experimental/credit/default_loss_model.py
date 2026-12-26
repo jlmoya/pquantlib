@@ -1,6 +1,6 @@
 """DefaultLossModel — what a basket asks its loss model.
 
-# C++ parity: ql/experimental/credit/defaultlossmodel.hpp:50-172 (v1.43).
+# C++ parity: ql/experimental/credit/defaultlossmodel.hpp:48-161.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ class DefaultLossModel(Observable, ABC):
     def set_basket(self, basket: object) -> None:
         """Take the basket to work on. Only ``Basket`` calls this, when it calculates.
 
-        # C++ parity: defaultlossmodel.hpp:141-161. A model that has the basket
+        # C++ parity: defaultlossmodel.hpp:140-160. A model that has the basket
         # already does not read it again, even if names have defaulted since.
         """
         if basket is self._linked_basket():

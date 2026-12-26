@@ -1,7 +1,6 @@
 """MultiStepForwards — forward-rate agreements as a multi-step product.
 
-# C++ parity: ql/models/marketmodels/products/multistep/multistepforwards.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/multistepforwards.{hpp,cpp}.
 
 One product per strike. At step ``i`` product ``i`` pays
 ``(forwardRate(i) - strike[i]) * accrual[i]`` at payment-time index ``i``.

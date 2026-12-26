@@ -1,6 +1,6 @@
 """VolatilityCube — generic interest-rate (optionlet/swaption) vol cube base.
 
-# C++ parity: ql/experimental/volatility/volcube.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/volcube.{hpp,cpp}.
 
 A thin aggregation container holding a list of
 :class:`InterestRateVolSurface` (the smile surfaces, one per index
@@ -14,7 +14,7 @@ Divergences from C++:
   the surfaces / curves are held directly. Observability, where needed,
   is the caller's responsibility.
 * **``minIndexTenor`` / ``maxIndexTenor`` are declared-but-undefined in
-  C++ v1.42.1** (no out-of-line definition exists — linking against
+  C++** (no out-of-line definition exists — linking against
   them fails). PQuantLib therefore does not provide them; the
   ``surfaces`` / ``curves`` inspectors are the usable surface of the
   class. The C++ constructor has a comment "sort increasing index tenor" and

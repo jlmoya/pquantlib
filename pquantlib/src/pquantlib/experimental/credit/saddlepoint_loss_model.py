@@ -1,6 +1,6 @@
 """SaddlePointLossModel — saddle-point portfolio credit default loss model.
 
-# C++ parity: ql/experimental/credit/saddlepointlossmodel.hpp:99-1362 (v1.43).
+# C++ parity: ql/experimental/credit/saddlepointlossmodel.hpp:99-1362.
 
 Default loss model implementing the saddle-point expansion integrations on
 several default risk metrics. Codependence is handled through a latent model
@@ -22,7 +22,7 @@ Every value in this module is cross-validated against
 ``migration-harness/references/v143/experimental/creditloss.json``
 (``saddle_*`` keys), which the
 ``migration-harness/cpp/probes/v143_experimental_creditloss`` probe produces by
-running C++ v1.43 itself.
+running C++ itself.
 """
 
 from __future__ import annotations

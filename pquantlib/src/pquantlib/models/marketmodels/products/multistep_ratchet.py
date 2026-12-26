@@ -1,8 +1,7 @@
 """MultiStepRatchet — a ratchet floater as a multi-step product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepratchet.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepratchet.{hpp,cpp}.
 
 A single product. At step ``i`` the coupon is the greater of a geared floor
 (``gearingOfFloor * floor + spreadOfFloor``) and a geared fixing

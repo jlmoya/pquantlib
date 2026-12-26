@@ -1,6 +1,6 @@
 """ZabrSmileSection — ZABR smile at one expiry, in four evaluation modes.
 
-# C++ parity: ql/termstructures/volatility/zabrsmilesection.hpp (v1.43).
+# C++ parity: ql/termstructures/volatility/zabrsmilesection.hpp.
 
 C++ selects the evaluation mode with a template tag parameter
 (``ZabrShortMaturityLognormal``, ``ZabrShortMaturityNormal``,

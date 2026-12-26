@@ -1,6 +1,6 @@
 """DefaultProbKey — index key for default-probability curves per issuer.
 
-# C++ parity: ql/experimental/credit/defaultprobabilitykey.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/defaultprobabilitykey.{hpp,cpp}.
 
 The key aggregates the (currency, seniority, set of event types)
 contractual conditions that determine which default-probability term
@@ -93,7 +93,7 @@ class NorthAmericaCorpDefaultKey(DefaultProbKey):
     """ISDA standard contractual default key for North-American corporate US debt.
 
     # C++ parity: ql/experimental/credit/defaultprobabilitykey.hpp:71-81 +
-    # .cpp:73-91 (v1.43).
+    # .cpp:73-91.
 
     Always includes ``FailureToPay(grace, amount)`` then
     ``Bankruptcy(XR)``. Appends a ``Restructuring(restructuring_type)``

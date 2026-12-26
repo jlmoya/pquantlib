@@ -1,7 +1,6 @@
 """Equity cash flow, its pricer interface, and the quanto pricer.
 
-# C++ parity: ql/cashflows/equitycashflow.hpp + ql/cashflows/equitycashflow.cpp
-# (v1.43).
+# C++ parity: ql/cashflows/equitycashflow.hpp + ql/cashflows/equitycashflow.cpp.
 
 Three classes plus one free function:
 

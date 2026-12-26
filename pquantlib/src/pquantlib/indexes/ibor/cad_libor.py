@@ -1,6 +1,6 @@
 """CADLibor — Canadian Dollar LIBOR.
 
-# C++ parity: ql/indexes/ibor/cadlibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/cadlibor.hpp.
 
 Note the 0 fixing days — CAD LIBOR settles same-day, unlike most of the LIBOR
 family — and Actual/365 (Fixed) rather than Actual/360.

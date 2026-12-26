@@ -1,6 +1,6 @@
 """CmsSpreadCouponPricer — base pricer for CMS-spread coupons.
 
-# C++ parity: ql/experimental/coupons/cmsspreadcoupon.hpp (v1.42.1, 099987f0)
+# C++ parity: ql/experimental/coupons/cmsspreadcoupon.hpp
 # ``CmsSpreadCouponPricer``.
 
 Abstract base holding the correlation quote between the two underlying swap

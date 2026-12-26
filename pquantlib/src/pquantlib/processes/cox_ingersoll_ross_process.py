@@ -1,6 +1,6 @@
 """Cox-Ingersoll-Ross square-root mean-reverting 1-D process.
 
-# C++ parity: ql/processes/coxingersollrossprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/coxingersollrossprocess.{hpp,cpp}.
 
 Describes the SDE
 
@@ -39,7 +39,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
     """Square-root mean-reverting CIR process.
 
     # C++ parity: ``class CoxIngersollRossProcess : public StochasticProcess1D``
-    # in coxingersollrossprocess.hpp (v1.42.1).
+    # in coxingersollrossprocess.hpp.
 
     The ctor signature mirrors C++ exactly:
     ``CoxIngersollRossProcess(speed, vol, x0=0.0, level=0.0)``.
@@ -56,7 +56,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
     ) -> None:
         """Construct a CIR process.
 
-        # C++ parity: coxingersollrossprocess.cpp ctor (v1.42.1) —
+        # C++ parity: coxingersollrossprocess.cpp ctor —
         # ``x0_(x0), speed_(speed), level_(level), volatility_(vol)``.
 
         Raises if ``vol`` is negative.

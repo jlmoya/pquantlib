@@ -1,7 +1,6 @@
 """PseudoRootFacade — wrap a set of pseudo-root matrices as a MarketModel.
 
-# C++ parity: ql/models/marketmodels/models/pseudorootfacade.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/pseudorootfacade.{hpp,cpp}.
 
 Adapts an externally-supplied set of per-step covariance pseudo-root matrices
 (typically the calibrated swap pseudo-roots from a caplet-coterminal

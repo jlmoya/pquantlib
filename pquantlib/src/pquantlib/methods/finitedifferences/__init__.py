@@ -1,6 +1,6 @@
 """Finite-difference framework.
 
-# C++ parity: ql/methods/finitedifferences/ (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/.
 
 - ``meshers/`` — grids in one or more directions.
 - ``operators/`` — first and second derivatives, and the operators of the

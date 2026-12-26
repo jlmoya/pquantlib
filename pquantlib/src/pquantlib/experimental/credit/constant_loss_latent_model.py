@@ -5,10 +5,10 @@ This module hosts three classes:
 * :class:`ConstantLossLatentmodel` — the faithful port of the C++ class
   template ``ConstantLossLatentmodel<copulaPolicy>``. The lower-case ``m`` in
   ``Latentmodel`` is C++'s, reproduced verbatim.
-  # C++ parity: ql/experimental/credit/constantlosslatentmodel.hpp:37-103 (v1.43).
+  # C++ parity: ql/experimental/credit/constantlosslatentmodel.hpp:37-103.
 * :class:`ConstantLossModel` — the ``DefaultLossModel`` face of the same
   model, for pricing digital products such as NTDs.
-  # C++ parity: constantlosslatentmodel.hpp:117-164 (v1.43).
+  # C++ parity: constantlosslatentmodel.hpp:117-164.
 * :class:`ConstantLossLatentModel` — a pre-existing one-factor convenience
   adaptation on top of
   :class:`~pquantlib.experimental.credit.default_probability_latent_model.DefaultProbabilityLatentModel`.

@@ -1,7 +1,7 @@
 """AnalyticDividendEuropeanEngine — European option with discrete cash dividends.
 
 # C++ parity: ql/pricingengines/vanilla/analyticdividendeuropeanengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticDividendEuropeanEngine : public VanillaOption::engine``.
+# — ``class AnalyticDividendEuropeanEngine : public VanillaOption::engine``.
 
 The engine subtracts the present value of every dividend falling in
 ``[settlement_date, expiry]`` from the spot, then prices a plain Black
@@ -23,7 +23,7 @@ Two things a port gets wrong easily and that the cross-validation pins:
 ``dividend_rho`` is never assigned, so ``option.dividend_rho()`` raises —
 that absence is part of the C++ contract.
 
-In v1.43 the dividend schedule is a constructor argument of the *engine*;
+In v1.44.1 the dividend schedule is a constructor argument of the *engine*;
 the old ``DividendVanillaOption`` instrument was removed, so this engine
 prices a plain :class:`~pquantlib.instruments.vanilla_option.VanillaOption`.
 """

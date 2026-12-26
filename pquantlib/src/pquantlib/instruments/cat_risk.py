@@ -1,6 +1,6 @@
 """Catastrophe-risk event models for cat bonds.
 
-# C++ parity: ql/experimental/catbonds/catrisk.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/catbonds/catrisk.{hpp,cpp}.
 
 A ``CatRisk`` is a factory that produces a ``CatSimulation`` over a
 [start, end] window.  Each simulation's ``next_path`` yields one scenario

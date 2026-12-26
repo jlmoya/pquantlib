@@ -1,6 +1,6 @@
 """SVD — singular value decomposition (Golub-Reinsch, via JAMA/TNT).
 
-# C++ parity: ql/math/matrixutilities/svd.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/svd.{hpp,cpp}.
 
 **This is not ``scipy.linalg.svd`` / ``numpy.linalg.svd``.** C++ carries the
 JAMA/TNT transcription of the Golub-Reinsch algorithm, and its callers depend on

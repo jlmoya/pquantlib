@@ -1,8 +1,7 @@
 """AnalyticCompoundOptionEngine — closed-form compound option pricing.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticcompoundoptionengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/exotic/analyticcompoundoptionengine.{hpp,cpp}.
 
 Wystup 2002 closed-form for compound options under Black-Scholes
 dynamics. The algorithm:

@@ -1,7 +1,7 @@
 """AnalyticEuropeanEngine — closed-form pricing for European vanilla options.
 
 # C++ parity: ql/pricingengines/vanilla/analyticeuropeanengine.{hpp,cpp}
-# (v1.42.1) — ``class AnalyticEuropeanEngine : public VanillaOption::engine``.
+# — ``class AnalyticEuropeanEngine : public VanillaOption::engine``.
 
 The engine pulls market data from a ``GeneralizedBlackScholesProcess``
 (spot via ``stateVariable``, risk-free + dividend curves, Black vol

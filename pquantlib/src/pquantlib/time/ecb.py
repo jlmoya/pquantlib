@@ -1,6 +1,6 @@
 """ECB (European Central Bank) reserve-maintenance date helpers.
 
-# C++ parity: ql/time/ecb.hpp + ql/time/ecb.cpp (v1.42.1).
+# C++ parity: ql/time/ecb.hpp + ql/time/ecb.cpp.
 
 ECB maintenance periods do NOT follow a closed-form rule like IMM/ASX —
 they are published by the ECB year-by-year. The C++ source embeds the

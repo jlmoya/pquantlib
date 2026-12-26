@@ -1,6 +1,6 @@
 """RateAveraging enum.
 
-# C++ parity: ql/cashflows/rateaveraging.hpp (v1.42.1).
+# C++ parity: ql/cashflows/rateaveraging.hpp.
 
 C++ uses ``struct RateAveraging { enum Type { Simple, Compound }; };``.
 The nested-enum-inside-struct idiom is Python-translated as a plain
@@ -14,7 +14,7 @@ interest.
 
 PQuantLib's ``OvernightIndexedCoupon`` implements ``Compound`` only; the
 enum exists so instruments that take an averaging method in C++ (the
-overnight-indexed swap, the v1.43 cross-currency swaps) can carry the
+overnight-indexed swap, the v1.44.1 cross-currency swaps) can carry the
 argument faithfully and reject ``Simple`` explicitly instead of silently
 compounding.
 """

@@ -1,7 +1,6 @@
 """Analytic cap/floor engine under an affine short-rate model.
 
-# C++ parity: ql/pricingengines/capfloor/analyticcapfloorengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/capfloor/analyticcapfloorengine.{hpp,cpp}.
 
 Prices each optionlet under any affine short-rate model that exposes
 ``discount(t)`` and ``discount_bond_option(option_type, strike,
@@ -47,7 +46,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
     """Analytic cap/floor engine under an affine short-rate model.
 
     # C++ parity: ``class AnalyticCapFloorEngine`` in
-    # analyticcapfloorengine.{hpp,cpp} (v1.42.1).
+    # analyticcapfloorengine.{hpp,cpp}.
     """
 
     def __init__(
@@ -64,7 +63,7 @@ class AnalyticCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]):
         observe(self, term_structure)
 
     def calculate(self) -> None:
-        # # C++ parity: analyticcapfloorengine.cpp:34-118 (v1.42.1).
+        # # C++ parity: analyticcapfloorengine.cpp:34-118.
         model = self._model
         qassert.require(model is not None, "null model")
         assert model is not None

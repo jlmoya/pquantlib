@@ -1,6 +1,6 @@
 """McSimulation — base class for Monte Carlo pricing engines.
 
-# C++ parity: ql/pricingengines/mcsimulation.hpp (v1.42.1) —
+# C++ parity: ql/pricingengines/mcsimulation.hpp —
 # ``template <template <class> class MC, class RNG, class S>
 #  class McSimulation``.
 
@@ -109,7 +109,7 @@ class McSimulation[PathT](ABC):
     ) -> None:
         """Run the MC simulation per the requested termination criterion.
 
-        # C++ parity: ``McSimulation::calculate`` (mcsimulation.hpp:158-206).
+        # C++ parity: ``McSimulation::calculate`` (mcsimulation.hpp:158-204).
         # Renamed in the Python port to avoid clashing with
         # ``PricingEngine.calculate`` when an engine multi-inherits
         # ``GenericEngine`` and ``McSimulation``.

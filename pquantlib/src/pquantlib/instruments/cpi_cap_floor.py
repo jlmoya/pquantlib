@@ -1,6 +1,6 @@
 """CPICapFloor — single-flow CPI cap or floor option.
 
-# C++ parity: ql/instruments/cpicapfloor.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/cpicapfloor.{hpp,cpp}.
 
 Payoff:
 

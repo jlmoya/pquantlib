@@ -1,7 +1,7 @@
 """Firefly Algorithm global optimizer (with hybrid differential evolution).
 
 # C++ parity: ql/experimental/math/fireflyalgorithm.{hpp,cpp}
-# (v1.42.1) (Copyright 2015 Andres Hernandez).
+# (Copyright 2015 Andres Hernandez).
 
 Implementation based on Yang (2009), "Firefly Algorithm, Levy Flights
 and Global Optimization", *Research and Development in Intelligent
@@ -107,7 +107,7 @@ class Intensity(ABC):
         """Populate the per-firefly intensity-pull vectors.
 
         # C++ parity: ``FireflyAlgorithm::Intensity::findBrightest``
-        # fireflyalgorithm.cpp:232-256.
+        # fireflyalgorithm.cpp:221-244.
         """
         assert self._fa is not None
         fa = self._fa

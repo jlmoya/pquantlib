@@ -1,6 +1,6 @@
 """Cliquet (Ratchet) option.
 
-# C++ parity: ql/instruments/cliquetoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/cliquetoption.{hpp,cpp}.
 
 A cliquet is a series of forward-starting options
 where each period's strike resets to a fixed percentage of the spot

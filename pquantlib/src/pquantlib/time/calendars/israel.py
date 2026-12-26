@@ -1,6 +1,6 @@
 """Israel calendar — Tel-Aviv Stock Exchange + Settlement + SHIR + Telbor markets.
 
-# C++ parity: ql/time/calendars/israel.hpp + .cpp (v1.43).
+# C++ parity: ql/time/calendars/israel.hpp + .cpp.
 
 The Tel-Aviv / Settlement markets used a Friday+Saturday weekend until
 2026-01-05 and Saturday+Sunday afterwards, so they do NOT inherit
@@ -35,7 +35,7 @@ _MIN_SAFE_HOLIDAY_SERIAL: Final[int] = 400
 
 class IsraelMarket(IntEnum):
     #: .. deprecated:: 1.43
-    #:    C++ QuantLib v1.43 removed the Settlement market from Israel::Market
+    #:    C++ QuantLib removed the Settlement market from Israel::Market
     #:    (the default is now TASE). Retained here for source compatibility and
     #:    still behaves as TASE, but it will be removed in a future release.
     #:    Use :attr:`TASE` instead.
@@ -424,7 +424,7 @@ def _is_simchat_torah(d: Date) -> bool:
     return _is_sukkot(d - 7)
 
 
-#: v1.43 moved the Tel-Aviv weekend from Friday+Saturday to Saturday+Sunday.
+#: v1.44.1 moved the Tel-Aviv weekend from Friday+Saturday to Saturday+Sunday.
 #: C++ (israel.cpp, TelAvivImpl::isBusinessDay) pins the changeover to this
 #: exact date rather than a year boundary.
 _TASE_WEEKEND_SWITCH = Date.from_ymd(5, Month.January, 2026)
@@ -445,7 +445,7 @@ class _IsraelTelAvivCalendar(Calendar):
         return "Tel Aviv stock exchange"
 
     def _is_weekend(self, w: Weekday) -> bool:
-        # v1.43: TASE reports the post-switch weekend from the weekday-only
+        # v1.44.1: TASE reports the post-switch weekend from the weekday-only
         # query; the date-dependent rule lives in _is_business_day below.
         return w in (Weekday.Saturday, Weekday.Sunday)
 

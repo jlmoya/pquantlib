@@ -1,6 +1,6 @@
 """HolderExtensibleOption — option holder pays a premium to extend maturity.
 
-# C++ parity: ql/instruments/holderextensibleoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/holderextensibleoption.{hpp,cpp}.
 
 A holder-extensible option can be:
 

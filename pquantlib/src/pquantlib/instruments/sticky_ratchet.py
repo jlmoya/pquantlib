@@ -1,6 +1,6 @@
 """Payoffs for single and double nested options of sticky or ratchet type.
 
-# C++ parity: ql/instruments/stickyratchet.hpp + .cpp (v1.43).
+# C++ parity: ql/instruments/stickyratchet.hpp + .cpp.
 
 ``DoubleStickyRatchetPayoff`` is the one implementation; the six named
 subclasses are presets over its eleven scalars:

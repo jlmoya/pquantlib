@@ -1,6 +1,6 @@
 """MCEverestEngine — Monte Carlo pricing engine for Everest options.
 
-# C++ parity: ql/experimental/exoticoptions/mceverestengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/exoticoptions/mceverestengine.{hpp,cpp}.
 
 The pricer accumulates a per-path
 

@@ -1,6 +1,6 @@
 """Non-central chi-square cumulative distribution.
 
-# C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} (v1.43) —
+# C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} —
 #             ``class NonCentralCumulativeChiSquareDistribution``.
 
 The C++ series is Ding's recurrence with an *absolute* error bound: it stops as
@@ -30,7 +30,7 @@ class NonCentralCumulativeChiSquareDistribution:
     """Cumulative distribution function of a non-central chi-square.
 
     # C++ parity: ``class NonCentralCumulativeChiSquareDistribution`` —
-    # chisquaredistribution.hpp:41-49, chisquaredistribution.cpp:34-95.
+    # chisquaredistribution.hpp:40-48, chisquaredistribution.cpp:34-95.
 
     Parameters
     ----------

@@ -1,6 +1,6 @@
 """SwapForwardMappings — swap<->forward jacobian + Z-matrix helpers.
 
-# C++ parity: ql/models/marketmodels/swapforwardmappings.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/swapforwardmappings.{hpp,cpp}.
 
 Static utility functions mapping between swap rates and forward rates over a
 ``CurveState``:

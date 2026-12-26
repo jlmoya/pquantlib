@@ -1,8 +1,8 @@
 """Asian currencies.
 
-# C++ parity: ql/currencies/asia.hpp + asia.cpp (v1.43).
+# C++ parity: ql/currencies/asia.hpp + asia.cpp.
 
-All 29 currencies C++ v1.43 declares in this header, in source order.
+All 29 currencies C++ declares in this header, in source order.
 Data (name / ISO code / numeric code / symbol / fraction symbol / fractions
 per unit / rounding / triangulation currency) is transcribed from
 ``asia.cpp`` and cross-validated against the ``currencies/all`` probe.

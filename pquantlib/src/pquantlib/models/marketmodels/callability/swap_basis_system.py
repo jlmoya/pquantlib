@@ -1,7 +1,6 @@
 """SwapBasisSystem — coterminal-swap Longstaff-Schwartz basis.
 
-# C++ parity: ql/models/marketmodels/callability/swapbasissystem.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/swapbasissystem.{hpp,cpp}.
 
 Per exercise the basis functions are ``{1, forwardRate(rateIndex),
 coterminalSwapRate(rateIndex+1)}`` (a 2-vector ``{1, forwardRate}`` when the

@@ -1,7 +1,6 @@
 """LogNormalFwdRateiBalland — interpolated-Balland forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateiballand.{hpp,cpp}
-# (v1.42.1). The C++ class is spelled ``LogNormalFwdRateiBalland`` (lowercase
+# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateiballand.{hpp,cpp}. The C++ class is spelled ``LogNormalFwdRateiBalland`` (lowercase
 # ``i``); pquantlib uses the idiomatic ``LogNormalFwdRateiBalland``.
 
 Requires the terminal measure. Like the iterative predictor-corrector evolver,

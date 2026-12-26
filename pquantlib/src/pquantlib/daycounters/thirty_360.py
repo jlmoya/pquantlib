@@ -1,6 +1,6 @@
 """Thirty360 — 30/360 day counter (9 conventions).
 
-# C++ parity: ql/time/daycounters/thirty360.hpp + thirty360.cpp (v1.42.1).
+# C++ parity: ql/time/daycounters/thirty360.hpp + thirty360.cpp.
 
 The 9 conventions reduce to 6 distinct day-count formulas (C++ aliases
 several conventions to the same Impl):

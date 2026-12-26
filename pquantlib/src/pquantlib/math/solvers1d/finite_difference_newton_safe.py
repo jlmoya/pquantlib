@@ -1,6 +1,6 @@
 """Safe (bracketed) Newton 1-D solver with finite-difference derivatives.
 
-# C++ parity: ql/math/solvers1d/finitedifferencenewtonsafe.hpp (v1.42.1)
+# C++ parity: ql/math/solvers1d/finitedifferencenewtonsafe.hpp
 # class ``FiniteDifferenceNewtonSafe``.
 
 Like NewtonSafe but the derivative is approximated by a one-sided finite

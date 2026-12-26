@@ -1,7 +1,6 @@
 """InterpolatedSmileSection — strike-vol slice with cubic interpolation.
 
-# C++ parity: ql/termstructures/volatility/interpolatedsmilesection.hpp
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/interpolatedsmilesection.hpp.
 
 The C++ template takes an ``Interpolator`` policy; here ``interpolator`` is a
 factory, natural cubic spline by default. The smile is given as in C++ by

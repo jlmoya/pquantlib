@@ -1,7 +1,7 @@
 """What PiecewiseZeroInflationCurve and PiecewiseYoYInflationCurve have in common.
 
 # C++ parity: ql/termstructures/inflation/piecewisezeroinflationcurve.hpp and
-# piecewiseyoyinflationcurve.hpp (v1.43), two class templates that differ only
+# piecewiseyoyinflationcurve.hpp, two class templates that differ only
 # in their base class, their traits and their constructors.
 """
 

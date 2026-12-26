@@ -1,6 +1,6 @@
 """TsiveriotisFernandesLattice — credit-adjusted binomial lattice.
 
-# C++ parity: ql/methods/lattices/tflattice.hpp (v1.42.1) —
+# C++ parity: ql/methods/lattices/tflattice.hpp —
 #             ``template <class T> class TsiveriotisFernandesLattice``.
 
 A :class:`~pquantlib.methods.lattices.bsm_lattice.BlackScholesLattice`

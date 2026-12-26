@@ -1,7 +1,6 @@
 """capletSwaptionPeriodicCalibration — periodic max-homogeneity calibration.
 
-# C++ parity: ql/models/marketmodels/models/capletcoterminalperiodic.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/capletcoterminalperiodic.{hpp,cpp}.
 
 A wrapper around :class:`CTSMMCapletMaxHomogeneityCalibration` that calibrates a
 *periodic* (longer-tenor) coterminal swap market model. The small (caplet-tenor)

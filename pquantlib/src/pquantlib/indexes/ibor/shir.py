@@ -4,7 +4,7 @@ Published by the Bank of Israel, replacing the Telbor rate in interest-rate
 derivative transactions; SHIR is the overnight rate for that day (same-day
 fixing). See https://www.boi.org.il/en/economic-roles/financial-markets/shir/
 
-# C++ parity: ``ql/indexes/ibor/shir.{hpp,cpp}`` @ v1.43.
+# C++ parity: ``ql/indexes/ibor/shir.{hpp,cpp}``.
 """
 
 from __future__ import annotations

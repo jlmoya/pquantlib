@@ -1,7 +1,7 @@
 """CommodityCashFlow — a commodity-swap payment cash flow.
 
 # C++ parity: ql/experimental/commodities/commoditycashflow.hpp +
-#             commoditycashflow.cpp (v1.42.1).
+#             commoditycashflow.cpp.
 
 A :class:`~pquantlib.cashflows.cash_flow.CashFlow` carrying the four Money
 amounts an energy-swap period produces — discounted / undiscounted amount

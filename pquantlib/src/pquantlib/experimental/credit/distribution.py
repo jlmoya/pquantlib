@@ -1,6 +1,6 @@
 """Distribution — discretised probability density + cumulative.
 
-# C++ parity: ql/experimental/credit/distribution.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/distribution.{hpp,cpp}.
 
 Bucket-based discretisation of a continuous distribution on a finite
 interval [xmin, xmax]. Buckets have equal width (except the last one,

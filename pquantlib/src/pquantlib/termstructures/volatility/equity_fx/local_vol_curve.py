@@ -1,6 +1,6 @@
 """LocalVolCurve — local volatility derived from a BlackVarianceCurve.
 
-# C++ parity: ql/termstructures/volatility/equityfx/localvolcurve.hpp (v1.42.1).
+# C++ parity: ql/termstructures/volatility/equityfx/localvolcurve.hpp.
 
 Wraps a BlackVarianceCurve and computes local vol via the Dupire
 relation for the strike-independent case::

@@ -1,6 +1,6 @@
 """TimeGrid — discrete time grid for FDM / Monte Carlo schemes.
 
-# C++ parity: ql/timegrid.hpp + ql/timegrid.cpp (v1.42.1).
+# C++ parity: ql/timegrid.hpp + ql/timegrid.cpp.
 
 Three construction modes (matching C++):
 

@@ -1,6 +1,6 @@
 """ForwardRateAgreement (FRA) — index-driven forward rate contract.
 
-# C++ parity: ql/instruments/forwardrateagreement.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/forwardrateagreement.{hpp,cpp}.
 
 A FRA settles on the value date (the underlying loan/deposit start
 date), with payoff:

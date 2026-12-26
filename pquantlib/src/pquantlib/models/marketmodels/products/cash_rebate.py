@@ -1,7 +1,6 @@
 """MarketModelCashRebate — one-shot fixed cash amount product.
 
-# C++ parity: ql/models/marketmodels/products/multistep/cashrebate.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/cashrebate.{hpp,cpp}.
 
 Models receipt of a fixed cash amount once; the product terminates immediately.
 Mainly useful as the rebate received when another product is cancelled (see

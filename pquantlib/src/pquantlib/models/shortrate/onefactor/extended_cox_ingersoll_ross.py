@@ -1,6 +1,6 @@
 """Extended Cox-Ingersoll-Ross — fits the input yield curve.
 
-# C++ parity: ql/models/shortrate/onefactormodels/extendedcoxingersollross.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodels/extendedcoxingersollross.{hpp,cpp}.
 
 Extends CIR with a deterministic time-dependent shift ``phi(t)``:
 
@@ -15,7 +15,7 @@ with ``h = sqrt(k^2 + 2 sigma^2)``. The phi(t) is chosen so the model
 exactly reprices the input curve.
 
 The discount-bond A(t, T) is adjusted using the CIR A(t, T)/B(t, T)
-and the curve discounts (extendedcoxingersollross.cpp:53-60), while
+and the curve discounts (extendedcoxingersollross.cpp:55-62), while
 the discount-bond European option uses a shifted non-central chi-square
 decomposition.
 
@@ -153,7 +153,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
 
     # C++ parity: ``class ExtendedCoxIngersollRoss : public
     # CoxIngersollRoss, public TermStructureConsistentModel`` in
-    # extendedcoxingersollross.hpp:47-76 (v1.42.1).
+    # extendedcoxingersollross.hpp:47-76.
     """
 
     __slots__ = ("_phi",)
@@ -169,7 +169,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
     ) -> None:
         """Construct ECIR consistent with the given curve.
 
-        # C++ parity: extendedcoxingersollross.cpp:27-34.
+        # C++ parity: extendedcoxingersollross.cpp:27-36.
 
         Forwards (x0, theta, k, sigma, with_feller_constraint) to the
         CIR base, then attaches the curve via TermStructureConsistentModel
@@ -210,7 +210,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         """Trinomial lattice whose nodes stay positive, fitted to the curve on ``grid``.
 
         # C++ parity: ``ExtendedCoxIngersollRoss::tree``
-        # (extendedcoxingersollross.cpp:36-51).
+        # (extendedcoxingersollross.cpp:38-53).
         """
         phi = TermStructureFittingParameter(self.term_structure)
         impl = phi.impl
@@ -221,7 +221,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
     # --- A(t, T) override -----------------------------------------------
 
     def _a(self, t: float, t_maturity: float) -> float:
-        # C++ parity: extendedcoxingersollross.cpp:53-60.
+        # C++ parity: extendedcoxingersollross.cpp:55-62.
         ts = self.term_structure
         pt = ts.discount(t)
         ps = ts.discount(t_maturity)
@@ -246,7 +246,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
     ) -> float:
         """Closed-form European discount-bond option (shifted CIR).
 
-        # C++ parity: extendedcoxingersollross.cpp:62-106.
+        # C++ parity: extendedcoxingersollross.cpp:64-108.
         """
         qassert.require(strike > 0.0, "strike must be positive")
         discount_t = self.term_structure.discount(maturity)

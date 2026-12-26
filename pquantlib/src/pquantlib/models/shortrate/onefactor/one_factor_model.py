@@ -37,7 +37,7 @@ class ShortRateDynamics(ABC):
     """Change of variables between short-rate and state-variable.
 
     # C++ parity: nested ``OneFactorModel::ShortRateDynamics`` in
-    # ql/models/shortrate/onefactormodel.hpp:54-72 (v1.42.1).
+    # ql/models/shortrate/onefactormodel.hpp:54-72.
 
     Holds a 1-D stochastic process for the state ``x``, and a pair of
     abstract methods to map between ``x`` and the short rate ``r``:

@@ -1,6 +1,6 @@
 """Thailand calendar — Thailand stock exchange (SET).
 
-# C++ parity: ql/time/calendars/thailand.hpp + thailand.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/thailand.hpp + thailand.cpp.
 
 The C++ class has no Market enum (single SET market); the Python port
 exposes a single-value ``Market.SET`` enum for symmetry with the rest of

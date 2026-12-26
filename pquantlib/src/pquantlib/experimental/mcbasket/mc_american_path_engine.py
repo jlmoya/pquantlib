@@ -1,6 +1,6 @@
 """MCAmericanPathEngine — least-squares Monte Carlo for early-exercise baskets.
 
-# C++ parity: ql/experimental/mcbasket/mcamericanpathengine.hpp (v1.43).
+# C++ parity: ql/experimental/mcbasket/mcamericanpathengine.hpp.
 
 Concrete :class:`~pquantlib.experimental.mcbasket.mc_longstaff_schwartz_path_engine.MCLongstaffSchwartzPathEngine`
 for a

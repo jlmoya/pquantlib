@@ -1,6 +1,6 @@
 """KahaleSmileSection — arbitrage-free inter- and extrapolation of a smile section.
 
-# C++ parity: ql/termstructures/volatility/kahalesmilesection.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/kahalesmilesection.{hpp,cpp}.
 
 Kahale, "An arbitrage-free interpolation of volatilities" (Risk, May 2004).
 ``SmileSectionUtils`` finds the arbitrage-free core of the source on a grid of

@@ -1,6 +1,6 @@
 """Armijo backtracking line search.
 
-# C++ parity: ql/math/optimization/armijo.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/armijo.{hpp,cpp}.
 
 Let ``alpha`` and ``beta`` be two scalars in [0, 1], ``x`` the current
 iterate, ``d`` the search direction and ``t`` the step. The search stops
@@ -45,7 +45,7 @@ class ArmijoLineSearch(LineSearch):
     """Armijo line search.
 
     # C++ parity: ``class ArmijoLineSearch`` in
-    # ql/math/optimization/armijo.hpp:48-63 (v1.43). Constructor defaults
+    # ql/math/optimization/armijo.hpp:48-63. Constructor defaults
     # ``eps = 1e-8``, ``alpha = 0.05``, ``beta = 0.65``; ``eps`` is
     # forwarded to ``LineSearch`` which discards it.
     """

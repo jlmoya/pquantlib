@@ -1,6 +1,6 @@
 """MCPerformanceEngine — Monte Carlo engine for performance (ratchet) options.
 
-# C++ parity: ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/cliquet/mcperformanceengine.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCPerformanceEngine : public CliquetOption::engine,
 #                              public McSimulation<SingleVariate, RNG, S>``,
@@ -40,7 +40,7 @@ Four things a port gets wrong
    ``> 0``. If ``resetDates[0]`` is today, ``t = 0`` is already a fixing, no
    extra node is inserted, and the grid ends up one point shorter than the
    discount vector — so ``PerformanceOptionPathPricer`` throws
-   ``"discounts/options mismatch"`` instead of pricing. That is v1.43
+   ``"discounts/options mismatch"`` instead of pricing. That is v1.44.1
    behaviour, pinned by ``perf_first_reset_today_throws``.
 """
 
@@ -71,7 +71,7 @@ class PerformanceOptionPathPricer(PathPricer[Path]):
     """Sum of discounted per-period performance payoffs along one path.
 
     # C++ parity: ``PerformanceOptionPathPricer``
-    # (mcperformanceengine.hpp:107-118, .cpp:25-42).
+    # (mcperformanceengine.hpp:108-119, .cpp:25-42).
     """
 
     __slots__ = ("_discounts", "_option_type", "_strike")
@@ -107,7 +107,7 @@ class MCPerformanceEngine(
     """Monte Carlo engine for performance (ratchet) options.
 
     # C++ parity: ``MCPerformanceEngine<RNG, S>``
-    # (mcperformanceengine.hpp:33-80, 123-182).
+    # (mcperformanceengine.hpp:33-79, 124-181).
 
     There is no ``time_steps`` / ``time_steps_per_year``: the reset schedule is
     the time grid.
@@ -131,7 +131,7 @@ class MCPerformanceEngine(
         McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
             self,
             antithetic_variate=antithetic_variate,
-            # C++ passes a literal ``false`` (mcperformanceengine.hpp:132).
+            # C++ passes a literal ``false`` (mcperformanceengine.hpp:133).
             control_variate=False,
         )
         self._process: GeneralizedBlackScholesProcess = process
@@ -165,7 +165,7 @@ class MCPerformanceEngine(
         """The fixing schedule itself: reset times plus the exercise time.
 
         # C++ parity: ``MCPerformanceEngine::timeGrid``
-        # (mcperformanceengine.hpp:139-149).
+        # (mcperformanceengine.hpp:140-150).
         """
         args = self._arguments
         qassert.require(args.exercise is not None, "no exercise given")
@@ -177,7 +177,7 @@ class MCPerformanceEngine(
 
     def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
         """# C++ parity: ``MCPerformanceEngine::pathGenerator``
-        # (mcperformanceengine.hpp:64-72).
+        # (mcperformanceengine.hpp:64-71).
 
         Dimension is ``grid.size() - 1``, with no ``factors()`` multiplier — the
         C++ text.
@@ -190,7 +190,7 @@ class MCPerformanceEngine(
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCPerformanceEngine::pathPricer``
-        # (mcperformanceengine.hpp:152-182)."""
+        # (mcperformanceengine.hpp:153-181)."""
         args = self._arguments
         payoff = args.payoff
         qassert.require(
@@ -217,7 +217,7 @@ class MakeMCPerformanceEngine:
     """Fluent builder for :class:`MCPerformanceEngine`.
 
     # C++ parity: ``MakeMCPerformanceEngine<RNG, S>``
-    # (mcperformanceengine.hpp:85-103, 186-252).
+    # (mcperformanceengine.hpp:84-104, 185-250).
 
     Deliberately missing, because C++ does not have them: ``with_steps`` and
     ``with_steps_per_year``. And :meth:`engine` performs **no** validation —
@@ -253,7 +253,7 @@ class MakeMCPerformanceEngine:
 
     def with_brownian_bridge(self, b: bool = True) -> MakeMCPerformanceEngine:
         """# C++ parity: ``withBrownianBridge(bool b = true)``
-        # (mcperformanceengine.hpp:191-196)."""
+        # (mcperformanceengine.hpp:190-195)."""
         self._brownian_bridge = b
         return self
 

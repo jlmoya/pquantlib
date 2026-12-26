@@ -1,6 +1,6 @@
 """C++ ``QL_REQUIRE`` / ``QL_FAIL`` analogues as free functions.
 
-# C++ parity: ql/errors.hpp QL_REQUIRE / QL_FAIL macros (v1.42.1).
+# C++ parity: ql/errors.hpp QL_REQUIRE / QL_FAIL macros.
 
 Usage:
 

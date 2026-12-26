@@ -1,7 +1,6 @@
 """YoYOptionletVolatilitySurface — abstract base for YoY-rate vol surfaces.
 
-# C++ parity: ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}
-   (v1.42.1).
+# C++ parity: ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}.
 
 Concrete subclasses, such as ``ConstantYoYOptionletVolatility`` and those of
 ``experimental.inflation``, implement ``_volatility_impl(t, strike)``. The public

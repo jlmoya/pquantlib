@@ -1,6 +1,6 @@
 """THBFIX — THB onshore fixing derived from the USD/THB swap market.
 
-# C++ parity: ql/indexes/ibor/thbfix.hpp (v1.43). Despite living next to the
+# C++ parity: ql/indexes/ibor/thbfix.hpp. Despite living next to the
 LIBOR family upstream, THBFIX derives from ``IborIndex`` directly, so its
 fixing calendar is Thailand alone (no London joint calendar).
 """

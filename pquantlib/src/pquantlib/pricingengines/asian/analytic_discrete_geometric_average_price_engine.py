@@ -1,8 +1,7 @@
 """AnalyticDiscreteGeometricAveragePriceAsianEngine — closed-form pricing.
 
 # C++ parity:
-# ql/pricingengines/asian/analytic_discr_geom_av_price.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/asian/analytic_discr_geom_av_price.{hpp,cpp}.
 
 Closed-form pricing for a European discrete geometric average price
 Asian option under Black-Scholes-Merton dynamics. Formula from Levy

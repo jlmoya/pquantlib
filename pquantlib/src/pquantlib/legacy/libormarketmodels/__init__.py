@@ -1,6 +1,6 @@
 """LIBOR market model (BGM / LFM) — volatility, correlation, process, model.
 
-# C++ parity: ql/legacy/libormarketmodels/ (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/.
 
 One module per C++ header:
 

@@ -1,6 +1,6 @@
 """Frank copula.
 
-# C++ parity: ql/math/copulas/frankcopula.hpp + frankcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/frankcopula.hpp + frankcopula.cpp.
 """
 
 from __future__ import annotations

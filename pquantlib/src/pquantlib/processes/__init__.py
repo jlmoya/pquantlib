@@ -1,6 +1,6 @@
 """Stochastic processes.
 
-# C++ parity: ql/stochasticprocess.hpp + ql/processes/*.hpp (v1.42.1).
+# C++ parity: ql/stochasticprocess.hpp + ql/processes/*.hpp.
 """
 
 from __future__ import annotations

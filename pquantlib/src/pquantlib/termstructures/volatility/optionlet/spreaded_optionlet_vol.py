@@ -1,7 +1,6 @@
 """SpreadedOptionletVolatility — base + Quote-driven additive spread.
 
-# C++ parity: ql/termstructures/volatility/optionlet/spreadedoptionletvol.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/optionlet/spreadedoptionletvol.{hpp,cpp}.
 
 Wraps a base ``OptionletVolatilityStructure`` and returns
 ``base.volatility(t, K, true) + spread.value()`` everywhere. Forwards

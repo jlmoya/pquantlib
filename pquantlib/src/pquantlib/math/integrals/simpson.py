@@ -1,6 +1,6 @@
 """Simpson composite quadrature.
 
-# C++ parity: ql/math/integrals/simpsonintegral.hpp (v1.42.1) class
+# C++ parity: ql/math/integrals/simpsonintegral.hpp class
 # ``SimpsonIntegral``.
 
 Simpson's rule via Romberg-style refinement: at each iteration the

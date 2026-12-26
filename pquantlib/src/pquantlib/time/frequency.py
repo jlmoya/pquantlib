@@ -1,6 +1,6 @@
 """Frequency-of-events-per-year enum.
 
-# C++ parity: ql/time/frequency.hpp (v1.42.1) — enum Frequency.
+# C++ parity: ql/time/frequency.hpp — enum Frequency.
 
 Values are integers-per-year where it makes sense (e.g. ``Monthly = 12``,
 ``Daily = 365``); ``NoFrequency = -1`` and ``Once = 0`` are sentinels;

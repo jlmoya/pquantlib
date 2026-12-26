@@ -1,8 +1,7 @@
 """FdmVPPStepConditionFactory — build VPP step conditions from arguments.
 
 # C++ parity:
-# ql/experimental/finitedifferences/fdmvppstepconditionfactory.{hpp,cpp}
-# (v1.42.1).
+# ql/experimental/finitedifferences/fdmvppstepconditionfactory.{hpp,cpp}.
 
 Classifies a :class:`VanillaVPPOptionArguments` by which of the two
 optional limits is set (``n_starts`` or ``n_running_hours``) and

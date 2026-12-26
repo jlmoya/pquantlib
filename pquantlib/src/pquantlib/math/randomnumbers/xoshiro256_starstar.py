@@ -1,7 +1,7 @@
 """Xoshiro256** uniform random number generator.
 
 # C++ parity: ql/math/randomnumbers/xoshiro256starstaruniformrng.hpp +
-# xoshiro256starstaruniformrng.cpp (v1.42.1) — Blackman & Vigna's 2018
+# xoshiro256starstaruniformrng.cpp — Blackman & Vigna's 2018
 # xoshiro256** reference C implementation, wrapped in a QuantLib class.
 
 Period 2^256 - 1, 64-bit output, four 64-bit state words. The state is
@@ -32,7 +32,7 @@ class _SplitMix64:
     """SplitMix64 — Sebastiano Vigna 2015, used as Xoshiro seed expander.
 
     # C++ parity: anonymous-namespace ``SplitMix64`` class in
-    # ql/math/randomnumbers/xoshiro256starstaruniformrng.cpp:39-51 (v1.42.1).
+    # ql/math/randomnumbers/xoshiro256starstaruniformrng.cpp:39-51.
     """
 
     __slots__ = ("_x",)
@@ -57,8 +57,7 @@ class Xoshiro256StarStarUniformRng:
     """xoshiro256** uniform RNG over (0.0, 1.0).
 
     # C++ parity: ``Xoshiro256StarStarUniformRng`` in
-    # ql/math/randomnumbers/xoshiro256starstaruniformrng.{hpp,cpp}
-    # (v1.42.1).
+    # ql/math/randomnumbers/xoshiro256starstaruniformrng.{hpp,cpp}.
 
     Construction from a single ``seed`` runs ``_SplitMix64`` four times
     to fill ``s0..s3``. The direct-state constructor

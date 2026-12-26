@@ -1,6 +1,6 @@
 """Downhill-simplex (Nelder-Mead) optimization method.
 
-# C++ parity: ql/math/optimization/simplex.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/simplex.{hpp,cpp}.
 
 The algorithm follows *Numerical Recipes in C*, 2nd edition, chapter 10,
 with QuantLib's own modifications (simplex.cpp:23-31): the exit criterion
@@ -69,8 +69,7 @@ def _compute_simplex_size(vertices: list[npt.NDArray[np.float64]]) -> float:
 class Simplex(OptimizationMethod):
     """Multi-dimensional downhill simplex.
 
-    # C++ parity: ``class Simplex`` in ql/math/optimization/simplex.hpp:58-72
-    # (v1.43).
+    # C++ parity: ``class Simplex`` in ql/math/optimization/simplex.hpp:58-72.
 
     ``lambda_`` is the characteristic length scale of the problem: the
     initial simplex is ``x0`` plus ``lambda * e_i`` for each coordinate.

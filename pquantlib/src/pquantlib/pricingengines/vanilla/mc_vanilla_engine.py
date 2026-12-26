@@ -1,6 +1,6 @@
 """MCVanillaEngine — abstract MC pricing engine for vanilla options.
 
-# C++ parity: ql/pricingengines/vanilla/mcvanillaengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mcvanillaengine.hpp —
 # ``template <template <class> class MC, class RNG, class S, class Inst>
 #  class MCVanillaEngine``.
 
@@ -37,7 +37,7 @@ Template parameters, and where they went
     Mersenne Twister or by a Sobol sequence.
 
 ``S`` (statistics accumulator)
-    is always ``GeneralStatistics``; no engine in v1.43 instantiates
+    is always ``GeneralStatistics``; no engine in C++ instantiates
     ``MCVanillaEngine`` with anything else that changes ``mean()`` /
     ``errorEstimate()``.
 
@@ -93,7 +93,7 @@ class MCVanillaEngine[PathT](
     """Abstract MC engine for vanilla options.
 
     # C++ parity: ``MCVanillaEngine<MC, RNG, S, Inst>``
-    # (mcvanillaengine.hpp:37-90).
+    # (mcvanillaengine.hpp:37-89).
 
     The constructor reproduces the four C++ guards verbatim:
     ``timeSteps`` or ``timeStepsPerYear`` must be given, not both, and
@@ -128,7 +128,7 @@ class MCVanillaEngine[PathT](
             control_variate=control_variate,
         )
 
-        # C++ parity: mcvanillaengine.hpp:111-122.
+        # C++ parity: mcvanillaengine.hpp:110-121.
         qassert.require(
             (time_steps is not None) or (time_steps_per_year is not None),
             "no time steps provided",
@@ -184,7 +184,7 @@ class MCVanillaEngine[PathT](
     def time_grid(self) -> TimeGrid:
         """Build the engine's TimeGrid from the option's last exercise date.
 
-        # C++ parity: ``MCVanillaEngine::timeGrid`` (mcvanillaengine.hpp:153-164).
+        # C++ parity: ``MCVanillaEngine::timeGrid`` (mcvanillaengine.hpp:152-163).
         """
         qassert.require(self._arguments.exercise is not None, "no exercise given")
         assert self._arguments.exercise is not None
@@ -201,7 +201,7 @@ class MCVanillaEngine[PathT](
     def path_generator(self) -> PathGeneratorTypeProtocol[PathT]:
         """Build a fresh path generator per ``calculate()``.
 
-        # C++ parity: ``MCVanillaEngine::pathGenerator`` (mcvanillaengine.hpp:72-81).
+        # C++ parity: ``MCVanillaEngine::pathGenerator`` (mcvanillaengine.hpp:72-80).
         """
         return self._build_path_generator(self._seed, self.time_grid())
 
@@ -223,7 +223,7 @@ class MCVanillaEngine[PathT](
         """Price the option with :meth:`control_pricing_engine`.
 
         # C++ parity: ``MCVanillaEngine::controlVariateValue``
-        # (mcvanillaengine.hpp:127-149) — copies ``arguments_`` into the
+        # (mcvanillaengine.hpp:126-148) — copies ``arguments_`` into the
         # control engine, calls ``calculate()``, returns ``results->value``.
         """
         control_engine = self.control_pricing_engine()
@@ -271,7 +271,7 @@ class MCVanillaEngine[PathT](
     ) -> PathGeneratorTypeProtocol[PathT]:
         """Wire ``factors * (grid.size() - 1)`` Gaussians into a path generator.
 
-        # C++ parity: mcvanillaengine.hpp:74-80 — the dimension is
+        # C++ parity: mcvanillaengine.hpp:74-79 — the dimension is
         # ``process->factors() * (grid.size()-1)`` and the generator comes from
         # ``RNG::make_sequence_generator(dimensions, seed_)``.
         """

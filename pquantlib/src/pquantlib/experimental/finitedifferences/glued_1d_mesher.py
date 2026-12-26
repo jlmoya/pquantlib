@@ -1,7 +1,6 @@
 """Glued1dMesher — composite 1-D mesher of two child meshers.
 
-# C++ parity: ql/experimental/finitedifferences/glued1dmesher.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/glued1dmesher.{hpp,cpp}.
 
 Splices ``left_mesher`` (whose rightmost location must be
 <= ``right_mesher``'s leftmost location) with ``right_mesher`` into a

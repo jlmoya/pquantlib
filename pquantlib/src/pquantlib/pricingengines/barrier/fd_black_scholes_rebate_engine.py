@@ -1,7 +1,7 @@
 """FdBlackScholesRebateEngine — FD Black-Scholes barrier-rebate helper engine.
 
 # C++ parity: ql/pricingengines/barrier/fdblackscholesrebateengine.{hpp,cpp}
-# (v1.43) — ``class FdBlackScholesRebateEngine : public BarrierOption::engine``.
+# — ``class FdBlackScholesRebateEngine : public BarrierOption::engine``.
 
 Prices *only* the rebate leg of a barrier option: the terminal payoff is a
 ``CashOrNothingPayoff(Call, 0.0, rebate)`` — i.e. the rebate is paid at expiry

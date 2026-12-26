@@ -1,7 +1,6 @@
 """Partial-time barrier option (one asset).
 
-# C++ parity: ql/instruments/partialtimebarrieroption.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/instruments/partialtimebarrieroption.{hpp,cpp}.
 
 A partial-time barrier option is a barrier option in which the barrier
 is only monitored over a sub-window of the option's lifetime:

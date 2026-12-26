@@ -1,7 +1,7 @@
 """FdBlackScholesShoutEngine — finite-difference Black-Scholes shout option engine.
 
 # C++ parity: ql/pricingengines/vanilla/fdblackscholesshoutengine.{hpp,cpp}
-# (v1.43) — ``class FdBlackScholesShoutEngine : public VanillaOption::engine``.
+# — ``class FdBlackScholesShoutEngine : public VanillaOption::engine``.
 
 A *shout* option lets the holder lock in the intrinsic value once, at a time
 of their choosing, while keeping the upside. The FD formulation is the vanilla

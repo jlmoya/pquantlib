@@ -1,7 +1,6 @@
 """FdmBermudanStepCondition — early exercise on a discrete date schedule.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmbermudanstepcondition.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmbermudanstepcondition.{hpp,cpp}.
 
 The American condition floors the solution at the exercise value on
 *every* step; the Bermudan condition does it only on the steps that fall

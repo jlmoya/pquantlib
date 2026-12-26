@@ -1,7 +1,6 @@
 """VannaVolgaDoubleBarrierEngine — Vanna-Volga FX double-barrier engine.
 
-# C++ parity: ql/experimental/barrieroption/vannavolgadoublebarrierengine.hpp
-#             (v1.42.1).
+# C++ parity: ql/experimental/barrieroption/vannavolgadoublebarrierengine.hpp.
 
 Double-barrier analogue of :class:`VannaVolgaBarrierEngine`. The C++ class
 is templated on the underlying double-barrier engine

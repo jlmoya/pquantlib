@@ -2,7 +2,7 @@
 
 # C++ parity: the same code stands in sabrinterpolatedsmilesection.{hpp,cpp},
 # noarbsabrinterpolatedsmilesection.{hpp,cpp}, sviinterpolatedsmilesection.{hpp,cpp}
-# and zabrinterpolatedsmilesection.hpp (v1.43).
+# and zabrinterpolatedsmilesection.hpp.
 """
 
 from __future__ import annotations

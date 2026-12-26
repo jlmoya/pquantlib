@@ -1,6 +1,6 @@
 """SVI (Stochastic-Volatility-Inspired) raw parameterization + fit.
 
-# C++ parity: ql/experimental/volatility/sviinterpolation.hpp (v1.43).
+# C++ parity: ql/experimental/volatility/sviinterpolation.hpp.
 
 Gatheral's raw SVI total-variance slice:
 

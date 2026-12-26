@@ -1,7 +1,6 @@
 """SwaptionVolatilityDiscrete — abstract base for grid-of-points swaption vol surfaces.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionvoldiscrete.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionvoldiscrete.{hpp,cpp}.
 
 Provides the pillar bookkeeping (option_tenors / option_dates /
 option_times / swap_tenors / swap_lengths) shared by the

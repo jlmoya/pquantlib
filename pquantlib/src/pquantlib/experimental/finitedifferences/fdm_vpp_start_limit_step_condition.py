@@ -1,8 +1,7 @@
 """FdmVPPStartLimitStepCondition — VPP step condition with optional start limit.
 
 # C++ parity:
-# ql/experimental/finitedifferences/fdmvppstartlimitstepcondition.{hpp,cpp}
-# (v1.42.1).
+# ql/experimental/finitedifferences/fdmvppstartlimitstepcondition.{hpp,cpp}.
 
 Concrete subclass of :class:`FdmVPPStepCondition` that supports a
 finite ``n_starts`` budget. The state machine is replicated

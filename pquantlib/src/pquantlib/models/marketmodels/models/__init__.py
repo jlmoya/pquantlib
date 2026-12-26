@@ -1,6 +1,6 @@
 """MarketModels concrete volatility models.
 
-# C++ parity: ql/models/marketmodels/models/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/.
 
 The concrete ``MarketModel`` volatility structures, for the evolvers and the
 caplet-coterminal calibration:

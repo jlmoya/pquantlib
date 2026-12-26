@@ -1,7 +1,6 @@
 """CallableBondConstantVolatility — flat callable-bond yield vol.
 
-# C++ parity: ql/experimental/callablebonds/callablebondconstantvol.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/callablebonds/callablebondconstantvol.{hpp,cpp}.
 
 Constant volatility, no time/strike dependence. Wraps a scalar or a
 ``Quote`` and returns it for every (option_time, bond_length, strike).
@@ -109,7 +108,7 @@ class CallableBondConstantVolatility(CallableBondVolatilityStructure):
         return self._volatility.value()
 
     def _smile_section_impl(self, option_time: float, bond_length: float) -> SmileSection:
-        # C++ parity: callablebondconstantvol.cpp:71-79 (FlatSmileSection).
+        # C++ parity: callablebondconstantvol.cpp:71-76 (FlatSmileSection).
         _ = bond_length
         return FlatSmileSection(
             volatility=self._volatility.value(),

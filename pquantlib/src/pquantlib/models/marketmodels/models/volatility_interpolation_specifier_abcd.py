@@ -1,8 +1,7 @@
 """VolatilityInterpolationSpecifierabcd — abcd-form vol interpolation specifier.
 
 # C++ parity:
-# ql/models/marketmodels/models/volatilityinterpolationspecifierabcd.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/models/volatilityinterpolationspecifierabcd.{hpp,cpp}.
 
 Decides the volatility structure for synthetic shorter-tenor rates interleaved
 between the original "big" rates, by interpolating the abcd ``(a, b, c, d)``

@@ -1,7 +1,6 @@
 """SwaptionHelper — BlackCalibrationHelper concrete for swaptions.
 
-# C++ parity: ql/models/shortrate/calibrationhelpers/swaptionhelper.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/shortrate/calibrationhelpers/swaptionhelper.{hpp,cpp}.
 
 Used during model calibration to fit a short-rate (or other) model to
 liquid market swaptions. Holds a vol Quote, a target swap maturity +
@@ -63,7 +62,7 @@ class SwaptionHelper(BlackCalibrationHelper):
     """Calibration helper for European swaptions.
 
     # C++ parity: ``class SwaptionHelper : public BlackCalibrationHelper``
-    # in swaptionhelper.hpp:42-119 (v1.42.1).
+    # in swaptionhelper.hpp:42-119.
     """
 
     def __init__(
@@ -123,7 +122,7 @@ class SwaptionHelper(BlackCalibrationHelper):
     # --- BlackCalibrationHelper hooks ---------------------------------
 
     def _perform_calculations(self) -> None:
-        # # C++ parity: swaptionhelper.cpp:152-199 (v1.42.1).
+        # # C++ parity: swaptionhelper.cpp:152-199.
         cal = self._index.fixing_calendar()
         ref_date = self._term_structure.reference_date()
         # Exercise date: explicit if given, else ref + maturity adjusted
@@ -214,7 +213,7 @@ class SwaptionHelper(BlackCalibrationHelper):
         rate: float,
         swap_type: SwapType,
     ) -> FixedVsFloatingSwap:
-        # # C++ parity: swaptionhelper.cpp:205-221.
+        # # C++ parity: swaptionhelper.cpp:201-216.
         if isinstance(self._index, OvernightIndex):
             return OvernightIndexedSwap(
                 swap_type,
@@ -244,7 +243,7 @@ class SwaptionHelper(BlackCalibrationHelper):
     def model_value(self) -> float:
         """NPV of the swaption under the user-attached engine.
 
-        # C++ parity: swaptionhelper.cpp:123-127 (v1.42.1).
+        # C++ parity: swaptionhelper.cpp:123-127.
         """
         self.calculate()
         assert self._swaption is not None
@@ -256,7 +255,7 @@ class SwaptionHelper(BlackCalibrationHelper):
     def black_price(self, volatility: float) -> float:
         """Black (or Bachelier) price of the swaption at ``volatility``.
 
-        # C++ parity: swaptionhelper.cpp:129-150 (v1.42.1).
+        # C++ parity: swaptionhelper.cpp:129-150.
         """
         self.calculate()
         assert self._swaption is not None
@@ -305,7 +304,7 @@ class SwaptionHelper(BlackCalibrationHelper):
         """The underlying swap (built on first ``calculate``).
 
         # C++ parity: ``SwaptionHelper::underlying`` in
-        # swaptionhelper.hpp:96-99 (v1.42.1).
+        # swaptionhelper.hpp:96-99.
         """
         self.calculate()
         assert self._swap is not None
@@ -315,7 +314,7 @@ class SwaptionHelper(BlackCalibrationHelper):
         """The wrapped swaption (built on first ``calculate``).
 
         # C++ parity: ``SwaptionHelper::swaption`` in
-        # swaptionhelper.hpp:100 (v1.42.1).
+        # swaptionhelper.hpp:100.
         """
         self.calculate()
         assert self._swaption is not None

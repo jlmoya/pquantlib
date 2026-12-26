@@ -1,6 +1,6 @@
 """DiscretizedOption — option on a discretized underlying.
 
-# C++ parity: ql/discretizedasset.{hpp,cpp} (v1.42.1) — ``class
+# C++ parity: ql/discretizedasset.{hpp,cpp} — ``class
 #             DiscretizedOption``.
 
 Concrete subclass of ``DiscretizedAsset`` that carries a reference

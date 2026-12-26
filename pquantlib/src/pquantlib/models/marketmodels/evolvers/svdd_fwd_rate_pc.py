@@ -1,7 +1,6 @@
 """SVDDFwdRatePc — SVD displaced-diffusion PC evolver with a vol process.
 
-# C++ parity: ql/models/marketmodels/evolvers/svddfwdratepc.{hpp,cpp}
-# (v1.42.1). The C++ class is named ``SVDDFwdRatePc`` (the file is
+# C++ parity: ql/models/marketmodels/evolvers/svddfwdratepc.{hpp,cpp}. The C++ class is named ``SVDDFwdRatePc`` (the file is
 # ``svddfwdratepc``); pquantlib keeps that name.
 
 Displaced-diffusion LMM with an external, *uncorrelated* stochastic volatility

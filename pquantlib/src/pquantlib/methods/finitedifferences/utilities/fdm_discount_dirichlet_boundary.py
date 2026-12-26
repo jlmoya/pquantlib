@@ -1,7 +1,6 @@
 """FdmDiscountDirichletBoundary — a discounted cash flow on one grid face.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmdiscountdirichletboundary.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmdiscountdirichletboundary.{hpp,cpp}.
 
 Thin adapter over :class:`FdmTimeDepDirichletBoundary` whose boundary
 function is the anonymous-namespace ``DiscountedCashflowAtBoundary``

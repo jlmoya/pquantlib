@@ -1,7 +1,7 @@
 """CTSMMCapletMaxHomogeneityCalibration — max-homogeneity caplet calibration.
 
 # C++ parity: ql/models/marketmodels/models/
-# capletcoterminalmaxhomogeneity.{hpp,cpp} (v1.42.1).
+# capletcoterminalmaxhomogeneity.{hpp,cpp}.
 
 The canonical coterminal-swap-market-model caplet calibration (the one used in
 the QuantLib marketmodel.cpp test). For each forward rate it modifies the vol

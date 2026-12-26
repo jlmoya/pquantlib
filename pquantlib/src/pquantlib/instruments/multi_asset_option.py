@@ -1,6 +1,6 @@
 """MultiAssetOption — base class for options on multiple assets.
 
-# C++ parity: ql/instruments/multiassetoption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/multiassetoption.{hpp,cpp}.
 
 C++ defines ``MultiAssetOption`` as an ``Option`` subclass whose
 ``results`` carrier is ``Instrument::results`` + ``Greeks``, and which

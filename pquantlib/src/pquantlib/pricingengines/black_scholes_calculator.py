@@ -1,7 +1,6 @@
 """BlackScholesCalculator — Black-Scholes 1973 calculator (BSM-shifted Black 1976).
 
-# C++ parity: ql/pricingengines/blackscholescalculator.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/blackscholescalculator.{hpp,cpp}.
 
 Convenience wrapper around :class:`BlackCalculator` that takes
 ``(payoff, spot, growth, std_dev, discount)`` where

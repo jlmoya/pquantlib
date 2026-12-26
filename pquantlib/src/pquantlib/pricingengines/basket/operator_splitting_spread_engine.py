@@ -1,7 +1,7 @@
 """OperatorSplittingSpreadEngine — Chi-Fai Lo (2015) operator splitting.
 
 # C++ parity:
-# ql/pricingengines/basket/operatorsplittingspreadengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/operatorsplittingspreadengine.{hpp,cpp},
 # ``QuantLib::OperatorSplittingSpreadEngine``.
 
 Chi-Fai Lo, *Pricing Spread Options by the Operator Splitting Method*,

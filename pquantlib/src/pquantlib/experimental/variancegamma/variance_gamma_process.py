@@ -1,7 +1,6 @@
 """VarianceGammaProcess — Brownian motion time-changed by a Gamma process.
 
-# C++ parity: ql/experimental/variancegamma/variancegammaprocess.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/variancegamma/variancegammaprocess.{hpp,cpp}.
 
 A Variance-Gamma process evaluates a drifted Brownian motion
 ``db = theta dt + sigma dW`` at random times driven by a Gamma process

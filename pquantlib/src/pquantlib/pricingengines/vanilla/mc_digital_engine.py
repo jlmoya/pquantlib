@@ -1,6 +1,6 @@
 """MCDigitalEngine — Monte Carlo pricing for American cash-or-nothing digitals.
 
-# C++ parity: ql/pricingengines/vanilla/mcdigitalengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mcdigitalengine.{hpp,cpp} —
 # ``template <class RNG, class S> class MCDigitalEngine``,
 # ``class DigitalPathPricer``, and
 # ``template <class RNG, class S> class MakeMCDigitalEngine``.
@@ -19,7 +19,7 @@ pricer applies the Brownian-bridge hit correction of
 which is what makes the engine converge at a usable rate on a coarse grid.
 
 The bridge draws its uniforms from a generator that is *hard-coded* inside
-``MCDigitalEngine::pathPricer()`` (mcdigitalengine.hpp:176-177)::
+``MCDigitalEngine::pathPricer()`` (mcdigitalengine.hpp:178-179)::
 
     PseudoRandom::ursg_type sequenceGen(grid.size()-1,
                                         PseudoRandom::urng_type(76));
@@ -55,7 +55,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 #: Seed of the uniform generator driving the Brownian-bridge hit probability.
 #:
-#: # C++ parity: ``PseudoRandom::urng_type(76)`` (mcdigitalengine.hpp:177).
+#: # C++ parity: ``PseudoRandom::urng_type(76)`` (mcdigitalengine.hpp:179).
 #: Not configurable in C++, so not configurable here.
 BRIDGE_UNIFORM_SEED = 76
 
@@ -63,7 +63,7 @@ BRIDGE_UNIFORM_SEED = 76
 class DigitalPathPricer(PathPricer[Path]):
     """At-hit cash-or-nothing pricer with the Brownian-bridge correction.
 
-    # C++ parity: ``DigitalPathPricer`` (mcdigitalengine.hpp:112-127 +
+    # C++ parity: ``DigitalPathPricer`` (mcdigitalengine.hpp:114-129 +
     # mcdigitalengine.cpp:27-109).
     """
 
@@ -163,7 +163,7 @@ class MCDigitalEngine(MCVanillaEngine[Path]):
     # 133-186).
 
     ``controlVariate`` is hard-wired ``false`` in the C++ constructor
-    (mcdigitalengine.hpp:149).
+    (mcdigitalengine.hpp:151).
     """
 
     def __init__(
@@ -197,7 +197,7 @@ class MCDigitalEngine(MCVanillaEngine[Path]):
 
     def path_pricer(self) -> PathPricer[Path]:
         """# C++ parity: ``MCDigitalEngine::pathPricer``
-        # (mcdigitalengine.hpp:157-186)."""
+        # (mcdigitalengine.hpp:159-186)."""
         payoff = self._arguments.payoff
         qassert.require(isinstance(payoff, CashOrNothingPayoff), "wrong payoff given")
         assert isinstance(payoff, CashOrNothingPayoff)
@@ -226,7 +226,7 @@ class MakeMCDigitalEngine:
     """Fluent builder for :class:`MCDigitalEngine`.
 
     # C++ parity: ``MakeMCDigitalEngine<RNG, S>``
-    # (mcdigitalengine.hpp:88-110, 190-275).
+    # (mcdigitalengine.hpp:88-112, 190-274).
 
     Same shape as :class:`~pquantlib.pricingengines.vanilla.mc_european_engine.MakeMCEuropeanEngine`:
     every ``with_*`` returns ``self``, and :meth:`engine` is the port of
@@ -311,7 +311,7 @@ class MakeMCDigitalEngine:
 
     def engine(self) -> MCDigitalEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mcdigitalengine.hpp:259-275)."""
+        # (mcdigitalengine.hpp:259-274)."""
         qassert.require(
             (self._steps is not None) or (self._steps_per_year is not None),
             "number of steps not given",

@@ -113,7 +113,7 @@ def _n_params_for(kind: XabrModelKind) -> int:
     """``XabrModelTraits<Model>::nParams`` for each supported model.
 
     # C++ parity: primary template ``nParams = 4``
-    # (sabrswaptionvolatilitycube.hpp:80); ``SwaptionVolCubeZabrModel``
+    # (sabrswaptionvolatilitycube.hpp:82); ``SwaptionVolCubeZabrModel``
     # specialises it to 5 (zabrswaptionvolatilitycube.hpp).
     """
     return 5 if kind == XabrModelKind.ZABR else 4
@@ -128,7 +128,7 @@ class Cube:
     """Layered ``(option_times x swap_lengths)`` grid with per-layer 2-D interpolation.
 
     # C++ parity: ``XabrSwaptionVolatilityCube<Model>::Cube``
-    # (sabrswaptionvolatilitycube.hpp:130-181, 986-1256).
+    # (sabrswaptionvolatilitycube.hpp:132-183, 1148-1418).
 
     Each of the ``n_layers`` layers is a :data:`Matrix` shaped
     ``(len(option_times), len(swap_lengths))`` — rows index option times,
@@ -539,7 +539,7 @@ class PrivateObserver:
     """Observer that re-seeds the guess cube when a guess Quote moves.
 
     # C++ parity: ``XabrSwaptionVolatilityCube<Model>::PrivateObserver``
-    # (sabrswaptionvolatilitycube.hpp:268-279).
+    # (sabrswaptionvolatilitycube.hpp:287-298).
 
     The cube registers one of these with every parameter-guess Quote
     (``registerWithParametersGuess``, hpp:341-347) rather than registering

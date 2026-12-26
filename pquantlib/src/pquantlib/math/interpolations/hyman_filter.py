@@ -2,7 +2,7 @@
 
 # C++ parity: ql/math/interpolations/cubicinterpolation.hpp — the
 #             ``Spline + monotonic=true + SecondDerivative=0`` arm of
-#             ``CubicInterpolation`` (v1.43).
+#             ``CubicInterpolation``.
 
 QuantLib's ``CubicInterpolation`` with ``DerivativeApprox::Spline``,
 ``BoundaryCondition::SecondDerivative = 0`` (natural BC) and

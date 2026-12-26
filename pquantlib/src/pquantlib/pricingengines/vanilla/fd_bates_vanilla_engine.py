@@ -1,6 +1,6 @@
 """FdBatesVanillaEngine — partial-integro FD Bates vanilla engine.
 
-# C++ parity: ql/pricingengines/vanilla/fdbatesvanillaengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/fdbatesvanillaengine.{hpp,cpp}
 # — ``class FdBatesVanillaEngine : public GenericModelEngine<BatesModel,
 #    VanillaOption::arguments, VanillaOption::results>``.
 
@@ -62,7 +62,7 @@ class FdBatesVanillaEngine(
 
     def calculate(self) -> None:
         """# C++ parity: ``FdBatesVanillaEngine::calculate``
-        # (fdbatesvanillaengine.cpp:57-83).
+        # (fdbatesvanillaengine.cpp:57-82).
         """
         model = self.model()
         qassert.require(model is not None, "no model specified")

@@ -1,6 +1,6 @@
 """Sobol low-discrepancy sequence generator.
 
-# C++ parity: ql/math/randomnumbers/sobolrsg.{hpp,cpp} (v1.43)
+# C++ parity: ql/math/randomnumbers/sobolrsg.{hpp,cpp}
 #             ``class SobolRsg``.
 
 A Gray-code counter and bitwise operations generate the sequence: the
@@ -59,7 +59,7 @@ PPMT_MAX_DIM: Final[int] = 21200
 _MAX_ALT_DEGREE: Final[int] = 52
 
 _MASK32: Final[int] = 0xFFFFFFFF
-#: # C++ parity: ``0.5 / (1UL << 31)`` (sobolrsg.hpp:139).
+#: # C++ parity: ``0.5 / (1UL << 31)`` (sobolrsg.hpp:143).
 _SOBOL_NORM: Final[float] = 0.5 / (1 << 31)
 #: ``M_LN2`` as C++ spells it in ``skipTo``.
 _M_LN2: Final[float] = 0.693147180559945309417232121458176568
@@ -113,7 +113,7 @@ _USES_ALT_POLYNOMIALS: Final[frozenset[DirectionIntegers]] = frozenset(
 class SobolRsg:
     """Sobol' low-discrepancy sequence over ``(0, 1)^d``.
 
-    # C++ parity: ``SobolRsg`` (sobolrsg.hpp:110-151, sobolrsg.cpp:78477-78848).
+    # C++ parity: ``SobolRsg`` (sobolrsg.hpp:110-155, sobolrsg.cpp:78477-78848).
 
     Args:
         dimensionality: output vector dimension, ``1 <= d <= PPMT_MAX_DIM``.
@@ -361,7 +361,7 @@ class SobolRsg:
     def next_sequence(self) -> Array:
         """Next draw, normalised into ``(0, 1)``.
 
-        # C++ parity: ``SobolRsg::nextSequence`` (sobolrsg.hpp:135-142). The
+        # C++ parity: ``SobolRsg::nextSequence`` (sobolrsg.hpp:139-146). The
         # C++ ``Sample::weight`` is always 1 for Sobol and is not exposed.
         """
         self._advance()

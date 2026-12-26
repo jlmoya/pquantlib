@@ -1,6 +1,6 @@
 """CorrelationTermStructure — abstract correlation curve / surface base.
 
-# C++ parity: ql/experimental/credit/correlationstructure.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/correlationstructure.{hpp,cpp}.
 
 A correlation term structure is a TermStructure that returns scalar / matrix
 correlation values indexed by time and (optionally) loss level. Compared

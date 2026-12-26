@@ -1,6 +1,6 @@
 """Exchange rate between two currencies.
 
-# C++ parity: ql/exchangerate.hpp + ql/exchangerate.cpp (v1.43).
+# C++ parity: ql/exchangerate.hpp + ql/exchangerate.cpp.
 
 A rate is quoted with the convention that one unit of ``source`` is worth
 ``rate`` units of ``target``. A *Direct* rate carries that number; a *Derived*

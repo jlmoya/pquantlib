@@ -102,7 +102,7 @@ class IborCoupon(FloatingRateCoupon):
     class Settings(Singleton):
         """Whether pricers built from now on use par or indexed coupons, unless they are told.
 
-        # C++ parity: ``IborCoupon::Settings`` (ql/cashflows/iborcoupon.hpp:107-134).
+        # C++ parity: ``IborCoupon::Settings`` (ql/cashflows/iborcoupon.hpp:108-135).
         """
 
         def __init__(self) -> None:
@@ -121,7 +121,7 @@ class IborCoupon(FloatingRateCoupon):
     def ibor_index(self) -> IborIndexProtocol:
         """Narrowed accessor returning the IborIndexProtocol-typed index.
 
-        C++ parity: ql/cashflows/iborcoupon.hpp:59 ``iborIndex() const``.
+        C++ parity: ql/cashflows/iborcoupon.hpp:60 ``iborIndex() const``.
         """
         # Already narrowed at construction via the typed parameter.
         return self._index  # type: ignore[return-value]
@@ -129,7 +129,7 @@ class IborCoupon(FloatingRateCoupon):
     def fixing_date(self) -> Date:
         """Return the cached fixing date (computed once at construction).
 
-        C++ parity: ql/cashflows/iborcoupon.cpp:89-91.
+        C++ parity: ql/cashflows/iborcoupon.cpp:91-93.
         """
         return self._fixing_date_cached
 
@@ -141,7 +141,7 @@ class IborCoupon(FloatingRateCoupon):
         They come from the first pricer that asks for them, usually the one of this coupon, and stay until the
         coupon is given a pricer.
 
-        # C++ parity: ``IborCoupon::initializeCachedData`` (iborcoupon.cpp:57-61) and
+        # C++ parity: ``IborCoupon::initializeCachedData`` (iborcoupon.cpp:59-63) and
         # ``IborCouponPricer::initializeCachedData`` (couponpricer.cpp:56-94).
         """
         if self._fixing_period is None:
@@ -203,7 +203,7 @@ class IborCoupon(FloatingRateCoupon):
     def has_fixed(self) -> bool:
         """Whether the fixing of this coupon is a stored one and not a forecast.
 
-        # C++ parity: ``IborCoupon::hasFixed`` (iborcoupon.cpp:93-108).
+        # C++ parity: ``IborCoupon::hasFixed`` (iborcoupon.cpp:95-110).
         """
         settings = ObservableSettings()
         today = settings.evaluation_date_or_today()
@@ -220,7 +220,7 @@ class IborCoupon(FloatingRateCoupon):
         The forecast spans ``fixing_value_date`` to ``fixing_end_date``: with par coupons that is not the period the
         index itself would use.
 
-        # C++ parity: ``IborCoupon::indexFixing`` (iborcoupon.cpp:110-128).
+        # C++ parity: ``IborCoupon::indexFixing`` (iborcoupon.cpp:112-130).
         """
         idx = self.ibor_index()
         fixing_date = self._fixing_date_cached
@@ -235,7 +235,7 @@ class IborCoupon(FloatingRateCoupon):
                 qassert.fail(f"Missing {idx.name()} fixing for {fixing_date}")
             return stored
 
-        # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.
+        # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:112-120.
         curve = idx.forecast_term_structure()
         qassert.require(linked(curve) is not None, f"null term structure set to this instance of {idx.name()}")
         assert curve is not None
@@ -249,7 +249,7 @@ class IborCoupon(FloatingRateCoupon):
 class IborLeg:
     """Chained builder for a sequence of capped/floored Ibor coupons.
 
-    # C++ parity: ``IborLeg`` (iborcoupon.hpp:134-183, .cpp:156-295).
+    # C++ parity: ``IborLeg`` (iborcoupon.hpp:135-189, .cpp:156-295).
 
     Every C++ ``withXxx`` setter is present as ``with_xxx`` and returns
     ``self``; C++'s ``operator Leg()`` is :meth:`build`.

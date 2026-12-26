@@ -1,7 +1,6 @@
 """ExerciseAdapter — adapts a MarketModelExerciseValue to a product.
 
-# C++ parity: ql/models/marketmodels/products/multistep/exerciseadapter.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/exerciseadapter.{hpp,cpp}.
 
 Turns a ``MarketModelExerciseValue`` (the callability "what do I get if I
 exercise now" object) into a plain ``MarketModelMultiProduct`` that pays the

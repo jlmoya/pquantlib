@@ -1,6 +1,6 @@
 """TrinomialTree — recombining trinomial tree over a 1-D process.
 
-# C++ parity: ql/methods/lattices/trinomialtree.{hpp,cpp} (v1.43).
+# C++ parity: ql/methods/lattices/trinomialtree.{hpp,cpp}.
 
 The trinomial tree discretises a 1-D stochastic process on a given
 ``TimeGrid``. At each time slice ``i`` (>= 1) the lattice fans out
@@ -53,7 +53,7 @@ if TYPE_CHECKING:
     from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
     from pquantlib.time.time_grid import TimeGrid
 
-# C++ parity: trinomialtree.cpp:26-33 (v1.43) ``kFloorThreshold``. The dx
+# C++ parity: trinomialtree.cpp:26-33 ``kFloorThreshold``. The dx
 # floor (Clewlow-Strickland 1998) is applied only on grid steps shorter
 # than this multiple of the longest step, so the floor intervenes on the
 # pathological small-mandatory-gap case and nothing else.
@@ -65,7 +65,7 @@ def _preflight(
 ) -> tuple[float, list[float], float]:
     """Per-step variances, the longest step, and the dx floor, in one pass.
 
-    # C++ parity: trinomialtree.cpp:45-67 (v1.43).
+    # C++ parity: trinomialtree.cpp:45-67.
 
     ``dx_floor`` is the largest natural dx anywhere in the grid, so applying it
     on a tiny step yields a dx no larger than one some other step already uses
@@ -90,7 +90,7 @@ class TrinomialTree(Tree[float]):
     """Recombining trinomial tree over a 1-D process.
 
     # C++ parity: ``TrinomialTree`` (trinomialtree.hpp:41-79 +
-    # trinomialtree.cpp:26-75).
+    # trinomialtree.cpp:35-174).
 
     Construction populates ``branchings_`` and the per-slice ``dx_`` —
     everything else (``size`` / ``underlying`` / ``descendant`` /
@@ -189,7 +189,7 @@ class TrinomialTree(Tree[float]):
         time_grid: TimeGrid,
         is_positive: bool = False,
     ) -> None:
-        # # C++ parity: trinomialtree.cpp:26-75.
+        # # C++ parity: trinomialtree.cpp:35-174.
         # ``Tree::__init__`` records columns = time_grid.size().
         super().__init__(columns=time_grid.size())
         self._x0: float = process.x0()
@@ -219,7 +219,7 @@ class TrinomialTree(Tree[float]):
             # node spacing that admits a centred trinomial with
             # positive probabilities for typical drift/sigma ratios.
             # On grid steps far shorter than the longest one, that natural
-            # spacing collapses and the node count explodes, so v1.43 floors
+            # spacing collapses and the node count explodes, so v1.44.1 floors
             # it. Two orders of magnitude leaves uniform and typical
             # non-uniform grids (weekend rolls, one-day mismatches) untouched.
             dx_natural = v * ieee.sqrt(3.0)

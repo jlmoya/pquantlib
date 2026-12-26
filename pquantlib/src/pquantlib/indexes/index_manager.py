@@ -1,6 +1,6 @@
 """IndexManager — singleton repository of historical fixings.
 
-# C++ parity: ql/indexes/indexmanager.hpp + ql/indexes/indexmanager.cpp (v1.43)
+# C++ parity: ql/indexes/indexmanager.hpp + ql/indexes/indexmanager.cpp
 
 C++ uses Singleton<IndexManager> with a custom case-insensitive comparator.
 Python uses pquantlib.patterns.Singleton + name.lower() normalization for

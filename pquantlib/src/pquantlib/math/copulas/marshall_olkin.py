@@ -1,6 +1,6 @@
 """Marshall-Olkin copula.
 
-# C++ parity: ql/math/copulas/marshallolkincopula.hpp + marshallolkincopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/marshallolkincopula.hpp + marshallolkincopula.cpp.
 """
 
 from __future__ import annotations

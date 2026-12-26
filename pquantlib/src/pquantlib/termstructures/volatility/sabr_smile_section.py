@@ -1,6 +1,6 @@
 """SabrSmileSection — closed-form Hagan 2002 smile at one expiry.
 
-# C++ parity: ql/termstructures/volatility/sabrsmilesection.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/termstructures/volatility/sabrsmilesection.{hpp,cpp}.
 
 A SABR-parameterised smile section: given (alpha, beta, nu, rho) the
 volatility at any strike is computed via :func:`shifted_sabr_volatility`.

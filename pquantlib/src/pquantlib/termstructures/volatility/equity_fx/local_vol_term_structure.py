@@ -1,7 +1,7 @@
 """LocalVolTermStructure — abstract base for local volatility surfaces.
 
 # C++ parity: ql/termstructures/volatility/equityfx/localvoltermstructure.hpp +
-#             localvoltermstructure.cpp (v1.42.1).
+#             localvoltermstructure.cpp.
 
 Local volatility (Dupire) — ``sigma_L(t, S)`` is the diffusion coefficient
 of a one-factor local-vol diffusion ``dS = mu dt + sigma_L(t,S) S dW``.

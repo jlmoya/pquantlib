@@ -1,6 +1,6 @@
 """YoYInflationCapFloor — YoY inflation cap / floor / collar instrument.
 
-# C++ parity: ql/instruments/inflationcapfloor.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/inflationcapfloor.{hpp,cpp}.
 
 Three concrete shapes (mirroring C++):
 

@@ -1,6 +1,6 @@
 """Integrals on non-uniform grids.
 
-# C++ parity: ql/math/integrals/discreteintegrals.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/integrals/discreteintegrals.{hpp,cpp}.
 
 :class:`DiscreteTrapezoidIntegral` and :class:`DiscreteSimpsonIntegral` take a
 sampled function ``(x, f)`` — no callable, no refinement — and apply the
@@ -119,7 +119,7 @@ class DiscreteTrapezoidIntegrator(Integrator):
 class DiscreteSimpsonIntegrator(Integrator):
     """Simpson rule on a uniform grid of ``evaluations`` points.
 
-    # C++ parity: discreteintegrals.hpp:58-66, discreteintegrals.cpp:91-118.
+    # C++ parity: discreteintegrals.hpp:56-63, discreteintegrals.cpp:90-118.
     """
 
     __slots__ = ()
@@ -129,7 +129,7 @@ class DiscreteSimpsonIntegrator(Integrator):
         super().__init__(_NULL_REAL, evaluations)
 
     def _integrate(self, f: RealFunction, a: float, b: float) -> float:
-        # C++ parity: discreteintegrals.cpp:91-118, transcribed literally —
+        # C++ parity: discreteintegrals.cpp:90-118, transcribed literally —
         # including the two successive ``sum *= 2`` (odd-index samples end up
         # with weight 4, even interior ones with weight 2) and the asymmetric
         # 1.5 f(b) + 2.5 f(b-d) closing term taken when n is odd.

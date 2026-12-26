@@ -1,4 +1,4 @@
 """Concrete bond instruments.
 
-# C++ parity: ql/instruments/bonds/* (v1.42.1).
+# C++ parity: ql/instruments/bonds/*.
 """

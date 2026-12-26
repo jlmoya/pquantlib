@@ -1,7 +1,6 @@
 """Petroleum units of measure (Barrel, Metric Tonne, Gallon, Litre, ...).
 
-# C++ parity: ql/experimental/commodities/petroleumunitsofmeasure.hpp
-#             (v1.42.1).
+# C++ parity: ql/experimental/commodities/petroleumunitsofmeasure.hpp.
 
 Each concrete is a thin ``UnitOfMeasure`` subclass that installs a
 registered flyweight ``_Data`` carrying the unit's name/code/type and a

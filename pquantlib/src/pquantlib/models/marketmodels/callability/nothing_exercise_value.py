@@ -1,7 +1,6 @@
 """NothingExerciseValue — an exercise value that always pays zero.
 
-# C++ parity: ql/models/marketmodels/callability/nothingexercisevalue.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/nothingexercisevalue.{hpp,cpp}.
 
 Used as the ``control`` and the ``nullRebate`` in the Longstaff-Schwartz
 exercise-strategy calibration: it has the right evolution / exercise-time

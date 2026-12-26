@@ -1,6 +1,6 @@
 """OneFactorAffineModel — closed-form A(t,T) and B(t,T).
 
-# C++ parity: ql/models/shortrate/onefactormodel.hpp:117-145 (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodel.hpp:117-145.
 
 Implements the affine class of one-factor short-rate models where the
 discount-bond price has the closed form
@@ -37,7 +37,7 @@ class OneFactorAffineModel(OneFactorModel, AffineModel):
     """Single-factor affine short-rate model.
 
     # C++ parity: ``class OneFactorAffineModel : public OneFactorModel,
-    # public AffineModel`` in onefactormodel.hpp:126-145 (v1.42.1).
+    # public AffineModel`` in onefactormodel.hpp:126-145.
 
     Subclasses MUST implement ``_a(t, T)`` and ``_b(t, T)``. The base
     provides ``discount_bond(now, maturity, x)`` (scalar) and

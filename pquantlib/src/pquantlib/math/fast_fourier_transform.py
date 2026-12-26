@@ -1,6 +1,6 @@
 """Radix-2 FFT.
 
-# C++ parity: ql/math/fastfouriertransform.hpp (v1.43) — header-only, based
+# C++ parity: ql/math/fastfouriertransform.hpp — header-only, based
 #             on public-domain code by Christopher Diggins.
 
 Not ``numpy.fft``. Three things about the C++ class are part of its contract

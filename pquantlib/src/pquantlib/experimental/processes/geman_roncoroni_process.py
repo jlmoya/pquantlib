@@ -1,7 +1,6 @@
 """GemanRoncoroniProcess — energy spot-price process (mean-revert + spikes).
 
-# C++ parity: ql/experimental/processes/gemanroncoroniprocess.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/processes/gemanroncoroniprocess.{hpp,cpp}.
 
 Describes the Geman-Roncoroni electricity-price process::
 

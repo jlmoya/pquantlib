@@ -1,6 +1,6 @@
 """EURLibor — EUR ICE LIBOR, fixed in London against a TARGET value date.
 
-# C++ parity: ql/indexes/ibor/eurlibor.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/eurlibor.{hpp,cpp}.
 
 EUR LIBOR is the odd one out in the LIBOR family and does *not* derive from
 ``Libor``: it is fixed on the joint(UK exchange, TARGET) calendar, but every

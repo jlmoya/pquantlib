@@ -1,6 +1,6 @@
 """Poland — Settlement + Warsaw Stock Exchange (WSE) calendars.
 
-# C++ parity: ql/time/calendars/poland.hpp + poland.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/poland.hpp + poland.cpp.
 """
 
 from __future__ import annotations

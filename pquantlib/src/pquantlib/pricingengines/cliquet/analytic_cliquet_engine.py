@@ -1,7 +1,7 @@
 """AnalyticCliquetEngine — closed-form cliquet (ratchet) option engine.
 
 # C++ parity: ql/pricingengines/cliquet/analyticcliquetengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticCliquetEngine : public CliquetOption::engine``.
+# — ``class AnalyticCliquetEngine : public CliquetOption::engine``.
 
 A cliquet is a strip of forward-starting options: on each reset date the
 strike is re-struck at ``moneyness * S(reset)``. Under Black-Scholes the

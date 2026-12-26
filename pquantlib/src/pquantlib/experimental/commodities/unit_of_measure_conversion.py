@@ -1,7 +1,7 @@
 """UnitOfMeasureConversion — a single UOM conversion factor (+ chaining).
 
 # C++ parity: ql/experimental/commodities/unitofmeasureconversion.hpp +
-#             unitofmeasureconversion.cpp (v1.42.1).
+#             unitofmeasureconversion.cpp.
 
 A ``Direct`` conversion stores a factor with the convention that one unit of
 ``source`` is worth ``factor`` units of ``target``. A ``Derived`` conversion
@@ -163,7 +163,7 @@ class UnitOfMeasureConversion:
         # leaves ``commodityType`` default-constructed (i.e. EMPTY) and ``code``
         # the empty string, and ``chain`` (cpp:93-121) never fills either in.
         # So a Derived conversion carries no commodity type and no code. That
-        # looks like an oversight, but it is v1.43 behaviour and is reproduced
+        # looks like an oversight, but it is v1.44.1 behaviour and is reproduced
         # verbatim (pinned by ``uomc_chain_code`` and
         # ``uomc_chain_commodity_type_empty``).
         result._data = UnitOfMeasureConversion.Data(

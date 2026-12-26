@@ -1,7 +1,7 @@
 """AnalyticBlackVasicekEngine — European vanilla under Black-Scholes + Vasicek rates.
 
 # C++ parity: ql/pricingengines/vanilla/analyticeuropeanvasicekengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticBlackVasicekEngine : public VanillaOption::engine``.
+# — ``class AnalyticBlackVasicekEngine : public VanillaOption::engine``.
 #
 # Note the C++ HEADER name (analyticeuropeanvasicekengine.hpp) does not match the
 # CLASS name (AnalyticBlackVasicekEngine); the module name here mirrors the header,

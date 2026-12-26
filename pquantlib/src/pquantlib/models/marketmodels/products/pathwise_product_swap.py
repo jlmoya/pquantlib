@@ -1,8 +1,7 @@
 """MarketModelPathwiseSwap — pathwise (Greeks-aware) swap.
 
 # C++ parity:
-# ql/models/marketmodels/products/pathwise/pathwiseproductswap.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/pathwise/pathwiseproductswap.{hpp,cpp}.
 
 A single product. At step ``i`` it pays ``(libor_i - strike_i) * accrual_i *
 multiplier`` at payment-time index ``i+1`` (the rate-time grid is used as the

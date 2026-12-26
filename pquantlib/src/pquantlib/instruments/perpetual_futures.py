@@ -1,6 +1,6 @@
 """PerpetualFutures — futures with no termination date (crypto perpetual swaps).
 
-# C++ parity: ql/instruments/perpetualfutures.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/perpetualfutures.{hpp,cpp}.
 
 ``PerpetualFuturesPayoffType``:
 
@@ -113,7 +113,7 @@ class PerpetualFuturesArguments(PricingEngineArguments):
 class PerpetualFuturesEngine(GenericEngine[PerpetualFuturesArguments, InstrumentResults]):
     """Perpetual-futures engine base class.
 
-    # C++ parity: ``PerpetualFutures::engine`` (perpetualfutures.hpp:103-106),
+    # C++ parity: ``PerpetualFutures::engine`` (perpetualfutures.hpp:97-99),
     # a ``GenericEngine<PerpetualFutures::arguments, PerpetualFutures::results>``
     # where ``results`` resolves to ``Instrument::results``.
     """

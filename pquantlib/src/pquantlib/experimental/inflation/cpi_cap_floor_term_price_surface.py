@@ -1,7 +1,7 @@
 """CPICapFloorTermPriceSurface — abstract CPI cap/floor price surface.
 
 # C++ parity: ql/experimental/inflation/cpicapfloortermpricesurface.{hpp,cpp}
-   (v1.42.1) — ``CPICapFloorTermPriceSurface`` abstract base. Concrete
+    — ``CPICapFloorTermPriceSurface`` abstract base. Concrete
    ``InterpolatedCPICapFloorTermPriceSurface`` lives in
    :mod:`pquantlib.experimental.inflation.interpolated_cpi_cap_floor_term_price_surface`.
 

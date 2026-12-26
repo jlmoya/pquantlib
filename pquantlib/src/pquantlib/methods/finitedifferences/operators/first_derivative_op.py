@@ -1,7 +1,6 @@
 """FirstDerivativeOp — central first-derivative banded operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/firstderivativeop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/firstderivativeop.{hpp,cpp}.
 
 On a non-uniform grid with backward step ``hm`` and forward step
 ``hp`` at the interior, the central first-derivative stencil is::

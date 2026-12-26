@@ -1,6 +1,6 @@
 """TCopulaPolicy — Student-t copula policy for the latent model.
 
-# C++ parity: ql/experimental/math/tcopulapolicy.{hpp,cpp} @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/tcopulapolicy.{hpp,cpp}.
 
 The Student-t copula policy describes a set of normalised independent Student-t
 factors fed into a :class:`~pquantlib.experimental.math.latent_model.LatentModel`.

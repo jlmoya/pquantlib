@@ -1,6 +1,6 @@
 """TRLibor — Turkish Lira LIBOR (a.k.a. TRLIBOR or TRYLIBOR).
 
-# C++ parity: ql/indexes/ibor/trlibor.hpp (v1.43). Despite the name this is a
+# C++ parity: ql/indexes/ibor/trlibor.hpp. Despite the name this is a
 plain ``IborIndex``, not a ``Libor``: the fixing calendar is Turkey alone.
 """
 

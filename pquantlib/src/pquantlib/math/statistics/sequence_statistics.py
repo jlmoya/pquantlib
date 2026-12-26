@@ -1,6 +1,6 @@
 """N-dimensional (sequence) statistics aggregator.
 
-# C++ parity: ql/math/statistics/sequencestatistics.hpp (v1.43) —
+# C++ parity: ql/math/statistics/sequencestatistics.hpp —
 # ``template <class StatisticsType> class GenericSequenceStatistics`` plus
 # the ``SequenceStatistics`` / ``SequenceStatisticsInc`` typedefs.
 

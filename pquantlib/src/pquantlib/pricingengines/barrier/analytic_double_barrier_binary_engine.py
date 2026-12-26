@@ -1,7 +1,7 @@
 """AnalyticDoubleBarrierBinaryEngine — C.H. Hui one-touch double-barrier series.
 
 # C++ parity: ql/pricingengines/barrier/analyticdoublebarrierbinaryengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticDoubleBarrierBinaryEngine :
+# — ``class AnalyticDoubleBarrierBinaryEngine :
 # public DoubleBarrierOption::engine``.
 
 Implements C.H. Hui, "One-Touch Double Barrier Binary Option Values",

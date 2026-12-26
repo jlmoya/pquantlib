@@ -1,6 +1,6 @@
 """CashFlow — abstract base for cash flows.
 
-# C++ parity: ql/cashflow.hpp + ql/cashflow.cpp @ v1.43.
+# C++ parity: ql/cashflow.hpp + ql/cashflow.cpp.
 
 - ``CashFlow`` derives from :class:`pquantlib.event.Event` exactly as C++
   does (``class CashFlow : public Event, public LazyObject``), so the
@@ -50,7 +50,7 @@ class CashFlow(Event, KeepsObservables, LazyObject, ABC):
     def ex_coupon_date(self) -> Date:
         """Date on which this cash flow trades ex-coupon. Default: null Date.
 
-        C++ parity: ql/cashflow.hpp:66 — virtual returns ``Date()`` (null).
+        C++ parity: ql/cashflow.hpp:68 — virtual returns ``Date()`` (null).
         """
         return _NULL_DATE
 

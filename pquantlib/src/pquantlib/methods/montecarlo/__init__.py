@@ -1,6 +1,6 @@
 """Monte Carlo framework — paths, path generators, McSimulation.
 
-# C++ parity: ql/methods/montecarlo/* (v1.42.1).
+# C++ parity: ql/methods/montecarlo/*.
 """
 
 from pquantlib.methods.montecarlo.brownian_bridge import BrownianBridge

@@ -1,7 +1,6 @@
 """LognormalCmsSpreadPricer — bivariate-lognormal CMS-spread coupon pricer.
 
-# C++ parity: ql/experimental/coupons/lognormalcmsspreadpricer.hpp + .cpp
-# (v1.42.1, 099987f0).
+# C++ parity: ql/experimental/coupons/lognormalcmsspreadpricer.hpp + .cpp.
 
 Prices a CMS-spread coupon (the spread between two CMS rates) using the
 bivariate model of Brigo & Mercurio, *Interest Rate Models* 2nd ed., ch.

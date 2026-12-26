@@ -1,6 +1,6 @@
 """Cost function restricted to a subset of its parameters.
 
-# C++ parity: ql/math/optimization/projectedcostfunction.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/projectedcostfunction.{hpp,cpp}.
 
 ``ProjectedCostFunction`` presents an ``n``-parameter cost function to an
 optimizer as a ``k``-parameter one (``k`` = number of free parameters),
@@ -27,7 +27,7 @@ class ProjectedCostFunction(CostFunction, Projection):
     """Cost function over the free subset of a parameter vector.
 
     # C++ parity: ``class ProjectedCostFunction`` in
-    # ql/math/optimization/projectedcostfunction.{hpp,cpp} (v1.43).
+    # ql/math/optimization/projectedcostfunction.{hpp,cpp}.
     """
 
     __slots__ = ("_cost_function",)

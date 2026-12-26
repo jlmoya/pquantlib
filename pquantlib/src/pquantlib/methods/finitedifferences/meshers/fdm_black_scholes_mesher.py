@@ -1,7 +1,6 @@
 """FdmBlackScholesMesher — 1-D mesher for the BSM process in log-spot.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmblackscholesmesher.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmblackscholesmesher.{hpp,cpp}.
 
 Builds a 1-D mesh in ``log S`` over ``[xMin, xMax]`` where the bounds
 are derived from the underlying spot, the forward drift over the

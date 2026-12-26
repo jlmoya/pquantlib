@@ -1,7 +1,6 @@
 """FdmSabrOp — FDM operator for the SABR model (absorbing boundary at f=0).
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmsabrop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmsabrop.{hpp,cpp}.
 
 .. math::
 

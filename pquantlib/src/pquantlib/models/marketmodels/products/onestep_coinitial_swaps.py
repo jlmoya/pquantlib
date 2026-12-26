@@ -1,8 +1,7 @@
 """OneStepCoinitialSwaps — the family of coinitial swaps in a single step.
 
 # C++ parity:
-# ql/models/marketmodels/products/onestep/onestepcoinitialswaps.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/onestep/onestepcoinitialswaps.{hpp,cpp}.
 
 ``lastIndex`` products, one per coinitial swap. In the single step every
 rate-time ``indexOfTime`` contributes a fixed/floating cash-flow pair to every

@@ -1,6 +1,6 @@
 """Mosprime — Moscow Prime Offered Rate, fixed by the NFEA.
 
-# C++ parity: ql/indexes/ibor/mosprime.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/mosprime.hpp.
 
 The number of fixing days is tenor-dependent: 0 for the overnight (1-day)
 tenor, 1 otherwise.

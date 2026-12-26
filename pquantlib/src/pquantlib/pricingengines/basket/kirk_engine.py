@@ -1,7 +1,7 @@
 """KirkEngine — Kirk 1995 spread option formula.
 
 # C++ parity:
-# ql/pricingengines/basket/kirkengine.{hpp,cpp} (v1.42.1).
+# ql/pricingengines/basket/kirkengine.{hpp,cpp}.
 
 Kirk 1995 closed-form approximation for spread options on two
 correlated futures, popular in energy markets.

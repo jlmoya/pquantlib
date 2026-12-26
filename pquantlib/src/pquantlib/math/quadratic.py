@@ -1,6 +1,6 @@
 """Quadratic formula helper.
 
-# C++ parity: ql/math/quadratic.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/math/quadratic.{hpp,cpp}.
 
 A tiny value object wrapping the coefficients ``(a, b, c)`` of
 ``a*x^2 + b*x + c``. Used by the MarketModels caplet-coterminal calibration

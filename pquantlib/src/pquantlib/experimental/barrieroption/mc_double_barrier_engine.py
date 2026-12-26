@@ -1,7 +1,6 @@
 """Monte Carlo double-barrier option engine.
 
-# C++ parity: ql/experimental/barrieroption/mcdoublebarrierengine.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/barrieroption/mcdoublebarrierengine.{hpp,cpp}.
 
 Three classes:
 

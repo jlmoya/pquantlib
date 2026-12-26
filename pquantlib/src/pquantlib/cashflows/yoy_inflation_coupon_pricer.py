@@ -1,6 +1,6 @@
 """YoYInflationCouponPricer — analytic + Black/Bachelier YoY pricers.
 
-# C++ parity: ql/cashflows/inflationcouponpricer.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/cashflows/inflationcouponpricer.{hpp,cpp} —
 # YoYInflationCouponPricer + BlackYoYInflationCouponPricer +
 # UnitDisplacedBlackYoYInflationCouponPricer + BachelierYoYInflationCouponPricer.
 

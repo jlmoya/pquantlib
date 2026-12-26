@@ -1,7 +1,6 @@
 """Monte Carlo Hull-White engine for cap/floors.
 
-# C++ parity: ql/pricingengines/capfloor/mchullwhiteengine.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/pricingengines/capfloor/mchullwhiteengine.{hpp,cpp}.
 
 Simulates the Hull-White short rate under the ``Tb``-forward measure —
 ``Tb`` being the last caplet's end date — with a
@@ -21,7 +20,7 @@ Two things a port typically gets wrong, both pinned in the probe:
   per-caplet instead gives a different — and wrong — number that a
   statistical band would not catch.
 
-v1.43 note: this engine has NO control variate. It passes
+v1.44.1 note: this engine has NO control variate. It passes
 ``controlVariate = false`` to ``McSimulation`` (mchullwhiteengine.hpp:81)
 and :class:`MakeMCHullWhiteCapFloorEngine` exposes no
 ``withControlVariate``.
@@ -56,7 +55,7 @@ class HullWhiteCapFloorPricer(PathPricer[Path]):
     """Per-path cap/floor payoff under the ``Tb``-forward measure.
 
     # C++ parity: ``detail::HullWhiteCapFloorPricer`` in
-    # mchullwhiteengine.hpp:38-51 + mchullwhiteengine.cpp:26-107 (v1.43).
+    # mchullwhiteengine.hpp:38-51 + mchullwhiteengine.cpp:26-107.
     """
 
     __slots__ = (
@@ -147,7 +146,7 @@ class MCHullWhiteCapFloorEngine(
     """Monte Carlo Hull-White engine for cap/floors.
 
     # C++ parity: ``MCHullWhiteCapFloorEngine<RNG, S>`` in
-    # mchullwhiteengine.hpp:58-151 (v1.43).
+    # mchullwhiteengine.hpp:58-148.
     """
 
     def __init__(
@@ -163,7 +162,7 @@ class MCHullWhiteCapFloorEngine(
     ) -> None:
         # # C++ parity: mchullwhiteengine.hpp:74-85 — note the
         # # ``McSimulation(antitheticVariate, false)``: control variate is
-        # # hard-wired OFF in v1.43.
+        # # hard-wired OFF in v1.44.1.
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, CapFloorArguments(), CapFloorResults()
         )
@@ -201,13 +200,13 @@ class MCHullWhiteCapFloorEngine(
         )
 
     def path_pricer(self) -> PathPricer[Path]:
-        # # C++ parity: mchullwhiteengine.hpp:98-107.
+        # # C++ parity: mchullwhiteengine.hpp:98-106.
         return HullWhiteCapFloorPricer(
             self._arguments, self._model, self._forward_measure_time()
         )
 
     def time_grid(self) -> TimeGrid:
-        # # C++ parity: mchullwhiteengine.hpp:109-127 — only FUTURE fixing
+        # # C++ parity: mchullwhiteengine.hpp:108-126 — only FUTURE fixing
         # # times are added, then the final end date.
         curve = self._model.term_structure
         reference_date = curve.reference_date()
@@ -223,7 +222,7 @@ class MCHullWhiteCapFloorEngine(
         return TimeGrid.with_mandatory(times)
 
     def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
-        # # C++ parity: mchullwhiteengine.hpp:129-150.
+        # # C++ parity: mchullwhiteengine.hpp:128-147.
         curve = self._model.term_structure
         forward_measure_time = self._forward_measure_time()
         params = self._model.params()
@@ -242,7 +241,7 @@ class MakeMCHullWhiteCapFloorEngine:
     """Fluent builder for :class:`MCHullWhiteCapFloorEngine`.
 
     # C++ parity: ``MakeMCHullWhiteCapFloorEngine<RNG, S>`` in
-    # mchullwhiteengine.hpp:156-176 + 181-245 (v1.43).
+    # mchullwhiteengine.hpp:153-173 + 181-245.
 
     C++ ends the chain with ``operator ext::shared_ptr<PricingEngine>()``;
     Python has no implicit conversion operator, so the chain ends with the
@@ -251,7 +250,7 @@ class MakeMCHullWhiteCapFloorEngine:
     Defaults reproduce the C++ member initialisers: ``antithetic_ = false``,
     ``brownianBridge_ = false``, ``seed_ = 0`` and ``samples_ /
     maxSamples_ / tolerance_`` all ``Null`` (``None`` here). There is
-    deliberately no ``with_control_variate``: v1.43 has none.
+    deliberately no ``with_control_variate``: v1.44.1 has none.
     """
 
     __slots__ = (
@@ -266,7 +265,7 @@ class MakeMCHullWhiteCapFloorEngine:
     )
 
     def __init__(self, model: HullWhite, rng_traits: RngTraits = PseudoRandom) -> None:
-        # # C++ parity: mchullwhiteengine.hpp:181-185.
+        # # C++ parity: mchullwhiteengine.hpp:178-182.
         self._model: HullWhite = model
         self._rng_traits: RngTraits = rng_traits
         self._antithetic: bool = False
@@ -277,13 +276,13 @@ class MakeMCHullWhiteCapFloorEngine:
         self._seed: int = 0
 
     def with_samples(self, samples: int) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:187-194.
+        # # C++ parity: mchullwhiteengine.hpp:184-191.
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:196-207.
+        # # C++ parity: mchullwhiteengine.hpp:193-204.
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             self._rng_traits.allows_error_estimate,
@@ -293,28 +292,28 @@ class MakeMCHullWhiteCapFloorEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:209-214.
+        # # C++ parity: mchullwhiteengine.hpp:206-211.
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:216-221.
+        # # C++ parity: mchullwhiteengine.hpp:213-218.
         self._seed = seed
         return self
 
     def with_brownian_bridge(self, b: bool = True) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:223-228.
+        # # C++ parity: mchullwhiteengine.hpp:220-225.
         self._brownian_bridge = b
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCHullWhiteCapFloorEngine:
-        # # C++ parity: mchullwhiteengine.hpp:230-235.
+        # # C++ parity: mchullwhiteengine.hpp:227-232.
         self._antithetic = b
         return self
 
     def engine(self) -> MCHullWhiteCapFloorEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>()``
-        # (mchullwhiteengine.hpp:237-245).
+        # (mchullwhiteengine.hpp:234-241).
         """
         return MCHullWhiteCapFloorEngine(
             self._model,

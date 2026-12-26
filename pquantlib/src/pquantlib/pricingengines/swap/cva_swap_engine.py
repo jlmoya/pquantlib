@@ -1,6 +1,6 @@
 """CounterpartyAdjSwapEngine — bilateral CVA/DVA-adjusted vanilla-swap engine.
 
-# C++ parity: ql/pricingengines/swap/cvaswapengine.{hpp,cpp} (v1.43),
+# C++ parity: ql/pricingengines/swap/cvaswapengine.{hpp,cpp},
 #             ``class CounterpartyAdjSwapEngine : public VanillaSwap::engine``.
 
 Sorensen-Bollier (1994) exposure model: the counterparty's exposure over each
@@ -31,7 +31,7 @@ Details that are easy to get wrong and are cross-validated:
   termination dates are then overridden — the tenor only steers the schedule
   generation, and every swaplet matures on the swap's last fixed pay date.
 * ``results.fair_rate`` is **not** the fair rate of the adjusted swap; it is
-  the approximation written at cvaswapengine.cpp:211-214.
+  the approximation written at cvaswapengine.cpp:207-210.
 * The engine only sets ``value`` and ``fair_rate``; the per-leg results are
   left unset.
 
@@ -139,7 +139,7 @@ class CounterpartyAdjSwapEngine(
     # --- engine ------------------------------------------------------------
 
     def calculate(self) -> None:  # noqa: PLR0915
-        # C++ parity: cvaswapengine.cpp:108-216.
+        # C++ parity: cvaswapengine.cpp:108-212.
         default_ts, swaptionlet_engine = self._default_ts, self._swaptionlet_engine
         qassert.require(linked(self._discount_curve) is not None, "no discount term structure set")
         qassert.require(default_ts is not None, "no ctpty default term structure set")
@@ -252,7 +252,7 @@ class CounterpartyAdjSwapEngine(
             - (1.0 - self._ctpty_recovery_rate) * cum_opt_val
             + (1.0 - self._invst_recovery_rate) * cum_put_val
         )
-        # C++ cvaswapengine.cpp:211-214 — an approximation, not the true fair
+        # C++ cvaswapengine.cpp:207-210 — an approximation, not the true fair
         # rate of the adjusted swap.
         results.fair_rate = (
             -base_swap_rate

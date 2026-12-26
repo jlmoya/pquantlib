@@ -1,7 +1,7 @@
 """Statistical analysis of historical forward rates.
 
 # C++ parity: ql/models/marketmodels/historicalforwardratesanalysis.hpp
-# (v1.43) — the free ``historicalForwardRatesAnalysis<Traits, Interpolator>``
+# — the free ``historicalForwardRatesAnalysis<Traits, Interpolator>``
 # template, the abstract ``HistoricalForwardRatesAnalysis`` interface and the
 # concrete ``HistoricalForwardRatesAnalysisImpl<Traits, Interpolator>``.
 

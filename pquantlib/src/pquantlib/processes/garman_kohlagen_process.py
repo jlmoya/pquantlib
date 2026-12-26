@@ -1,6 +1,6 @@
 """GarmanKohlagenProcess — Garman-Kohlhagen (1983) FX process.
 
-# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} —
 # ``class GarmanKohlagenProcess : public GeneralizedBlackScholesProcess``
 # (blackscholesprocess.hpp:192-204, blackscholesprocess.cpp:265-273).
 

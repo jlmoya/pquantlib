@@ -1,7 +1,6 @@
 """FdmCEVOp — FDM operator for the CEV model (absorbing boundary at f=0).
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmcevop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmcevop.{hpp,cpp}.
 
 Constant-elasticity-of-variance process
 

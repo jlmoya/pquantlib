@@ -1,8 +1,7 @@
 """LogNormalFwdRateEulerConstrained — constrained Euler forward-rate evolver.
 
 # C++ parity:
-# ql/models/marketmodels/evolvers/lognormalfwdrateeulerconstrained.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/evolvers/lognormalfwdrateeulerconstrained.{hpp,cpp}.
 
 A ``ConstrainedEvolver`` (Fries-Joshi proxy simulation): the constrained Euler
 evolver pins a single forward rate per step to a target value via importance

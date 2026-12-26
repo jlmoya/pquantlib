@@ -1,6 +1,6 @@
 """LfmCovarianceProxy — covariance parameterization from a vol + a corr model.
 
-# C++ parity: ql/legacy/libormarketmodels/lfmcovarproxy.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lfmcovarproxy.{hpp,cpp}.
 
 Combines an :class:`LmVolatilityModel` and an :class:`LmCorrelationModel`:
 

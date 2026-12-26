@@ -1,6 +1,6 @@
 """Random sequence generator over a pseudo-random number generator.
 
-# C++ parity: ql/math/randomnumbers/randomsequencegenerator.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/randomsequencegenerator.hpp —
 # ``template<class RNG> class RandomSequenceGenerator``.
 
 Stacks ``dimensionality`` consecutive scalar draws into one vector and
@@ -34,7 +34,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     """Vector-valued generator built from a scalar one.
 
     # C++ parity: ``RandomSequenceGenerator<RNG>``
-    # (randomsequencegenerator.hpp:51-92).
+    # (randomsequencegenerator.hpp:51-94).
 
     Two constructions mirror the C++ overloads:
 
@@ -51,7 +51,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     __slots__ = ("_dim", "_int32_sequence", "_rng", "_sequence", "_weight")
 
     def __init__(self, dimensionality: int, rng: Rng) -> None:
-        # C++ parity: randomsequencegenerator.hpp:55-62.
+        # C++ parity: randomsequencegenerator.hpp:55-64.
         qassert.require(dimensionality > 0, "dimensionality must be greater than 0")
         self._dim: int = dimensionality
         self._rng: Rng = copy.deepcopy(rng)
@@ -68,7 +68,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
         """Build over an ``rng_type(seed)``.
 
         # C++ parity: ``explicit RandomSequenceGenerator(Size, BigNatural)``
-        # (randomsequencegenerator.hpp:64-68).
+        # (randomsequencegenerator.hpp:66-70).
         Seed 0 defers to the clock-seeded ``SeedGenerator``, as in C++.
 
         Built through ``__new__`` rather than ``__init__`` because the C++
@@ -86,7 +86,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     def next_sequence(self) -> SequenceSample:
         """Next ``dimensionality``-vector and its accumulated weight.
 
-        # C++ parity: ``nextSequence`` (randomsequencegenerator.hpp:70-79).
+        # C++ parity: ``nextSequence`` (randomsequencegenerator.hpp:72-81).
         """
         if self._dim > _FEW and isinstance(self._rng, MersenneTwisterUniformRng):
             return self.next_sequences(1)[0]
@@ -112,7 +112,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
         """Next vector of raw 32-bit integers from the underlying generator.
 
         # C++ parity: ``nextInt32Sequence``
-        # (randomsequencegenerator.hpp:80-85). Requires the wrapped RNG to
+        # (randomsequencegenerator.hpp:82-87). Requires the wrapped RNG to
         # expose ``next_int32`` (C++ requires ``nextInt32``).
         """
         next_int32 = getattr(self._rng, "next_int32", None)
@@ -128,14 +128,14 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     def last_sequence(self) -> SequenceSample:
         """Most recent draw.
 
-        # C++ parity: ``lastSequence`` (randomsequencegenerator.hpp:86-88).
+        # C++ parity: ``lastSequence`` (randomsequencegenerator.hpp:88-90).
         """
         return SequenceSample(value=self._sequence.copy(), weight=self._weight)
 
     def dimension(self) -> int:
         """Output vector dimension.
 
-        # C++ parity: ``dimension`` (randomsequencegenerator.hpp:89).
+        # C++ parity: ``dimension`` (randomsequencegenerator.hpp:91).
         """
         return self._dim
 

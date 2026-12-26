@@ -1,6 +1,6 @@
 """Matrix — rank-2 dense float64 matrix type alias.
 
-# C++ parity: ql/math/matrix.hpp (v1.42.1) — ``QuantLib::Matrix``.
+# C++ parity: ql/math/matrix.hpp — ``QuantLib::Matrix``.
 
 C++ wraps ``boost::numeric::ublas::matrix<Real>`` in a thin ``Matrix``
 class. JQuantLib reimplemented this as a custom ``Matrix`` class

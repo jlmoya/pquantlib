@@ -1,6 +1,6 @@
 """RecoveryRateModel — abstract recovery-rate model.
 
-# C++ parity: ql/experimental/credit/recoveryratemodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/recoveryratemodel.{hpp,cpp}.
 
 RecoveryRateModel is an Observable abstract base class returning a
 forward-looking recovery rate for a given default date + contract key.

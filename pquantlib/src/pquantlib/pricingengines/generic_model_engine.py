@@ -1,6 +1,6 @@
 """GenericModelEngine — pricing engine bound to a model.
 
-# C++ parity: ql/pricingengines/genericmodelengine.hpp (v1.43),
+# C++ parity: ql/pricingengines/genericmodelengine.hpp,
 #             ``template<class ModelType, class ArgumentsType, class ResultsType>
 #              class GenericModelEngine : public GenericEngine<ArgumentsType, ResultsType>``.
 

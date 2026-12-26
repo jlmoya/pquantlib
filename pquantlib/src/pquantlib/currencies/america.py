@@ -1,8 +1,8 @@
 """American currencies.
 
-# C++ parity: ql/currencies/america.hpp + america.cpp (v1.43).
+# C++ parity: ql/currencies/america.hpp + america.cpp.
 
-All 16 currencies C++ v1.43 declares in this header, in source order.
+All 16 currencies C++ declares in this header, in source order.
 Data (name / ISO code / numeric code / symbol / fraction symbol / fractions
 per unit / rounding / triangulation currency) is transcribed from
 ``america.cpp`` and cross-validated against the ``currencies/all`` probe.

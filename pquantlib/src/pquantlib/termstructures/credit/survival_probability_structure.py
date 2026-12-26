@@ -1,7 +1,6 @@
 """SurvivalProbabilityStructure — survival-probability adapter.
 
-# C++ parity: ql/termstructures/credit/survivalprobabilitystructure.{hpp,cpp}
-   (v1.42.1).
+# C++ parity: ql/termstructures/credit/survivalprobabilitystructure.{hpp,cpp}.
 
 Subclasses only need to override ``_survival_probability_impl(t)``;
 ``_default_density_impl(t)`` is filled in by central finite-difference

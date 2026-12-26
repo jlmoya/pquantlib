@@ -1,6 +1,6 @@
 """Forward-flat (piecewise-constant, left-continuous) interpolation.
 
-# C++ parity: ql/math/interpolations/forwardflatinterpolation.hpp (v1.42.1).
+# C++ parity: ql/math/interpolations/forwardflatinterpolation.hpp.
 
 For ``xs[i] <= x < xs[i+1]`` the value is ``ys[i]`` — i.e. each step
 holds the *left-hand* y value (constant going forward from the current

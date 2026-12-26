@@ -1,6 +1,6 @@
 """Model abstract bases — AffineModel / TermStructureConsistentModel / CalibratedModel.
 
-# C++ parity: ql/models/model.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/model.{hpp,cpp}.
 
 C++ defines four bases:
 
@@ -81,7 +81,7 @@ class _PrivateConstraint(Constraint):
     """Compose per-Parameter constraints into a single composite.
 
     # C++ parity: ``CalibratedModel::PrivateConstraint`` in
-    # ql/models/model.hpp:164-229 (v1.42.1).
+    # ql/models/model.hpp:164-229.
 
     Tests the constraint of each Parameter against the corresponding
     slice of the full params array.
@@ -145,7 +145,7 @@ class _PrivateConstraint(Constraint):
 class Model(Observable, ABC):
     """Abstract interest-rate model.
 
-    # C++ parity: There is no standalone ``Model`` in C++ v1.42.1 —
+    # C++ parity: There is no standalone ``Model`` in C++ —
     # ``CalibratedModel`` is the most general base. pquantlib introduces
     # a thin ``Model`` ABC that captures the params/setParams/update
     # surface so that callers can type against an abstract Model
@@ -182,7 +182,7 @@ class TermStructureConsistentModel(Observable):
     """Base for models that exactly reprice any discount bond.
 
     # C++ parity: ``class TermStructureConsistentModel`` in
-    # ql/models/model.hpp:73-82 (v1.42.1).
+    # ql/models/model.hpp:73-82.
 
     Holds a yield term structure; concrete subclasses (G2++,
     HullWhite, ExtendedCoxIngersollRoss, etc.) layer the model dynamics
@@ -250,7 +250,7 @@ class _CalibrationFunction(CostFunction):
     """Residual cost function for a calibration.
 
     # C++ parity: ``CalibratedModel::CalibrationFunction`` (nested) in
-    # ql/models/model.cpp:35-73 (v1.42.1).
+    # ql/models/model.cpp:35-73.
 
     For each instrument, the residual is
     ``helper.calibration_error() * sqrt(weight)``. The scalar
@@ -299,7 +299,7 @@ class CalibratedModel(Model):
     """Calibratable model — runs an optimizer over a CalibrationHelper list.
 
     # C++ parity: ``class CalibratedModel`` in
-    # ql/models/model.hpp:86-137 (v1.42.1).
+    # ql/models/model.hpp:86-137.
 
     Stores a list of ``Parameter`` objects (the "arguments"); a
     flattened view ``params()`` is the optimizer's free-variable
@@ -481,7 +481,7 @@ class AffineModel(Observable, ABC):
     """Analytically tractable interest-rate model.
 
     # C++ parity: ``class AffineModel : public virtual Observable`` in
-    # ql/models/model.hpp:45-64 (v1.42.1).
+    # ql/models/model.hpp:45-64.
 
     A pure abstract base: subclasses must provide closed-form
     ``discount(t)``, ``discount_bond(now, maturity, factors)`` (vector

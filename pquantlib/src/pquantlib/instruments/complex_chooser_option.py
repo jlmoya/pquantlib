@@ -1,6 +1,6 @@
 """ComplexChooserOption — chooser with distinct call and put terms.
 
-# C++ parity: ql/instruments/complexchooseroption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/complexchooseroption.{hpp,cpp}.
 
 The holder chooses, at ``choosing_date``, whether the contract becomes a
 call or a put.  Unlike the simple chooser

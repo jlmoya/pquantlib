@@ -1,6 +1,6 @@
 """CPISwap — zero-inflation-indexed-ratio-with-base vs floating+spread swap.
 
-# C++ parity: ql/instruments/cpiswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/cpiswap.{hpp,cpp}.
 
 A CPISwap has two legs:
 

@@ -1,6 +1,6 @@
 """MfStateProcess — state process for the Markov-functional model.
 
-# C++ parity: ql/processes/mfstateprocess.{hpp,cpp} (v1.43) —
+# C++ parity: ql/processes/mfstateprocess.{hpp,cpp} —
 # ``class MfStateProcess : public StochasticProcess1D``
 # (mfstateprocess.hpp:38-61, mfstateprocess.cpp:24-114).
 

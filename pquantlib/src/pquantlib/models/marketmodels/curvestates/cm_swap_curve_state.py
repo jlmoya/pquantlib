@@ -1,6 +1,6 @@
 """CMSwapCurveState — constant-maturity-swap market-model curve state.
 
-# C++ parity: ql/models/marketmodels/curvestates/cmswapcurvestate.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/curvestates/cmswapcurvestate.{hpp,cpp}.
 
 Stores the yield-curve state parametrized by constant-maturity (CM) swap
 rates with a fixed number of spanning forwards. Driven by

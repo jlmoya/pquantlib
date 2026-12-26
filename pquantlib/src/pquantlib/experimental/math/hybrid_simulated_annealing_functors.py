@@ -1,7 +1,7 @@
 """Sampler / Probability / Temperature / Reannealing functors for HSA.
 
 # C++ parity: ql/experimental/math/hybridsimulatedannealingfunctors.hpp
-# (v1.42.1) (Copyright 2015 Andres Hernandez).
+# (Copyright 2015 Andres Hernandez).
 
 These small callable families parametrise ``HybridSimulatedAnnealing``:
 
@@ -459,7 +459,7 @@ class ReannealingFiniteDifferences:
     """Finite-difference VFSR reannealing (rescales per-dimension steps).
 
     # C++ parity: ``class ReannealingFiniteDifferences``
-    # hybridsimulatedannealingfunctors.hpp:389-451.
+    # hybridsimulatedannealingfunctors.hpp:357-413.
     """
 
     __slots__ = (

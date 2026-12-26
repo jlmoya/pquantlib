@@ -1,6 +1,6 @@
 """BlackProcess — Black 1976 process for forwards / futures.
 
-# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/processes/blackscholesprocess.{hpp,cpp} —
 # ``class BlackProcess : public GeneralizedBlackScholesProcess``.
 
 The Black 76 process applies to a forward or futures contract; the

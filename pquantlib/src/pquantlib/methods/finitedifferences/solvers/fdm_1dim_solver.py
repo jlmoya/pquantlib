@@ -1,7 +1,6 @@
 """Fdm1DimSolver — roll a 1-D FD problem back to t=0 and spline the result.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdm1dimsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdm1dimsolver.{hpp,cpp}.
 
 The solver is a ``LazyObject``: the backward rollback runs once, on the
 first ``interpolate_at`` / ``theta_at`` / ``derivative_x`` /

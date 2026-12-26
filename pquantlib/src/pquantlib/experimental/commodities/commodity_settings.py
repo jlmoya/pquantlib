@@ -1,7 +1,7 @@
 """CommoditySettings — global commodity-domain settings (singleton).
 
 # C++ parity: ql/experimental/commodities/commoditysettings.hpp +
-#             commoditysettings.cpp (v1.42.1).
+#             commoditysettings.cpp.
 
 Holds the process-global "cash" currency and unit of measure used by
 commodity pricing. Defaults match C++: ``USDCurrency()`` and

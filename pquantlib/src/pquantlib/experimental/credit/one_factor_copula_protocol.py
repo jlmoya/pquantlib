@@ -1,6 +1,6 @@
 """The one method of a copula that ``GaussianRandomDefaultModel`` calls.
 
-# C++ parity: ql/experimental/credit/onefactorcopula.hpp (v1.42.1).
+# C++ parity: ql/experimental/credit/onefactorcopula.hpp.
 
 :class:`~pquantlib.experimental.credit.one_factor_copula.OneFactorCopula` has
 it. C++ names that class itself.

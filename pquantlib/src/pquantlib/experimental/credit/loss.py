@@ -1,6 +1,6 @@
 """Loss — pair of (time, amount) sortable by time.
 
-# C++ parity: ql/experimental/credit/loss.hpp (v1.42.1).
+# C++ parity: ql/experimental/credit/loss.hpp.
 
 Records the losses of a simulation.
 
@@ -42,7 +42,7 @@ class Loss:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Loss):
             return NotImplemented
-        # # C++ parity: loss.hpp:43-45 — equality on time only.
+        # # C++ parity: loss.hpp:44-46 — equality on time only.
         return self.time == other.time
 
     def __ne__(self, other: object) -> bool:

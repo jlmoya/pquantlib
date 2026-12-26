@@ -1,6 +1,6 @@
 """MultiCompositeQuote — Quote combining N underlying Quotes through a function.
 
-# C++ parity: ql/quotes/multicompositequote.hpp (v1.43)
+# C++ parity: ql/quotes/multicompositequote.hpp
 
 The N-ary generalisation of
 :class:`~pquantlib.quotes.composite_quote.CompositeQuote`. C++ templates on an

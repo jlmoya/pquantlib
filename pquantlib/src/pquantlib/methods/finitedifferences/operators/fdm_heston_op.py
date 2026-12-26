@@ -1,7 +1,6 @@
 """FdmHestonOp — Heston linear operator (log-spot x variance grid).
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmhestonop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmhestonop.{hpp,cpp}.
 
 With ``x = log S`` on direction 0 and the variance ``v`` on direction 1,
 the (stochastic-local-volatility) Heston PDE operator splits into

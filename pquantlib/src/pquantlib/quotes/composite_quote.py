@@ -1,6 +1,6 @@
 """CompositeQuote — Quote combining two underlying Quotes.
 
-# C++ parity: ql/quotes/compositequote.hpp (v1.42.1)
+# C++ parity: ql/quotes/compositequote.hpp
 """
 
 from __future__ import annotations

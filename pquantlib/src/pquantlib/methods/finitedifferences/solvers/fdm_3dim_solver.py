@@ -1,7 +1,6 @@
 """Fdm3DimSolver — roll a 3-D FD problem back to t=0 and interpolate.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdm3dimsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdm3dimsolver.{hpp,cpp}.
 
 The interpolation is two-stage, exactly as C++ builds it:
 

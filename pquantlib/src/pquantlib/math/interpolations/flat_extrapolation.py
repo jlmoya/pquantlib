@@ -1,6 +1,6 @@
 """Flat-extrapolation decorator for 1-D interpolations.
 
-# C++ parity: ql/math/interpolations/flatextrapolation.hpp (v1.43) —
+# C++ parity: ql/math/interpolations/flatextrapolation.hpp —
 # new in that release.
 
 Turns any 1-D interpolation into one that extrapolates flat — clamping to
@@ -50,7 +50,7 @@ class FlatExtrapolator(Interpolation):
     """Decorator making any 1-D interpolation extrapolate flat.
 
     # C++ parity: ``class FlatExtrapolator`` in
-    # ql/math/interpolations/flatextrapolation.hpp:38-101 (v1.43).
+    # ql/math/interpolations/flatextrapolation.hpp:38-101.
     """
 
     def __init__(self, decorated_interpolation: Interpolation) -> None:

@@ -1,6 +1,6 @@
 """Argentinian calendars — Buenos Aires stock exchange (Merval).
 
-# C++ parity: ql/time/calendars/argentina.hpp + argentina.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/argentina.hpp + argentina.cpp.
 """
 
 from __future__ import annotations

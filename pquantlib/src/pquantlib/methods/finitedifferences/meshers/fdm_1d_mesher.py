@@ -1,7 +1,6 @@
 """Fdm1dMesher — abstract 1-D mesher (locations + per-node spacings).
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdm1dmesher.hpp
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/fdm1dmesher.hpp.
 
 A 1-D mesher stores three parallel arrays of length ``size``:
 

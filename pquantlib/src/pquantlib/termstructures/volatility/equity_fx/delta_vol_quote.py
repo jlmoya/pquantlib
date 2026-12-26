@@ -1,6 +1,6 @@
 """DeltaVolQuote — FX delta-convention volatility quote.
 
-# C++ parity: ql/quotes/deltavolquote.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/quotes/deltavolquote.{hpp,cpp}.
 
 A ``DeltaVolQuote`` carries a single FX-market volatility quotation
 together with the delta convention (Spot / Fwd / premium-adjusted

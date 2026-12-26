@@ -1,6 +1,6 @@
 """Shortcuts for greeks that follow from other results.
 
-# C++ parity: ql/pricingengines/greeks.{hpp,cpp} (v1.43).
+# C++ parity: ql/pricingengines/greeks.{hpp,cpp}.
 """
 
 from __future__ import annotations

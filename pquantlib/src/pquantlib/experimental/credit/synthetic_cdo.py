@@ -1,6 +1,6 @@
 """SyntheticCDO — mezzanine CDO tranche instrument.
 
-# C++ parity: ql/experimental/credit/syntheticcdo.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/syntheticcdo.{hpp,cpp}.
 
 A synthetic CDO exchanges a stream of premium payments on the
 outstanding tranche notional for a contingent protection payment when
@@ -301,7 +301,7 @@ class SyntheticCDO(Instrument):
         The basket keeps that model, and it stays frozen when no solution is
         found. Both are so in C++.
 
-        # C++ parity: ``SyntheticCDO::implicitCorrelation`` (syntheticcdo.cpp:242-276).
+        # C++ parity: ``SyntheticCDO::implicitCorrelation`` (syntheticcdo.cpp:229-258).
         """
         # the engine is written for this instrument
         from pquantlib.pricingengines.credit.midpoint_cdo_engine import MidPointCDOEngine  # noqa: PLC0415

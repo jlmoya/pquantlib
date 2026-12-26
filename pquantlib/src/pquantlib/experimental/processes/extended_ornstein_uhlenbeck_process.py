@@ -1,7 +1,6 @@
 """ExtendedOrnsteinUhlenbeckProcess — time-dependent-mean OU.
 
-# C++ parity: ql/experimental/processes/extendedornsteinuhlenbeckprocess.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/processes/extendedornsteinuhlenbeckprocess.{hpp,cpp}.
 
 Describes the SDE
 

@@ -1,8 +1,7 @@
 """CallSpecifiedPathwiseMultiProduct — make a pathwise product callable.
 
 # C++ parity:
-# ql/models/marketmodels/products/pathwise/pathwiseproductcallspecified.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/pathwise/pathwiseproductcallspecified.{hpp,cpp}.
 
 The pathwise analogue of ``CallSpecifiedMultiProduct``: wraps a pathwise
 underlying with an ``ExerciseStrategy`` (when to call) and a pathwise rebate

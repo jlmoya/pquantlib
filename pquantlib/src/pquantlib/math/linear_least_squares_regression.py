@@ -1,6 +1,6 @@
 """Linear regression built on :mod:`pquantlib.math.general_linear_least_squares`.
 
-# C++ parity: ql/math/linearleastsquaresregression.hpp (v1.43) — header-only
+# C++ parity: ql/math/linearleastsquaresregression.hpp — header-only
 #             template.
 
 ``LinearRegression`` is nothing but a basis-function factory in front of
@@ -119,7 +119,7 @@ class LinearLeastSquaresRegression(GeneralLinearLeastSquares):
     """Regression on given functions.
 
     # C++ parity: ``class LinearLeastSquaresRegression`` —
-    # linearleastsquaresregression.hpp:107-118. C++ says to use
+    # linearleastsquaresregression.hpp:104-115. C++ says to use
     # ``GeneralLinearLeastSquares`` directly.
     """
 

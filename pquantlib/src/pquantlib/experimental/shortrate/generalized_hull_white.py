@@ -101,7 +101,7 @@ class InterpolationParameter(Parameter):
     """Parameter that holds an interpolation object.
 
     # C++ parity: ``class InterpolationParameter : public Parameter`` in
-    # generalizedhullwhite.hpp:37-61 (v1.43).
+    # generalizedhullwhite.hpp:37-61.
 
     The whole point of the class is the *aliasing* between the parameter's
     free-parameter vector and the interpolation's ordinates: C++ builds the
@@ -173,7 +173,7 @@ class _GeneralizedHullWhiteFittingImpl(ParameterImpl):
     """Analytic term-structure fitting parameter phi(t).
 
     # C++ parity: ``GeneralizedHullWhite::FittingParameter::Impl`` in
-    # generalizedhullwhite.hpp:270-296.
+    # generalizedhullwhite.hpp:271-297.
 
         phi(t) = f(t) + 0.5 * [sigma (1 - e^{-a t}) / a]^2
 
@@ -188,7 +188,7 @@ class _GeneralizedHullWhiteFittingImpl(ParameterImpl):
         self._sigma: float = sigma
 
     def value(self, params: npt.NDArray[np.float64], t: float) -> float:
-        # C++ parity: generalizedhullwhite.hpp:278-285.
+        # C++ parity: generalizedhullwhite.hpp:279-286.
         forward_rate = self._term_structure.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency
         ).rate()
@@ -203,7 +203,7 @@ class _GeneralizedHullWhiteFittingParameter(TermStructureFittingParameter):
     """phi(t) wrapper for the analytic Hull-White fitting impl.
 
     # C++ parity: ``GeneralizedHullWhite::FittingParameter`` in
-    # generalizedhullwhite.hpp:270-296.
+    # generalizedhullwhite.hpp:271-297.
     """
 
     def __init__(self, term_structure: YieldTermStructure, a: float, sigma: float) -> None:
@@ -214,7 +214,7 @@ class _GeneralizedHullWhiteDynamics(ShortRateDynamics):
     """Short-rate dynamics for the generalized Hull-White model.
 
     # C++ parity: ``GeneralizedHullWhite::Dynamics`` in
-    # generalizedhullwhite.hpp:232-261.
+    # generalizedhullwhite.hpp:233-262.
 
     f(r_t) = x_t + g(t), where x_t follows a (generalized) OU process.
     The analytic flavour uses a plain ``OrnsteinUhlenbeckProcess``; the
@@ -236,11 +236,11 @@ class _GeneralizedHullWhiteDynamics(ShortRateDynamics):
         self._f_inverse: Callable[[float], float] = f_inverse
 
     def variable(self, t: float, r: float) -> float:
-        # C++ parity: generalizedhullwhite.hpp:250 — f(r) - fitting(t).
+        # C++ parity: generalizedhullwhite.hpp:251 — f(r) - fitting(t).
         return self._f(r) - self._fitting(t)
 
     def short_rate(self, t: float, variable: float) -> float:
-        # C++ parity: generalizedhullwhite.hpp:252 — fInverse(x + fitting(t)).
+        # C++ parity: generalizedhullwhite.hpp:253 — fInverse(x + fitting(t)).
         return self._f_inverse(variable + self._fitting(t))
 
 
@@ -281,7 +281,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
     """Generalized Hull-White model (time-dependent reversion + vol).
 
     # C++ parity: ``class GeneralizedHullWhite : public OneFactorAffineModel,
-    # public TermStructureConsistentModel`` in generalizedhullwhite.hpp:72-216.
+    # public TermStructureConsistentModel`` in generalizedhullwhite.hpp:72-217.
 
     See the module docstring for the two construction paths. The accessors
     ``a()`` / ``sigma()`` return the reversion / vol at ``t = 0``.
@@ -383,7 +383,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         speed_traits: InterpolationTraits,
         vol_traits: InterpolationTraits,
     ) -> None:
-        # C++ parity: generalizedhullwhite.hpp:166-215 (initialize) —
+        # C++ parity: generalizedhullwhite.hpp:167-216 (initialize) —
         # convert the date pillars to year-fractions, build the
         # interpolations with extrapolation enabled.
         self._speed_traits: InterpolationTraits = speed_traits
@@ -580,7 +580,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         )
 
     def hw_dynamics(self) -> ShortRateDynamics:
-        # C++ parity: generalizedhullwhite.hpp:299-303 (HWdynamics inline).
+        # C++ parity: generalizedhullwhite.hpp:300-304 (HWdynamics inline).
         process = OrnsteinUhlenbeckProcess(self.a(), self.sigma())
         return _GeneralizedHullWhiteDynamics(self._phi, process, _identity, _identity)
 
@@ -625,7 +625,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
     def fixed_reversion(self) -> list[bool]:
         """Mask to pass to ``calibrate`` to fit only volatility.
 
-        # C++ parity: generalizedhullwhite.cpp:252-259 — True for the
+        # C++ parity: generalizedhullwhite.cpp:244-251 — True for the
         # reversion slots, False for the vol slots.
         """
         na = len(self._speed_periods)

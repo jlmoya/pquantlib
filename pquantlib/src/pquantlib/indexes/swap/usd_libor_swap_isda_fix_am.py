@@ -1,6 +1,6 @@
 """UsdLiborSwapIsdaFixAm — USDLibor ISDA-Fix AM swap index.
 
-# C++ parity: ql/indexes/swap/usdliborswap.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/indexes/swap/usdliborswap.{hpp,cpp}
 
 ISDA-Fix AM swap quoted at 11am NYC: Semi-annual 30/360 vs 3M USDLibor.
 """

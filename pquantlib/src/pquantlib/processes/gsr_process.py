@@ -1,7 +1,6 @@
 """GsrProcess — Gaussian short-rate (GSR) state process under the forward measure.
 
-# C++ parity: ql/processes/gsrprocess.{hpp,cpp} + ql/processes/gsrprocesscore.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/processes/gsrprocess.{hpp,cpp} + ql/processes/gsrprocesscore.{hpp,cpp}.
 
 The GSR process is a piecewise-constant-vol/-reversion 1-factor short-rate
 state process. The dynamics under the T-forward measure are
@@ -59,7 +58,7 @@ class GsrProcessCore:
     """Cached closed-form arithmetic for the GSR process.
 
     # C++ parity: ``QuantLib::detail::GsrProcessCore`` in
-    # gsrprocesscore.{hpp,cpp} (v1.42.1).
+    # gsrprocesscore.{hpp,cpp}.
 
     Holds the piecewise volatility / reversion grids plus five memo
     tables (``cache1`` through ``cache5``). Mutators flush the caches.
@@ -516,7 +515,7 @@ class GsrProcess(ForwardMeasureProcess1D):
     """GSR stochastic process — piecewise vol + reversion, T-forward measure.
 
     # C++ parity: ``class GsrProcess : public ForwardMeasureProcess1D`` in
-    # ql/processes/gsrprocess.{hpp,cpp} (v1.42.1).
+    # ql/processes/gsrprocess.{hpp,cpp}.
 
     Backs ``Gsr`` (the Gaussian1d short-rate model). Provides the
     StochasticProcess1D surface (``x0``, ``drift_1d``, ``diffusion_1d``,

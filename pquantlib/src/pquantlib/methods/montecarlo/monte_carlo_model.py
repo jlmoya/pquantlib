@@ -1,6 +1,6 @@
 """MonteCarloModel — sample-collection driver.
 
-# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp (v1.42.1) —
+# C++ parity: ql/methods/montecarlo/montecarlomodel.hpp —
 # ``template <template <class> class MC, class RNG, class S>
 #  class MonteCarloModel``.
 

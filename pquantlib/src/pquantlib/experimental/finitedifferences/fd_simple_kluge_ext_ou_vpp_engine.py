@@ -1,6 +1,6 @@
 """FdSimpleKlugeExtOUVPPEngine — finite-difference engine for virtual power plants.
 
-# C++ parity: ql/experimental/finitedifferences/fdsimpleklugeextouvppengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdsimpleklugeextouvppengine.{hpp,cpp}.
 
 Four axes: the two factors of the power price (Kluge process), the one of the fuel price (extended Ornstein-Uhlenbeck
 process), and the state of the plant.

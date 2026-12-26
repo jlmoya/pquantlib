@@ -1,7 +1,7 @@
 """Islamic holiday date tables — new in C++ QuantLib v1.43.
 
 Faithful port of ``ql/time/calendars/islamicholidays.{hpp,cpp}`` from QuantLib
-v1.43 @ ``6b57206e04598f092efee66e3b367efc84771995``.
+ @ ``6b57206e04598f092efee66e3b367efc84771995``.
 
 C++ exposes these as free functions in the ``QuantLib::MoonSightingMethod``
 namespace. Eid al-Fitr and Eid al-Adha are moon-sighting based and cannot be
@@ -10,7 +10,7 @@ exactly as C++ does.
 
 The moon-sighting calendar is used across South Asia, Central Asia, the Middle
 East and North Africa. (Saudi Arabia and some Gulf states instead use the Umm
-al-Qura calendar, which C++ v1.43 does not tabulate here.)
+al-Qura calendar, which C++ does not tabulate here.)
 """
 
 from __future__ import annotations

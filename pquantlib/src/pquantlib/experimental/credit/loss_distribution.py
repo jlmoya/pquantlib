@@ -1,6 +1,6 @@
 """LossDist — probability formulas + bucketed convolution algorithms.
 
-# C++ parity: ql/experimental/credit/lossdistribution.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/lossdistribution.{hpp,cpp}.
 
 Top-level abstractions:
 
@@ -293,7 +293,7 @@ class LossDistBinomial(LossDist):
         # with no initialiser — yet lossdistribution.cpp:155 reads it as the
         # loop guard ``if (volume_ * i <= maximum_)``. C++ therefore branches on
         # an indeterminate value and ``volume()`` returns garbage. Measured over
-        # 25 runs of the v1.43 probe on arm64/libc++ the value is a different
+        # 25 runs of the v1.44.1 probe on arm64/libc++ the value is a different
         # denormal near 2.14e-314 every time, so the guard never binds; the
         # probe pins that outcome as ``lossdist_binomial_defect_guard_binds ==
         # false`` rather than pinning the unpinnable float. Leaving

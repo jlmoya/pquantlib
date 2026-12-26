@@ -1,8 +1,7 @@
 """AnalyticContinuousPartialFloatingLookbackEngine — Heynen-Kat (1994).
 
 # C++ parity:
-# ql/pricingengines/lookback/analyticcontinuouspartialfloatinglookback.{hpp,cpp}
-# (v1.43).
+# ql/pricingengines/lookback/analyticcontinuouspartialfloatinglookback.{hpp,cpp}.
 
 Closed form for a European partial-time floating-strike lookback under
 Black-Scholes dynamics. Reference: Haug, "Option Pricing Formulas",

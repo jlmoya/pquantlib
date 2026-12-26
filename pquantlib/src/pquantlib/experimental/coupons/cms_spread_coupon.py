@@ -1,6 +1,6 @@
 """CappedFlooredCmsSpreadCoupon + CmsSpreadLeg.
 
-# C++ parity: ql/experimental/coupons/cmsspreadcoupon.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/coupons/cmsspreadcoupon.{hpp,cpp}.
 
 :class:`CappedFlooredCmsSpreadCoupon` is a
 :class:`~pquantlib.cashflows.capped_floored_coupon.CappedFlooredCoupon` over a

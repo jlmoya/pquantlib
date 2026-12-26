@@ -1,6 +1,6 @@
 """ZeroCouponInflationSwap — single-payment inflation-indexed swap.
 
-# C++ parity: ql/instruments/zerocouponinflationswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/zerocouponinflationswap.{hpp,cpp}.
 
 A ZCIIS exchanges two single cashflows at maturity:
 

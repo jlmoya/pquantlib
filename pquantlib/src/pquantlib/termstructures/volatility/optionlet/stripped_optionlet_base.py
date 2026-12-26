@@ -1,7 +1,6 @@
 """StrippedOptionletBase — abstract container for stripped caplet vols.
 
-# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionletbase.hpp
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/optionlet/strippedoptionletbase.hpp.
 
 Defines the interface for a vector of caplet vols indexed by
 (fixing_date, strike). Subclasses implement either the static

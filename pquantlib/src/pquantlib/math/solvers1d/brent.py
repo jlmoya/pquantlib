@@ -1,6 +1,6 @@
 """Brent 1-D solver.
 
-# C++ parity: ql/math/solvers1d/brent.hpp (v1.42.1) class ``Brent``.
+# C++ parity: ql/math/solvers1d/brent.hpp class ``Brent``.
 
 Inverse-quadratic interpolation with bisection fallback. Algorithm inspired
 by Press, Teukolsky, Vetterling and Flannery, *Numerical Recipes in C*,

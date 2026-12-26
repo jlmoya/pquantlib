@@ -1,6 +1,6 @@
 """HestonProcess — square-root stochastic-volatility (Heston) process.
 
-# C++ parity: ql/processes/hestonprocess.{hpp,cpp} (v1.43).
+# C++ parity: ql/processes/hestonprocess.{hpp,cpp}.
 
 The process describes a spot S and its variance V jointly::
 
@@ -340,7 +340,7 @@ class HestonProcess(StochasticProcess):
         self._quadratic_exponential_steps: dict[tuple[float, float], _QuadraticExponentialStep] = {}
         self._path_grid: TimeGrid | None = None
         self._path_steps: list[_QuadraticExponentialStep] = []
-        # C++ parity: hestonprocess.cpp:51-53 — register with all
+        # C++ parity: hestonprocess.cpp:52-54 — register with all
         # observables so process notifies its own observers on change.
         risk_free_rate.register_with(self)
         if dividend_yield is not None:
@@ -422,28 +422,28 @@ class HestonProcess(StochasticProcess):
     def size(self) -> int:
         """State dimension = 2 (spot + variance).
 
-        # C++ parity: ``HestonProcess::size`` in hestonprocess.cpp:56-58.
+        # C++ parity: ``HestonProcess::size`` in hestonprocess.cpp:57-59.
         """
         return 2
 
     def factors(self) -> int:
         """Independent Brownian factors. The exact schemes need a third one.
 
-        # C++ parity: ``HestonProcess::factors`` in hestonprocess.cpp:60-64.
+        # C++ parity: ``HestonProcess::factors`` in hestonprocess.cpp:61-65.
         """
         return 3 if self._disc_scheme in _EXACT_SCHEMES else 2
 
     def initial_values(self) -> npt.NDArray[np.float64]:
         """Initial state = (S(0), V(0)).
 
-        # C++ parity: ``HestonProcess::initialValues`` in hestonprocess.cpp:66-68.
+        # C++ parity: ``HestonProcess::initialValues`` in hestonprocess.cpp:67-69.
         """
         return np.array([self._s0.value(), self._v0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         """Drift of ``(ln S, V)``.
 
-        # C++ parity: ``HestonProcess::drift`` in hestonprocess.cpp:70-81. A negative variance counts
+        # C++ parity: ``HestonProcess::drift`` in hestonprocess.cpp:71-82. A negative variance counts
         # as zero, but Reflection uses its absolute value and PartialTruncation uses it as it is.
         """
         v = float(x[1])
@@ -465,7 +465,7 @@ class HestonProcess(StochasticProcess):
     def diffusion(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         """Diffusion matrix of ``(ln S, V)``.
 
-        # C++ parity: ``HestonProcess::diffusion`` in hestonprocess.cpp:83-102. Where the variance is not
+        # C++ parity: ``HestonProcess::diffusion`` in hestonprocess.cpp:84-103. Where the variance is not
         # positive the volatility is almost zero, so that the matrix still shows the correlation.
         """
         del t  # the diffusion does not depend on time
@@ -490,7 +490,7 @@ class HestonProcess(StochasticProcess):
     ) -> npt.NDArray[np.float64]:
         """Apply an increment: ``S = S0 * exp(dx_S)``, ``V = V0 + dx_V``.
 
-        # C++ parity: ``HestonProcess::apply`` in hestonprocess.cpp:104-110.
+        # C++ parity: ``HestonProcess::apply`` in hestonprocess.cpp:105-111.
         """
         return np.array(
             [
@@ -503,7 +503,7 @@ class HestonProcess(StochasticProcess):
     def discretization(self) -> Discretization:
         """The path-discretization scheme in force.
 
-        # C++ parity: the ``discretization_`` member (hestonprocess.hpp:107).
+        # C++ parity: the ``discretization_`` member (hestonprocess.hpp:99).
         """
         return self._disc_scheme
 
@@ -516,7 +516,7 @@ class HestonProcess(StochasticProcess):
     ) -> npt.NDArray[np.float64]:
         """One step of ``(S, V)`` with the scheme of this process.
 
-        # C++ parity: ``HestonProcess::evolve`` (hestonprocess.cpp:436-601).
+        # C++ parity: ``HestonProcess::evolve`` (hestonprocess.cpp:336-490).
         """
         s0 = float(x0[0])
         v0 = float(x0[1])

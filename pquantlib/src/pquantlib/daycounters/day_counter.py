@@ -1,6 +1,6 @@
 """DayCounter — abstract base for day-count conventions.
 
-# C++ parity: ql/time/daycounter.hpp (v1.42.1).
+# C++ parity: ql/time/daycounter.hpp.
 
 The C++ class uses a pImpl Bridge (``DayCounter`` holds a
 ``shared_ptr<Impl>`` whose ``name``, ``dayCount``, ``yearFraction`` are

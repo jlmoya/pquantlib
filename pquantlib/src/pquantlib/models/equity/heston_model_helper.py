@@ -1,6 +1,6 @@
 """HestonModelHelper — calibration helper for the Heston model.
 
-# C++ parity: ql/models/equity/hestonmodelhelper.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/hestonmodelhelper.{hpp,cpp}.
 
 Concrete subclass of ``BlackCalibrationHelper`` that holds a single
 European vanilla option (Call or Put depending on the at-or-OTM
@@ -63,7 +63,7 @@ class HestonModelHelper(BlackCalibrationHelper):
     """European-vanilla calibration helper for HestonModel.
 
     # C++ parity: ``class HestonModelHelper : public BlackCalibrationHelper``
-    # in ql/models/equity/hestonmodelhelper.hpp:34-72 (v1.42.1).
+    # in ql/models/equity/hestonmodelhelper.hpp:34-72.
     """
 
     __slots__ = (

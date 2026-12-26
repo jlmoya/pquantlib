@@ -1,6 +1,6 @@
 """The calibration that the smile interpolations share.
 
-# C++ parity: ql/math/interpolations/xabrinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/xabrinterpolation.hpp.
 
 :class:`XabrInterpolation` is ``detail::XABRInterpolationImpl`` together with its
 base ``detail::XABRCoeffHolder``. The C++ template argument ``Model`` is the

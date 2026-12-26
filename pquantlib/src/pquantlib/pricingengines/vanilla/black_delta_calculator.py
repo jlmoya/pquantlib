@@ -1,6 +1,6 @@
 """BlackDeltaCalculator — FX Black-Scholes delta / strike-from-delta.
 
-# C++ parity: ql/pricingengines/blackdeltacalculator.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/blackdeltacalculator.{hpp,cpp}.
 
 FX options are quoted by delta, and a strike can be expressed in both
 numeraires; this helper packages the operations needed to convert

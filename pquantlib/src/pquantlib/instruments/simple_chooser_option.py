@@ -1,6 +1,6 @@
 """SimpleChooserOption — Rubinstein simple chooser option.
 
-# C++ parity: ql/instruments/simplechooseroption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/simplechooseroption.{hpp,cpp}.
 
 A simple chooser option gives the holder the right, at a future
 choosing date prior to exercise, to choose whether the option should

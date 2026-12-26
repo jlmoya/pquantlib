@@ -1,6 +1,6 @@
 """RebatedExercise — an exercise that pays (or charges) a rebate on exercise.
 
-# C++ parity: ql/rebatedexercise.{hpp,cpp} @ v1.43.
+# C++ parity: ql/rebatedexercise.{hpp,cpp}.
 """
 
 from __future__ import annotations

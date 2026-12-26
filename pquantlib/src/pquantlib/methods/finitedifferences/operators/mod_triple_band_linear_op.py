@@ -1,7 +1,6 @@
 """ModTripleBandLinearOp — triple-band operator with mutable band access.
 
-# C++ parity: ql/methods/finitedifferences/operators/modtriplebandlinearop.hpp
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/modtriplebandlinearop.hpp.
 
 ``TripleBandLinearOp`` keeps its three bands private; the schemes only
 ever rebuild them wholesale through ``axpyb`` / ``mult`` / ``add``.

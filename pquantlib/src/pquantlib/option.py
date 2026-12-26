@@ -1,6 +1,6 @@
 """Option abstract base + Option.Arguments / Greeks / MoreGreeks results.
 
-# C++ parity: ql/option.hpp (v1.42.1) — ``class Option : public
+# C++ parity: ql/option.hpp — ``class Option : public
 # Instrument``.
 
 C++ design:

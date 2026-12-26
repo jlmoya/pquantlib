@@ -1,6 +1,6 @@
 """Saron — Swiss Average Rate Overnight.
 
-# C++ parity: ql/indexes/ibor/saron.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/saron.{hpp,cpp}.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """FdmSimpleStorageCondition — inject/withdraw decision for gas storage.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsimplestoragecondition.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsimplestoragecondition.{hpp,cpp}.
 
 The mesh is 2-D: direction 0 carries the (log) commodity price, direction 1
 the amount currently in storage. At each exercise time the operator may

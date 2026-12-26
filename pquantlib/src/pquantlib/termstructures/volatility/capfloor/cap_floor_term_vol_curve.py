@@ -1,7 +1,6 @@
 """CapFloorTermVolCurve — at-the-money cap/floor volatilities by option tenor.
 
-# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolcurve.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolcurve.{hpp,cpp}.
 
 The curve goes through the pillars with a natural cubic spline over time and extends it past them; the strike is
 ignored. C++ has no choice of interpolation: the ``interpolator`` argument is an extension of this port.

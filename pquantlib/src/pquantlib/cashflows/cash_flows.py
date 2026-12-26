@@ -335,7 +335,7 @@ class CashFlows:
         ``std::pair<Real, Real>``; here a ``(npv, bps)`` tuple.
 
         Required by ``DiscountingConstNotionalCrossCurrencySwapEngine``, new in
-        v1.43.
+        v1.44.1.
         """
         npv = 0.0
         bps = 0.0

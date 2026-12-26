@@ -1,6 +1,6 @@
 """ZeroCouponBond — single-redemption no-coupon bond.
 
-# C++ parity: ql/instruments/bonds/zerocouponbond.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/bonds/zerocouponbond.{hpp,cpp}.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Prime-number generator.
 
-# C++ parity: ql/math/primenumbers.{hpp,cpp} (v1.43), after Peter Jaeckel,
+# C++ parity: ql/math/primenumbers.{hpp,cpp}, after Peter Jaeckel,
 #             "Monte Carlo Methods in Finance".
 
 A lazily extended static table, not a sieve: the first fifteen primes are

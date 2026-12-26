@@ -1,7 +1,6 @@
 """Variance option (forward fair-variance derivative).
 
-# C++ parity: ql/experimental/varianceoption/varianceoption.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/varianceoption/varianceoption.{hpp,cpp}.
 
 A variance option pays out as a function of the realised integrated
 variance of the underlying over the period ``[startDate,

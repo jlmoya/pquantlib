@@ -1,7 +1,6 @@
 """FdmHullWhiteSolver — one-factor Hull-White short-rate FD solver.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmhullwhitesolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmhullwhitesolver.{hpp,cpp}.
 
 Builds an ``FdmHullWhiteOp`` on direction 0 of the mesher and reads the
 answer back through an

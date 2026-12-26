@@ -1,7 +1,7 @@
 """FdBlackScholesBarrierEngine — FD Black/Scholes barrier-option engine.
 
 # C++ parity: ql/pricingengines/barrier/fdblackscholesbarrierengine.{hpp,cpp}
-# (v1.43) — ``class FdBlackScholesBarrierEngine : public BarrierOption::engine``.
+# — ``class FdBlackScholesBarrierEngine : public BarrierOption::engine``.
 
 Knock-**out** options are priced directly: the mesh is clipped at
 ``log(barrier)`` on the knocked side and an ``FdmDirichletBoundary`` pins that

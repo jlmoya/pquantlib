@@ -1,6 +1,6 @@
 """Zibor — Zurich Interbank Offered Rate.
 
-# C++ parity: ql/indexes/ibor/zibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/zibor.hpp.
 """
 
 from __future__ import annotations

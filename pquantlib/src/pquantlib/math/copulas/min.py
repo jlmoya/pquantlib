@@ -1,6 +1,6 @@
 """Min copula (lower Frechet bound).
 
-# C++ parity: ql/math/copulas/mincopula.hpp + mincopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/mincopula.hpp + mincopula.cpp.
 
 Per the C++ source: ``MinCopula::operator()(x, y)`` returns ``max(x+y-1, 0)`` —
 the lower Frechet-Hoeffding bound (the "minimum" of the dependence ordering).

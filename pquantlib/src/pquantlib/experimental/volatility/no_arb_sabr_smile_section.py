@@ -1,6 +1,6 @@
 """NoArbSabrSmileSection — Doust no-arbitrage SABR smile at one expiry.
 
-# C++ parity: ql/experimental/volatility/noarbsabrsmilesection.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/volatility/noarbsabrsmilesection.{hpp,cpp}.
 
 A SmileSection backed by a :class:`NoArbSabrModel`. The smile's
 ``option_price`` / ``digital_option_price`` / ``density`` come directly

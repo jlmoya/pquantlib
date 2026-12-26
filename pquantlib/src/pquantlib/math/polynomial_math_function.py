@@ -1,6 +1,6 @@
 """Polynomial functional form ``f(t) = sum_i c_i t^i``.
 
-# C++ parity: ql/math/polynomialmathfunction.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/polynomialmathfunction.{hpp,cpp}.
 
 Not ``numpy.polynomial.Polynomial``. The value, derivative and primitive are
 Horner-free running-power loops whose accumulation order C++ fixes, and the
@@ -118,7 +118,7 @@ class PolynomialFunction:
     def definite_derivative_coefficients(self, t: float, t2: float) -> list[float]:
         """Coefficients of the derivative over a rolling window ``t2 - t``.
 
-        # C++ parity: polynomialmathfunction.cpp:102-110.
+        # C++ parity: polynomialmathfunction.cpp:99-107.
         """
         k = np.asarray(self._c, dtype=np.float64)
         coeff = matrix_product(inverse(self._equations(t, t2)), k)

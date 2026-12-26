@@ -1,7 +1,6 @@
 """Base class for engines that can generate a calibration basket.
 
-# C++ parity: ql/pricingengines/swaption/basketgeneratingengine.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/pricingengines/swaption/basketgeneratingengine.{hpp,cpp}.
 
 The Gaussian1d non-standard / float-float swaption engines derive from
 this base so that an exotic Bermudan can produce a basket of standard
@@ -91,7 +90,7 @@ class CalibrationBasketType(IntEnum):
     """Which basket-generation algorithm to run.
 
     # C++ parity: ``BasketGeneratingEngine::CalibrationBasketType`` in
-    # basketgeneratingengine.hpp:61-64 (v1.43).
+    # basketgeneratingengine.hpp:61-64.
     """
 
     Naive = 0
@@ -102,7 +101,7 @@ class MatchHelper(CostFunction):
     """Residuals for matching a standard swap's (NPV, delta, gamma).
 
     # C++ parity: ``BasketGeneratingEngine::MatchHelper`` — a private
-    # nested class declared in basketgeneratingengine.hpp:101-231 (v1.43),
+    # nested class declared in basketgeneratingengine.hpp:101-231,
     # deriving from ``CostFunction``.
 
     The free vector is ``v = (nominal, maturity_in_years, fixed_rate)``:
@@ -232,7 +231,7 @@ class BasketGeneratingEngine(ABC):
     """Mixin for engines that can produce a swaption calibration basket.
 
     # C++ parity: ``class BasketGeneratingEngine`` in
-    # basketgeneratingengine.hpp:57-232 (v1.43).
+    # basketgeneratingengine.hpp:57-232.
     """
 
     CalibrationBasketType = CalibrationBasketType
@@ -281,7 +280,7 @@ class BasketGeneratingEngine(ABC):
         """Build one calibration helper per alive exercise date.
 
         # C++ parity: ``BasketGeneratingEngine::calibrationBasket`` in
-        # basketgeneratingengine.cpp:34-243 (v1.43).
+        # basketgeneratingengine.cpp:34-243.
         """
         qassert.require(
             linked(standard_swap_base.forwarding_term_structure()) is not None,

@@ -1,7 +1,6 @@
 """FdmG2Solver — two-factor Gaussian short-rate FD solver.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmg2solver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmg2solver.{hpp,cpp}.
 
 Builds an ``FdmG2Op`` over the two state variables (directions 0 and 1 of
 the mesher) and reads the answer back through an

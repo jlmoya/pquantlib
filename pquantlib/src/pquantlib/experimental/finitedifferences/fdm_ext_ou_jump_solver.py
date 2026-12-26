@@ -1,7 +1,6 @@
 """FdmExtOUJumpSolver — solver wrapper for the FdmExtOUJumpOp.
 
-# C++ parity: ql/experimental/finitedifferences/fdmextoujumpsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdmextoujumpsolver.{hpp,cpp}.
 
 A lazy-object wrapper around :class:`Fdm2DimSolver`: it builds an
 :class:`FdmExtOUJumpOp` over the description's mesher and hands it to the

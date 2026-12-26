@@ -1,6 +1,6 @@
 """Burley (2020) Owen-scrambled Sobol' low-discrepancy sequence.
 
-# C++ parity: ql/math/randomnumbers/burley2020sobolrsg.{hpp,cpp} (v1.43)
+# C++ parity: ql/math/randomnumbers/burley2020sobolrsg.{hpp,cpp}
 #             ``class Burley2020SobolRsg``.
 
 Brent Burley, "Practical Hash-based Owen Scrambling", Journal of Computer

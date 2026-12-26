@@ -278,7 +278,7 @@ class CrossCurrencySwap(Swap):
     def sort_leg_by_date(leg: Leg) -> None:
         """Sort by date, in place; flows of the same date keep their order.
 
-        # C++ parity: ``CrossCurrencySwap::sortLegByDate`` (crosscurrencyswap.cpp:147-150).
+        # C++ parity: ``CrossCurrencySwap::sortLegByDate`` (crosscurrencyswap.cpp:144-147).
         """
         leg.sort(key=lambda cf: cf.date())
 

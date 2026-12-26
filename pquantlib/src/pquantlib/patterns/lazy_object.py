@@ -1,6 +1,6 @@
 """Lazy-evaluation mixin.
 
-# C++ parity: ql/patterns/lazyobject.hpp @ v1.43.
+# C++ parity: ql/patterns/lazyobject.hpp.
 
 Subclass and implement ``_perform_calculations``. Call ``calculate()``
 to trigger evaluation; the result is cached until ``update()`` invalidates

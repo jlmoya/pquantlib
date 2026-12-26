@@ -1,7 +1,7 @@
 """Pathwise (Giles-Glasserman smoking-adjoints) accounting engines.
 
 # C++ parity: ql/models/marketmodels/pathwiseaccountingengine.{hpp,cpp}
-# (v1.43) — ``PathwiseAccountingEngine`` (Deltas),
+# — ``PathwiseAccountingEngine`` (Deltas),
 # ``PathwiseVegasAccountingEngine`` and
 # ``PathwiseVegasOuterAccountingEngine`` (Deltas + Vegas).
 

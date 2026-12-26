@@ -1,7 +1,7 @@
 """FdHullWhiteSwaptionEngine — 1-D finite-difference Hull-White swaption engine.
 
 # C++ parity: ql/pricingengines/swaption/fdhullwhiteswaptionengine.{hpp,cpp}
-# (v1.43) — ``class FdHullWhiteSwaptionEngine : public
+# — ``class FdHullWhiteSwaptionEngine : public
 #  GenericModelEngine<HullWhite, Swaption::arguments, Swaption::results>``.
 
 Rolls the swaption back on a single Ornstein-Uhlenbeck short-rate mesh and
@@ -55,7 +55,7 @@ def forwarding_curve(swap: FixedVsFloatingSwap) -> YieldTermStructure:
     """The swap's floating-leg forecasting curve.
 
     # C++ parity: ``arguments_.swap->iborIndex()->forwardingTermStructure()``
-    # (fdhullwhiteswaptionengine.cpp:76-77, fdg2swaptionengine.cpp:87-88).
+    # (fdhullwhiteswaptionengine.cpp:76-77, fdg2swaptionengine.cpp:82-83).
 
     C++ types ``iborIndex()`` as ``ext::shared_ptr<IborIndex>`` and
     ``forwardingTermStructure()`` as ``Handle<YieldTermStructure>``. pquantlib

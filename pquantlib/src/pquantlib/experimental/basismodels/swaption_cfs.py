@@ -1,7 +1,6 @@
 """SwaptionCashFlows — translate a swaption into deterministic fixed/float flows.
 
-# C++ parity: ql/experimental/basismodels/swaptioncfs.hpp + .cpp (v1.42.1,
-# 099987f0).
+# C++ parity: ql/experimental/basismodels/swaptioncfs.hpp + .cpp.
 
 Decomposes a swaption's underlying swap into deterministic cash flows (with a
 tenor-basis spread on the float leg) and the corresponding raw times / weights,

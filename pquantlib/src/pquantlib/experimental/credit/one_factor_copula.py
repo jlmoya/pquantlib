@@ -1,8 +1,7 @@
 """OneFactorCopula — abstract base + Gaussian + Student concrete subclasses.
 
 # C++ parity: ql/experimental/credit/onefactorcopula.{hpp,cpp},
-# onefactorgaussiancopula.{hpp,cpp}, onefactorstudentcopula.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# onefactorgaussiancopula.{hpp,cpp}, onefactorstudentcopula.{hpp,cpp}.
 
 The one-factor copula
 
@@ -552,7 +551,7 @@ class OneFactorStudentCopula(_TabulatedYCopula):
     tabulated by a 400x400 Euler integration of the convolution defining F_Y.
 
     # C++ parity: ql/experimental/credit/onefactorstudentcopula.hpp:53-86,
-    # .cpp:25-106 (v1.43).
+    # .cpp:25-106.
     """
 
     __slots__ = ("_cumulative", "_density", "_nm", "_nz", "_scale_m", "_scale_z")
@@ -616,7 +615,7 @@ class OneFactorGaussianStudentCopula(_TabulatedYCopula):
     """One-factor Gaussian-Student t-copula: Gaussian M, Student-t Z.
 
     # C++ parity: ql/experimental/credit/onefactorstudentcopula.hpp:108-140,
-    # .cpp:109-188 (v1.43).
+    # .cpp:109-188.
 
     Only ``Z`` needs rescaling (``sqrt((nz - 2) / nz)``); ``M`` is already a
     standard normal.
@@ -674,7 +673,7 @@ class OneFactorStudentGaussianCopula(_TabulatedYCopula):
     """One-factor Student t-Gaussian copula: Student-t M, Gaussian Z.
 
     # C++ parity: ql/experimental/credit/onefactorstudentcopula.hpp:161-193,
-    # .cpp:191-271 (v1.43).
+    # .cpp:191-271.
 
     Only ``M`` needs rescaling (``sqrt((nm - 2) / nm)``); ``Z`` is already a
     standard normal.

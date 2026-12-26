@@ -1,6 +1,6 @@
 """IborIndex — base for inter-bank-offered-rate indexes.
 
-# C++ parity: ql/indexes/iborindex.hpp + .cpp (v1.42.1)
+# C++ parity: ql/indexes/iborindex.hpp + .cpp
 
 Stores a (possibly empty) optional forwarding ``YieldTermStructure`` handle
 that satisfies :class:`pquantlib.termstructures.protocols.YieldTermStructureProtocol`.

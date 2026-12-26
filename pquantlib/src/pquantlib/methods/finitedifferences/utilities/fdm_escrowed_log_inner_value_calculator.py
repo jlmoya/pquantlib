@@ -1,7 +1,6 @@
 """FdmEscrowedLogInnerValueCalculator — payoff under the escrowed-dividend model.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmescrowedloginnervaluecalculator.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmescrowedloginnervaluecalculator.{hpp,cpp}.
 
 The FD variable is ``log(s_t)`` where ``s_t`` is the *escrowed* spot; the
 observable spot adds back the present value of the dividends still due::

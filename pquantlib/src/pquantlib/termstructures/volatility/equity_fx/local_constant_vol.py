@@ -1,6 +1,6 @@
 """LocalConstantVol — constant local volatility (no time or asset dependence).
 
-# C++ parity: ql/termstructures/volatility/equityfx/localconstantvol.hpp (v1.42.1).
+# C++ parity: ql/termstructures/volatility/equityfx/localconstantvol.hpp.
 
 Local vol and Black vol coincide when sigma is at most a function of
 time (the integrated-variance equality reduces to a pointwise equality

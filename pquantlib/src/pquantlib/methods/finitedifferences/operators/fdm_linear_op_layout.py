@@ -1,7 +1,7 @@
 """FdmLinearOpLayout — memory layout for a multi-D FD operator.
 
 # C++ parity: ql/methods/finitedifferences/operators/fdmlinearoplayout.{hpp,cpp}
-# + ql/methods/finitedifferences/operators/fdmlinearopiterator.hpp (v1.42.1).
+# + ql/methods/finitedifferences/operators/fdmlinearopiterator.hpp.
 
 The layout owns a ``dim`` tuple (sizes per direction) and computes a
 ``spacing`` tuple (row-major strides) so a multi-D coordinate

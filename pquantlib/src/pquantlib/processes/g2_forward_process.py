@@ -1,6 +1,6 @@
 """G2ForwardProcess — G2 process expressed under the T-forward measure.
 
-# C++ parity: ql/processes/g2process.{hpp,cpp} (v1.43) — the
+# C++ parity: ql/processes/g2process.{hpp,cpp} — the
 # ``G2ForwardProcess`` declared alongside ``G2Process``.
 
 Same dynamics as ``G2Process`` but with the forward-measure drift
@@ -16,7 +16,7 @@ Two helper methods carry the forward-measure correction:
 The forward-measure horizon ``T_`` is mutable via
 ``set_forward_measure_time`` (inherited from ``ForwardMeasureProcess``).
 
-v1.43 made the process term-structure aware, exactly as for
+v1.44.1 made the process term-structure aware, exactly as for
 :class:`~pquantlib.processes.g2_process.G2Process`: the simulated state is
 shifted so that ``state[0] + state[1] == r(t)``, on top of the usual
 T-forward convexity adjustments. Passing no term structure degenerates it to
@@ -47,7 +47,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
     """G2 process under the T-forward measure.
 
     # C++ parity: ``class G2ForwardProcess`` in
-    # ql/processes/g2process.hpp:88-113 (v1.43).
+    # ql/processes/g2process.hpp:88-113.
     """
 
     __slots__ = (
@@ -72,7 +72,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         rho: float,
         term_structure: YieldTermStructure | None = None,
     ) -> None:
-        # C++ parity: g2process.cpp:169-177 (v1.43). Default ``T_`` is left
+        # C++ parity: g2process.cpp:169-177. Default ``T_`` is left
         # uninitialised in C++; callers MUST call
         # ``setForwardMeasureTime`` before pricing. Python defaults
         # to inf via the base ctor.
@@ -90,7 +90,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         if term_structure is not None:
             term_structure.register_with(self)
 
-    # --- term-structure awareness (v1.43) -------------------------------
+    # --- term-structure awareness -------------------------------
 
     def term_structure(self) -> YieldTermStructure | None:
         """The curve the process is fitted to, or ``None`` for the empty case.
@@ -148,7 +148,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
     # --- forward-measure helpers ---------------------------------------
 
     def _x_forward_drift(self, t: float, T: float) -> float:  # noqa: N803 — math symbol
-        # C++ parity: g2process.cpp:186-192.
+        # C++ parity: g2process.cpp:244-250.
         expat_t = ieee.exp(-self._a * (T - t))
         expbt_t = ieee.exp(-self._b * (T - t))
         return -(self._sigma * self._sigma / self._a) * (1.0 - expat_t) - (
@@ -156,7 +156,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         ) * (1.0 - expbt_t)
 
     def _y_forward_drift(self, t: float, T: float) -> float:  # noqa: N803 — math symbol
-        # C++ parity: g2process.cpp:194-200.
+        # C++ parity: g2process.cpp:252-258.
         expat_t = ieee.exp(-self._a * (T - t))
         expbt_t = ieee.exp(-self._b * (T - t))
         return -(self._eta * self._eta / self._b) * (1.0 - expbt_t) - (
@@ -164,7 +164,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         ) * (1.0 - expat_t)
 
     def _Mx_T(self, s: float, t: float, T: float) -> float:  # noqa: N802, N803 — math symbol
-        # C++ parity: g2process.cpp:202-211.
+        # C++ parity: g2process.cpp:260-269.
         M = (  # noqa: N806 — math symbol
             (self._sigma * self._sigma) / (self._a * self._a)
             + (self._rho * self._sigma * self._eta) / (self._a * self._b)
@@ -179,7 +179,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         return M
 
     def _My_T(self, s: float, t: float, T: float) -> float:  # noqa: N802, N803 — math symbol
-        # C++ parity: g2process.cpp:213-222.
+        # C++ parity: g2process.cpp:271-280.
         M = (  # noqa: N806 — math symbol
             (self._eta * self._eta) / (self._b * self._b)
             + (self._rho * self._sigma * self._eta) / (self._a * self._b)
@@ -196,17 +196,17 @@ class G2ForwardProcess(ForwardMeasureProcess):
     # --- StochasticProcess overrides -----------------------------------
 
     def size(self) -> int:
-        # C++ parity: g2process.cpp:132-134.
+        # C++ parity: g2process.cpp:177-179.
         return 2
 
     def initial_values(self) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp (v1.43) — the first component starts at
+        # C++ parity: g2process.cpp — the first component starts at
         # phi(0) once a curve is attached.
         z1_0 = self._x0 if linked(self._term_structure) is None else self.phi(0.0)
         return np.array([z1_0, self._y0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp (v1.43) — the shift drift sits on top of
+        # C++ parity: g2process.cpp — the shift drift sits on top of
         # the T-forward correction.
         shift_drift = self._shift_drift(t)
         return np.array(
@@ -220,7 +220,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         )
 
     def diffusion(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:147-154 — same Cholesky factor as G2.
+        # C++ parity: g2process.cpp:201-208 — same Cholesky factor as G2.
         out = np.zeros((2, 2), dtype=np.float64)
         out[0, 0] = self._sigma
         out[0, 1] = 0.0
@@ -234,7 +234,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp (v1.43) — the shift's contribution is
+        # C++ parity: g2process.cpp — the shift's contribution is
         # added after the T-forward correction.
         shift_exp = self._shift_expectation(t0, dt)
         return np.array(
@@ -254,7 +254,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:164-178 — same rho-rescaling as G2.
+        # C++ parity: g2process.cpp:222-236 — same rho-rescaling as G2.
         sigma1 = self._x_process.std_deviation_1d(t0, float(x0[0]), dt)
         sigma2 = self._y_process.std_deviation_1d(t0, float(x0[1]), dt)
         expa = ieee.exp(-self._a * dt)
@@ -279,7 +279,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:180-184.
+        # C++ parity: g2process.cpp:238-242.
         sigma = self.std_deviation(t0, x0, dt)
         return matrix_product(sigma, sigma.T)
 

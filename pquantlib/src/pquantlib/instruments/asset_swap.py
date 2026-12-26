@@ -1,6 +1,6 @@
 """AssetSwap — bullet bond versus floating (ibor or overnight) swap.
 
-# C++ parity: ql/instruments/assetswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/assetswap.{hpp,cpp}.
 
 The instrument pairs a bond's remaining cashflows against a floating leg.
 In the *par* asset swap (``par_asset_swap=True``) the floating leg carries an
@@ -429,7 +429,7 @@ class AssetSwap(Swap):
 
         # C++ parity: ``AssetSwap::setupArguments`` (assetswap.cpp:188-220).
 
-        Note that no engine shipped with C++ v1.43 declares
+        Note that no engine shipped with C++ declares
         ``AssetSwap::arguments``, and the C++ body cannot work if one did: it
         ``dynamic_pointer_cast``s every bond-leg flow to ``FixedRateCoupon``
         and every floating-leg flow to ``FloatingRateCoupon`` and dereferences

@@ -1,6 +1,6 @@
 """EU HICP zero-inflation indexes (all-items and ex-tobacco) + YoY siblings.
 
-# C++ parity: ql/indexes/inflation/euhicp.hpp (v1.43).
+# C++ parity: ql/indexes/inflation/euhicp.hpp.
 
 Defaults: family_name = ``"HICP"``, region = ``EURegion()``,
 revised = False, frequency = Monthly, availability lag = 1 month,

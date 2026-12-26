@@ -1,7 +1,7 @@
 """FdmAmericanStepCondition — early-exercise floor for American options.
 
 # C++ parity: ql/methods/finitedifferences/stepconditions/fdmamericanstepcondition.{hpp,cpp}
-# (v1.43) — ``FdmAmericanStepCondition(ext::shared_ptr<FdmMesher>,
+# — ``FdmAmericanStepCondition(ext::shared_ptr<FdmMesher>,
 # ext::shared_ptr<FdmInnerValueCalculator>, Time exerciseStart)``.
 
 At every time step from ``exercise_start`` onwards the FD value is

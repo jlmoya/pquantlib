@@ -1,6 +1,6 @@
 """MakeSwaption — chained builder for a standard market swaption.
 
-# C++ parity: ql/instruments/makeswaption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makeswaption.{hpp,cpp}.
 
 The underlying swap is built from the swap index's own conventions (tenor,
 fixing calendar, fixed-leg tenor / convention / day counter), so almost nothing
@@ -12,11 +12,11 @@ convention of the underlying.
 Two behaviours are load-bearing and easy to drop:
 
 * the fixing date is computed once and then **cached on the builder**
-  (``fixingDate_`` is ``mutable`` in C++, makeswaption.cpp:63-66), so a second
+  (``fixingDate_`` is ``mutable`` in C++, makeswaption.cpp:64-67), so a second
   ``build()`` reuses it even if the evaluation date has moved;
 * with no explicit strike the swaption is struck ATM on the index's own
   underlying swap, priced on the index's discount curve when it has an
-  exogenous one and on its forecast curve otherwise (makeswaption.cpp:78-107).
+  exogenous one and on its forecast curve otherwise (makeswaption.cpp:79-108).
 
 On an ``OvernightIndexedSwapIndex`` the underlying is an overnight swap. As in
 C++ it always compounds, whatever the averaging method of the index.
@@ -105,52 +105,52 @@ class MakeSwaption:
     # --- chained setters ---------------------------------------------------
 
     def with_nominal(self, n: float) -> MakeSwaption:
-        """# C++ parity: ``withNominal`` (makeswaption.cpp:178-181)."""
+        """# C++ parity: ``withNominal`` (makeswaption.cpp:181-184)."""
         self._nominal = n
         return self
 
     def with_settlement_type(self, delivery: SettlementType) -> MakeSwaption:
-        """# C++ parity: ``withSettlementType`` (makeswaption.cpp:144-147)."""
+        """# C++ parity: ``withSettlementType`` (makeswaption.cpp:147-150)."""
         self._delivery = delivery
         return self
 
     def with_settlement_method(self, settlement_method: SettlementMethod) -> MakeSwaption:
-        """# C++ parity: ``withSettlementMethod`` (makeswaption.cpp:149-153)."""
+        """# C++ parity: ``withSettlementMethod`` (makeswaption.cpp:152-156)."""
         self._settlement_method = settlement_method
         return self
 
     def with_option_convention(self, bdc: BusinessDayConvention) -> MakeSwaption:
-        """# C++ parity: ``withOptionConvention`` (makeswaption.cpp:155-159)."""
+        """# C++ parity: ``withOptionConvention`` (makeswaption.cpp:158-162)."""
         self._option_convention = bdc
         return self
 
     def with_exercise_date(self, date: Date) -> MakeSwaption:
-        """# C++ parity: ``withExerciseDate`` (makeswaption.cpp:161-164)."""
+        """# C++ parity: ``withExerciseDate`` (makeswaption.cpp:164-167)."""
         self._exercise_date = date
         return self
 
     def with_exercise_calendar(self, cal: Calendar) -> MakeSwaption:
-        """# C++ parity: ``withExerciseCalendar`` (makeswaption.cpp:166-169)."""
+        """# C++ parity: ``withExerciseCalendar`` (makeswaption.cpp:169-172)."""
         self._exercise_calendar = cal
         return self
 
     def with_underlying_type(self, type_: SwapType) -> MakeSwaption:
-        """# C++ parity: ``withUnderlyingType`` (makeswaption.cpp:171-174)."""
+        """# C++ parity: ``withUnderlyingType`` (makeswaption.cpp:174-177)."""
         self._underlying_type = type_
         return self
 
     def with_indexed_coupons(self, b: bool | None = True) -> MakeSwaption:
-        """# C++ parity: ``withIndexedCoupons`` (makeswaption.cpp:183-186)."""
+        """# C++ parity: ``withIndexedCoupons`` (makeswaption.cpp:186-189)."""
         self._use_indexed_coupons = b
         return self
 
     def with_at_par_coupons(self, b: bool = True) -> MakeSwaption:
-        """# C++ parity: ``withAtParCoupons`` (makeswaption.cpp:188-191)."""
+        """# C++ parity: ``withAtParCoupons`` (makeswaption.cpp:191-194)."""
         self._use_indexed_coupons = not b
         return self
 
     def with_pricing_engine(self, engine: PricingEngine) -> MakeSwaption:
-        """# C++ parity: ``withPricingEngine`` (makeswaption.cpp:176-180)."""
+        """# C++ parity: ``withPricingEngine`` (makeswaption.cpp:179-183)."""
         self._engine = engine
         return self
 
@@ -160,7 +160,7 @@ class MakeSwaption:
         """Build the swaption.
 
         # C++ parity: ``MakeSwaption::operator ext::shared_ptr<Swaption>()``
-        # (makeswaption.cpp:56-142).
+        # (makeswaption.cpp:57-145).
         """
         index = self._swap_index
         calendar = self._exercise_calendar if self._exercise_calendar is not None else index.fixing_calendar()

@@ -1,6 +1,6 @@
 """FdSimpleExtOUJumpSwingEngine — finite-difference engine for swing options on the Kluge process.
 
-# C++ parity: ql/experimental/finitedifferences/fdsimpleextoujumpswingengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdsimpleextoujumpswingengine.{hpp,cpp}.
 
 Three axes: the extended Ornstein-Uhlenbeck factor, the jump factor, and the number of exercise rights already used.
 All the value comes from ``FdmSimpleSwingCondition``: the terminal condition is zero.

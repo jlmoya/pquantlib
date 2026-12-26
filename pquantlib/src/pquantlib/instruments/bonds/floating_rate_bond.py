@@ -1,6 +1,6 @@
 """FloatingRateBond — IBOR-indexed floating-rate bond.
 
-# C++ parity: ql/instruments/bonds/floatingratebond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/floatingratebond.{hpp,cpp}.
 
 A leg with caps or floors, or with fixings in arrears, comes without a coupon
 pricer: give it one with ``set_coupon_pricer`` before the bond is priced.

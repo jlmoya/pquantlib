@@ -1,7 +1,7 @@
 """SobolBrownianGenerator — Sobol Brownian generator + base + factory.
 
 # C++ parity: ql/models/marketmodels/browniangenerators/
-# sobolbrowniangenerator.{hpp,cpp} (v1.42.1).
+# sobolbrowniangenerator.{hpp,cpp}.
 
 Incremental Brownian generator using a Sobol low-discrepancy generator, the
 inverse-cumulative Gaussian method, and Brownian bridging. The

@@ -1,6 +1,6 @@
 """FdHestonVanillaEngine / MakeFdHestonVanillaEngine — FD Heston vanilla engine.
 
-# C++ parity: ql/pricingengines/vanilla/fdhestonvanillaengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/fdhestonvanillaengine.{hpp,cpp}
 # — ``class FdHestonVanillaEngine : public GenericModelEngine<HestonModel,
 #    VanillaOption::arguments, VanillaOption::results>`` and
 #    ``class MakeFdHestonVanillaEngine``.
@@ -22,7 +22,7 @@ reproduced here verbatim:
   /*riskFreeTS=*/rTS, ...)``. Net effect: the helper process carries the
   **real risk-free curve in its dividend slot and vice versa**, so the
   mesher's forward walk drifts at ``q - r`` rather than ``r - q``. That is
-  v1.43 behaviour, it moves the grid, and it is therefore reproduced rather
+  v1.44.1 behaviour, it moves the grid, and it is therefore reproduced rather
   than corrected — see :func:`process_helper`.
 * ``enableMultipleStrikesCaching`` both switches the equity mesher to
   ``FdmBlackScholesMultiStrikeMesher`` *and* installs a per-strike result
@@ -189,7 +189,7 @@ class FdHestonVanillaEngine(
         """Drop the per-strike cache, then propagate.
 
         # C++ parity: ``FdHestonVanillaEngine::update``
-        # (fdhestonvanillaengine.cpp:231-236).
+        # (fdhestonvanillaengine.cpp:227-232).
         """
         self._cached_args2results.clear()
         super().update()
@@ -205,7 +205,7 @@ class FdHestonVanillaEngine(
         """Build the mesher / calculator / conditions bundle.
 
         # C++ parity: ``FdmSolverDesc FdHestonVanillaEngine::getSolverDesc(Real)
-        # const`` (fdhestonvanillaengine.cpp:103-173). The parameter is
+        # const`` (fdhestonvanillaengine.cpp:103-169). The parameter is
         # unnamed in C++ and never read; it is kept here for signature parity
         # (``FdBatesVanillaEngine`` passes 2.0, ``calculate()`` passes 1.5, and
         # neither reaches the mesher).
@@ -306,7 +306,7 @@ class FdHestonVanillaEngine(
         """Solve once, then fill the per-strike cache.
 
         # C++ parity: ``FdHestonVanillaEngine::calculate``
-        # (fdhestonvanillaengine.cpp:175-229).
+        # (fdhestonvanillaengine.cpp:171-225).
         """
         args = self._arguments
         results = self._results

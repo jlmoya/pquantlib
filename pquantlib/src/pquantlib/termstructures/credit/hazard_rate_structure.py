@@ -1,7 +1,6 @@
 """HazardRateStructure — hazard-rate adapter.
 
-# C++ parity: ql/termstructures/credit/hazardratestructure.{hpp,cpp}
-   (v1.43).
+# C++ parity: ql/termstructures/credit/hazardratestructure.{hpp,cpp}.
 
 Subclasses only need to override ``_hazard_rate_impl(t)``;
 ``_survival_probability_impl(t)`` defaults to ``exp(-integral_0^t h(tau) dtau)``

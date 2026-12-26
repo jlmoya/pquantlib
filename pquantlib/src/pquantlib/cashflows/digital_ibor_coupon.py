@@ -1,6 +1,6 @@
 """DigitalIborCoupon + digital_ibor_leg — digital option on an Ibor coupon.
 
-# C++ parity: ql/cashflows/digitaliborcoupon.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/digitaliborcoupon.{hpp,cpp}.
 
 :class:`DigitalIborCoupon` is a :class:`~pquantlib.cashflows.digital_coupon.DigitalCoupon`
 whose underlying is an :class:`~pquantlib.cashflows.ibor_coupon.IborCoupon`.

@@ -8,8 +8,7 @@
 """IntegralHestonVarianceOptionEngine — Bailey-Swarztrauber FFT-style.
 
 # C++ parity:
-# ql/experimental/varianceoption/integralhestonvarianceoptionengine.{hpp,cpp}
-# (v1.42.1).
+# ql/experimental/varianceoption/integralhestonvarianceoptionengine.{hpp,cpp}.
 
 Closed-form pricing for variance options under Heston dynamics via a
 2-D oscillatory integral approximated by the Bailey-Swarztrauber

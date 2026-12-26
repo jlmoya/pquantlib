@@ -1,7 +1,6 @@
 """FdmLinearOp — abstract linear operator on a FD grid.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmlinearop.hpp
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/fdmlinearop.hpp.
 
 A linear operator maps an ``Array`` of values on the grid to another
 ``Array`` (``apply``). Concrete implementations (``TripleBandLinearOp``

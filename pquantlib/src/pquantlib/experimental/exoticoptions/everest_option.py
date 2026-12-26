@@ -1,6 +1,6 @@
 """EverestOption — exotic multi-asset option.
 
-# C++ parity: ql/experimental/exoticoptions/everestoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/exoticoptions/everestoption.{hpp,cpp}.
 
 Payoff at exercise (under each MC path):
 

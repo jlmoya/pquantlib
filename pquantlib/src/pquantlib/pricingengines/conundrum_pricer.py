@@ -1,6 +1,6 @@
 """Conundrum / Hagan CMS-coupon replication pricers.
 
-# C++ parity: ql/cashflows/conundrumpricer.hpp + .cpp (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/conundrumpricer.hpp + .cpp.
 
 Hagan's "Conundrums..." static-replication CMS-coupon pricing. The module
 ports:

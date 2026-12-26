@@ -1,7 +1,6 @@
 """AmortizingFixedRateBond — fixed-rate bond with variable notional.
 
-# C++ parity: ql/instruments/bonds/amortizingfixedratebond.{hpp,cpp}
-   (v1.43).
+# C++ parity: ql/instruments/bonds/amortizingfixedratebond.{hpp,cpp}.
 
 The notional schedule is supplied directly (one entry per coupon period).
 Two free helpers from the C++ source — ``sinkingSchedule`` and

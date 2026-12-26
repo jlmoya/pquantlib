@@ -1,6 +1,6 @@
 """Experimental finite-difference operators, solvers, engines, and step conditions.
 
-# C++ parity: ql/experimental/finitedifferences/* (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/*.
 
 **The extended Ornstein-Uhlenbeck process and that of Kluge** (energy swings,
 virtual power plants, storage and spread options):

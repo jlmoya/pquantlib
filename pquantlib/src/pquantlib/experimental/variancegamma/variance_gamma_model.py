@@ -1,7 +1,6 @@
 """VarianceGammaModel — CalibratedModel wrapping the VG structural params.
 
-# C++ parity: ql/experimental/variancegamma/variancegammamodel.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/variancegamma/variancegammamodel.{hpp,cpp}.
 
 A thin :class:`CalibratedModel` over the three Variance-Gamma parameters:
 

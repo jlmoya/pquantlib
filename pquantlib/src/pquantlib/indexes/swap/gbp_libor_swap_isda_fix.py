@@ -1,6 +1,6 @@
 """GbpLiborSwapIsdaFix — GBP LIBOR ISDA-Fix swap index.
 
-# C++ parity: ql/indexes/swap/gbpliborswap.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swap/gbpliborswap.{hpp,cpp}
 
 ISDA-Fix swap quoted at 11am London. Unique in this family in that *both* the
 fixed-leg tenor and the underlying ibor tenor switch on the swap tenor: at or

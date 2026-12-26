@@ -1,7 +1,6 @@
 """MultiStepSwap — a vanilla (payer/receiver) swap as a multi-step product.
 
-# C++ parity: ql/models/marketmodels/products/multistep/multistepswap.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/multistepswap.{hpp,cpp}.
 
 A single product. At step ``i`` it generates two cash flows at payment-time
 index ``i``: a fixed leg ``-mult * fixedRate * fixedAccrual[i]`` and a floating

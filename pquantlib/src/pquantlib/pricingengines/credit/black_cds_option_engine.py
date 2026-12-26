@@ -1,6 +1,6 @@
 """BlackCdsOptionEngine — Black 1976 engine for ``CdsOption``.
 
-# C++ parity: ql/experimental/credit/blackcdsoptionengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/blackcdsoptionengine.{hpp,cpp}.
 
 Computes the Black-76 value of an option on a running-spread CDS using
 the underlying's fair spread as the forward and its coupon-leg PV as

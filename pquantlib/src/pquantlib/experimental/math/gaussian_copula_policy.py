@@ -1,6 +1,6 @@
 """GaussianCopulaPolicy — Gaussian copula policy for the latent model.
 
-# C++ parity: ql/experimental/math/gaussiancopulapolicy.hpp @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/gaussiancopulapolicy.hpp.
 
 The Gaussian copula policy is the simplest copula policy a
 :class:`~pquantlib.experimental.math.latent_model.LatentModel` can take. The

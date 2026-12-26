@@ -1,6 +1,6 @@
 """MINPACK's Levenberg-Marquardt least-squares minimizer, as QuantLib carries it.
 
-# C++ parity: ql/math/optimization/lmdif.{hpp,cpp} (v1.43), namespace
+# C++ parity: ql/math/optimization/lmdif.{hpp,cpp}, namespace
 # ``QuantLib::MINPACK``.
 
 The original Fortran version is Copyright (C) 1999 University of Chicago, all
@@ -173,7 +173,7 @@ def qrfac(a: Matrix, pivot: bool) -> tuple[list[int], list[float], list[float]]:
     of ``a``. ``a`` is overwritten: with the rest of R above the diagonal and
     with the vectors that make up Q on and below it.
 
-    # C++ parity: lmdif.cpp:372-574.
+    # C++ parity: lmdif.cpp:372-577.
     """
     m, n = a.shape
     if m <= _FEW_RESIDUALS and n > 0:
@@ -278,7 +278,7 @@ def _apply_householder(column: Array, rest: Matrix) -> None:
 def _update_norms(a: Matrix, j: int, rdiag: list[float], wa: list[float]) -> None:
     """Norms of the columns after ``j``, once row ``j`` no longer counts.
 
-    # C++ parity: lmdif.cpp:553-564.
+    # C++ parity: lmdif.cpp:556-567.
     """
     row: list[float] = a[j, j + 1 :].tolist()
     for k, ajk in enumerate(row, j + 1):
@@ -298,7 +298,7 @@ def _q_transpose_times(fjac: Matrix, rdiag: list[float], fvec: Array) -> list[fl
     ``fjac[j, j]``, once its part of Q has been used, is replaced by the diagonal
     element of R.
 
-    # C++ parity: lmdif.cpp:1430-1460.
+    # C++ parity: lmdif.cpp:1433-1463.
     """
     m = fvec.size
     if m <= _FEW_RESIDUALS:
@@ -344,7 +344,7 @@ def qrsolv(
     with (S transpose)*S = (P transpose)*((A transpose)*A + D*D)*P; the rest of S,
     transposed, overwrites the part of ``r`` below the diagonal.
 
-    # C++ parity: lmdif.cpp:579-808.
+    # C++ parity: lmdif.cpp:582-811.
     """
     n = len(r)
     wa = list(qtb)
@@ -434,7 +434,7 @@ def lmpar(  # noqa: PLR0915 - one routine in MINPACK too
     ``qrsolv``, and ``par`` is the first estimate. Returns ``(par, x)``. The part
     of ``r`` below the diagonal is overwritten.
 
-    # C++ parity: lmdif.cpp:813-1123.
+    # C++ parity: lmdif.cpp:816-1126.
     """
     n = len(r)
 
@@ -562,7 +562,7 @@ def lmdif(  # noqa: PLR0915 - one routine in MINPACK too
     - 5: ``maxfev`` evaluations were reached
     - 6, 7, 8: ``ftol``, ``xtol``, ``gtol`` is too small, no improvement is possible
 
-    # C++ parity: lmdif.cpp:1130-1668.
+    # C++ parity: lmdif.cpp:1133-1671.
     """
     n = x.size
     m = fvec.size

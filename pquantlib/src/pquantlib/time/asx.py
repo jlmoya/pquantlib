@@ -1,6 +1,6 @@
 """ASX (Australian Securities Exchange) date helpers.
 
-# C++ parity: ql/time/asx.hpp + ql/time/asx.cpp (v1.42.1).
+# C++ parity: ql/time/asx.hpp + ql/time/asx.cpp.
 
 C++ exposes these as static methods on a ``struct ASX``. This module
 carries them as module-level free functions (the implementation) and also

@@ -1,7 +1,6 @@
 """AnalyticTwoAssetCorrelationEngine — Zhang closed form.
 
-# C++ parity: ql/pricingengines/exotic/analytictwoassetcorrelationengine.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/pricingengines/exotic/analytictwoassetcorrelationengine.{hpp,cpp}.
 
 Closed-form pricing for the ``TwoAssetCorrelationOption`` under
 constant-parameter BSM dynamics on both assets, with constant

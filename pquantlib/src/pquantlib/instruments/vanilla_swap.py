@@ -1,6 +1,6 @@
 """VanillaSwap — fixed-rate vs Ibor swap.
 
-# C++ parity: ql/instruments/vanillaswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/vanillaswap.{hpp,cpp}.
 
 C++ ``VanillaSwap`` is a thin concrete subclass of
 ``FixedVsFloatingSwap``: it provides constructor delegation and builds

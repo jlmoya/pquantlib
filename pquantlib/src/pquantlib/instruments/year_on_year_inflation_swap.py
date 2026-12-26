@@ -1,6 +1,6 @@
 """YearOnYearInflationSwap — periodic YoY-rate vs fixed-rate inflation swap.
 
-# C++ parity: ql/instruments/yearonyearinflationswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/yearonyearinflationswap.{hpp,cpp}.
 
 The swap exchanges a periodic fixed leg (annual or other tenor) against a
 YoY-rate leg whose coupons pay ``N * accrual * (YoY(T_i) + spread)``.

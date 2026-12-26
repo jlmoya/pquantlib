@@ -1,6 +1,6 @@
 """InterpolatedSwaptionVolatilityCube — swaption volatilities with the spreads of the market.
 
-# C++ parity: ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/swaption/interpolatedswaptionvolatilitycube.{hpp,cpp}.
 
 A smile is the volatility at the money plus the spread of each strike, which is interpolated linearly between the
 options and between the swaps. Between the strikes it is interpolated linearly too.

@@ -1,7 +1,7 @@
 """InterpolatedYoYOptionletStripper — concrete YoY caplet-vol stripper.
 
 # C++ parity: ql/experimental/inflation/interpolatedyoyoptionletstripper.hpp
-   (v1.42.1) — ``InterpolatedYoYOptionletStripper<Interpolator1D>``.
+    — ``InterpolatedYoYOptionletStripper<Interpolator1D>``.
 
 For each quoted strike K the stripper:
 
@@ -84,7 +84,7 @@ class _ObjectiveFunction:
     ) -> None:
         self._slope = slope
         self._frequency = an_index.frequency()
-        # C++ parity: interpolatedyoyoptionletstripper.hpp:81,108 (v1.43) —
+        # C++ parity: interpolatedyoyoptionletstripper.hpp:81,108 —
         # ``indexIsInterpolated_`` stopped being seeded from
         # ``anIndex->interpolated()`` and now defaults to false. Indexes no
         # longer interpolate; coupons do.
@@ -101,7 +101,7 @@ class _ObjectiveFunction:
             n,
             surf.calendar(),
             surf.observation_lag(),
-            # C++ parity: interpolatedyoyoptionletstripper.hpp:116 (v1.43) —
+            # C++ parity: interpolatedyoyoptionletstripper.hpp:116 —
             # CPI::AsIndex was replaced by CPI::Flat when AsIndex was deprecated.
             InterpolationType.Flat,
             strike=strike,

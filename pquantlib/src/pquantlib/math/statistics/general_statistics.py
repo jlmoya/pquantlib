@@ -1,7 +1,7 @@
 """General statistics aggregator (stores all samples).
 
 # C++ parity: ql/math/statistics/generalstatistics.hpp +
-#             ql/math/statistics/generalstatistics.cpp (v1.43).
+#             ql/math/statistics/generalstatistics.cpp.
 
 Accumulates (value, weight) pairs and exposes empirical moments
 (mean / variance / skewness / kurtosis), min / max, and quantile lookups.

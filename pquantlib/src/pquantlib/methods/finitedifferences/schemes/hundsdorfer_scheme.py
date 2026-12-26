@@ -1,7 +1,6 @@
 """HundsdorferScheme — Hundsdorfer-Verwer operator splitting.
 
-# C++ parity: ql/methods/finitedifferences/schemes/hundsdorferscheme.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/schemes/hundsdorferscheme.{hpp,cpp}.
 
 Same skeleton as :class:`CraigSneydScheme`, with two deliberate differences in
 the corrector half — both of which this port keeps verbatim, since they are

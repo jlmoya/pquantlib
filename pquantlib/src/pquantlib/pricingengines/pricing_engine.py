@@ -1,6 +1,6 @@
 """Pricing engine abstract base.
 
-# C++ parity: ql/pricingengine.hpp (v1.42.1).
+# C++ parity: ql/pricingengine.hpp.
 
 The C++ interface is:
 

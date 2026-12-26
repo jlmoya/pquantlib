@@ -1,6 +1,6 @@
 """BMASwap — swap paying a fraction of Libor plus a spread against BMA coupons.
 
-# C++ parity: ql/instruments/bmaswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bmaswap.{hpp,cpp}.
 
 Leg 0 is the Libor leg (an ``IborLeg`` geared by ``libor_fraction`` and shifted
 by ``libor_spread``); leg 1 is the BMA leg (an ``AverageBMALeg``).  ``Payer`` /
@@ -138,7 +138,7 @@ class BMASwap(Swap):
         return bps
 
     def bma_leg_npv(self) -> float:
-        """# C++ parity: ``BMASwap::bmaLegNPV`` (bmaswap.cpp:141-145)."""
+        """# C++ parity: ``BMASwap::bmaLegNPV`` (bmaswap.cpp:138-142)."""
         self.calculate()
         npv = self._leg_npv[1]
         qassert.require(npv is not None, "result not available")

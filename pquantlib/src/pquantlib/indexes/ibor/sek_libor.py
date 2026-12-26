@@ -1,6 +1,6 @@
 """SEKLibor — Swedish Krona LIBOR.
 
-# C++ parity: ql/indexes/ibor/seklibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/seklibor.hpp.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Date — serial-day-number date arithmetic.
 
-# C++ parity: ql/time/date.hpp + ql/time/date.cpp (v1.42.1), non-boost
+# C++ parity: ql/time/date.hpp + ql/time/date.cpp, non-boost
 # (``#ifndef QL_HIGH_RESOLUTION_DATE``) branch.
 
 Internal representation is a signed integer ``serial`` of days since the

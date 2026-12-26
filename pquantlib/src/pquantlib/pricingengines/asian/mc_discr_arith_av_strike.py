@@ -1,6 +1,6 @@
 """MCDiscreteArithmeticASEngine — discrete-arithmetic-average *strike* Asian MC.
 
-# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_strike.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_strike.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCDiscreteArithmeticASEngine
 #      : public MCDiscreteAveragingAsianEngineBase<SingleVariate,RNG,S>``,
@@ -108,7 +108,7 @@ class MCDiscreteArithmeticASEngine(MCDiscreteAveragingAsianEngineBase[Path]):
     """MC engine for discrete-arithmetic-average strike Asians.
 
     # C++ parity: ``MCDiscreteArithmeticASEngine<RNG,S>``
-    # (mc_discr_arith_av_strike.hpp:36-58, 82-154).
+    # (mc_discr_arith_av_strike.hpp:36-58, 82-152).
 
     C++ hard-wires ``controlVariate = false``, ``timeSteps = Null``,
     ``timeStepsPerYear = Null`` and ``includeExerciseDate = true``.
@@ -146,7 +146,7 @@ class MCDiscreteArithmeticASEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         """Build the average-strike path pricer.
 
         # C++ parity: ``MCDiscreteArithmeticASEngine::pathPricer``
-        # (mc_discr_arith_av_strike.hpp:104-154).
+        # (mc_discr_arith_av_strike.hpp:104-152).
         """
         args = self._arguments
         payoff = args.payoff
@@ -197,7 +197,7 @@ class MakeMCDiscreteArithmeticASEngine:
     """Fluent builder for :class:`MCDiscreteArithmeticASEngine`.
 
     # C++ parity: ``MakeMCDiscreteArithmeticASEngine<RNG,S>``
-    # (mc_discr_arith_av_strike.hpp:158-248).
+    # (mc_discr_arith_av_strike.hpp:156-245).
 
     The Brownian bridge is on unless switched off. The constructor of the engine,
     which has no default for it in C++, does the same.
@@ -229,7 +229,7 @@ class MakeMCDiscreteArithmeticASEngine:
         self._seed: int = 0
 
     def with_samples(self, samples: int) -> MakeMCDiscreteArithmeticASEngine:
-        """# C++ parity: ``withSamples`` (mc_discr_arith_av_strike.hpp:187-194)."""
+        """# C++ parity: ``withSamples`` (mc_discr_arith_av_strike.hpp:185-192)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
@@ -238,7 +238,7 @@ class MakeMCDiscreteArithmeticASEngine:
         self, tolerance: float
     ) -> MakeMCDiscreteArithmeticASEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mc_discr_arith_av_strike.hpp:196-207)."""
+        # (mc_discr_arith_av_strike.hpp:194-205)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -248,18 +248,18 @@ class MakeMCDiscreteArithmeticASEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCDiscreteArithmeticASEngine:
-        """# C++ parity: ``withMaxSamples`` (mc_discr_arith_av_strike.hpp:209-214)."""
+        """# C++ parity: ``withMaxSamples`` (mc_discr_arith_av_strike.hpp:207-212)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCDiscreteArithmeticASEngine:
-        """# C++ parity: ``withSeed`` (mc_discr_arith_av_strike.hpp:216-221)."""
+        """# C++ parity: ``withSeed`` (mc_discr_arith_av_strike.hpp:214-219)."""
         self._seed = seed
         return self
 
     def with_brownian_bridge(self, b: bool = True) -> MakeMCDiscreteArithmeticASEngine:
         """# C++ parity: ``withBrownianBridge``
-        # (mc_discr_arith_av_strike.hpp:223-228)."""
+        # (mc_discr_arith_av_strike.hpp:221-226)."""
         self._brownian_bridge = b
         return self
 
@@ -267,13 +267,13 @@ class MakeMCDiscreteArithmeticASEngine:
         self, b: bool = True
     ) -> MakeMCDiscreteArithmeticASEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mc_discr_arith_av_strike.hpp:230-235)."""
+        # (mc_discr_arith_av_strike.hpp:228-233)."""
         self._antithetic = b
         return self
 
     def engine(self) -> MCDiscreteArithmeticASEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mc_discr_arith_av_strike.hpp:237-248) — no validation happens here."""
+        # (mc_discr_arith_av_strike.hpp:235-245) — no validation happens here."""
         return MCDiscreteArithmeticASEngine(
             self._process,
             brownian_bridge=self._brownian_bridge,

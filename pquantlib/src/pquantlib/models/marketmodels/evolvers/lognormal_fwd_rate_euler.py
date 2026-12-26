@@ -1,7 +1,6 @@
 """LogNormalFwdRateEuler — Euler lognormal forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateeuler.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateeuler.{hpp,cpp}.
 
 Same as the predictor-corrector evolver with the two corrector steps dropped:
 a single Euler step using the drift ``D1`` at ``T1`` plus the fixed Ito drift +

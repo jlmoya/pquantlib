@@ -1,6 +1,6 @@
 """BatesDoubleExpModel — Bates with double-exponential jump distribution.
 
-# C++ parity: ql/models/equity/batesmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/equity/batesmodel.{hpp,cpp}.
 
 Replaces the lognormal jump-size law of the base Bates model with the
 Kou (2002) double-exponential law::
@@ -49,7 +49,7 @@ class BatesDoubleExpModel(HestonModel):
     """Bates model with double-exponential jump distribution.
 
     # C++ parity: ``class BatesDoubleExpModel : public HestonModel`` in
-    # ql/models/equity/batesmodel.hpp:67-77 (v1.42.1).
+    # ql/models/equity/batesmodel.hpp:67-77.
     """
 
     # 5 inherited Heston slots + 4 new jump slots.

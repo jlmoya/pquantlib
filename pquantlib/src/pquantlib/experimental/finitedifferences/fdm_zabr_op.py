@@ -1,7 +1,6 @@
 """FdmZabrOp — 2-D ZABR pricing operator.
 
-# C++ parity: ql/experimental/finitedifferences/fdmzabrop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/fdmzabrop.{hpp,cpp}.
 
 The ZABR (extended SABR) PDE in (forward, vol)-space follows from
 the SDE

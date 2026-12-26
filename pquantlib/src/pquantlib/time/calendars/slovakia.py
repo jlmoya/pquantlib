@@ -1,6 +1,6 @@
 """Slovakia — Bratislava Stock Exchange (BSSE) calendar.
 
-# C++ parity: ql/time/calendars/slovakia.hpp + slovakia.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/slovakia.hpp + slovakia.cpp.
 """
 
 from __future__ import annotations

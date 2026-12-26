@@ -1,8 +1,7 @@
 """IrregularSwap — fixed-vs-floating swap with a non-standard (e.g. step-down)
 notional / schedule.
 
-# C++ parity: ql/experimental/swaptions/irregularswap.hpp + .cpp (v1.42.1,
-# 099987f0).
+# C++ parity: ql/experimental/swaptions/irregularswap.hpp + .cpp.
 
 Unlike VanillaSwap, an IrregularSwap is built directly from a pre-assembled
 fixed leg and floating leg (so per-coupon notionals can differ). It prices

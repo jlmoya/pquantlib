@@ -4,9 +4,9 @@ This module hosts three classes:
 
 * :class:`RandomLossLM` — the faithful port of the C++ class template
   ``RandomLossLM<copulaPolicy, USNG>``.
-  # C++ parity: ql/experimental/credit/randomlosslatentmodel.hpp:70-229 (v1.43).
+  # C++ parity: ql/experimental/credit/randomlosslatentmodel.hpp:70-229.
 * :class:`LossSimEvent` — its simulation-event trait, bit-packing included.
-  # C++ parity: randomlosslatentmodel.hpp:36-66 (v1.43).
+  # C++ parity: randomlosslatentmodel.hpp:36-66.
 * :class:`RandomLossLatentModel` — a pre-existing one-factor convenience
   sampler. Not a port of a C++ class; see its own docstring.
 """
@@ -141,7 +141,7 @@ class RandomLossLM(RandomLM[LossSimEvent]):
         self, latent_var_sample: float, i_name: int, d: Date
     ) -> float:
         """# C++ parity: randomlosslatentmodel.hpp:131-132 — declared but never
-        # defined in v1.43 (a tree-wide grep finds no
+        # defined in C++ (a tree-wide grep finds no
         # ``RandomLossLM<C, URNG>::conditionalRecovery`` definition), so any
         # C++ caller fails to link. ``nextSample`` calls the *copula's*
         # ``conditionalRecovery``, which is what this forwards to.

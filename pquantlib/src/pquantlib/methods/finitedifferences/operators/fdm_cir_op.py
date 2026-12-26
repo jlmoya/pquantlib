@@ -1,7 +1,6 @@
 """FdmCIROp — Heston-style operator with a CIR stochastic short rate.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmcirop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmcirop.{hpp,cpp}.
 
 Direction 0 carries ``x = log S`` and direction 1 the CIR short rate
 ``r``. With a *deterministic* Black volatility ``v`` (the forward
@@ -23,7 +22,7 @@ variance per unit time over the step) the operator splits into
 * mixed part ``FdmCIRMixedPart``: ``2 \\rho \\sigma_{CIR} \\sqrt{v} D_{xr}``
 
 Note the rates part uses ``sigma^2 r`` (not ``0.5 sigma^2 r``) — that is
-what v1.43 does; ported verbatim.
+what v1.44.1 does; ported verbatim.
 """
 
 from __future__ import annotations
@@ -123,7 +122,7 @@ class FdmCIRRatesPart:
         self._mesher: FdmMesher = mesher
 
     def set_time(self, t1: float, t2: float) -> None:
-        """# C++ parity: fdmcirop.cpp:66-68 — time-independent in v1.43."""
+        """# C++ parity: fdmcirop.cpp:66-68 — time-independent in v1.44.1."""
         _ = t1, t2
         self._map_t.axpyb(None, self._dy_map, self._dy_map, -0.5 * self._mesher.locations(1))
 

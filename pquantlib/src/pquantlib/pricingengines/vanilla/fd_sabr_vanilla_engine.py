@@ -1,6 +1,6 @@
 """FdSabrVanillaEngine — finite-difference pricing engine for the SABR model.
 
-# C++ parity: ql/pricingengines/vanilla/fdsabrvanillaengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/fdsabrvanillaengine.{hpp,cpp}
 # — ``class FdSabrVanillaEngine : public VanillaOption::engine``.
 
 Solves the two-dimensional SABR PDE on a (forward, log-vol) mesh: an

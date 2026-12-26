@@ -1,6 +1,6 @@
 """Lévy-flight (Pareto Type I) distribution.
 
-# C++ parity: ql/experimental/math/levyflightdistribution.hpp (v1.42.1)
+# C++ parity: ql/experimental/math/levyflightdistribution.hpp
 # (Copyright 2015 Andres Hernandez).
 
 The Lévy-flight distribution has pdf
@@ -46,7 +46,7 @@ class LevyFlightDistribution:
     """Lévy-flight / Pareto-Type-I distribution.
 
     # C++ parity: ``class LevyFlightDistribution`` in
-    # ql/experimental/math/levyflightdistribution.hpp:51-148 (v1.42.1).
+    # ql/experimental/math/levyflightdistribution.hpp:51-148.
 
     Parameters
     ----------

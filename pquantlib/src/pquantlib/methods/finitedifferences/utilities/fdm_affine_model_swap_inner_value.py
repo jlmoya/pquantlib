@@ -1,7 +1,6 @@
 """FdmAffineModelSwapInnerValue — swaption exercise value on an FD grid.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmaffinemodelswapinnervalue.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmaffinemodelswapinnervalue.{hpp,cpp}.
 
 At an exercise node the calculator prices the *whole* underlying swap under
 the affine model state read off the mesher::

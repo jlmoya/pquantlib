@@ -1,6 +1,6 @@
 """RiskyAssetSwapOption — option on a risky asset-swap.
 
-# C++ parity: ql/experimental/credit/riskyassetswapoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/riskyassetswapoption.{hpp,cpp}.
 
 The option value is computed in a Bachelier-normal-model fashion on
 the spread:

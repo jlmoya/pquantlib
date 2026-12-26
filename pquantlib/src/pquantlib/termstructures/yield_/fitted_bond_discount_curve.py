@@ -1,6 +1,6 @@
 """Discount curve fitted to a set of fixed-coupon bonds.
 
-# C++ parity: ql/termstructures/yield/fittedbonddiscountcurve.{hpp,cpp} (v1.43)
+# C++ parity: ql/termstructures/yield/fittedbonddiscountcurve.{hpp,cpp}
 
 A user-supplied :class:`FittingMethod` parameterises a discount function
 ``d(t)``; the curve drives that parameter vector with an ``OptimizationMethod``

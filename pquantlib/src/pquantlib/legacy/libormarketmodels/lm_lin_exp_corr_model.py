@@ -1,6 +1,6 @@
 """LmLinearExponentialCorrelationModel — rho + (1 - rho) exp(-beta |i - j|).
 
-# C++ parity: ql/legacy/libormarketmodels/lmlinexpcorrmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmlinexpcorrmodel.{hpp,cpp}.
 
 Two free parameters: ``rho`` on ``BoundaryConstraint(-1, 1)`` and ``beta`` on
 ``PositiveConstraint``. The distinctive part is the factor reduction: the

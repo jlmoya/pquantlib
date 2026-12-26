@@ -1,6 +1,6 @@
 """Exp-sinh quadrature for holomorphic integrands on a half-infinite interval.
 
-# C++ parity: ql/math/integrals/expsinhintegral.hpp (v1.43).
+# C++ parity: ql/math/integrals/expsinhintegral.hpp.
 
 C++ wraps ``boost::math::quadrature::exp_sinh``. This module follows Boost's
 algorithm, with the same nodes and the same stopping rule, so that the value,

@@ -1,6 +1,6 @@
 """AverageBMACoupon — coupon paying a weighted average of BMA-index fixings.
 
-# C++ parity: ql/cashflows/averagebmacoupon.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/averagebmacoupon.{hpp,cpp}.
 
 The coupon rate is a calendar-day-weighted average of the relevant BMA
 (SIFMA) fixings over the interest period. The weighting uses the actual

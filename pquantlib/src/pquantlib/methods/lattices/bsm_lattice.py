@@ -1,6 +1,6 @@
 """BlackScholesLattice — binomial lattice for vanilla equity options.
 
-# C++ parity: ql/methods/lattices/bsmlattice.hpp (v1.42.1) —
+# C++ parity: ql/methods/lattices/bsmlattice.hpp —
 #             ``template <class T> class BlackScholesLattice``.
 
 Wraps a binomial :class:`BinomialTree` in a :class:`TreeLattice1D`

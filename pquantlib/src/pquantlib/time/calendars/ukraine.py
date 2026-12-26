@@ -1,6 +1,6 @@
 """Ukraine — Ukrainian calendars (Ukrainian stock exchange).
 
-# C++ parity: ql/time/calendars/ukraine.hpp + ukraine.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/ukraine.hpp + ukraine.cpp.
 
 # C++ parity: Ukraine extends ``Calendar::OrthodoxImpl`` (orthodox Easter)
 # rather than ``WesternImpl``. The Python port subclasses

@@ -1,6 +1,6 @@
 """Thirty365 — 30/365 day counter (ISO 20022 adjustment rules).
 
-# C++ parity: ql/time/daycounters/thirty365.hpp + thirty365.cpp (v1.42.1).
+# C++ parity: ql/time/daycounters/thirty365.hpp + thirty365.cpp.
 
 day_count adjustments mirror C++ exactly: d1 = 31 → 30, d2 = 31 → 30.
 year_fraction = day_count / 365.

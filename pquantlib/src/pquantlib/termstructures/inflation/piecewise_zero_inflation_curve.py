@@ -1,6 +1,6 @@
 """PiecewiseZeroInflationCurve — zero-inflation curve bootstrapped from market quotes.
 
-# C++ parity: ql/termstructures/inflation/piecewisezeroinflationcurve.hpp (v1.43).
+# C++ parity: ql/termstructures/inflation/piecewisezeroinflationcurve.hpp.
 """
 
 from __future__ import annotations

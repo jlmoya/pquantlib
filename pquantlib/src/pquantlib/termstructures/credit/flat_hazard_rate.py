@@ -1,6 +1,6 @@
 """FlatHazardRate — constant hazard rate.
 
-# C++ parity: ql/termstructures/credit/flathazardrate.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/termstructures/credit/flathazardrate.{hpp,cpp}.
 
 S(t) = exp(-h * t); h(t) = h (constant); p(t) = h * S(t).
 

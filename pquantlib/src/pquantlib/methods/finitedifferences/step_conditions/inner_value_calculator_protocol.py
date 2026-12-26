@@ -1,7 +1,7 @@
 """Structural protocol for the FD inner-value calculator.
 
 # C++ parity: ql/methods/finitedifferences/utilities/fdminnervaluecalculator.hpp
-# (v1.43) — ``class FdmInnerValueCalculator``.
+# — ``class FdmInnerValueCalculator``.
 
 C++ step conditions take an ``ext::shared_ptr<FdmInnerValueCalculator>``
 and call exactly one of its two virtuals, ``innerValue(iter, t)``.

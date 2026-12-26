@@ -1,6 +1,6 @@
 """OperatorTraits — the type bundle a finite-difference operator induces.
 
-# C++ parity: ql/methods/finitedifferences/operatortraits.hpp (v1.43).
+# C++ parity: ql/methods/finitedifferences/operatortraits.hpp.
 
 ``OperatorTraits<Operator>`` names five types that the FD machinery reads off
 its operator: the operator itself, its array type, the matching boundary

@@ -1,6 +1,6 @@
 """IntegralNtdEngine — Riemann-integral N-th-to-default engine.
 
-# C++ parity: ql/experimental/credit/integralntdengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/integralntdengine.{hpp,cpp}.
 
 Prices an ``NthToDefault`` instrument by Riemann-integrating the
 default-loss probability ``prob_at_least_n_events(n, t)`` of the
@@ -150,7 +150,7 @@ class IntegralNtdEngine(
                 # Claim amount uses recovery of name 0: C++ hardcodes
                 # ``bool basketIsHomogeneous = true`` (integralntdengine.cpp:46,
                 # comment "hardcoded by now"), so the per-name
-                # probsBeingNthEvent branch below it is unreachable in v1.43.
+                # probsBeingNthEvent branch below it is unreachable in v1.44.1.
                 claim_amt = args.basket.claim().amount(
                     d, args.notional, args.basket.recovery_rate(d, 0)
                 )

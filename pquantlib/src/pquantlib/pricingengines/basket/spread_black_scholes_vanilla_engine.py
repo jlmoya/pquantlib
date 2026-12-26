@@ -1,8 +1,7 @@
 """SpreadBlackScholesVanillaEngine — base class for 2D BSM spread engines.
 
 # C++ parity:
-# ql/pricingengines/basket/spreadblackscholesvanillaengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/basket/spreadblackscholesvanillaengine.{hpp,cpp}.
 
 Abstract base for spread-option closed-form engines under Black-Scholes
 on each leg. The base computes the two forwards, variances, and risk-free
@@ -77,7 +76,7 @@ class SpreadBlackScholesVanillaEngine(
         """Build the inputs + dispatch to ``_calculate``.
 
         # C++ parity:
-        # ``SpreadBlackScholesVanillaEngine::calculate`` (spreadbsve.cpp:36-71).
+        # ``SpreadBlackScholesVanillaEngine::calculate`` (spreadblackscholesvanillaengine.cpp:36-71).
         """
         args = self._arguments
         results = self._results

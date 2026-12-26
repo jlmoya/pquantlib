@@ -1,6 +1,6 @@
 """GaussianQuadMultidimIntegrator — tensor-product Gauss-Hermite quadrature.
 
-# C++ parity: ql/experimental/math/multidimquadrature.{hpp,cpp} @ v1.43.
+# C++ parity: ql/experimental/math/multidimquadrature.{hpp,cpp}.
 # class GaussianQuadMultidimIntegrator, its private nested class
 # VectorIntegrator (multidimquadrature.hpp:49-72) and the four template
 # specialisations of ``integrate``/``operator()`` at :180-235.
@@ -81,7 +81,7 @@ class GaussianQuadMultidimIntegrator:
         # enters the sum with weight 1 instead of ``w_[n-1]``. Every vector
         # integral this class produces therefore carries an extra
         # ``(1 - w_[n-1]) * f(x_[n-1])``. Do not "fix" it — the port's job is
-        # to reproduce v1.43, and the defect is pinned by the C++ probe
+        # to reproduce v1.44.1, and the defect is pinned by the C++ probe
         # (``B_vecint_dim1_reldiff_bugged`` ~ 4e-16 against the bugged reading,
         # ~1e-2 against the textbook one).
         """

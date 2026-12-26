@@ -1,6 +1,6 @@
 """PagodaOption — roofed Asian on a portfolio of N assets.
 
-# C++ parity: ql/experimental/exoticoptions/pagodaoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/exoticoptions/pagodaoption.{hpp,cpp}.
 
 Payoff at exercise (under each MC path):
 

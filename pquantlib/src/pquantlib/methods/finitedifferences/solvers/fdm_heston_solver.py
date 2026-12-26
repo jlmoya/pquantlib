@@ -1,7 +1,6 @@
 """FdmHestonSolver — Heston stochastic-volatility FD solver.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmhestonsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmhestonsolver.{hpp,cpp}.
 
 Builds an ``FdmHestonOp`` on the (log-spot, variance) mesh and reads the
 answer back through an

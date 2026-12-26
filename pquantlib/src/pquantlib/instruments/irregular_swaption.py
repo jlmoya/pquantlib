@@ -1,7 +1,6 @@
 """IrregularSwaption — option on an IrregularSwap.
 
-# C++ parity: ql/experimental/swaptions/irregularswaption.hpp + .cpp (v1.42.1,
-# 099987f0).
+# C++ parity: ql/experimental/swaptions/irregularswaption.hpp + .cpp.
 """
 
 from __future__ import annotations

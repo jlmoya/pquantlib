@@ -1,8 +1,7 @@
 """AnalyticSimpleChooserEngine — closed-form for the simple chooser option.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticsimplechooserengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/exotic/analyticsimplechooserengine.{hpp,cpp}.
 
 Rubinstein 1991 closed-form. The chooser-option price is::
 

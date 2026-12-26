@@ -1,6 +1,6 @@
 """Inverse-cumulative (scalar) random number generator.
 
-# C++ parity: ql/math/randomnumbers/inversecumulativerng.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/inversecumulativerng.hpp —
 # ``template <class RNG, class IC> class InverseCumulativeRng``.
 
 Takes a uniform deviate in (0, 1) as a cumulative-probability value and maps

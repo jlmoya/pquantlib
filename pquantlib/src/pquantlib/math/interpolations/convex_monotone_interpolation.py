@@ -1,6 +1,6 @@
 """Convex-monotone yield-curve interpolation (Hagan-West).
 
-# C++ parity: ql/math/interpolations/convexmonotoneinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/convexmonotoneinterpolation.hpp.
 
 Reference: P. Hagan & G. West, *Interpolation Methods for Curve
 Construction*, Applied Mathematical Finance 13(2), 2006, with QuantLib's

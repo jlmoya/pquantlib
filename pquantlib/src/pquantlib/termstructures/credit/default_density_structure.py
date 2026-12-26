@@ -1,7 +1,6 @@
 """DefaultDensityStructure — default-density adapter.
 
-# C++ parity: ql/termstructures/credit/defaultdensitystructure.{hpp,cpp}
-   (v1.43).
+# C++ parity: ql/termstructures/credit/defaultdensitystructure.{hpp,cpp}.
 
 Subclasses only need to override ``_default_density_impl(t)``;
 ``_survival_probability_impl(t)`` defaults to ``1 - integral_0^t p(tau) dtau``

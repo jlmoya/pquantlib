@@ -1,6 +1,6 @@
 """YoYInflationCoupon — coupon paying a YoY inflation rate.
 
-# C++ parity: ql/cashflows/yoyinflationcoupon.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/yoyinflationcoupon.{hpp,cpp}.
 
 The coupon's rate is set by a ``YoYInflationCouponPricer`` to
 ``gearing * adjusted_fixing + spread``, where ``adjusted_fixing`` is the

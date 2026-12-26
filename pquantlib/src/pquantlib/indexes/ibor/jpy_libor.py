@@ -1,6 +1,6 @@
 """JPYLibor — Japanese Yen LIBOR.
 
-# C++ parity: ql/indexes/ibor/jpylibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/jpylibor.hpp.
 """
 
 from __future__ import annotations

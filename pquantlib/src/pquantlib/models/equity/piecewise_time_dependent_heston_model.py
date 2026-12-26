@@ -1,10 +1,7 @@
 """PiecewiseTimeDependentHestonModel — Heston with piecewise-constant params.
 
 # C++ parity: ql/models/equity/piecewisetimedependenthestonmodel.{hpp,cpp}
-# (v1.43) — re-verified against v1.43 during the v1.43 pricing-engine wave:
-# the header and the .cpp are unchanged from v1.42.1 (same five arguments in the
-# same order, same ``ConstantParameter(v0, PositiveConstraint())`` for slot 4,
-# same three ``registerWith`` calls).
+# The fifth parameter is ``ConstantParameter(v0, PositiveConstraint())``.
 
 A Heston-type stochastic-volatility model where ``theta``, ``kappa``,
 ``sigma`` and ``rho`` are general ``Parameter`` instances (typically
@@ -46,8 +43,7 @@ class PiecewiseTimeDependentHestonModel(CalibratedModel):
     """Heston model with piecewise-constant time-dependent params.
 
     # C++ parity: ``class PiecewiseTimeDependentHestonModel : public
-    # CalibratedModel`` in piecewisetimedependenthestonmodel.hpp:44-78
-    # (v1.43).
+    # CalibratedModel`` in piecewisetimedependenthestonmodel.hpp:44-78.
 
     Parameter layout matches C++ ``arguments_`` exactly:
 

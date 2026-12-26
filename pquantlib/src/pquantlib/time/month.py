@@ -1,6 +1,6 @@
 """Month-of-year enum.
 
-# C++ parity: ql/time/date.hpp (v1.42.1) — enum Month.
+# C++ parity: ql/time/date.hpp — enum Month.
 
 C++ exposes both long names (January..December) and 3-letter aliases
 (Jan..Dec, except May which has no abbreviation in the C++ enum because

@@ -1,6 +1,6 @@
 """RandomDefaultModel — MC default-time generation for a credit pool.
 
-# C++ parity: ql/experimental/credit/randomdefaultmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/randomdefaultmodel.{hpp,cpp}.
 
 Generates sequences of random default times — one per name in the pool
 — via a one-factor Gaussian copula on top of the per-name

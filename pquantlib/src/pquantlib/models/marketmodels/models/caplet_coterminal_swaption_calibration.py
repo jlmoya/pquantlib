@@ -1,7 +1,7 @@
 """CTSMMCapletOriginalCalibration — Joshi-original joint caplet+swaption calib.
 
 # C++ parity: ql/models/marketmodels/models/
-# capletcoterminalswaptioncalibration.{hpp,cpp} (v1.42.1).
+# capletcoterminalswaptioncalibration.{hpp,cpp}.
 
 The "original" coterminal-swap-market-model caplet calibration (Joshi 2007).
 For each forward rate it modifies the vol of the next coterminal swap rate by

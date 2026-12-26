@@ -1,7 +1,6 @@
 """FdmWienerOp — multi-dimensional (driftless) Wiener operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmwienerop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmwienerop.{hpp,cpp}.
 
 For an ``n``-dimensional grid the operator is
 

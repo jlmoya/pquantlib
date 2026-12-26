@@ -1,7 +1,6 @@
 """GBSMRNDCalculator — risk-neutral terminal density for a GBSM process.
 
-# C++ parity: ql/methods/finitedifferences/utilities/gbsmrndcalculator.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/utilities/gbsmrndcalculator.{hpp,cpp}.
 
 Computes the risk-neutral terminal probability density (pdf), cumulative
 distribution (cdf) and its inverse (invcdf) for the underlying of a

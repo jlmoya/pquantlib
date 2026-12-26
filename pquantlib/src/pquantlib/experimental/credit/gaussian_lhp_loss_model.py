@@ -1,6 +1,6 @@
 """GaussianLHPLossModel — large homogeneous pool with a Gaussian copula.
 
-# C++ parity: ql/experimental/credit/gaussianlhplossmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/credit/gaussianlhplossmodel.{hpp,cpp}.
 
 The closed form for the expected loss of a tranche of an infinite pool of equal
 names, of Kalemanova, Schmid and Werner, "The Normal Inverse Gaussian
@@ -38,7 +38,7 @@ from pquantlib.time.date import Date
 class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     """Large-homogeneous-pool loss model with a single correlation.
 
-    # C++ parity: gaussianlhplossmodel.hpp:62-237. The correlation and the
+    # C++ parity: gaussianlhplossmodel.hpp:61-212. The correlation and the
     # recoveries may be numbers or quotes; the model follows the quotes.
     """
 
@@ -81,7 +81,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def average_prob(self, d: Date) -> float:
         """Default probability by ``d``, weighted by notional.
 
-        # C++ parity: gaussianlhplossmodel.hpp:158-166.
+        # C++ parity: gaussianlhplossmodel.hpp:153-161.
         """
         probs, notionals = self._probabilities_and_notionals(d)
         total = 0.0
@@ -92,7 +92,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def average_recovery(self, d: Date) -> float:
         """Recovery weighted by expected default, which depends on ``d``.
 
-        # C++ parity: gaussianlhplossmodel.hpp:177-203.
+        # C++ parity: gaussianlhplossmodel.hpp:171-190.
         """
         probs, notionals = self._probabilities_and_notionals(d)
         weighted = 0.0
@@ -115,7 +115,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     # ---- statistics --------------------------------------------------------
 
     def expected_tranche_loss(self, d: Date, /) -> float:
-        """# C++ parity: gaussianlhplossmodel.hpp:103-120."""
+        """# C++ parity: gaussianlhplossmodel.hpp:98-115."""
         basket = self.basket()
         remaining_notional = basket.remaining_notional(d)
         return self.expected_tranche_loss_impl(
@@ -136,7 +136,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     ) -> float:
         """The closed form; the limits are fractions of the remaining notional.
 
-        # C++ parity: gaussianlhplossmodel.cpp:85-117 (private there).
+        # C++ parity: gaussianlhplossmodel.cpp:85-116 (private there).
         """
         if attach_limit >= detach_limit:
             return 0.0
@@ -174,7 +174,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def prob_over_loss(self, d: Date, remaining_loss_fraction: float, /) -> float:
         """Probability of losing the given fraction of the remaining tranche or more.
 
-        # C++ parity: gaussianlhplossmodel.cpp:119-155.
+        # C++ parity: gaussianlhplossmodel.cpp:118-154.
         """
         qassert.require(remaining_loss_fraction >= 0.0, "Incorrect loss fraction.")
         qassert.require(remaining_loss_fraction <= 1.0, "Incorrect loss fraction.")
@@ -192,7 +192,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def expected_shortfall(self, d: Date, perctl: float, /) -> float:
         """Expected loss of the tranche beyond a percentile, as an amount.
 
-        # C++ parity: gaussianlhplossmodel.cpp:157-190.
+        # C++ parity: gaussianlhplossmodel.cpp:156-185.
         """
         ptfl_loss_perc = self.percentile_portfolio_loss_fraction(d, perctl)
         remaining_notional, attach, detach = self._limits(d)
@@ -210,7 +210,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def percentile_portfolio_loss_fraction(self, d: Date, perctl: float) -> float:
         """Loss of the whole portfolio at a percentile, as a fraction of it.
 
-        # C++ parity: gaussianlhplossmodel.cpp:192-208 (protected there).
+        # C++ parity: gaussianlhplossmodel.cpp:187-201 (protected there).
         """
         qassert.require(0.0 <= perctl <= 1.0, "Percentile argument out of bounds.")
         if perctl == 0.0:
@@ -228,7 +228,7 @@ class GaussianLHPLossModel(DefaultLossModel, LatentModel):
     def percentile(self, d: Date, perctl: float, /) -> float:
         """Loss of the tranche at a percentile, as an amount.
 
-        # C++ parity: gaussianlhplossmodel.hpp:146-156.
+        # C++ parity: gaussianlhplossmodel.hpp:142-151.
         """
         remaining_notional, attach, detach = self._limits(d)
         loss = self.percentile_portfolio_loss_fraction(d, perctl)

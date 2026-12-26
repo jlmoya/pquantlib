@@ -1,6 +1,6 @@
 """Italian government bonds — CCTEU / BTP and the Rendistato machinery.
 
-# C++ parity: ql/instruments/bonds/btp.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/btp.{hpp,cpp}.
 
 * :class:`CCTEU` — *Certificato di Credito del Tesoro*, a Euribor6M-indexed
   floating-rate bond with a hard-wired set of conventions.
@@ -75,7 +75,7 @@ _NULL_DATE: Date = Date()
 _NULL_REAL: float = math.nan
 
 #: ``ClosestRounding(5)`` is applied to the accrued amount of both Italian
-#: government bonds (btp.hpp:193-201): the Italian market quotes accruals to
+#: government bonds (btp.hpp:195-203): the Italian market quotes accruals to
 #: five decimals.
 _ACCRUAL_ROUNDING = ClosestRounding(5)
 
@@ -148,7 +148,7 @@ class CCTEU(FloatingRateBond):
     def accrued_amount(self, d: Date | None = None) -> float:
         """Accrued amount, rounded to five decimals.
 
-        # C++ parity: btp.hpp:193-196.
+        # C++ parity: btp.hpp:195-198.
         """
         return _ACCRUAL_ROUNDING(FloatingRateBond.accrued_amount(self, d))
 
@@ -189,7 +189,7 @@ class BTP(FixedRateBond):
     def accrued_amount(self, d: Date | None = None) -> float:
         """Accrued amount, rounded to five decimals.
 
-        # C++ parity: btp.hpp:198-201.
+        # C++ parity: btp.hpp:200-203.
         """
         return _ACCRUAL_ROUNDING(FixedRateBond.accrued_amount(self, d))
 
@@ -299,7 +299,7 @@ class RendistatoCalculator(LazyObject):
     """Maps a :class:`RendistatoBasket` onto its equivalent plain-vanilla swap.
 
     # C++ parity: ``class RendistatoCalculator : public LazyObject``
-    # (btp.hpp:120-166, btp.cpp:134-221).
+    # (btp.hpp:120-166, btp.cpp:134-222).
 
     Fifteen 1..15-year EUR vanilla swaps are built once (C++ TODO: generalise
     the number of swaps and their lengths). ``performCalculations`` then walks
@@ -354,80 +354,80 @@ class RendistatoCalculator(LazyObject):
     def yield_(self) -> float:
         """Outstanding-weighted average basket yield.
 
-        # C++ parity: btp.hpp:213-217. Named ``yield_`` — ``yield`` is a
+        # C++ parity: btp.hpp:215-219. Named ``yield_`` — ``yield`` is a
         # Python keyword.
         """
         return _inner_product(self._basket.weights(), self.yields())
 
     def duration(self) -> float:
-        """# C++ parity: btp.hpp:219-222."""
+        """# C++ parity: btp.hpp:221-224."""
         self.calculate()
         return self._duration
 
     def yields(self) -> list[float]:
-        """# C++ parity: btp.hpp:224-227."""
+        """# C++ parity: btp.hpp:226-229."""
         self.calculate()
         return list(self._yields)
 
     def durations(self) -> list[float]:
-        """# C++ parity: btp.hpp:229-232."""
+        """# C++ parity: btp.hpp:231-234."""
         self.calculate()
         return list(self._durations)
 
     def swap_lengths(self) -> list[float]:
-        """# C++ parity: btp.hpp:234-236 — no ``calculate()``, set in the ctor."""
+        """# C++ parity: btp.hpp:236-238 — no ``calculate()``, set in the ctor."""
         return list(self._swap_lengths)
 
     def swap_rates(self) -> list[float]:
-        """# C++ parity: btp.hpp:238-241."""
+        """# C++ parity: btp.hpp:240-243."""
         self.calculate()
         return list(self._swap_rates)
 
     def swap_yields(self) -> list[float]:
-        """# C++ parity: btp.hpp:243-246."""
+        """# C++ parity: btp.hpp:245-248."""
         self.calculate()
         return list(self._swap_bond_yields)
 
     def swap_durations(self) -> list[float]:
-        """# C++ parity: btp.hpp:248-251."""
+        """# C++ parity: btp.hpp:250-253."""
         self.calculate()
         return list(self._swap_bond_durations)
 
     # --- equivalent-swap proxy -------------------------------------------
 
     def equivalent_swap(self) -> VanillaSwap:
-        """# C++ parity: btp.hpp:253-257."""
+        """# C++ parity: btp.hpp:255-259."""
         self.calculate()
         return self._swaps[self._equivalent_swap_index]
 
     def equivalent_swap_rate(self) -> float:
-        """# C++ parity: btp.hpp:259-262."""
+        """# C++ parity: btp.hpp:261-264."""
         self.calculate()
         return self._swap_rates[self._equivalent_swap_index]
 
     def equivalent_swap_yield(self) -> float:
-        """# C++ parity: btp.hpp:264-267."""
+        """# C++ parity: btp.hpp:266-269."""
         self.calculate()
         return self._swap_bond_yields[self._equivalent_swap_index]
 
     def equivalent_swap_duration(self) -> float:
-        """# C++ parity: btp.hpp:269-272."""
+        """# C++ parity: btp.hpp:271-274."""
         self.calculate()
         return self._swap_bond_durations[self._equivalent_swap_index]
 
     def equivalent_swap_length(self) -> float:
-        """# C++ parity: btp.hpp:274-277."""
+        """# C++ parity: btp.hpp:276-279."""
         self.calculate()
         return self._swap_lengths[self._equivalent_swap_index]
 
     def equivalent_swap_spread(self) -> float:
-        """# C++ parity: btp.hpp:279-281."""
+        """# C++ parity: btp.hpp:281-283."""
         return self.yield_() - self.equivalent_swap_rate()
 
     # --- LazyObject interface --------------------------------------------
 
     def _perform_calculations(self) -> None:
-        # C++ parity: btp.cpp:156-221.
+        # C++ parity: btp.cpp:157-222.
         isma = ActualActual(ActualActualConvention.ISMA)
         btps = self._basket.btps()
         quotes = self._basket.clean_price_quotes()
@@ -489,7 +489,7 @@ class RendistatoCalculator(LazyObject):
                 bond_settlement_date,
             )
             # C++ unrolls i == 0 out of the loop precisely so that this test is
-            # skipped for it (btp.cpp:179-196 vs the i>=1 loop at :197-220).
+            # skipped for it (btp.cpp:180-197 vs the i>=1 loop at :197-220).
             if i > 0 and self._swap_bond_durations[i] > self._duration:
                 self._equivalent_swap_index = i - 1
                 break
@@ -498,7 +498,7 @@ class RendistatoCalculator(LazyObject):
 class RendistatoEquivalentSwapLengthQuote(Quote):
     """``Quote`` adapter over ``RendistatoCalculator::equivalentSwapLength``.
 
-    # C++ parity: btp.hpp:170-178 + btp.cpp:223-234.
+    # C++ parity: btp.hpp:170-179 + btp.cpp:224-235.
     """
 
     def __init__(self, r: RendistatoCalculator) -> None:
@@ -506,11 +506,11 @@ class RendistatoEquivalentSwapLengthQuote(Quote):
         self._r: RendistatoCalculator = r
 
     def value(self) -> float:
-        """# C++ parity: btp.hpp:283-285."""
+        """# C++ parity: btp.hpp:285-287."""
         return self._r.equivalent_swap_length()
 
     def is_valid(self) -> bool:
-        """# C++ parity: btp.cpp:227-234 — ``try { value(); } catch (...)``."""
+        """# C++ parity: btp.cpp:228-235 — ``try { value(); } catch (...)``."""
         try:
             self.value()
         except Exception:
@@ -521,7 +521,7 @@ class RendistatoEquivalentSwapLengthQuote(Quote):
 class RendistatoEquivalentSwapSpreadQuote(Quote):
     """``Quote`` adapter over ``RendistatoCalculator::equivalentSwapSpread``.
 
-    # C++ parity: btp.hpp:181-189 + btp.cpp:236-247.
+    # C++ parity: btp.hpp:182-191 + btp.cpp:237-248.
     """
 
     def __init__(self, r: RendistatoCalculator) -> None:
@@ -529,11 +529,11 @@ class RendistatoEquivalentSwapSpreadQuote(Quote):
         self._r: RendistatoCalculator = r
 
     def value(self) -> float:
-        """# C++ parity: btp.hpp:287-289."""
+        """# C++ parity: btp.hpp:289-291."""
         return self._r.equivalent_swap_spread()
 
     def is_valid(self) -> bool:
-        """# C++ parity: btp.cpp:240-247 — ``try { value(); } catch (...)``."""
+        """# C++ parity: btp.cpp:241-248 — ``try { value(); } catch (...)``."""
         try:
             self.value()
         except Exception:

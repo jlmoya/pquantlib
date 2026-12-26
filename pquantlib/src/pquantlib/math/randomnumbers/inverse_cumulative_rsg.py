@@ -1,6 +1,6 @@
 """Inverse-cumulative random *sequence* generator.
 
-# C++ parity: ql/math/randomnumbers/inversecumulativersg.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/inversecumulativersg.hpp —
 # ``template <class USG, class IC> class InverseCumulativeRsg``.
 
 Maps every coordinate of a uniform sequence through an inverse cumulative

@@ -1,6 +1,6 @@
 """Wibor — Warsaw Interbank Offered Rate, fixed by the ACI Polska.
 
-# C++ parity: ql/indexes/ibor/wibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/wibor.hpp.
 
 The number of fixing days is tenor-dependent: 0 for the overnight (1-day)
 tenor, 2 otherwise.

@@ -1,6 +1,6 @@
 """Brazilian calendar — Settlement / BOVESPA Exchange markets.
 
-# C++ parity: ql/time/calendars/brazil.hpp + brazil.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/brazil.hpp + brazil.cpp.
 """
 
 from __future__ import annotations

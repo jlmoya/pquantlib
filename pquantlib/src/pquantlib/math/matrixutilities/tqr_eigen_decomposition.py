@@ -1,6 +1,6 @@
 """TqrEigenDecomposition — tridiagonal QR eigen-decomposition with explicit shift.
 
-# C++ parity: ql/math/matrixutilities/tqreigendecomposition.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/tqreigendecomposition.{hpp,cpp}.
 
 Eigenvalues (and optionally eigenvectors) of a real symmetric **tridiagonal**
 matrix given by its diagonal and sub-diagonal.

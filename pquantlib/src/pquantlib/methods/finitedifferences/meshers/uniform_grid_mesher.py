@@ -1,7 +1,6 @@
 """UniformGridMesher — multi-D uniform mesher.
 
-# C++ parity: ql/methods/finitedifferences/meshers/uniformgridmesher.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/uniformgridmesher.{hpp,cpp}.
 
 Takes a ``FdmLinearOpLayout`` (multi-D index) plus a list of
 ``(start, end)`` boundary pairs (one per direction) and builds a

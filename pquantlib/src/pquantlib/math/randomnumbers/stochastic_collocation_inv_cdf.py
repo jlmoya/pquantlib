@@ -1,7 +1,7 @@
 """Stochastic collocation inverse cumulative distribution function.
 
 # C++ parity: ql/math/randomnumbers/stochasticcollocationinvcdf.{hpp,cpp}
-#             (v1.43) — ``class StochasticCollocationInvCDF``.
+# — ``class StochasticCollocationInvCDF``.
 
 Grzelak, Witteveen, Suarez-Taboada and Oosterlee, "The Stochastic Collocation
 Monte Carlo Sampler: Highly efficient sampling from expensive distributions"
@@ -57,7 +57,7 @@ class StochasticCollocationInvCDF:
     """Lagrange-collocation approximation of an inverse CDF.
 
     # C++ parity: ``StochasticCollocationInvCDF``
-    # (stochasticcollocationinvcdf.hpp:42-58, .cpp:45-64).
+    # (stochasticcollocationinvcdf.hpp:42-58, .cpp:45-63).
 
     Args:
         inv_cdf: the expensive inverse cumulative distribution to approximate.
@@ -93,7 +93,7 @@ class StochasticCollocationInvCDF:
     def value(self, x: float) -> float:
         """Evaluate at a *normal* argument ``x``.
 
-        # C++ parity: ``value`` (stochasticcollocationinvcdf.cpp:60-62) —
+        # C++ parity: ``value`` (stochasticcollocationinvcdf.cpp:58-60) —
         # extrapolation is allowed, which is the point: the collocation nodes
         # only span a few standard deviations.
         """
@@ -102,7 +102,7 @@ class StochasticCollocationInvCDF:
     def __call__(self, u: float) -> float:
         """Evaluate at a *probability* ``u``.
 
-        # C++ parity: ``operator()`` (stochasticcollocationinvcdf.cpp:63-65).
+        # C++ parity: ``operator()`` (stochasticcollocationinvcdf.cpp:61-63).
         """
         return self.value(InverseCumulativeNormal()(u))
 

@@ -1,7 +1,6 @@
 """YoY inflation cap/floor base engine + Bachelier / Black / UnitDisplaced concretes.
 
-# C++ parity: ql/pricingengines/inflation/inflationcapfloorengines.{hpp,cpp}
-   (v1.42.1).
+# C++ parity: ql/pricingengines/inflation/inflationcapfloorengines.{hpp,cpp}.
 
 For each optionlet in the YoY cap/floor leg the engine:
 1. fetches the forward YoY rate from ``index.yoy_inflation_term_structure().yoy_rate(fixing_date)``,

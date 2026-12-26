@@ -1,7 +1,7 @@
 """BlackVolatilitySurfaceDelta — Black vol surface quoted in delta space.
 
 # C++ parity: ql/termstructures/volatility/equityfx/blackvolsurfacedelta.hpp +
-#             blackvolsurfacedelta.cpp (v1.43).
+#             blackvolsurfacedelta.cpp.
 
 FX vol is quoted by *delta*, not by strike: a row of the market matrix is
 ``[25d put, 10d put, ATM, 10d call, 25d call]`` at one expiry. This surface

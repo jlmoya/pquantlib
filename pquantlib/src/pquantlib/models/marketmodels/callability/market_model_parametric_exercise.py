@@ -2,7 +2,7 @@
 
 # C++ parity:
 # ql/models/marketmodels/callability/marketmodelparametricexercise.hpp +
-# ql/methods/montecarlo/parametricexercise.hpp (v1.42.1).
+# ql/methods/montecarlo/parametricexercise.hpp.
 
 A ``MarketModelNodeDataProvider`` (supplying the exercise *variables* per node)
 that is also a ``ParametricExercise``: the exercise decision is

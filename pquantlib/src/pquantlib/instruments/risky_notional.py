@@ -1,6 +1,6 @@
 """Notional-loss tracking for cat bonds.
 
-# C++ parity: ql/experimental/catbonds/riskynotional.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/catbonds/riskynotional.{hpp,cpp}.
 
 A ``NotionalPath`` records the surviving fraction of the original notional
 after a sequence of loss-triggered reductions (each pinned to a payment

@@ -1,7 +1,6 @@
 """NormalFwdRatePc — predictor-corrector normal forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/normalfwdratepc.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/normalfwdratepc.{hpp,cpp}.
 
 Predictor-corrector evolver for the *normal* (rather than log-normal) forward
 rate dynamics: the forwards evolve additively (``f += drift + A . Z``) using the

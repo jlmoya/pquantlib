@@ -52,7 +52,7 @@ class ShortRateTree(TreeLattice1D):
     """Recombining trinomial lattice for a 1-factor short-rate model.
 
     # C++ parity: ``class OneFactorModel::ShortRateTree`` in
-    # ql/models/shortrate/onefactormodel.hpp:74-117 (v1.42.1).
+    # ql/models/shortrate/onefactormodel.hpp:74-117.
     """
 
     branches: int = 3

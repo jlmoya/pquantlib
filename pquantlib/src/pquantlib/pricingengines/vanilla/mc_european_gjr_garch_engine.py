@@ -1,6 +1,6 @@
 """MCEuropeanGJRGARCHEngine — Monte Carlo European pricing under GJR-GARCH.
 
-# C++ parity: ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mceuropeangjrgarchengine.hpp —
 # ``template <class RNG, class S> class MCEuropeanGJRGARCHEngine``,
 # ``class EuropeanGJRGARCHPathPricer``, and
 # ``template <class RNG, class S> class MakeMCEuropeanGJRGARCHEngine``.
@@ -38,7 +38,7 @@ class EuropeanGJRGARCHPathPricer(PathPricer[MultiPath]):
     """Terminal-payoff pricer reading the asset leg of a ``MultiPath``.
 
     # C++ parity: ``EuropeanGJRGARCHPathPricer``
-    # (mceuropeangjrgarchengine.hpp:81-91, 211-230).
+    # (mceuropeangjrgarchengine.hpp:81-91, 208-227).
 
     Only ``multiPath[0]`` (the asset) is read; the variance leg is ignored.
     """
@@ -52,7 +52,7 @@ class EuropeanGJRGARCHPathPricer(PathPricer[MultiPath]):
         self._discount: float = discount
 
     def __call__(self, path: MultiPath) -> float:
-        # C++ parity: mceuropeangjrgarchengine.hpp:225-233.
+        # C++ parity: mceuropeangjrgarchengine.hpp:222-230.
         asset_path = path[0]
         qassert.require(path.path_size() > 0, "the path cannot be empty")
         return self._payoff(asset_path.back()) * self._discount
@@ -62,7 +62,7 @@ class MCEuropeanGJRGARCHEngine(MCVanillaEngine[MultiPath]):
     """Monte Carlo European engine on a GJR-GARCH process.
 
     # C++ parity: ``MCEuropeanGJRGARCHEngine<RNG, S>``
-    # (mceuropeangjrgarchengine.hpp:39-57, 98-131).
+    # (mceuropeangjrgarchengine.hpp:39-57, 98-129).
 
     C++ hard-wires ``brownianBridge = false`` and ``controlVariate = false``.
     """
@@ -97,7 +97,7 @@ class MCEuropeanGJRGARCHEngine(MCVanillaEngine[MultiPath]):
 
     def path_pricer(self) -> PathPricer[MultiPath]:
         """# C++ parity: ``MCEuropeanGJRGARCHEngine::pathPricer``
-        # (mceuropeangjrgarchengine.hpp:113-131)."""
+        # (mceuropeangjrgarchengine.hpp:113-129)."""
         payoff = self._arguments.payoff
         qassert.require(isinstance(payoff, PlainVanillaPayoff), "non-plain payoff given")
         assert isinstance(payoff, PlainVanillaPayoff)
@@ -117,7 +117,7 @@ class MakeMCEuropeanGJRGARCHEngine:
     """Fluent builder for :class:`MCEuropeanGJRGARCHEngine`.
 
     # C++ parity: ``MakeMCEuropeanGJRGARCHEngine<RNG, S>``
-    # (mceuropeangjrgarchengine.hpp:60-81, 135-211).
+    # (mceuropeangjrgarchengine.hpp:60-81, 133-208).
     """
 
     __slots__ = (
@@ -146,7 +146,7 @@ class MakeMCEuropeanGJRGARCHEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCEuropeanGJRGARCHEngine:
-        """# C++ parity: ``withSteps`` (mceuropeangjrgarchengine.hpp:145-152).
+        """# C++ parity: ``withSteps`` (mceuropeangjrgarchengine.hpp:143-150).
 
         Unlike ``MakeMCEuropeanEngine::withSteps``, this one guards *here*.
         """
@@ -157,20 +157,20 @@ class MakeMCEuropeanGJRGARCHEngine:
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCEuropeanGJRGARCHEngine:
-        """# C++ parity: ``withStepsPerYear`` (mceuropeangjrgarchengine.hpp:154-161)."""
+        """# C++ parity: ``withStepsPerYear`` (mceuropeangjrgarchengine.hpp:152-159)."""
         qassert.require(self._steps is None, "number of steps already set")
         self._steps_per_year = steps
         return self
 
     def with_samples(self, samples: int) -> MakeMCEuropeanGJRGARCHEngine:
-        """# C++ parity: ``withSamples`` (mceuropeangjrgarchengine.hpp:163-170)."""
+        """# C++ parity: ``withSamples`` (mceuropeangjrgarchengine.hpp:161-168)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCEuropeanGJRGARCHEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mceuropeangjrgarchengine.hpp:172-182)."""
+        # (mceuropeangjrgarchengine.hpp:170-180)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -180,24 +180,24 @@ class MakeMCEuropeanGJRGARCHEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCEuropeanGJRGARCHEngine:
-        """# C++ parity: ``withMaxSamples`` (mceuropeangjrgarchengine.hpp:184-189)."""
+        """# C++ parity: ``withMaxSamples`` (mceuropeangjrgarchengine.hpp:182-187)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCEuropeanGJRGARCHEngine:
-        """# C++ parity: ``withSeed`` (mceuropeangjrgarchengine.hpp:191-196)."""
+        """# C++ parity: ``withSeed`` (mceuropeangjrgarchengine.hpp:189-194)."""
         self._seed = seed
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCEuropeanGJRGARCHEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mceuropeangjrgarchengine.hpp:198-203)."""
+        # (mceuropeangjrgarchengine.hpp:196-201)."""
         self._antithetic = b
         return self
 
     def engine(self) -> MCEuropeanGJRGARCHEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mceuropeangjrgarchengine.hpp:205-211).
+        # (mceuropeangjrgarchengine.hpp:202-208).
 
         Only the "not given" guard lives here; the over-specification guard
         already fired inside the setters.

@@ -1,6 +1,6 @@
 """MultiPath — correlated multiple asset paths.
 
-# C++ parity: ql/methods/montecarlo/multipath.hpp (v1.42.1) —
+# C++ parity: ql/methods/montecarlo/multipath.hpp —
 # ``class MultiPath``.
 
 A list-of-``Path`` container.  Each ``Path`` shares the same time

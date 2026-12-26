@@ -1,6 +1,6 @@
 """Romania — Public + Bucharest Stock Exchange (BVB) calendars.
 
-# C++ parity: ql/time/calendars/romania.hpp + romania.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/romania.hpp + romania.cpp.
 
 Romania is an Orthodox-Easter calendar (Easter Monday from the Orthodox
 table), so this calendar extends ``OrthodoxCalendar`` rather than

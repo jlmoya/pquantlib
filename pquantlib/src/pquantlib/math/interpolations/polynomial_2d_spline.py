@@ -1,6 +1,6 @@
 """Polynomial2DSpline — parabolic in y, cubic-spline in x.
 
-# C++ parity: ql/experimental/inflation/polynomial2Dspline.hpp (v1.42.1) —
+# C++ parity: ql/experimental/inflation/polynomial2Dspline.hpp —
    ``Polynomial2DSpline`` + ``detail::Polynomial2DSplineImpl``.
 
 The C++ surface builds, per **column** of the z matrix (i.e. per x value),

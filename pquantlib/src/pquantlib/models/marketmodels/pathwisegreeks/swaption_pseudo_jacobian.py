@@ -1,7 +1,7 @@
 """Swaption / cap pseudo-root derivatives for market vegas.
 
 # C++ parity: ql/models/marketmodels/pathwisegreeks/swaptionpseudojacobian.
-# {hpp,cpp} (v1.42.1).
+# {hpp,cpp}.
 
 ``SwaptionPseudoDerivative`` gives the derivative of a coterminal swaption's
 implied vol (and variance) with respect to each pseudo-root element.

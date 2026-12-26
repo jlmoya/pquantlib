@@ -1,7 +1,6 @@
 """FdmAffineModelTermStructure — a curve implied by an affine model state.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmaffinemodeltermstructure.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmaffinemodeltermstructure.{hpp,cpp}.
 
 Wraps an :class:`~pquantlib.models.model.AffineModel` and a state vector
 ``r`` into a ``YieldTermStructure`` anchored at ``reference_date``::

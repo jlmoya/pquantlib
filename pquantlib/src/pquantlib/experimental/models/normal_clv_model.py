@@ -1,6 +1,6 @@
 """NormalCLVModel — Collocating Local Volatility with a normal kernel.
 
-# C++ parity: ql/experimental/models/normalclvmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/models/normalclvmodel.{hpp,cpp}.
 
 The Collocating Local Volatility (CLV) framework of A. Grzelak (2016,
 "The CLV Framework - A Fresh Look at Efficient Pricing with Smile",

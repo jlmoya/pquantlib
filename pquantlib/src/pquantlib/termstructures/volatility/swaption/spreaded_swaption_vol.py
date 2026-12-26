@@ -1,7 +1,6 @@
 """SpreadedSwaptionVolatility — base + Quote-driven additive spread.
 
-# C++ parity: ql/termstructures/volatility/swaption/spreadedswaptionvol.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/swaption/spreadedswaptionvol.{hpp,cpp}.
 
 Wraps a base ``SwaptionVolatilityStructure`` and returns
 ``base.volatility(expiry, tenor, K, true) + spread.value()``

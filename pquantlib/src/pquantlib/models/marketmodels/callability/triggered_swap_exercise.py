@@ -1,7 +1,7 @@
 """TriggeredSwapExercise — parametric swap-rate-trigger exercise.
 
 # C++ parity:
-# ql/models/marketmodels/callability/triggeredswapexercise.{hpp,cpp} (v1.42.1).
+# ql/models/marketmodels/callability/triggeredswapexercise.{hpp,cpp}.
 
 A ``MarketModelParametricExercise`` whose single node variable is the coterminal
 swap rate and whose single parameter is a trigger level: exercise iff

@@ -1,7 +1,6 @@
 """MCDiscreteArithmeticAPHestonEngine — Heston MC for discrete arithmetic Asians.
 
-# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_price_heston.{hpp,cpp}
-# (v1.43) —
+# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_price_heston.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics,
 #            class P = HestonProcess>
 #  class MCDiscreteArithmeticAPHestonEngine
@@ -20,7 +19,7 @@ engine plus
 :class:`~pquantlib.pricingengines.asian.mc_discr_geom_av_price_heston.GeometricAPOHestonPathPricer`.
 Neither carries seasoning: the analytic pricer does not support seasoned Asian
 options yet, so C++ deliberately passes none to the control path pricer either
-(mc_discr_arith_av_price_heston.hpp:222-233).
+(mc_discr_arith_av_price_heston.hpp:219-228).
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ class ArithmeticAPOHestonPathPricer(PathPricer[MultiPath]):
     """Arithmetic-average path pricer reading the spot leg of a ``MultiPath``.
 
     # C++ parity: ``ArithmeticAPOHestonPathPricer``
-    # (mc_discr_arith_av_price_heston.hpp:108-124,
+    # (mc_discr_arith_av_price_heston.hpp:107-123,
     #  mc_discr_arith_av_price_heston.cpp:23-49).
     """
 
@@ -105,7 +104,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
     """Heston MC engine for discrete-arithmetic-average price Asians.
 
     # C++ parity: ``MCDiscreteArithmeticAPHestonEngine<RNG,S,P>``
-    # (mc_discr_arith_av_price_heston.hpp:49-80, 129-234).
+    # (mc_discr_arith_av_price_heston.hpp:49-79, 128-229).
     """
 
     def __init__(
@@ -136,7 +135,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
             rng_traits=rng_traits,
             multi_variate=True,
         )
-        # C++ parity: mc_discr_arith_av_price_heston.hpp:151-152.
+        # C++ parity: mc_discr_arith_av_price_heston.hpp:150-151.
         qassert.require(
             time_steps is None or time_steps_per_year is None,
             "both time steps and time steps per year were provided",
@@ -149,7 +148,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
     ) -> tuple[PlainVanillaPayoff, EuropeanExercise, HestonProcess]:
         """The three ``dynamic_pointer_cast`` guards both path pricers share.
 
-        # C++ parity: mc_discr_arith_av_price_heston.hpp:169-181 (and the
+        # C++ parity: mc_discr_arith_av_price_heston.hpp:168-180 (and the
         # identical block at 208-220).
         """
         args = self._arguments
@@ -174,7 +173,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
         """Build the arithmetic-average Heston path pricer.
 
         # C++ parity: ``MCDiscreteArithmeticAPHestonEngine::pathPricer``
-        # (mc_discr_arith_av_price_heston.hpp:155-192).
+        # (mc_discr_arith_av_price_heston.hpp:154-189).
         """
         # Keep track of the fixing indices, the path pricer will need to sum
         # only these.
@@ -196,7 +195,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
         """Build the geometric-average Heston CV path pricer.
 
         # C++ parity: ``MCDiscreteArithmeticAPHestonEngine::controlPathPricer``
-        # (mc_discr_arith_av_price_heston.hpp:194-234).
+        # (mc_discr_arith_av_price_heston.hpp:191-229).
 
         The analytic pricer does not support seasoned Asian options, so no
         seasoning is passed here either.
@@ -214,7 +213,7 @@ class MCDiscreteArithmeticAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Mult
         """Build the analytic discrete-geometric Heston CV pricing engine.
 
         # C++ parity: ``MCDiscreteArithmeticAPHestonEngine::controlPricingEngine``
-        # (mc_discr_arith_av_price_heston.hpp:73-79).
+        # (mc_discr_arith_av_price_heston.hpp:73-78).
         """
         process = self._process
         qassert.require(
@@ -228,7 +227,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
     """Fluent builder for :class:`MCDiscreteArithmeticAPHestonEngine`.
 
     # C++ parity: ``MakeMCDiscreteArithmeticAPHestonEngine<RNG,S,P>``
-    # (mc_discr_arith_av_price_heston.hpp:83-105, 236-322).
+    # (mc_discr_arith_av_price_heston.hpp:82-104, 231-316).
 
     Like its geometric twin this builder rejects over-specified steps EARLY,
     inside :meth:`with_steps` / :meth:`with_steps_per_year`; :meth:`engine`
@@ -264,7 +263,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
 
     def with_samples(self, samples: int) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withSamples``
-        # (mc_discr_arith_av_price_heston.hpp:242-249)."""
+        # (mc_discr_arith_av_price_heston.hpp:237-244)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
@@ -273,7 +272,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
         self, tolerance: float
     ) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mc_discr_arith_av_price_heston.hpp:251-262)."""
+        # (mc_discr_arith_av_price_heston.hpp:246-257)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -284,13 +283,13 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
 
     def with_max_samples(self, samples: int) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withMaxSamples``
-        # (mc_discr_arith_av_price_heston.hpp:264-269)."""
+        # (mc_discr_arith_av_price_heston.hpp:259-264)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withSeed``
-        # (mc_discr_arith_av_price_heston.hpp:271-276)."""
+        # (mc_discr_arith_av_price_heston.hpp:266-271)."""
         self._seed = seed
         return self
 
@@ -298,13 +297,13 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
         self, b: bool = True
     ) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mc_discr_arith_av_price_heston.hpp:278-283)."""
+        # (mc_discr_arith_av_price_heston.hpp:273-278)."""
         self._antithetic = b
         return self
 
     def with_steps(self, steps: int) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withSteps``
-        # (mc_discr_arith_av_price_heston.hpp:285-292)."""
+        # (mc_discr_arith_av_price_heston.hpp:280-287)."""
         qassert.require(
             self._steps_per_year is None, "number of steps per year already set"
         )
@@ -315,7 +314,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
         self, steps: int
     ) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withStepsPerYear``
-        # (mc_discr_arith_av_price_heston.hpp:294-301)."""
+        # (mc_discr_arith_av_price_heston.hpp:289-296)."""
         qassert.require(self._steps is None, "number of steps already set")
         self._steps_per_year = steps
         return self
@@ -324,7 +323,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
         self, b: bool = False
     ) -> MakeMCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``withControlVariate``
-        # (mc_discr_arith_av_price_heston.hpp:303-308).
+        # (mc_discr_arith_av_price_heston.hpp:298-303).
 
         NB the C++ default argument is ``false``, not ``true`` as on every
         other ``with*Variate`` in the library; a bare ``with_control_variate()``
@@ -335,7 +334,7 @@ class MakeMCDiscreteArithmeticAPHestonEngine:
 
     def engine(self) -> MCDiscreteArithmeticAPHestonEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mc_discr_arith_av_price_heston.hpp:310-322)."""
+        # (mc_discr_arith_av_price_heston.hpp:305-316)."""
         return MCDiscreteArithmeticAPHestonEngine(
             self._process,
             antithetic_variate=self._antithetic,

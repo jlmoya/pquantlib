@@ -1,6 +1,6 @@
 """EndEulerDiscretization — Euler *end-point* time-stepping discretization.
 
-# C++ parity: ql/processes/endeulerdiscretization.{hpp,cpp} (v1.43).
+# C++ parity: ql/processes/endeulerdiscretization.{hpp,cpp}.
 
 Identical in shape to :class:`~pquantlib.processes.euler_discretization.EulerDiscretization`
 except that every coefficient is evaluated at the END of the step,

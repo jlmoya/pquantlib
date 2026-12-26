@@ -1,6 +1,6 @@
 """ZeroInflationCashFlow — single cashflow on a zero-inflation index ratio.
 
-# C++ parity: ql/cashflows/zeroinflationcashflow.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/zeroinflationcashflow.{hpp,cpp}.
 
 The C++ class derives from ``IndexedCashFlow`` and overrides
 ``baseFixing()`` / ``indexFixing()`` to apply the CPI lagged-fixing

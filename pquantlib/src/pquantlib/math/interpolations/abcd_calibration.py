@@ -1,6 +1,6 @@
 """Fit of Rebonato's abcd form to a curve of Black volatilities.
 
-# C++ parity: ql/termstructures/volatility/abcdcalibration.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/abcdcalibration.{hpp,cpp}.
 
 :class:`AbcdError` and :class:`AbcdParametersTransformation` are private
 nested classes in C++.

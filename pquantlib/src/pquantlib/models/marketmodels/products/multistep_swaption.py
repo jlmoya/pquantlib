@@ -1,8 +1,7 @@
 """MultiStepSwaption — a single swaption on a contiguous subset of rates.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepswaption.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepswaption.{hpp,cpp}.
 
 Prices a swaption on the constant-maturity swap spanning rate indices
 ``[startIndex, endIndex)``. Useful only for testing. The product steps through

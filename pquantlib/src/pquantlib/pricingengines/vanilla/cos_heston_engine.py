@@ -1,7 +1,7 @@
 """COSHestonEngine — Fourier-cosine (Fang-Oosterlee) Heston pricer.
 
 # C++ parity: ql/pricingengines/vanilla/coshestonengine.{hpp,cpp}
-# (v1.43) — ``class COSHestonEngine : public GenericModelEngine<HestonModel,
+# — ``class COSHestonEngine : public GenericModelEngine<HestonModel,
 # VanillaOption::arguments, VanillaOption::results>``.
 
 References
@@ -18,7 +18,7 @@ tuning knobs and both are honoured here.
 Things a port gets wrong easily
 ------------------------------
 * ``muT()`` — the drift ``log(dividendDiscount / riskFreeDiscount)`` — is
-  private in C++ and **never called** in v1.43. The cumulants ``c1``..``c4``
+  private in C++ and **never called** in v1.44.1. The cumulants ``c1``..``c4``
   are therefore the *driftless* ones and depend only on
   ``(v0, kappa, theta, sigma, rho, t)``: no rates, no spot, no strike. Folding
   the drift into ``c1`` would look like a fix and would break every cumulant.
@@ -33,7 +33,7 @@ Things a port gets wrong easily
 * The call branch is ``spot*qf - K*df*(1 - s)``, i.e. it recomputes the
   dividend discount locally; it is NOT ``K*df*s`` plus parity.
 
-Cross-validated against C++ v1.43 in
+Cross-validated against C++ in
 ``pquantlib/tests/pricingengines/vanilla/test_cos_heston_engine.py``
 (reference ``migration-harness/references/v143/pe/heston.json``).
 """
@@ -63,8 +63,7 @@ exp = ieee.exp
 class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
     """COS-method Heston engine based on Fourier-cosine series expansions.
 
-    # C++ parity: ``class COSHestonEngine`` in coshestonengine.hpp:52-77
-    # (v1.43).
+    # C++ parity: ``class COSHestonEngine`` in coshestonengine.hpp:52-77.
     """
 
     def __init__(self, model: HestonModel, l: float = 16.0, n: int = 200) -> None:  # noqa: E741
@@ -147,7 +146,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         """First cumulant of log(S_T/S_0) under the driftless Heston dynamics.
 
         # C++ parity: ``COSHestonEngine::c1`` in coshestonengine.cpp:177
-        # (v1.43) — a Mathematica-generated closed form, transliterated
+        # — a Mathematica-generated closed form, transliterated
         # token-for-token. Depends only on the model parameters and ``t``:
         # no rates, no spot, no strike.
         """
@@ -165,7 +164,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         """Second cumulant (variance) of log(S_T/S_0).
 
         # C++ parity: ``COSHestonEngine::c2`` in coshestonengine.cpp:183
-        # (v1.43) — a Mathematica-generated closed form, transliterated
+        # — a Mathematica-generated closed form, transliterated
         # token-for-token. Depends only on the model parameters and ``t``:
         # no rates, no spot, no strike.
         """
@@ -189,7 +188,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         """Third cumulant of log(S_T/S_0).
 
         # C++ parity: ``COSHestonEngine::c3`` in coshestonengine.cpp:199
-        # (v1.43) — a Mathematica-generated closed form, transliterated
+        # — a Mathematica-generated closed form, transliterated
         # token-for-token. Depends only on the model parameters and ``t``:
         # no rates, no spot, no strike.
         """
@@ -223,7 +222,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         """Fourth cumulant of log(S_T/S_0).
 
         # C++ parity: ``COSHestonEngine::c4`` in coshestonengine.cpp:228
-        # (v1.43) — a Mathematica-generated closed form, transliterated
+        # — a Mathematica-generated closed form, transliterated
         # token-for-token. Depends only on the model parameters and ``t``:
         # no rates, no spot, no strike.
         """

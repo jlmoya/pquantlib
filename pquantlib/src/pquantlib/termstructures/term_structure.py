@@ -1,6 +1,6 @@
 """TermStructure — abstract base for all time-anchored curve types.
 
-# C++ parity: ql/termstructure.hpp + ql/termstructure.cpp (v1.42.1)
+# C++ parity: ql/termstructure.hpp + ql/termstructure.cpp
 
 C++ defines three construction modes:
 

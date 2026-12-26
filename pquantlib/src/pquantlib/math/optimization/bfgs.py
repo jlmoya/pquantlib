@@ -1,6 +1,6 @@
 """Broyden-Fletcher-Goldfarb-Shanno quasi-Newton method.
 
-# C++ parity: ql/math/optimization/bfgs.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/bfgs.{hpp,cpp}.
 
 Adapted from *Numerical Recipes in C*, 2nd edition. The class keeps an
 explicit inverse-Hessian approximation and returns
@@ -42,8 +42,7 @@ if TYPE_CHECKING:
 class BFGS(LineSearchBasedMethod):
     """BFGS with an explicit inverse-Hessian approximation.
 
-    # C++ parity: ``class BFGS`` in ql/math/optimization/bfgs.hpp:39-51
-    # (v1.43).
+    # C++ parity: ``class BFGS`` in ql/math/optimization/bfgs.hpp:39-51.
     """
 
     __slots__ = ("_inverse_hessian",)

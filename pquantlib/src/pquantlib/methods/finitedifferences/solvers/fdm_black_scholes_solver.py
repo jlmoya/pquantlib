@@ -1,7 +1,6 @@
 """FdmBlackScholesSolver — 1-D Black-Scholes FD solver in log-spot space.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmblackscholessolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmblackscholessolver.{hpp,cpp}.
 
 A thin ``LazyObject`` wrapper: it builds an ``FdmBlackScholesOp`` on the
 solver description's mesher, hands it to an

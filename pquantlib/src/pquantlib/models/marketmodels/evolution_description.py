@@ -1,6 +1,6 @@
 """EvolutionDescription — the rate-time / evolution-time grid for BGM.
 
-# C++ parity: ql/models/marketmodels/evolutiondescription.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolutiondescription.{hpp,cpp}.
 
 ``EvolutionDescription`` is the foundational tuple of:
 
@@ -20,9 +20,9 @@ The numeraire-measure free functions (``check_compatibility``,
 Divergences from C++:
 
 - ``effectiveStopTimes()`` / ``effStopTime_`` is commented out in the
-  v1.42.1 source (the ``Matrix`` of ``min(evolutionTime[j], rateTime[i])``);
+  v1.44.1 source (the ``Matrix`` of ``min(evolutionTime[j], rateTime[i])``);
   it is therefore **not** ported. No public ``effective_stop_time`` accessor
-  exists in v1.42.1.
+  exists in v1.44.1.
 - ``relevance_rates`` is a list of ``(int, int)`` tuples rather than a
   ``std::vector<std::pair<Size,Size>>``.
 """

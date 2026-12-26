@@ -1,6 +1,6 @@
 """StochasticProcessArray — N correlated 1-D processes as one N-D process.
 
-# C++ parity: ql/processes/stochasticprocessarray.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/stochasticprocessarray.{hpp,cpp}.
 
 Wraps ``N`` ``StochasticProcess1D`` instances + an ``NxN`` correlation
 matrix into a single ``StochasticProcess`` (multi-D).  Each step

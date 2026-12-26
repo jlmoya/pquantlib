@@ -1,6 +1,6 @@
 """Legacy quantitative-finance models that C++ QuantLib still ships and supports.
 
-# C++ parity: ql/legacy/ (v1.43).
+# C++ parity: ql/legacy/.
 
 C++ keeps these under ``ql/legacy/`` because the API predates later
 conventions, not because the code is unmaintained: it is compiled, tested and

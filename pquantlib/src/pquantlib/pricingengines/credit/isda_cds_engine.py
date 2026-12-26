@@ -1,6 +1,6 @@
 """IsdaCdsEngine — ISDA-standard CDS pricing engine.
 
-# C++ parity: ql/pricingengines/credit/isdacdsengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/credit/isdacdsengine.{hpp,cpp}.
 
 Implements the ISDA standard credit-default-swap model (Markit ISDA
 standard model C code reference [1] [2] [3] cited in the C++ header).

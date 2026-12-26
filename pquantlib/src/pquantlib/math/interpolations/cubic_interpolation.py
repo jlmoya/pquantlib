@@ -1,6 +1,6 @@
 """Cubic interpolation between discrete points.
 
-# C++ parity: ql/math/interpolations/cubicinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/cubicinterpolation.hpp.
 
 A full transcription of ``CubicInterpolation`` — all nine
 ``DerivativeApprox`` schemes crossed with all five ``BoundaryCondition``

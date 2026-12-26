@@ -1,6 +1,6 @@
 """Empirical-distribution risk measures layered over a statistics tool.
 
-# C++ parity: ql/math/statistics/riskstatistics.hpp (v1.43).
+# C++ parity: ql/math/statistics/riskstatistics.hpp.
 
 C++::
 

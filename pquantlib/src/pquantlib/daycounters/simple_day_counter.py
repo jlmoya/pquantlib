@@ -1,6 +1,6 @@
 """SimpleDayCounter — clean whole-month year fractions.
 
-# C++ parity: ql/time/daycounters/simpledaycounter.hpp + simpledaycounter.cpp (v1.42.1).
+# C++ parity: ql/time/daycounters/simpledaycounter.hpp + simpledaycounter.cpp.
 
 When both endpoints share the same day-of-month (or one is end-of-month
 on its respective side), returns ``(Δy + Δm/12)`` exactly. Otherwise

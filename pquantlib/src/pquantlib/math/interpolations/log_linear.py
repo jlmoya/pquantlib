@@ -1,6 +1,6 @@
 """Log-linear interpolation between discrete points.
 
-# C++ parity: ql/math/interpolations/loginterpolation.hpp (v1.43) —
+# C++ parity: ql/math/interpolations/loginterpolation.hpp —
 # ``class LogLinearInterpolation``.
 
 The class is in :mod:`pquantlib.math.interpolations.log_interpolation`, with the

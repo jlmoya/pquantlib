@@ -1,6 +1,6 @@
 """Monte Carlo multi-asset (basket) framework (experimental.mcbasket).
 
-# C++ parity: ql/experimental/mcbasket/* (v1.43).
+# C++ parity: ql/experimental/mcbasket/*.
 
 * payoff surface — :mod:`path_payoff`, :mod:`adapted_path_payoff`;
 * instrument — :mod:`path_multi_asset_option`;

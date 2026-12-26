@@ -1,7 +1,7 @@
 """InterpolatedYoYOptionletVolatilityCurve — experimental (v2) YoY vol curve.
 
 # C++ parity: ql/experimental/inflation/yoyinflationoptionletvolatilitystructure2.hpp
-   (v1.42.1) — ``InterpolatedYoYOptionletVolatilityCurve<Interpolator1D>``.
+    — ``InterpolatedYoYOptionletVolatilityCurve<Interpolator1D>``.
 
 An interpolated-in-T, flat-in-K YoY optionlet volatility surface. The
 volatility is the same for every strike (the smile is, by construction,

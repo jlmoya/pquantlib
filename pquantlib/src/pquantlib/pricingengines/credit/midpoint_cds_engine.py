@@ -1,6 +1,6 @@
 """MidPointCdsEngine — midpoint-Riemann CDS engine.
 
-# C++ parity: ql/pricingengines/credit/midpointcdsengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/pricingengines/credit/midpointcdsengine.{hpp,cpp}.
 
 Computes CDS NPV by approximating each accrual period's default time
 with its midpoint and summing:

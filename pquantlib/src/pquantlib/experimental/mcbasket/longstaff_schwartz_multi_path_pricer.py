@@ -1,7 +1,6 @@
 """LongstaffSchwartzMultiPathPricer — early-exercise pricer over multi-asset paths.
 
-# C++ parity: ql/experimental/mcbasket/longstaffschwartzmultipathpricer.{hpp,cpp}
-#             (v1.43).
+# C++ parity: ql/experimental/mcbasket/longstaffschwartzmultipathpricer.{hpp,cpp}.
 
 References:
     Francis Longstaff, Eduardo Schwartz, 2001. *Valuing American Options by
@@ -103,7 +102,7 @@ class PathInfo:
 class LongstaffSchwartzMultiPathPricer(PathPricer[MultiPath]):
     """Longstaff-Schwartz path pricer for early-exercise basket options.
 
-    # C++ parity: ``LongstaffSchwartzMultiPathPricer`` (v1.43).
+    # C++ parity: ``LongstaffSchwartzMultiPathPricer``.
 
     Args:
         payoff: the multi-asset path payoff.

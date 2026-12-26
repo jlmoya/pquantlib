@@ -1,6 +1,6 @@
 """Ziggurat-algorithm standard-normal random-number generator.
 
-# C++ parity: ql/experimental/math/zigguratrng.{hpp,cpp} (v1.42.1)
+# C++ parity: ql/experimental/math/zigguratrng.{hpp,cpp}
 # (Copyright 2010 Kakhkhor Abdijalilov).
 
 Returns standard normal variates via the Ziggurat method of Marsaglia
@@ -248,7 +248,7 @@ class ZigguratRng:
     """Standard-normal RNG via the Ziggurat method.
 
     # C++ parity: ``class ZigguratRng`` in
-    # ql/experimental/math/zigguratrng.hpp:52-60 (v1.42.1).
+    # ql/experimental/math/zigguratrng.hpp:52-60.
 
     The MT19937 uniform source is bit-identical to C++; combined with
     the verbatim ziggurat tables and the same 24-bit accept/reject
@@ -262,7 +262,7 @@ class ZigguratRng:
         self._mt32: MersenneTwisterUniformRng = MersenneTwisterUniformRng(seed)
 
     def _next_gaussian(self) -> float:
-        # C++ parity: ``ZigguratRng::nextGaussian`` zigguratrng.cpp:241-271.
+        # C++ parity: ``ZigguratRng::nextGaussian`` zigguratrng.cpp:212-239.
         while True:
             j = self._mt32.next_int32()  # 32 bits of randomness
             f = j & 1  # 1 bit to choose a tail sign
@@ -301,7 +301,7 @@ class Ziggurat:
     """RNG traits for the Ziggurat generator.
 
     # C++ parity: ``struct Ziggurat`` in
-    # ql/experimental/math/zigguratrng.hpp:63-74 (v1.43).
+    # ql/experimental/math/zigguratrng.hpp:63-74.
 
     A C++ traits struct — no instance is ever created — but not an empty tag
     type: it names the generator types a Monte Carlo engine will get, carries

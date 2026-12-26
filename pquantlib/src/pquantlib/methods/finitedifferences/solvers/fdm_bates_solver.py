@@ -1,7 +1,6 @@
 """FdmBatesSolver — Bates (Heston + jumps) FD solver.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmbatessolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmbatessolver.{hpp,cpp}.
 
 Same shape as
 :class:`~pquantlib.methods.finitedifferences.solvers.fdm_heston_solver.FdmHestonSolver`

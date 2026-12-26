@@ -1,6 +1,6 @@
 """Dividend — predetermined / fractional stock dividend cash flows.
 
-# C++ parity: ql/cashflows/dividend.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/cashflows/dividend.{hpp,cpp}.
 
 A :class:`Dividend` is a :class:`~pquantlib.cashflows.cash_flow.CashFlow`
 that pays a predetermined amount at a given date. It adds one method beyond

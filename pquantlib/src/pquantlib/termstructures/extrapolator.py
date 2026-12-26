@@ -1,6 +1,6 @@
 """Extrapolator — mixin enabling per-instance extrapolation toggling.
 
-# C++ parity: ql/math/interpolations/extrapolation.hpp (v1.42.1)
+# C++ parity: ql/math/interpolations/extrapolation.hpp
 
 C++ places this under `math/interpolations/` though it's only used by
 term structures (and a handful of interpolation wrappers). PQuantLib

@@ -1,7 +1,6 @@
 """FdmCEV1dMesher — 1-D mesher for a CEV process.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmcev1dmesher.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmcev1dmesher.{hpp,cpp}.
 
 Boundaries come straight from ``CEVRNDCalculator``: the upper bound is
 ``scaleFactor * invcdf(1-eps, T)``; the lower bound is 0 (or ``QL_EPSILON``

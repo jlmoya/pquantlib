@@ -1,6 +1,6 @@
 """MarketModelEvolver — abstract forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolver.hpp (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolver.hpp.
 
 The evolver does the actual work of evolving the forward rates from one
 evolution time to the next, exposing the current ``CurveState`` after each

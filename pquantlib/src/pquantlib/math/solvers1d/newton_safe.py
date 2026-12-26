@@ -1,6 +1,6 @@
 """Safe (bracketed) Newton 1-D solver.
 
-# C++ parity: ql/math/solvers1d/newtonsafe.hpp (v1.42.1) class ``NewtonSafe``.
+# C++ parity: ql/math/solvers1d/newtonsafe.hpp class ``NewtonSafe``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,
 *Numerical Recipes in C*, 2nd ed., Cambridge University Press.

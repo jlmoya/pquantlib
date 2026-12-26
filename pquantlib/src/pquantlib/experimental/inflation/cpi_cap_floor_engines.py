@@ -1,7 +1,7 @@
 """InterpolatingCPICapFloorEngine — CPI cap/floor from a price surface.
 
 # C++ parity: ql/experimental/inflation/cpicapfloorengines.{hpp,cpp}
-   (v1.42.1) — ``InterpolatingCPICapFloorEngine``.
+    — ``InterpolatingCPICapFloorEngine``.
 
 This engine prices a :class:`CPICapFloor` purely by reading an
 already-built :class:`CPICapFloorTermPriceSurface`; it only adds *timing*
@@ -48,7 +48,7 @@ class InterpolatingCPICapFloorEngine(
 
     def calculate(self) -> None:
         # # C++ parity: InterpolatingCPICapFloorEngine::calculate
-        # # (cpicapfloorengines.cpp:38-97).
+        # # (cpicapfloorengines.cpp:38-99).
         args = self._arguments
         results = self._results
         results.reset()

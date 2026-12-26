@@ -1,7 +1,6 @@
 """VegaStressedBlackScholesProcess — GBSM with a local vega-stress bump.
 
-# C++ parity: ql/experimental/processes/vegastressedblackscholesprocess.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/processes/vegastressedblackscholesprocess.{hpp,cpp}.
 
 A :class:`GeneralizedBlackScholesProcess` whose ``diffusion`` is bumped
 by a constant ``stress_level`` inside a rectangular (time, asset) region

@@ -1,6 +1,6 @@
 """Trapezoid composite quadrature.
 
-# C++ parity: ql/math/integrals/trapezoidintegral.hpp (v1.43) class
+# C++ parity: ql/math/integrals/trapezoidintegral.hpp class
 # ``TrapezoidIntegral<IntegrationPolicy>`` plus the two policy tag structs
 # ``Default`` and ``MidPoint``.
 

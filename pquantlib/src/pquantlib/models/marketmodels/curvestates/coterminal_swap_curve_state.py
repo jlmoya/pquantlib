@@ -1,6 +1,6 @@
 """CoterminalSwapCurveState — coterminal-swap market-model curve state.
 
-# C++ parity: ql/models/marketmodels/curvestates/coterminalswapcurvestate.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/curvestates/coterminalswapcurvestate.{hpp,cpp}.
 
 Stores the yield-curve state parametrized by coterminal swap rates (all
 swaps share the same final payment date). Driven by

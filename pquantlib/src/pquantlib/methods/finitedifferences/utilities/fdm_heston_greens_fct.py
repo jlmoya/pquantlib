@@ -1,7 +1,6 @@
 """FdmHestonGreensFct — initial condition for the Heston forward equation.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmhestongreensfct.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmhestongreensfct.{hpp,cpp}.
 
 Seeds a 2-D ``(x = ln S, v)`` grid with an approximation to the Heston
 transition density at a small horizon ``t``, so a forward (Fokker-Planck)

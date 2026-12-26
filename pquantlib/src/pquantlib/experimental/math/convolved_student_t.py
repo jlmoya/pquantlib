@@ -1,6 +1,6 @@
 """ConvolvedStudentT — cumulative of a linear combination of Student-t variables.
 
-# C++ parity: ql/experimental/math/convolvedstudentt.{hpp,cpp} @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/convolvedstudentt.{hpp,cpp}.
 
 Exact analytical computation of the cumulative distribution of a linear
 combination of an arbitrary number of independent Student-t variables of **odd**

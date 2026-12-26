@@ -1,7 +1,7 @@
 """TenorOptionletVTS — tenor-rescaled optionlet (caplet) volatility term structure.
 
 # C++ parity: ql/experimental/basismodels/tenoroptionletvts.hpp:37-133 +
-# tenoroptionletvts.cpp:36-107 (v1.43).
+# tenoroptionletvts.cpp:36-107.
 
 Transforms a *base*-tenor caplet normal-vol surface into a *target*-tenor
 surface: a target-tenor caplet is decomposed into a strip of base-tenor FRAs

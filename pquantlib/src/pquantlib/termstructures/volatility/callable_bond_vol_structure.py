@@ -1,7 +1,6 @@
 """CallableBondVolatilityStructure - vol surface for callable-bond yield vol.
 
-# C++ parity: ql/experimental/callablebonds/callablebondvolstructure.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/callablebonds/callablebondvolstructure.{hpp,cpp}.
 
 Abstract base for the (option-time x bond-length x strike) volatility
 surface consumed by ``BlackCallableFixedRateBondEngine``. The quoted

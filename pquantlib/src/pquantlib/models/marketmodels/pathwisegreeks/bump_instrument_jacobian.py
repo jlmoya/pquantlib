@@ -1,7 +1,7 @@
 """VolatilityBumpInstrumentJacobian + OrthogonalizedBumpFinder.
 
 # C++ parity: ql/models/marketmodels/pathwisegreeks/bumpinstrumentjacobian.
-# {hpp,cpp} (v1.42.1).
+# {hpp,cpp}.
 
 ``VolatilityBumpInstrumentJacobian`` gives, for each instrument (swaption or
 cap) and each vega-bump cluster, the derivative of the instrument implied vol

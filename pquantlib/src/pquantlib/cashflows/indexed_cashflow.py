@@ -1,6 +1,6 @@
 """IndexedCashFlow — cash flow whose amount is the ratio of two index fixings.
 
-# C++ parity: ql/cashflows/indexedcashflow.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/indexedcashflow.{hpp,cpp}.
 
 The C++ class is the abstract base for any cash flow whose amount is a
 function of two index fixings (one at a base date, one at a fixing

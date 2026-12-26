@@ -1,6 +1,6 @@
 """Halton low-discrepancy sequence generator.
 
-# C++ parity: ql/math/randomnumbers/haltonrsg.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/randomnumbers/haltonrsg.{hpp,cpp}.
 
 Halton sequences extend van der Corput sequences across multiple
 dimensions: the i-th coordinate uses the i-th prime as its base. The smile

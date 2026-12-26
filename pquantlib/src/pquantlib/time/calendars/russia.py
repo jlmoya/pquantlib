@@ -1,6 +1,6 @@
 """Russia calendars — Settlement + MOEX (Moscow Exchange).
 
-# C++ parity: ql/time/calendars/russia.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/russia.hpp + .cpp.
 
 Both impls inherit ``Calendar::OrthodoxImpl`` in C++ (Sat+Sun weekend +
 Orthodox Easter table) — Python mirrors this by deriving each impl from

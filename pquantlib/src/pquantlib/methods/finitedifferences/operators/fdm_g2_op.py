@@ -1,7 +1,6 @@
 """FdmG2Op — FDM operator for the two-factor G2++ short-rate model.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmg2op.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmg2op.{hpp,cpp}.
 
 G2++ writes the short rate as ``r_t = x_t + y_t + phi(t)`` with
 

@@ -1,6 +1,6 @@
 """Rolling-window "constant" volatility estimator.
 
-# C++ parity: ql/models/volatility/constantestimator.{hpp,cpp} @ v1.43.
+# C++ parity: ql/models/volatility/constantestimator.{hpp,cpp}.
 """
 
 from __future__ import annotations

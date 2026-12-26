@@ -1,7 +1,7 @@
 """AnalyticAmericanMargrabeEngine — American exchange option.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticamericanmargrabeengine.{hpp,cpp} (v1.43).
+# ql/pricingengines/exotic/analyticamericanmargrabeengine.{hpp,cpp}.
 
 Reference: W. Margrabe, "The Value of an American Option to Exchange One
 Asset for Another", Journal of Finance 33, 177-186.

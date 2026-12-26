@@ -1,6 +1,6 @@
 """Quote — purely abstract base class for market observables.
 
-# C++ parity: ql/quote.hpp (v1.42.1)
+# C++ parity: ql/quote.hpp
 
 Quote IS an Observable: subclasses notify their observers when their
 value changes. Concrete leaves (SimpleQuote / DerivedQuote /

@@ -1,6 +1,6 @@
 """HimalayaOption — exotic basket option.
 
-# C++ parity: ql/experimental/exoticoptions/himalayaoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/exoticoptions/himalayaoption.{hpp,cpp}.
 
 Description (from the C++ header):
 

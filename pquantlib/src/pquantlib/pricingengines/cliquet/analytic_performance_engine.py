@@ -1,7 +1,7 @@
 """AnalyticPerformanceEngine — closed-form performance (ratchet) option engine.
 
 # C++ parity: ql/pricingengines/cliquet/analyticperformanceengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticPerformanceEngine : public CliquetOption::engine``.
+# — ``class AnalyticPerformanceEngine : public CliquetOption::engine``.
 
 A performance option is the cliquet whose per-period payoff is normalised
 by the reset spot: instead of ``max(S(t_i) - k*S(t_{i-1}), 0)`` it pays

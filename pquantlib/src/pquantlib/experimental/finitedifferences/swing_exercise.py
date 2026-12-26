@@ -1,6 +1,6 @@
 """SwingExercise — bermudan exercise with optional intraday-second offsets.
 
-# C++ parity: ql/instruments/vanillaswingoption.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/instruments/vanillaswingoption.{hpp,cpp} —
 # ``class SwingExercise : public BermudanExercise``.
 
 A swing exercise carries one ``seconds`` integer per date (0 by

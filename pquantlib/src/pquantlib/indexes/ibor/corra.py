@@ -1,6 +1,6 @@
 """Corra — Canadian Overnight Repo Rate Average.
 
-# C++ parity: ql/indexes/ibor/corra.{hpp,cpp} (v1.43).
+# C++ parity: ql/indexes/ibor/corra.{hpp,cpp}.
 """
 
 from __future__ import annotations

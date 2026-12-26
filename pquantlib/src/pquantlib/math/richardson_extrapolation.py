@@ -1,6 +1,6 @@
 """Richardson extrapolation — sequence acceleration in the step size.
 
-# C++ parity: ql/math/richardsonextrapolation.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/richardsonextrapolation.{hpp,cpp}.
 
 For ``f(dh) = f_0 + alpha * dh^n + O(dh^{n+1})``, extrapolate to ``dh -> 0``.
 

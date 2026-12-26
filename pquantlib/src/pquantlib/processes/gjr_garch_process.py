@@ -1,6 +1,6 @@
 """GJRGARCHProcess — Glosten-Jagannathan-Runkle GARCH(1,1) stochastic-vol process.
 
-# C++ parity: ql/processes/gjrgarchprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/gjrgarchprocess.{hpp,cpp}.
 
 Two-factor (S, V) stochastic-vol diffusion with leverage-sensitive
 mean-reversion in variance::
@@ -69,7 +69,7 @@ class GJRGARCHProcess(StochasticProcess):
     """GJR-GARCH(1,1) two-factor stochastic-volatility process.
 
     # C++ parity: ``class GJRGARCHProcess : public StochasticProcess``
-    # in gjrgarchprocess.hpp:69-105 (v1.42.1).
+    # in gjrgarchprocess.hpp:69-105.
     """
 
     __slots__ = (

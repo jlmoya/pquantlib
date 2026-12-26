@@ -1,6 +1,6 @@
 """LmExponentialCorrelationModel — rho_ij = exp(-beta |i - j|).
 
-# C++ parity: ql/legacy/libormarketmodels/lmexpcorrmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmexpcorrmodel.{hpp,cpp}.
 
 One free parameter (called ``rho`` in the C++ constructor, though it plays the
 role of the decay rate ``beta`` in the formula) under a ``PositiveConstraint``.

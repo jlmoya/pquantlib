@@ -1,6 +1,6 @@
 """Bates model engines based on Fourier transform.
 
-# C++ parity: ql/pricingengines/vanilla/batesengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/batesengine.{hpp,cpp} —
 # ``class BatesEngine : public AnalyticHestonEngine``,
 # ``class BatesDetJumpEngine : public BatesEngine``,
 # ``class BatesDoubleExpEngine : public AnalyticHestonEngine``,
@@ -79,7 +79,7 @@ from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
 )
 
 #: Default of the three-argument ``AnalyticHestonEngine`` constructor
-#: (analytichestonengine.hpp:159). Unused under ``Gatheral`` — Gauss-Laguerre
+#: (analytichestonengine.hpp:161). Unused under ``Gatheral`` — Gauss-Laguerre
 #: never asks the Andersen-Piterbarg limit for an upper bound — but stored so
 #: the engine state matches C++ field for field.
 _ANDERSEN_PITERBARG_EPSILON: float = 1e-25
@@ -89,7 +89,7 @@ class BatesEngine(AnalyticHestonEngine):
     """Analytic Bates jump-diffusion engine (log-normal jump size).
 
     # C++ parity: ``class BatesEngine : public AnalyticHestonEngine`` in
-    # ql/pricingengines/vanilla/batesengine.hpp:106-115 (v1.43).
+    # ql/pricingengines/vanilla/batesengine.hpp:106-115.
     """
 
     def __init__(self, model: BatesModel, integration_order: int = 144) -> None:
@@ -158,7 +158,7 @@ class BatesDetJumpEngine(BatesEngine):
     """Bates engine with a deterministic Ornstein-Uhlenbeck jump intensity.
 
     # C++ parity: ``class BatesDetJumpEngine : public BatesEngine`` in
-    # batesengine.hpp:118-127 (v1.43).
+    # batesengine.hpp:118-127.
     """
 
     def __init__(self, model: BatesDetJumpModel, integration_order: int = 144) -> None:
@@ -201,7 +201,7 @@ class BatesDoubleExpEngine(AnalyticHestonEngine):
     """Bates engine with Kou's asymmetric double-exponential jump size.
 
     # C++ parity: ``class BatesDoubleExpEngine : public AnalyticHestonEngine``
-    # in batesengine.hpp:130-141 (v1.43).
+    # in batesengine.hpp:130-141.
     """
 
     def __init__(self, model: BatesDoubleExpModel, integration_order: int = 144) -> None:
@@ -250,7 +250,7 @@ class BatesDoubleExpDetJumpEngine(BatesDoubleExpEngine):
     """Double-exponential jumps with a deterministic OU jump intensity.
 
     # C++ parity: ``class BatesDoubleExpDetJumpEngine : public
-    # BatesDoubleExpEngine`` in batesengine.hpp:144-155 (v1.43).
+    # BatesDoubleExpEngine`` in batesengine.hpp:144-155.
     """
 
     def __init__(

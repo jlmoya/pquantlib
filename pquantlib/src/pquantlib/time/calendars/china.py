@@ -1,6 +1,6 @@
 """Chinese calendar — Shanghai stock exchange (SSE) and interbank market (IB).
 
-# C++ parity: ql/time/calendars/china.hpp + china.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/china.hpp + china.cpp.
 
 The C++ implementation uses two pImpl classes (``SseImpl``, ``IbImpl``) where
 ``IbImpl`` holds a reference to an ``SseImpl`` instance. The Python port

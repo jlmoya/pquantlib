@@ -1,7 +1,6 @@
 """SpreadedHazardRateCurve — additive hazard-rate spread.
 
-# C++ parity: ql/experimental/credit/spreadedhazardratecurve.hpp
-   (v1.42.1).
+# C++ parity: ql/experimental/credit/spreadedhazardratecurve.hpp.
 
 Given a base ``DefaultProbabilityTermStructure`` and an additive
 ``Quote`` ``spread``, the resulting hazard rate is::

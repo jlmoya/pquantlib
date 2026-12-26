@@ -1,7 +1,6 @@
 """OptionletVolatilityStructure — abstract caplet/floorlet vol surface.
 
-# C++ parity: ql/termstructures/volatility/optionlet/optionletvolatilitystructure.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/optionlet/optionletvolatilitystructure.{hpp,cpp}.
 
 Defines the interface for caplet/floorlet vol surfaces — vol, Black
 variance or smile section as a function of (option_date_or_time, strike).

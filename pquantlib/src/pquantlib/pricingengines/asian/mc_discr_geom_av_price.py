@@ -1,6 +1,6 @@
 """MCDiscreteGeometricAPEngine — discrete-geometric-average price Asian MC.
 
-# C++ parity: ql/pricingengines/asian/mc_discr_geom_av_price.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/asian/mc_discr_geom_av_price.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCDiscreteGeometricAPEngine
 #      : public MCDiscreteAveragingAsianEngineBase<SingleVariate,RNG,S>``,
@@ -105,7 +105,7 @@ class MCDiscreteGeometricAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
     """MC engine for discrete-geometric-average price Asians.
 
     # C++ parity: ``MCDiscreteGeometricAPEngine<RNG,S>``
-    # (mc_discr_geom_av_price.hpp:44-67, 89-139).
+    # (mc_discr_geom_av_price.hpp:44-67, 89-137).
 
     C++ hard-wires ``controlVariate = false``; there is no control pricing
     engine for this one.
@@ -140,7 +140,7 @@ class MCDiscreteGeometricAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         """Build the geometric-average path pricer.
 
         # C++ parity: ``MCDiscreteGeometricAPEngine::pathPricer``
-        # (mc_discr_geom_av_price.hpp:110-139).
+        # (mc_discr_geom_av_price.hpp:110-137).
         """
         args = self._arguments
         payoff = args.payoff
@@ -176,7 +176,7 @@ class MakeMCDiscreteGeometricAPEngine:
     """Fluent builder for :class:`MCDiscreteGeometricAPEngine`.
 
     # C++ parity: ``MakeMCDiscreteGeometricAPEngine<RNG,S>``
-    # (mc_discr_geom_av_price.hpp:142-232).
+    # (mc_discr_geom_av_price.hpp:140-229).
 
     The Brownian bridge is on unless switched off. The constructor of the engine,
     which has no default for it in C++, does the same.
@@ -208,7 +208,7 @@ class MakeMCDiscreteGeometricAPEngine:
         self._seed: int = 0
 
     def with_samples(self, samples: int) -> MakeMCDiscreteGeometricAPEngine:
-        """# C++ parity: ``withSamples`` (mc_discr_geom_av_price.hpp:171-178)."""
+        """# C++ parity: ``withSamples`` (mc_discr_geom_av_price.hpp:169-176)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
@@ -217,7 +217,7 @@ class MakeMCDiscreteGeometricAPEngine:
         self, tolerance: float
     ) -> MakeMCDiscreteGeometricAPEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mc_discr_geom_av_price.hpp:180-191)."""
+        # (mc_discr_geom_av_price.hpp:178-189)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -227,19 +227,19 @@ class MakeMCDiscreteGeometricAPEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCDiscreteGeometricAPEngine:
-        """# C++ parity: ``withMaxSamples`` (mc_discr_geom_av_price.hpp:193-198)."""
+        """# C++ parity: ``withMaxSamples`` (mc_discr_geom_av_price.hpp:191-196)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCDiscreteGeometricAPEngine:
-        """# C++ parity: ``withSeed`` (mc_discr_geom_av_price.hpp:200-205)."""
+        """# C++ parity: ``withSeed`` (mc_discr_geom_av_price.hpp:198-203)."""
         self._seed = seed
         return self
 
     def with_brownian_bridge(
         self, b: bool = True
     ) -> MakeMCDiscreteGeometricAPEngine:
-        """# C++ parity: ``withBrownianBridge`` (mc_discr_geom_av_price.hpp:207-212)."""
+        """# C++ parity: ``withBrownianBridge`` (mc_discr_geom_av_price.hpp:205-210)."""
         self._brownian_bridge = b
         return self
 
@@ -247,13 +247,13 @@ class MakeMCDiscreteGeometricAPEngine:
         self, b: bool = True
     ) -> MakeMCDiscreteGeometricAPEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mc_discr_geom_av_price.hpp:214-219)."""
+        # (mc_discr_geom_av_price.hpp:212-217)."""
         self._antithetic = b
         return self
 
     def engine(self) -> MCDiscreteGeometricAPEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mc_discr_geom_av_price.hpp:221-232) — no validation happens here."""
+        # (mc_discr_geom_av_price.hpp:219-229) — no validation happens here."""
         return MCDiscreteGeometricAPEngine(
             self._process,
             brownian_bridge=self._brownian_bridge,

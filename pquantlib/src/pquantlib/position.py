@@ -1,6 +1,6 @@
 """Position type — Long / Short discriminant.
 
-# C++ parity: ql/position.hpp (v1.42.1)
+# C++ parity: ql/position.hpp
 #
 #     struct Position {
 #         enum Type { Long, Short };

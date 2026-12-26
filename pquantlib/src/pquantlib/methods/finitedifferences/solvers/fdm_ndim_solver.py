@@ -1,7 +1,7 @@
 """FdmNdimSolver — the n-dimensional backward FD solver.
 
 # C++ parity: ql/methods/finitedifferences/solvers/fdmndimsolver.hpp
-# (v1.43) — header-only ``template <Size N> class FdmNdimSolver``.
+# — header-only ``template <Size N> class FdmNdimSolver``.
 
 Where ``Fdm1DimSolver`` / ``Fdm2DimSolver`` / ``Fdm3DimSolver`` hand-roll
 their interpolation per rank, this one hands the whole rolled-back grid to

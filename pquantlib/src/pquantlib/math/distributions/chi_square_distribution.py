@@ -1,6 +1,6 @@
 """Chi-square distributions — central CDF, Sankaran approximation, inverse.
 
-# C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp}.
 
 The fourth class declared in the same C++ header,
 ``NonCentralCumulativeChiSquareDistribution``, lives in
@@ -25,7 +25,7 @@ class CumulativeChiSquareDistribution:
     """Central chi-square CDF with ``df`` degrees of freedom.
 
     # C++ parity: ``class CumulativeChiSquareDistribution`` —
-    # chisquaredistribution.hpp:32-39, chisquaredistribution.cpp:30-32.
+    # chisquaredistribution.hpp:32-38, chisquaredistribution.cpp:29-31.
 
     Defined *through* :class:`CumulativeGammaDistribution`, so it inherits
     that routine's 3e-7 series tolerance rather than being an independent
@@ -38,7 +38,7 @@ class CumulativeChiSquareDistribution:
         self._df: float = float(df)
 
     def __call__(self, x: float) -> float:
-        # C++ parity: chisquaredistribution.cpp:31.
+        # C++ parity: chisquaredistribution.cpp:29-31.
         return CumulativeGammaDistribution(0.5 * self._df)(0.5 * x)
 
 
@@ -46,7 +46,7 @@ class NonCentralCumulativeChiSquareSankaranApprox:
     """Sankaran's closed-form approximation to the non-central chi-square CDF.
 
     # C++ parity: ``class NonCentralCumulativeChiSquareSankaranApprox`` —
-    # chisquaredistribution.hpp:60-68, chisquaredistribution.cpp:98-108.
+    # chisquaredistribution.hpp:49-56, chisquaredistribution.cpp:93-103.
 
     A normal approximation after a power transform; it is an *approximation*,
     not a truncated exact series, so it does not converge to
@@ -61,7 +61,7 @@ class NonCentralCumulativeChiSquareSankaranApprox:
         self._ncp: float = float(ncp)
 
     def __call__(self, x: float) -> float:
-        # C++ parity: chisquaredistribution.cpp:100-107.
+        # C++ parity: chisquaredistribution.cpp:93-103.
         df = self._df
         ncp = self._ncp
         h = 1 - 2 * (df + ncp) * (df + 3 * ncp) / (3 * ieee.power(df + 2 * ncp, 2.0))
@@ -79,7 +79,7 @@ class InverseNonCentralCumulativeChiSquareDistribution:
     """Inverse of the non-central chi-square CDF, by doubling search + Brent.
 
     # C++ parity: ``class InverseNonCentralCumulativeChiSquareDistribution`` —
-    # chisquaredistribution.hpp:70-81, chisquaredistribution.cpp:110-140.
+    # chisquaredistribution.hpp:58-70, chisquaredistribution.cpp:105-132.
 
     The evaluation budget is shared between the two stages: every doubling of
     the upper bracket consumes one of the ``max_evaluations``, and whatever is
@@ -105,7 +105,7 @@ class InverseNonCentralCumulativeChiSquareDistribution:
         self._accuracy: float = accuracy
 
     def __call__(self, x: float) -> float:
-        # C++ parity: chisquaredistribution.cpp:122-140.
+        # C++ parity: chisquaredistribution.cpp:115-132.
         # First find the right side of the interval.
         upper = self._guess
         evaluations = self._max_evaluations

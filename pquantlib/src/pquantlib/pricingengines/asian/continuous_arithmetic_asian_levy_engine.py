@@ -1,8 +1,7 @@
 """ContinuousArithmeticAsianLevyEngine — Levy 1992 closed-form.
 
 # C++ parity:
-# ql/pricingengines/asian/continuousarithmeticasianlevyengine.{hpp,cpp}
-# (v1.42.1).
+# ql/pricingengines/asian/continuousarithmeticasianlevyengine.{hpp,cpp}.
 
 Levy 1992 closed-form approximation for continuously-averaged
 arithmetic Asian options under Black-Scholes. The approximation

@@ -1,7 +1,7 @@
 """CashDividendEuropeanEngine — spot / escrowed cash-dividend European engine.
 
 # C++ parity: ql/pricingengines/vanilla/cashdividendeuropeanengine.{hpp,cpp}
-# (v1.43) — ``class CashDividendEuropeanEngine : public VanillaOption::engine``.
+# — ``class CashDividendEuropeanEngine : public VanillaOption::engine``.
 
 Reference: Jherek Healy (2021), *The Pricing of Vanilla Options with Cash
 Dividends as a Classic Vanilla Basket Option Problem*,

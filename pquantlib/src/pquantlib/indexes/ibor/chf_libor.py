@@ -1,6 +1,6 @@
 """CHFLibor — Swiss Franc LIBOR.
 
-# C++ parity: ql/indexes/ibor/chflibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/chflibor.hpp.
 """
 
 from __future__ import annotations

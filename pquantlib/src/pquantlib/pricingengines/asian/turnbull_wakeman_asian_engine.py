@@ -1,7 +1,7 @@
 """TurnbullWakemanAsianEngine — two-moment matching for arithmetic Asians.
 
 # C++ parity: ql/pricingengines/asian/turnbullwakemanasianengine.{hpp,cpp}
-# (v1.43) — ``class TurnbullWakemanAsianEngine :
+# — ``class TurnbullWakemanAsianEngine :
 # public DiscreteAveragingAsianOption::engine``.
 
 References: Iain Clark, *Commodity Option Pricing*, §2.7.4; E.G. Haug,

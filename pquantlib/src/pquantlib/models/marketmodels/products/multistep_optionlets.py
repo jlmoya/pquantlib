@@ -1,7 +1,6 @@
 """MultiStepOptionlets — caplets / floorlets as a multi-step product.
 
-# C++ parity: ql/models/marketmodels/products/multistep/multistepoptionlets.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/multistep/multistepoptionlets.{hpp,cpp}.
 
 The canonical BGM test product. One product per payoff. At step ``i`` product
 ``i`` pays ``payoff[i](forwardRate(i)) * accrual[i]`` at payment-time index

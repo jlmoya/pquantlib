@@ -1,6 +1,6 @@
 """Bkbm — Bank Bill Benchmark rate, fixed by NZFMA.
 
-# C++ parity: ql/indexes/ibor/bkbm.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/bkbm.hpp.
 
 0 fixing days, ``ModifiedFollowing``, end-of-month on — note the roll differs
 from the Australian ``Bbsw``, which uses ``HalfMonthModifiedFollowing``.

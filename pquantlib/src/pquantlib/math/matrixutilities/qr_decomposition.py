@@ -1,6 +1,6 @@
 """QR decomposition and least-squares solution by the routines of MINPACK.
 
-# C++ parity: ql/math/matrixutilities/qrdecomposition.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/matrixutilities/qrdecomposition.{hpp,cpp}.
 
 The Householder vectors and the pivoting are those of ``qrfac`` in
 ``math/optimization/lmdif``. LAPACK chooses other pivots and other signs.

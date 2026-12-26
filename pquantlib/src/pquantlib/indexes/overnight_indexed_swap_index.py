@@ -1,6 +1,6 @@
 """OvernightIndexedSwapIndex — swap-rate index whose float leg is an OIS leg.
 
-# C++ parity: ql/indexes/swapindex.{hpp,cpp} (v1.43)
+# C++ parity: ql/indexes/swapindex.{hpp,cpp}
 
 Unlike the ISDA-fix families, none of the conventions are declared at the call
 site: the fixed leg is always annual / ``ModifiedFollowing``, and the fixing

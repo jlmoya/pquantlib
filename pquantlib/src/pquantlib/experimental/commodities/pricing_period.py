@@ -1,14 +1,14 @@
 """PricingPeriod — a pricing period in an energy swap.
 
-# C++ parity: ql/experimental/commodities/pricingperiod.hpp (v1.42.1).
+# C++ parity: ql/experimental/commodities/pricingperiod.hpp.
 
 A :class:`DateInterval` augmented with a payment date and the quantity
 priced over the period.
 
-# C++ parity note: the v1.42.1 ``PricingPeriod`` ctor takes
+# C++ parity note: the v1.44.1 ``PricingPeriod`` ctor takes
 # ``(startDate, endDate, paymentDate, quantity)`` — there is *no* unit-cost
 # argument in this version (an earlier QuantLib carried one). We follow the
-# pinned v1.42.1 header. The ``PricingPeriods`` typedef
+# pinned v1.44.1 header. The ``PricingPeriods`` typedef
 # (``vector<shared_ptr<PricingPeriod>>``) maps to ``list[PricingPeriod]``.
 """
 

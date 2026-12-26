@@ -1,6 +1,6 @@
 """Halley 1-D solver.
 
-# C++ parity: ql/math/solvers1d/halley.hpp (v1.42.1) class ``Halley``.
+# C++ parity: ql/math/solvers1d/halley.hpp class ``Halley``.
 
 Cubic-rate Newton-like update using both first and second derivatives.
 The integrand must expose ``derivative(x) -> float`` AND

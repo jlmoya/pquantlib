@@ -1,8 +1,7 @@
 """MultiStepCoterminalSwaps — the family of coterminal swaps as a product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepcoterminalswaps.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepcoterminalswaps.{hpp,cpp}.
 
 ``lastIndex`` products, one per coterminal swap. At step ``i`` every product
 ``j <= i`` accrues the step-``i`` fixed/floating cash flows (so the longest swap,

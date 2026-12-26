@@ -1,7 +1,6 @@
 """FdmMesher — abstract multi-D FD grid.
 
-# C++ parity: ql/methods/finitedifferences/meshers/fdmmesher.hpp
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/meshers/fdmmesher.hpp.
 
 A mesher associates a ``FdmLinearOpLayout`` (multi-D index) with
 the physical grid: per-direction node positions plus per-node

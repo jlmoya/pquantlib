@@ -1,6 +1,6 @@
 """BinomialLossModel — O'Kane's adjusted-binomial loss distribution.
 
-# C++ parity: ql/experimental/credit/binomiallossmodel.hpp (v1.43).
+# C++ parity: ql/experimental/credit/binomiallossmodel.hpp.
 
 Approximates the portfolio loss distribution, conditional on the market
 factors, by a binomial adjusted to the first two moments of the true one. See

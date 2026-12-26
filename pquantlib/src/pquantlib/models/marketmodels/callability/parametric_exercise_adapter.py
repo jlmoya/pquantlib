@@ -1,8 +1,7 @@
 """ParametricExerciseAdapter — adapt a parametric exercise to a strategy.
 
 # C++ parity:
-# ql/models/marketmodels/callability/parametricexerciseadapter.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/callability/parametricexerciseadapter.{hpp,cpp}.
 
 Wraps a ``MarketModelParametricExercise`` plus a calibrated parameter set into
 an ``ExerciseStrategy``: at each exercise time it reads the node variables from

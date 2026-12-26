@@ -1,7 +1,6 @@
 """RiskNeutralDensityCalculator — the pdf/cdf/invcdf interface, plus InvCDFHelper.
 
-# C++ parity: ql/methods/finitedifferences/utilities/riskneutraldensitycalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/riskneutraldensitycalculator.{hpp,cpp}.
 
 Three pure virtuals — ``pdf``, ``cdf``, ``invcdf`` — shared by every terminal
 risk-neutral density in the FD utilities directory, plus a protected nested

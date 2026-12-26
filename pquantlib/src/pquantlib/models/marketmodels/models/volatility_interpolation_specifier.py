@@ -1,7 +1,7 @@
 """VolatilityInterpolationSpecifier — abstract synthetic-rate vol interpolator.
 
 # C++ parity:
-# ql/models/marketmodels/models/volatilityinterpolationspecifier.hpp (v1.42.1).
+# ql/models/marketmodels/models/volatilityinterpolationspecifier.hpp.
 
 Abstract base specifying how to decide the volatility structure for the
 additional synthetic (shorter-tenor) rates interleaved between the "big" rates

@@ -1,7 +1,6 @@
 """LogNormalFwdRatePc — predictor-corrector lognormal forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdratepc.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdratepc.{hpp,cpp}.
 
 The canonical BGM evolver. Each step advances the log-forwards from ``T1`` to
 ``T2`` by:

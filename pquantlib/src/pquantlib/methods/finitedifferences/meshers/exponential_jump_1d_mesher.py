@@ -1,7 +1,6 @@
 """ExponentialJump1dMesher — mesher for a fast-mean-reverting jump process.
 
-# C++ parity: ql/methods/finitedifferences/meshers/exponentialjump1dmesher.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/meshers/exponentialjump1dmesher.{hpp,cpp}.
 
 Grid for
 

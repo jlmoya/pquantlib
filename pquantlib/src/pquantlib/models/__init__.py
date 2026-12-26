@@ -1,6 +1,6 @@
 """Models: short rates, equity, volatility, and the market models.
 
-# C++ parity: ql/models/* (v1.42.1).
+# C++ parity: ql/models/*.
 
 - ``parameter.py`` — Parameter hierarchy (Null/Constant/PiecewiseConstant/
   TermStructureFittedParameter), plus the nested ``Parameter.Impl``

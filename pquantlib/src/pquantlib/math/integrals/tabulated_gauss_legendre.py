@@ -1,8 +1,8 @@
 """Tabulated Gauss-Legendre quadrature on ``[-1, 1]``.
 
-# C++ parity: ql/math/integrals/gaussianquadratures.hpp (v1.43) —
+# C++ parity: ql/math/integrals/gaussianquadratures.hpp —
 #             ``class TabulatedGaussLegendre``; tables in
-#             gaussianquadratures.cpp:129-200.
+#             gaussianquadratures.cpp:183-246.
 
 Only four orders exist — 6, 7, 12 and 20 — and each stores just the
 non-negative half of the abscissae, exploiting the symmetry of the rule. The
@@ -25,7 +25,7 @@ from typing import Final
 
 from pquantlib import qassert
 
-# C++ parity: gaussianquadratures.cpp:132-200. Each entry maps the requested
+# C++ parity: gaussianquadratures.cpp:183-246. Each entry maps the requested
 # order to (abscissae, weights); n_ is implicit in the tuple length.
 _TABLES: Final[dict[int, tuple[tuple[float, ...], tuple[float, ...]]]] = {
     6: (
@@ -87,7 +87,7 @@ class TabulatedGaussLegendre:
     """Fixed-order Gauss-Legendre rule over ``[-1, 1]``.
 
     # C++ parity: ``class TabulatedGaussLegendre`` —
-    # gaussianquadratures.hpp:270-320.
+    # gaussianquadratures.hpp:255-308.
     """
 
     __slots__ = ("_n", "_order", "_w", "_x")
@@ -103,7 +103,7 @@ class TabulatedGaussLegendre:
         """Select one of the four tabulated orders.
 
         # C++ parity: ``TabulatedGaussLegendre::order(Size)`` —
-        # gaussianquadratures.cpp:110-127.
+        # gaussianquadratures.cpp:160-177.
         """
         table = _TABLES.get(order)
         if table is None:
@@ -113,11 +113,11 @@ class TabulatedGaussLegendre:
         self._n = len(self._x)
 
     def order(self) -> int:
-        # C++ parity: gaussianquadratures.hpp:297.
+        # C++ parity: gaussianquadratures.hpp:284.
         return self._order
 
     def __call__(self, f: Callable[[float], float]) -> float:
-        # C++ parity: gaussianquadratures.hpp:274-295. For odd order the
+        # C++ parity: gaussianquadratures.hpp:258-281. For odd order the
         # stored node 0 is the zero abscissa and contributes once; every
         # other stored node contributes at +x and -x, in that order.
         is_order_odd = self._order & 1

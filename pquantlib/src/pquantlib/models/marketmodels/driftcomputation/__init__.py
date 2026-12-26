@@ -1,6 +1,6 @@
 """MarketModels drift computation — reduced-factor BGM drift calculators.
 
-# C++ parity: ql/models/marketmodels/driftcomputation/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/driftcomputation/.
 
 The per-step drift ``mu * dt`` calculators for the various
 market-model parameterizations (Joshi 2003, *Rapid Computation of Drifts in

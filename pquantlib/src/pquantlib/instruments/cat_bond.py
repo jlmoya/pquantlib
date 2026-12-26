@@ -1,6 +1,6 @@
 """Catastrophe bond instrument.
 
-# C++ parity: ql/experimental/catbonds/catbond.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/catbonds/catbond.{hpp,cpp}.
 
 A ``CatBond`` is a ``Bond`` whose notional is eroded by catastrophe losses
 through an attached ``NotionalRisk``.  The MonteCarloCatBondEngine fills

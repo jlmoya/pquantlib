@@ -1,7 +1,6 @@
 """CapFloorTermVolSurface — cap/floor volatilities by option tenor and strike.
 
-# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolsurface.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolsurface.{hpp,cpp}.
 
 The surface goes through the pillars with a bicubic spline and extends it past them, also below the first tenor. C++
 has no choice of interpolation: the ``interpolator`` argument is an extension of this port.

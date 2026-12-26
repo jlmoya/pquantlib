@@ -1,6 +1,6 @@
 """CPI — namespace for inflation-fixing utilities.
 
-# C++ parity: ``struct CPI`` in ql/indexes/inflationindex.hpp (v1.42.1).
+# C++ parity: ``struct CPI`` in ql/indexes/inflationindex.hpp.
 
 The C++ ``CPI`` struct holds:
 
@@ -47,11 +47,11 @@ if TYPE_CHECKING:
 class InterpolationType(IntEnum):
     """How to interpolate inflation fixings between period anchors.
 
-    # C++ parity: ``CPI::InterpolationType`` in inflationindex.hpp:48-56 (v1.43).
+    # C++ parity: ``CPI::InterpolationType`` in inflationindex.hpp:48-56.
     """
 
     #: .. deprecated:: 1.43
-    #:    C++ v1.43 marked ``CPI::AsIndex`` ``[[deprecated("Use either Linear or
+    #:    C++ marked ``CPI::AsIndex`` ``[[deprecated("Use either Linear or
     #:    Flat")]]``. It means the interpolation of the index;
     #:    ``effective_interpolation_type`` resolves it.
     #:
@@ -98,7 +98,7 @@ def lagged_fixing(
 ) -> float:
     """Inflation fixing on ``d - observation_lag``, interpolated if requested.
 
-    # C++ parity: ``CPI::laggedFixing`` in ql/indexes/inflationindex.cpp:28-62.
+    # C++ parity: ``CPI::laggedFixing`` in ql/indexes/inflationindex.cpp:28-64.
     """
     if interpolation_type in (InterpolationType.AsIndex, InterpolationType.Flat):
         fixing_start, _ = inflation_period(d - observation_lag, index.frequency())

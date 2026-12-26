@@ -1,7 +1,6 @@
 """SwapSpreadIndex — spread between two swap-rate indexes.
 
-# C++ parity: ql/experimental/coupons/swapspreadindex.hpp + .cpp (v1.42.1,
-# 099987f0).
+# C++ parity: ql/experimental/coupons/swapspreadindex.hpp + .cpp.
 
 The fixing is the gearing-weighted combination of two underlying
 :class:`~pquantlib.indexes.swap_index.SwapIndex` fixings

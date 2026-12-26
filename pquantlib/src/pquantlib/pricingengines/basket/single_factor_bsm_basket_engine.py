@@ -1,7 +1,7 @@
 """SingleFactorBsmBasketEngine — Choi's one-factor basket engine.
 
 # C++ parity:
-# ql/pricingengines/basket/singlefactorbsmbasketengine.{hpp,cpp} (v1.43),
+# ql/pricingengines/basket/singlefactorbsmbasketengine.{hpp,cpp},
 # ``QuantLib::SingleFactorBsmBasketEngine`` and
 # ``QuantLib::detail::SumExponentialsRootSolver``.
 

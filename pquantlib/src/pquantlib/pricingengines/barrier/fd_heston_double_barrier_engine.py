@@ -1,7 +1,7 @@
 """FdHestonDoubleBarrierEngine — FD Heston double-barrier option engine.
 
 # C++ parity: ql/pricingengines/barrier/fdhestondoublebarrierengine.{hpp,cpp}
-# (v1.43) — ``class FdHestonDoubleBarrierEngine : public
+# — ``class FdHestonDoubleBarrierEngine : public
 #  GenericModelEngine<HestonModel, DoubleBarrierOption::arguments,
 #  DoubleBarrierOption::results>``.
 
@@ -98,7 +98,7 @@ class FdHestonDoubleBarrierEngine(
 
     def calculate(self) -> None:
         """# C++ parity: ``FdHestonDoubleBarrierEngine::calculate``
-        # (fdhestondoublebarrierengine.cpp:49-122).
+        # (fdhestondoublebarrierengine.cpp:49-115).
         """
         args = self._arguments
         results = self._results

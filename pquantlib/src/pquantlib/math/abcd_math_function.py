@@ -1,6 +1,6 @@
 """Abcd functional form ``f(t) = (a + b t) e^{-c t} + d``.
 
-# C++ parity: ql/math/abcdmathfunction.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/abcdmathfunction.{hpp,cpp}.
 
 Rebonato's parameterisation of an instantaneous volatility.
 
@@ -23,7 +23,7 @@ from pquantlib.math.ieee import divide, exp
 class AbcdMathFunction:
     """``f(t) = (a + b t) e^{-c t} + d``, with derivative and primitive.
 
-    # C++ parity: ``class AbcdMathFunction`` — abcdmathfunction.hpp:35-102,
+    # C++ parity: ``class AbcdMathFunction`` — abcdmathfunction.hpp:35-104,
     # abcdmathfunction.cpp:28-135.
     """
 
@@ -89,15 +89,15 @@ class AbcdMathFunction:
             )
 
     def __call__(self, t: float) -> float:
-        # C++ parity: abcdmathfunction.hpp:105-108 — clamped at t < 0.
+        # C++ parity: abcdmathfunction.hpp:107-110 — clamped at t < 0.
         return 0.0 if t < 0 else (self._a + self._b * t) * exp(-self._c * t) + self._d
 
     def derivative(self, t: float) -> float:
-        # C++ parity: abcdmathfunction.hpp:110-113.
+        # C++ parity: abcdmathfunction.hpp:112-115.
         return 0.0 if t < 0 else (self._da + self._db * t) * exp(-self._c * t)
 
     def primitive(self, t: float) -> float:
-        # C++ parity: abcdmathfunction.hpp:115-118.
+        # C++ parity: abcdmathfunction.hpp:117-120.
         if t < 0:
             return 0.0
         return (self._pa + self._pb * t) * exp(-self._c * t) + self._d * t + self._k
@@ -114,13 +114,13 @@ class AbcdMathFunction:
         return zero_first_derivative if zero_first_derivative > 0.0 else 0.0
 
     def maximum_value(self) -> float:
-        # C++ parity: abcdmathfunction.hpp:120-124.
+        # C++ parity: abcdmathfunction.hpp:122-126.
         if self._b == 0.0 or self._a <= 0.0:
             return self._d
         return self(self.maximum_location())
 
     def long_term_value(self) -> float:
-        # C++ parity: abcdmathfunction.hpp:54.
+        # C++ parity: abcdmathfunction.hpp:56.
         return self._d
 
     def a(self) -> float:
@@ -136,7 +136,7 @@ class AbcdMathFunction:
         return self._d
 
     def coefficients(self) -> list[float]:
-        # C++ parity: abcdmathfunction.hpp:74.
+        # C++ parity: abcdmathfunction.hpp:76.
         return [self._a, self._b, self._c, self._d]
 
     def derivative_coefficients(self) -> list[float]:

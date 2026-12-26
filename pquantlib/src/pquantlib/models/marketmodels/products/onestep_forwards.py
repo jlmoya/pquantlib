@@ -1,7 +1,6 @@
 """OneStepForwards — forward-rate agreements as a single-step product.
 
-# C++ parity: ql/models/marketmodels/products/onestep/onestepforwards.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/products/onestep/onestepforwards.{hpp,cpp}.
 
 One product per strike. In the single step every product ``i`` pays
 ``(forwardRate(i) - strike[i]) * accrual[i]`` at payment-time index ``i``.

@@ -1,7 +1,6 @@
 """Fdm2dBlackScholesOp — two-asset Black-Scholes operator with correlation.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdm2dblackscholesop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdm2dblackscholesop.{hpp,cpp}.
 
 Two log-spot directions, one 1-D Black-Scholes operator each, plus a
 mixed second-derivative term carrying the correlation:

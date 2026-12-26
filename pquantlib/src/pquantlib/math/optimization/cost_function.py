@@ -1,6 +1,6 @@
 """Optimization cost function abstract class.
 
-# C++ parity: ql/math/optimization/costfunction.hpp (v1.42.1).
+# C++ parity: ql/math/optimization/costfunction.hpp.
 
 C++'s ``CostFunction`` is an abstract class with one pure-virtual
 ``values(x)`` (vector residuals for nonlinear least squares) and a
@@ -33,7 +33,7 @@ class CostFunction(ABC):
     """Cost-function abstract base.
 
     # C++ parity: ``class CostFunction`` in
-    # ql/math/optimization/costfunction.hpp:34-97 (v1.42.1).
+    # ql/math/optimization/costfunction.hpp:34-97.
 
     Subclasses must override ``values`` (the vector of residuals);
     ``value`` defaults to ``sqrt(mean(values(x)^2))`` matching the
@@ -136,7 +136,7 @@ class SimpleCostFunction(CostFunction):
     """Cost function built from a plain ``values`` callable.
 
     # C++ parity: ``template <class ValuesFn> class SimpleCostFunction``
-    # in ql/math/optimization/costfunction.hpp:99-107 (v1.43).
+    # in ql/math/optimization/costfunction.hpp:99-107.
 
     C++ needs the template because it stores the functor by value with
     no type erasure; Python stores the callable directly. Everything
@@ -163,7 +163,7 @@ class ParametersTransformation(ABC):
     """Bijection between an optimizer's search space and a model's parameters.
 
     # C++ parity: ``class ParametersTransformation`` in
-    # ql/math/optimization/costfunction.hpp:109-114 (v1.43).
+    # ql/math/optimization/costfunction.hpp:109-114.
 
     ``direct`` maps unconstrained search coordinates onto the model
     parameters; ``inverse`` maps back. Both are pure-virtual in C++ with

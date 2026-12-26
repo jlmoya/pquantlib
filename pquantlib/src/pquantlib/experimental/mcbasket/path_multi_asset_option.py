@@ -1,7 +1,6 @@
 """PathMultiAssetOption — instrument priced over multi-asset paths.
 
-# C++ parity: ql/experimental/mcbasket/pathmultiassetoption.{hpp,cpp}
-#             (v1.42.1).
+# C++ parity: ql/experimental/mcbasket/pathmultiassetoption.{hpp,cpp}.
 
 A ``PathMultiAssetOption`` is an ``Instrument`` whose payoff is a
 :class:`~pquantlib.experimental.mcbasket.path_payoff.PathPayoff`

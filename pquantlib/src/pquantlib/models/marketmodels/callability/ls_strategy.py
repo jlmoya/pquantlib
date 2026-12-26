@@ -1,6 +1,6 @@
 """LongstaffSchwartzExerciseStrategy — the calibrated LS exercise strategy.
 
-# C++ parity: ql/models/marketmodels/callability/lsstrategy.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/callability/lsstrategy.{hpp,cpp}.
 
 Given a basis system, its per-exercise basis coefficients (from
 ``generic_longstaff_schwartz_regression``), the evolution + numeraires and the

@@ -1,6 +1,6 @@
 """Swap — abstract interest-rate swap (two or more legs).
 
-# C++ parity: ql/instruments/swap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/swap.{hpp,cpp}.
 
 The C++ ``Swap`` derives from ``Instrument`` and carries:
 

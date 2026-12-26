@@ -1,6 +1,6 @@
 """Currency descriptor — ISO 4217 unit of account.
 
-# C++ parity: ql/currency.hpp + ql/currency.cpp (v1.43).
+# C++ parity: ql/currency.hpp + ql/currency.cpp.
 
 As in C++, a currency built without arguments is empty: it holds no data, and its inspectors fail with "no currency
 data provided". Two currencies are equal if both are empty, or if neither is and their names are the same.
@@ -45,7 +45,7 @@ class Currency:
       - ``rounding``: per-currency rounding policy.
       - ``triangulation_currency``: the currency an exchange rate is routed through when no direct rate exists, or
         ``None`` where C++ has an empty currency. Only the pre-euro legacy currencies carry one (always EUR).
-      - ``minor_unit_codes``: alternative codes for the minor unit, e.g. ``GBp``/``GBX`` for GBP. No v1.43 currency
+      - ``minor_unit_codes``: alternative codes for the minor unit, e.g. ``GBp``/``GBX`` for GBP. No v1.44.1 currency
         populates it.
     """
 

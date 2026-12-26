@@ -1,6 +1,6 @@
 """HomogeneousPool — pool with uniform notional + uniform recovery.
 
-# C++ parity: ql/experimental/credit/homogeneouspooldef.hpp:42-161 (v1.43).
+# C++ parity: ql/experimental/credit/homogeneouspooldef.hpp:42-161.
 
 The C++ header defines :class:`HomogeneousPoolLossModel` — the exact loss
 distribution of a finite pool of equal-LGD names, obtained by convolving the

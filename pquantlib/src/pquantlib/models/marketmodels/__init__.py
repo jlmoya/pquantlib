@@ -1,6 +1,6 @@
 """MarketModels — LIBOR Market Model (BGM) core / foundations.
 
-# C++ parity: ql/models/marketmodels/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/.
 
 Abstract bases:
 

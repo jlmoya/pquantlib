@@ -1,7 +1,7 @@
 """UnitOfMeasureConversionManager — singleton conversion-factor registry.
 
 # C++ parity: ql/experimental/commodities/unitofmeasureconversionmanager.hpp +
-#             unitofmeasureconversionmanager.cpp (v1.42.1).
+#             unitofmeasureconversionmanager.cpp.
 
 A process-global repository of :class:`UnitOfMeasureConversion` factors. On
 construction it seeds the known petroleum conversion factors (Barrel /

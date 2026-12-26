@@ -1,7 +1,7 @@
 """FdmSchemeDesc — scheme + theta + mu descriptor.
 
 # C++ parity: ql/methods/finitedifferences/solvers/fdmbackwardsolver.hpp
-# (``struct FdmSchemeDesc``) + .cpp (v1.42.1).
+# (``struct FdmSchemeDesc``) + .cpp.
 
 The C++ ``FdmSchemeDesc`` is a tiny PoD that pairs a scheme tag (an
 enum) with two parameters: ``theta`` (the implicit weight, e.g.

@@ -1,6 +1,6 @@
 """Cumulative Gamma distribution.
 
-# C++ parity: ql/math/distributions/gammadistribution.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/distributions/gammadistribution.{hpp,cpp}.
 
 ``GammaFunction`` — the other class declared in the same C++ header — already
 lives in :mod:`pquantlib.math.distributions.gamma_function`; it is re-exported
@@ -37,7 +37,7 @@ class CumulativeGammaDistribution:
     """Regularized lower incomplete Gamma ``P(a, x)`` as a distribution.
 
     # C++ parity: ``class CumulativeGammaDistribution`` —
-    # gammadistribution.hpp:33-40, gammadistribution.cpp:24-60.
+    # gammadistribution.hpp:32-40, gammadistribution.cpp:24-60.
     """
 
     __slots__ = ("_a",)

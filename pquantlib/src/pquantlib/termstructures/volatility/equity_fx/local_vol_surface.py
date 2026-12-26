@@ -1,7 +1,7 @@
 """LocalVolSurface — local volatility derived from a BlackVolTermStructure.
 
 # C++ parity: ql/termstructures/volatility/equityfx/localvolsurface.hpp +
-#             localvolsurface.cpp (v1.43).
+#             localvolsurface.cpp.
 
 The Dupire formula for the local volatility from a Black-vol surface
 parameterized by total variance ``w(t, y)`` with ``y = log(K / F(t))``

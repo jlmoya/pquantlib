@@ -1,6 +1,6 @@
 """Optimization method abstract class.
 
-# C++ parity: ql/math/optimization/method.hpp (v1.42.1).
+# C++ parity: ql/math/optimization/method.hpp.
 
 Base of ``LevenbergMarquardt``, ``BFGS``, ``Simplex`` and the other methods.
 """
@@ -19,7 +19,7 @@ class OptimizationMethod(ABC):
     """Abstract base for constrained optimization methods.
 
     # C++ parity: ``class OptimizationMethod`` in
-    # ql/math/optimization/method.hpp:36-43 (v1.42.1).
+    # ql/math/optimization/method.hpp:36-43.
     """
 
     @abstractmethod

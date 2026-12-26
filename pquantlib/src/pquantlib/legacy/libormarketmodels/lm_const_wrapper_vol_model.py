@@ -1,6 +1,6 @@
 """LmConstWrapperVolatilityModel — non-calibratable view of a volatility model.
 
-# C++ parity: ql/legacy/libormarketmodels/lmconstwrappervolmodel.hpp (v1.43,
+# C++ parity: ql/legacy/libormarketmodels/lmconstwrappervolmodel.hpp (v1.44.1,
 # header-only).
 
 Forwards every query to a wrapped :class:`LmVolatilityModel` while presenting

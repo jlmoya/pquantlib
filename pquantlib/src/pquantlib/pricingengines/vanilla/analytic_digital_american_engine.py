@@ -1,7 +1,7 @@
 """Analytic engines for American digital (binary) options.
 
 # C++ parity: ql/pricingengines/vanilla/analyticdigitalamericanengine.{hpp,cpp}
-# (v1.43) — ``class AnalyticDigitalAmericanEngine`` and
+# — ``class AnalyticDigitalAmericanEngine`` and
 # ``class AnalyticDigitalAmericanKOEngine``.
 
 Both engines wrap the two closed-form calculators:
@@ -18,7 +18,7 @@ The trap worth stating out loud
 ``knock_in()`` is consulted **only on the at-expiry path**.
 :class:`AmericanPayoffAtHit` has no knock-in parameter at all, so with
 ``payoff_at_expiry() == False`` the KO engine returns exactly the knock-in
-price.  That is C++ v1.43 behaviour and the cross-validation pins it
+price.  That is C++ behaviour and the cross-validation pins it
 (``digital_hit_cash_*_ko_equals_ki`` in the reference).
 
 Which results are filled
@@ -26,7 +26,7 @@ Which results are filled
 * at-expiry: **only** ``value``.  Every greek stays unset.
 * at-hit: ``value``, ``delta``, ``gamma``, ``rho`` — and nothing else.  No
   vega, no theta, no dividend rho.  The C++ header's ``\\todo add more greeks
-  (as of now only delta and rho available)`` is still open in v1.43.
+  (as of now only delta and rho available)`` is still open in v1.44.1.
 """
 
 from __future__ import annotations

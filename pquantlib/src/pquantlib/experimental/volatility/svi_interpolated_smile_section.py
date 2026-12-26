@@ -1,6 +1,6 @@
 """SviInterpolatedSmileSection — SVI fitted to the volatilities of one expiry.
 
-# C++ parity: ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp} (v1.43).
+# C++ parity: ql/experimental/volatility/sviinterpolatedsmilesection.{hpp,cpp}.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Bilinear interpolation over a 2-D grid.
 
-# C++ parity: ql/math/interpolations/bilinearinterpolation.hpp (v1.43)
+# C++ parity: ql/math/interpolations/bilinearinterpolation.hpp
 # + ql/math/interpolations/interpolation2d.hpp ``Interpolation2D``.
 
 Standard textbook bilinear interpolation on a rectilinear (not necessarily

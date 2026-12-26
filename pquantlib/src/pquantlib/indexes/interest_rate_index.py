@@ -1,6 +1,6 @@
 """InterestRateIndex — base for IBOR / swap / overnight indexes.
 
-# C++ parity: ql/indexes/interestrateindex.hpp + .cpp (v1.43)
+# C++ parity: ql/indexes/interestrateindex.hpp + .cpp
 
 Stores the common (familyName, tenor, fixingDays, currency, fixingCalendar,
 dayCounter) tuple and builds the index ``name`` deterministically as

@@ -1,7 +1,6 @@
 """FdKlugeExtOUSpreadEngine — FD engine for a power/gas spread option.
 
-# C++ parity: ql/experimental/finitedifferences/fdklugeextouspreadengine.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/finitedifferences/fdklugeextouspreadengine.{hpp,cpp}.
 
 Prices a spark-spread option — the right to burn gas into power — on a 3-D
 grid built from the :class:`KlugeExtOUProcess`:

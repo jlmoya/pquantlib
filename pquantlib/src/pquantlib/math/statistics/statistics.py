@@ -1,6 +1,6 @@
 """The default statistics tool.
 
-# C++ parity: ql/math/statistics/statistics.hpp (v1.43) —
+# C++ parity: ql/math/statistics/statistics.hpp —
 # ``typedef RiskStatistics Statistics;``
 
 ``Statistics`` is a pure alias, exactly as in C++: no behaviour of its own,

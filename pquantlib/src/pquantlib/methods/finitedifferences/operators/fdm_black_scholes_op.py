@@ -1,7 +1,6 @@
 """FdmBlackScholesOp — 1-D Black-Scholes linear operator (log-spot).
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmblackscholesop.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/methods/finitedifferences/operators/fdmblackscholesop.{hpp,cpp}.
 
 The Black-Scholes PDE in log-spot ``x = log S`` is
 

@@ -1,6 +1,6 @@
 """ForwardValueQuote — quote adapter for an index fixing on a future date.
 
-# C++ parity: ql/quotes/forwardvaluequote.{hpp,cpp} (v1.43)
+# C++ parity: ql/quotes/forwardvaluequote.{hpp,cpp}
 
 A thin adapter: ``value()`` is ``index->fixing(fixingDate)``, so whether the
 answer is a forecast or a stored historical fixing is entirely the index's

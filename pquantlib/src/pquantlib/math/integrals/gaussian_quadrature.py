@@ -153,7 +153,7 @@ def _weight(orth_poly: GaussianOrthogonalPolynomial, mu_0: float, v0: float, x: 
 class MultiDimGaussianIntegration:
     """Tensor-product Gauss quadrature over ``len(ns)`` dimensions.
 
-    # C++ parity: gaussianquadratures.hpp:79-93, gaussianquadratures.cpp:64-104.
+    # C++ parity: gaussianquadratures.hpp:79-93, gaussianquadratures.cpp:92-132.
     """
 
     __slots__ = ("_weights", "_x")
@@ -161,7 +161,7 @@ class MultiDimGaussianIntegration:
     def __init__(
         self, ns: Sequence[int], gen_quad: Callable[[int], GaussianQuadrature]
     ) -> None:
-        # C++ parity: gaussianquadratures.cpp:64-94.
+        # C++ parity: gaussianquadratures.cpp:92-122.
         quads = {order: gen_quad(order) for order in dict.fromkeys(ns)}
         total = math.prod(ns)
         weights = np.ones(total, dtype=np.float64)
@@ -186,7 +186,7 @@ class MultiDimGaussianIntegration:
         return self._x
 
     def __call__(self, f: Callable[[Array], float]) -> float:
-        # C++ parity: gaussianquadratures.cpp:96-104.
+        # C++ parity: gaussianquadratures.cpp:124-132.
         s = 0.0
         for weight, x in zip(self._weights.tolist(), self._x, strict=True):
             s += weight * float(f(x))
@@ -278,7 +278,7 @@ class GaussianQuadratureIntegrator(Integrator):
     """Adapt a fixed Gauss rule on ``[-1, 1]`` to an :class:`Integrator`.
 
     # C++ parity: ``detail::GaussianQuadratureIntegrator<Integration>``
-    # (gaussianquadratures.hpp:228-243, gaussianquadratures.cpp:108-130). The
+    # (gaussianquadratures.hpp:228-243, gaussianquadratures.cpp:136-158). The
     # C++ template parameter selects the rule at compile time; the Python port
     # takes the rule factory as a constructor argument and the three C++
     # ``typedef``\\ s become the subclasses below.
@@ -298,7 +298,7 @@ class GaussianQuadratureIntegrator(Integrator):
         return self._integration
 
     def _integrate(self, f: RealFunction, a: float, b: float) -> float:
-        # C++ parity: gaussianquadratures.cpp:116-125.
+        # C++ parity: gaussianquadratures.cpp:144-153.
         c1 = 0.5 * (b - a)
         c2 = 0.5 * (a + b)
         return c1 * self._integration(lambda x: f(c1 * x + c2))

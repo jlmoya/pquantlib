@@ -1,6 +1,6 @@
 """Abstract base for 2-D interpolations.
 
-# C++ parity: ql/math/interpolations/interpolation2d.hpp (v1.42.1) —
+# C++ parity: ql/math/interpolations/interpolation2d.hpp —
 # ``class Interpolation2D``.
 
 C++ ``Interpolation2D`` is a PIMPL handle exposing ``value(x, y)``,

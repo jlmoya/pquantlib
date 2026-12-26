@@ -1,6 +1,6 @@
 """MCEuropeanHestonEngine — Monte Carlo European pricing under Heston.
 
-# C++ parity: ql/pricingengines/vanilla/mceuropeanhestonengine.hpp (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/mceuropeanhestonengine.hpp —
 # ``template <class RNG, class S, class P> class MCEuropeanHestonEngine``,
 # ``class EuropeanHestonPathPricer``, and
 # ``template <class RNG, class S, class P> class MakeMCEuropeanHestonEngine``.
@@ -39,7 +39,7 @@ class EuropeanHestonPathPricer(PathPricer[MultiPath]):
     """Terminal-payoff pricer reading the asset leg of a ``MultiPath``.
 
     # C++ parity: ``EuropeanHestonPathPricer``
-    # (mceuropeanhestonengine.hpp:84-94, 214-233).
+    # (mceuropeanhestonengine.hpp:84-94, 211-230).
 
     Only ``multiPath[0]`` (the asset) is read; the variance leg is ignored.
     """
@@ -53,7 +53,7 @@ class EuropeanHestonPathPricer(PathPricer[MultiPath]):
         self._discount: float = discount
 
     def __call__(self, path: MultiPath) -> float:
-        # C++ parity: mceuropeanhestonengine.hpp:225-233.
+        # C++ parity: mceuropeanhestonengine.hpp:222-230.
         asset_path = path[0]
         qassert.require(path.path_size() > 0, "the path cannot be empty")
         return self._payoff(asset_path.back()) * self._discount
@@ -63,7 +63,7 @@ class MCEuropeanHestonEngine(MCVanillaEngine[MultiPath]):
     """Monte Carlo European engine on a Heston(-like) process.
 
     # C++ parity: ``MCEuropeanHestonEngine<RNG, S, P>``
-    # (mceuropeanhestonengine.hpp:39-57, 98-131).
+    # (mceuropeanhestonengine.hpp:39-57, 98-129).
 
     C++ hard-wires ``brownianBridge = false`` and ``controlVariate = false``.
     """
@@ -98,7 +98,7 @@ class MCEuropeanHestonEngine(MCVanillaEngine[MultiPath]):
 
     def path_pricer(self) -> PathPricer[MultiPath]:
         """# C++ parity: ``MCEuropeanHestonEngine::pathPricer``
-        # (mceuropeanhestonengine.hpp:113-131)."""
+        # (mceuropeanhestonengine.hpp:113-129)."""
         payoff = self._arguments.payoff
         qassert.require(isinstance(payoff, PlainVanillaPayoff), "non-plain payoff given")
         assert isinstance(payoff, PlainVanillaPayoff)
@@ -118,7 +118,7 @@ class MakeMCEuropeanHestonEngine:
     """Fluent builder for :class:`MCEuropeanHestonEngine`.
 
     # C++ parity: ``MakeMCEuropeanHestonEngine<RNG, S, P>``
-    # (mceuropeanhestonengine.hpp:60-81, 135-211).
+    # (mceuropeanhestonengine.hpp:60-81, 133-208).
     """
 
     __slots__ = (
@@ -147,7 +147,7 @@ class MakeMCEuropeanHestonEngine:
         self._seed: int = 0
 
     def with_steps(self, steps: int) -> MakeMCEuropeanHestonEngine:
-        """# C++ parity: ``withSteps`` (mceuropeanhestonengine.hpp:145-152).
+        """# C++ parity: ``withSteps`` (mceuropeanhestonengine.hpp:143-150).
 
         Unlike ``MakeMCEuropeanEngine::withSteps``, this one guards *here*.
         """
@@ -158,20 +158,20 @@ class MakeMCEuropeanHestonEngine:
         return self
 
     def with_steps_per_year(self, steps: int) -> MakeMCEuropeanHestonEngine:
-        """# C++ parity: ``withStepsPerYear`` (mceuropeanhestonengine.hpp:154-161)."""
+        """# C++ parity: ``withStepsPerYear`` (mceuropeanhestonengine.hpp:152-159)."""
         qassert.require(self._steps is None, "number of steps already set")
         self._steps_per_year = steps
         return self
 
     def with_samples(self, samples: int) -> MakeMCEuropeanHestonEngine:
-        """# C++ parity: ``withSamples`` (mceuropeanhestonengine.hpp:163-170)."""
+        """# C++ parity: ``withSamples`` (mceuropeanhestonengine.hpp:161-168)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCEuropeanHestonEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mceuropeanhestonengine.hpp:172-182)."""
+        # (mceuropeanhestonengine.hpp:170-180)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -181,24 +181,24 @@ class MakeMCEuropeanHestonEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCEuropeanHestonEngine:
-        """# C++ parity: ``withMaxSamples`` (mceuropeanhestonengine.hpp:184-189)."""
+        """# C++ parity: ``withMaxSamples`` (mceuropeanhestonengine.hpp:182-187)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCEuropeanHestonEngine:
-        """# C++ parity: ``withSeed`` (mceuropeanhestonengine.hpp:191-196)."""
+        """# C++ parity: ``withSeed`` (mceuropeanhestonengine.hpp:189-194)."""
         self._seed = seed
         return self
 
     def with_antithetic_variate(self, b: bool = True) -> MakeMCEuropeanHestonEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mceuropeanhestonengine.hpp:198-203)."""
+        # (mceuropeanhestonengine.hpp:196-201)."""
         self._antithetic = b
         return self
 
     def engine(self) -> MCEuropeanHestonEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mceuropeanhestonengine.hpp:205-211).
+        # (mceuropeanhestonengine.hpp:203-208).
 
         Only the "not given" guard lives here; the over-specification guard
         already fired inside the setters.

@@ -1,7 +1,7 @@
 """SwapForwardBasisSystem — forward+swap polynomial Longstaff-Schwartz basis.
 
 # C++ parity:
-# ql/models/marketmodels/callability/swapforwardbasissystem.{hpp,cpp} (v1.42.1).
+# ql/models/marketmodels/callability/swapforwardbasissystem.{hpp,cpp}.
 
 A richer LS basis than ``SwapBasisSystem``. Depending on how close the
 exercise's rate index is to the terminal rate it returns a 10-, 6- or 3-element

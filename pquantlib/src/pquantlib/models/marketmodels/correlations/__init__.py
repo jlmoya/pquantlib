@@ -1,6 +1,6 @@
 """MarketModels correlations — instantaneous forward/swap correlation structures.
 
-# C++ parity: ql/models/marketmodels/correlations/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/correlations/.
 
 All subclass ``PiecewiseConstantCorrelation``:
 

@@ -1,7 +1,7 @@
 """YoYCapFloorTermPriceSurface — abstract YoY cap/floor price surface.
 
 # C++ parity: ql/experimental/inflation/yoycapfloortermpricesurface.{hpp,cpp}
-   (v1.42.1) — ``YoYCapFloorTermPriceSurface`` abstract base. The concrete
+    — ``YoYCapFloorTermPriceSurface`` abstract base. The concrete
    ``InterpolatedYoYCapFloorTermPriceSurface`` lives in
    :mod:`pquantlib.experimental.inflation.interpolated_yoy_cap_floor_term_price_surface`.
 

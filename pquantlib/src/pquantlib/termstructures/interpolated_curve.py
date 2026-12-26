@@ -1,6 +1,6 @@
 """What the curves with nodes check before they interpolate.
 
-# C++ parity: ql/termstructures/interpolatedcurve.hpp (v1.43) and the ``initialize`` methods of the curves.
+# C++ parity: ql/termstructures/interpolatedcurve.hpp and the ``initialize`` methods of the curves.
 """
 
 from __future__ import annotations

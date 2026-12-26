@@ -1,6 +1,6 @@
 """LiborForwardModel — LIBOR forward model with exact caps and Rebonato swaptions.
 
-# C++ parity: ql/legacy/libormarketmodels/liborforwardmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/liborforwardmodel.{hpp,cpp}.
 
 References:
 

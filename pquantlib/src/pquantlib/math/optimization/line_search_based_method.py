@@ -1,6 +1,6 @@
 """Line-search based optimization method (base of SteepestDescent/CG/BFGS).
 
-# C++ parity: ql/math/optimization/linesearchbasedmethod.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/linesearchbasedmethod.{hpp,cpp}.
 
 The whole of ``SteepestDescent``, ``ConjugateGradient`` and ``BFGS`` is
 this one ``minimize`` loop plus a single overridden
@@ -20,7 +20,7 @@ generic descent loop would get wrong:
   the method returns WITHOUT calling ``set_current_value``, so
   ``Problem.current_value`` still holds the iterate from the previous
   round while ``Problem.function_value`` already holds the new one. That
-  is v1.43 behaviour (linesearchbasedmethod.cpp:98-104), not an
+  is v1.44.1 behaviour (linesearchbasedmethod.cpp:98-104), not an
   oversight in this port.
 - **The end-criteria type is manufactured.** ``checkStationaryFunctionValue``
   is called with ``(0.0, 0.0)`` and with the counter SEEDED to
@@ -57,7 +57,7 @@ class LineSearchBasedMethod(OptimizationMethod):
     """Descent method driven by a pluggable line search.
 
     # C++ parity: ``class LineSearchBasedMethod`` in
-    # ql/math/optimization/linesearchbasedmethod.{hpp,cpp} (v1.43).
+    # ql/math/optimization/linesearchbasedmethod.{hpp,cpp}.
 
     A ``None`` line search selects a default-constructed
     ``ArmijoLineSearch``, matching linesearchbasedmethod.cpp:29-33.

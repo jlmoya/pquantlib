@@ -1,6 +1,6 @@
 """CurveState — abstract yield-curve geometry over a rate-time grid.
 
-# C++ parity: ql/models/marketmodels/curvestate.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/curvestate.{hpp,cpp}.
 
 ``CurveState`` is the abstract base for the discounting object passed to
 market-model products. It stores ``rate_times`` / ``rate_taus`` and the

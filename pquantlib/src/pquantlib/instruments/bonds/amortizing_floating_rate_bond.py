@@ -1,6 +1,6 @@
 """AmortizingFloatingRateBond — IBOR floater with a per-period notional vector.
 
-# C++ parity: ql/instruments/bonds/amortizingfloatingratebond.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/bonds/amortizingfloatingratebond.{hpp,cpp}.
 
 Unlike :class:`~pquantlib.instruments.bonds.floating_rate_bond.FloatingRateBond`
 this class drives the full :class:`~pquantlib.cashflows.ibor_coupon.IborLeg`

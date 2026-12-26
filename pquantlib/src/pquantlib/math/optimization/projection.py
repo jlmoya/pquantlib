@@ -1,6 +1,6 @@
 """Parameter projection: optimize over a subset of a parameter vector.
 
-# C++ parity: ql/math/optimization/projection.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/optimization/projection.{hpp,cpp}.
 
 ``Projection`` splits a full parameter vector into a FIXED part and a
 FREE part, selected by a boolean mask. ``project`` extracts the free
@@ -24,7 +24,7 @@ class Projection:
     """Fixed/free split of a parameter vector.
 
     # C++ parity: ``class Projection`` in
-    # ql/math/optimization/projection.hpp:33-53 (v1.43).
+    # ql/math/optimization/projection.hpp:33-53.
     """
 
     __slots__ = (

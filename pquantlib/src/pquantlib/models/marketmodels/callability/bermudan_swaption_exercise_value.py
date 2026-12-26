@@ -1,8 +1,7 @@
 """BermudanSwaptionExerciseValue — exercise value of a Bermudan swaption.
 
 # C++ parity:
-# ql/models/marketmodels/callability/bermudanswaptionexercisevalue.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/callability/bermudanswaptionexercisevalue.{hpp,cpp}.
 
 At each exercise opportunity ``k`` the value received is the (floored) value of
 entering the coterminal swap starting at ``k``:

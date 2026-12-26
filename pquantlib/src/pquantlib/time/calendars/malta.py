@@ -1,7 +1,7 @@
 """Malta Stock Exchange calendar — new in C++ QuantLib v1.43.
 
 Faithful port of ``ql/time/calendars/malta.{hpp,cpp}`` from QuantLib
-v1.43 @ ``6b57206e04598f092efee66e3b367efc84771995``.
+ @ ``6b57206e04598f092efee66e3b367efc84771995``.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ class Malta(WesternCalendar):
         # C++ ``Malta::MseImpl::isWeekend`` overrides the Western
         # Saturday+Sunday weekend with Friday+Saturday, even though the impl
         # derives from ``Calendar::WesternImpl``. Almost certainly an upstream
-        # quirk -- Malta observes a Saturday/Sunday weekend -- but v1.43
+        # quirk -- Malta observes a Saturday/Sunday weekend -- but v1.44.1
         # defines it this way and C++ is the ground truth, so mirror it.
         return w in (Weekday.Friday, Weekday.Saturday)
 

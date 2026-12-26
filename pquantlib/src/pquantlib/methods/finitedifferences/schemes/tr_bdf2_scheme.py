@@ -1,6 +1,6 @@
 """TrBDF2Scheme — trapezoidal / BDF2 composite time stepping.
 
-# C++ parity: ql/methods/finitedifferences/schemes/trbdf2scheme.hpp (v1.43) —
+# C++ parity: ql/methods/finitedifferences/schemes/trbdf2scheme.hpp —
 # header-only, ``template <class TrapezoidalScheme> class TrBDF2Scheme``.
 
 One step is a trapezoidal sub-step of length ``alpha*dt`` (delegated to any

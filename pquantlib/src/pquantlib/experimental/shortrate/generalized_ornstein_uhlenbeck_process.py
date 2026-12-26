@@ -1,7 +1,6 @@
 """GeneralizedOrnsteinUhlenbeckProcess — OU with time-dependent coefficients.
 
-# C++ parity: ql/experimental/shortrate/generalizedornsteinuhlenbeckprocess.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/shortrate/generalizedornsteinuhlenbeckprocess.{hpp,cpp}.
 
 Describes the Ornstein-Uhlenbeck SDE
 

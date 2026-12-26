@@ -1,7 +1,7 @@
 """Incremental statistics aggregator.
 
 # C++ parity: ql/math/statistics/incrementalstatistics.hpp +
-#             ql/math/statistics/incrementalstatistics.cpp (v1.43).
+#             ql/math/statistics/incrementalstatistics.cpp.
 
 The C++ class is a thin wrapper over ``boost::accumulators`` with the
 ``weighted_mean`` / ``weighted_variance`` / ``weighted_skewness`` /

@@ -1,8 +1,7 @@
 """AnalyticContinuousPartialFixedLookbackEngine — Heynen-Kat (1994).
 
 # C++ parity:
-# ql/pricingengines/lookback/analyticcontinuouspartialfixedlookback.{hpp,cpp}
-# (v1.43).
+# ql/pricingengines/lookback/analyticcontinuouspartialfixedlookback.{hpp,cpp}.
 
 Closed form for a European partial-time fixed-strike lookback under
 Black-Scholes dynamics. Reference: Haug, "Option Pricing Formulas",
@@ -122,7 +121,7 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         """Haug p.148 ``A(eta)``.
 
         # C++ parity: ``AnalyticContinuousPartialFixedLookbackEngine::A``
-        # (analyticcontinuouspartialfixedlookback.cpp:107-159), ported
+        # (analyticcontinuouspartialfixedlookback.cpp:105-154), ported
         # term for term including the branch structure.
         """
         t = self._residual_time()

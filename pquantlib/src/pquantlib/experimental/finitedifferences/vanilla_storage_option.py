@@ -1,6 +1,6 @@
 """VanillaStorageOption — simple gas-storage option.
 
-# C++ parity: ql/instruments/vanillastorageoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/vanillastorageoption.{hpp,cpp}.
 
 A storage option lets the holder inject or withdraw gas (the
 "working gas") between a minimum and maximum total capacity at a

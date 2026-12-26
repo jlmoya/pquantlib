@@ -1,6 +1,6 @@
 """MCDiscreteArithmeticAPEngine — discrete-arithmetic-average price Asian MC.
 
-# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_price.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/asian/mc_discr_arith_av_price.{hpp,cpp} —
 # ``template <class RNG = PseudoRandom, class S = Statistics>
 #  class MCDiscreteArithmeticAPEngine
 #      : public MCDiscreteAveragingAsianEngineBase<SingleVariate,RNG,S>``,
@@ -23,7 +23,7 @@ rather than tidied:
 
 * the control path pricer is built WITHOUT the seasoning
   (``runningAccumulator`` / ``pastFixings``), even for a seasoned option
-  (mc_discr_arith_av_price.hpp:175-184), and the analytic control engine's
+  (mc_discr_arith_av_price.hpp:172-179), and the analytic control engine's
   non-Geometric branch does the same;
 * the control path pricer discounts at ``timeGrid().back()`` while the pricing
   path pricer discounts at ``exercise->lastDate()``. Those differ whenever the
@@ -58,7 +58,7 @@ class ArithmeticAPOPathPricer(PathPricer[Path]):
     """Path pricer for discrete-arithmetic-average price Asians.
 
     # C++ parity: ``ArithmeticAPOPathPricer``
-    # (mc_discr_arith_av_price.hpp:84-98, mc_discr_arith_av_price.cpp:26-52).
+    # (mc_discr_arith_av_price.hpp:83-97, mc_discr_arith_av_price.cpp:26-52).
     """
 
     __slots__ = ("_discount", "_past_fixings", "_payoff", "_running_sum")
@@ -112,7 +112,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
     """MC engine for discrete-arithmetic-average price Asians.
 
     # C++ parity: ``MCDiscreteArithmeticAPEngine<RNG,S>``
-    # (mc_discr_arith_av_price.hpp:48-81, 103-184).
+    # (mc_discr_arith_av_price.hpp:48-80, 102-179).
     """
 
     def __init__(
@@ -148,7 +148,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
     ) -> tuple[PlainVanillaPayoff, EuropeanExercise, GeneralizedBlackScholesProcess]:
         """The three ``dynamic_pointer_cast`` guards both path pricers share.
 
-        # C++ parity: mc_discr_arith_av_price.hpp:129-142 (and the identical
+        # C++ parity: mc_discr_arith_av_price.hpp:128-141 (and the identical
         # block at 160-173).
         """
         args = self._arguments
@@ -174,7 +174,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         """Build the arithmetic-average path pricer.
 
         # C++ parity: ``MCDiscreteArithmeticAPEngine::pathPricer``
-        # (mc_discr_arith_av_price.hpp:123-152).
+        # (mc_discr_arith_av_price.hpp:122-149).
         """
         payoff, exercise, process = self._payoff_exercise_process()
         args = self._arguments
@@ -192,7 +192,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         """Build the geometric-average CV path pricer.
 
         # C++ parity: ``MCDiscreteArithmeticAPEngine::controlPathPricer``
-        # (mc_discr_arith_av_price.hpp:154-184).
+        # (mc_discr_arith_av_price.hpp:151-179).
 
         For a seasoned option the geometric strike would have to be rescaled to
         obtain an equivalent arithmetic strike; C++ does not do that and passes
@@ -212,7 +212,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         """Build the analytic-geometric CV pricing engine.
 
         # C++ parity: ``MCDiscreteArithmeticAPEngine::controlPricingEngine``
-        # (mc_discr_arith_av_price.hpp:73-80).
+        # (mc_discr_arith_av_price.hpp:73-79).
         """
         process = self._process
         qassert.require(
@@ -227,7 +227,7 @@ class MakeMCDiscreteArithmeticAPEngine:
     """Fluent builder for :class:`MCDiscreteArithmeticAPEngine`.
 
     # C++ parity: ``MakeMCDiscreteArithmeticAPEngine<RNG,S>``
-    # (mc_discr_arith_av_price.hpp:186-284).
+    # (mc_discr_arith_av_price.hpp:181-278).
 
     The Brownian bridge is on unless switched off. The constructor of the engine,
     which has no default for it in C++, does the same.
@@ -261,7 +261,7 @@ class MakeMCDiscreteArithmeticAPEngine:
         self._seed: int = 0
 
     def with_samples(self, samples: int) -> MakeMCDiscreteArithmeticAPEngine:
-        """# C++ parity: ``withSamples`` (mc_discr_arith_av_price.hpp:216-223)."""
+        """# C++ parity: ``withSamples`` (mc_discr_arith_av_price.hpp:211-218)."""
         qassert.require(self._tolerance is None, "tolerance already set")
         self._samples = samples
         return self
@@ -270,7 +270,7 @@ class MakeMCDiscreteArithmeticAPEngine:
         self, tolerance: float
     ) -> MakeMCDiscreteArithmeticAPEngine:
         """# C++ parity: ``withAbsoluteTolerance``
-        # (mc_discr_arith_av_price.hpp:225-236)."""
+        # (mc_discr_arith_av_price.hpp:220-231)."""
         qassert.require(self._samples is None, "number of samples already set")
         qassert.require(
             bool(self._rng_traits.allows_error_estimate),
@@ -280,18 +280,18 @@ class MakeMCDiscreteArithmeticAPEngine:
         return self
 
     def with_max_samples(self, samples: int) -> MakeMCDiscreteArithmeticAPEngine:
-        """# C++ parity: ``withMaxSamples`` (mc_discr_arith_av_price.hpp:238-243)."""
+        """# C++ parity: ``withMaxSamples`` (mc_discr_arith_av_price.hpp:233-238)."""
         self._max_samples = samples
         return self
 
     def with_seed(self, seed: int) -> MakeMCDiscreteArithmeticAPEngine:
-        """# C++ parity: ``withSeed`` (mc_discr_arith_av_price.hpp:245-250)."""
+        """# C++ parity: ``withSeed`` (mc_discr_arith_av_price.hpp:240-245)."""
         self._seed = seed
         return self
 
     def with_brownian_bridge(self, b: bool = True) -> MakeMCDiscreteArithmeticAPEngine:
         """# C++ parity: ``withBrownianBridge``
-        # (mc_discr_arith_av_price.hpp:252-257)."""
+        # (mc_discr_arith_av_price.hpp:247-252)."""
         self._brownian_bridge = b
         return self
 
@@ -299,19 +299,19 @@ class MakeMCDiscreteArithmeticAPEngine:
         self, b: bool = True
     ) -> MakeMCDiscreteArithmeticAPEngine:
         """# C++ parity: ``withAntitheticVariate``
-        # (mc_discr_arith_av_price.hpp:259-264)."""
+        # (mc_discr_arith_av_price.hpp:254-259)."""
         self._antithetic = b
         return self
 
     def with_control_variate(self, b: bool = True) -> MakeMCDiscreteArithmeticAPEngine:
         """# C++ parity: ``withControlVariate``
-        # (mc_discr_arith_av_price.hpp:266-271)."""
+        # (mc_discr_arith_av_price.hpp:261-266)."""
         self._control_variate = b
         return self
 
     def engine(self) -> MCDiscreteArithmeticAPEngine:
         """# C++ parity: ``operator ext::shared_ptr<PricingEngine>() const``
-        # (mc_discr_arith_av_price.hpp:273-284) — no validation happens here."""
+        # (mc_discr_arith_av_price.hpp:268-278) — no validation happens here."""
         return MCDiscreteArithmeticAPEngine(
             self._process,
             brownian_bridge=self._brownian_bridge,

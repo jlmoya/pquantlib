@@ -1,7 +1,7 @@
 """RatePseudoRootJacobian — d(evolved rates) / d(pseudo-root element).
 
 # C++ parity: ql/models/marketmodels/pathwisegreeks/ratepseudorootjacobian.
-# {hpp,cpp} (v1.42.1).
+# {hpp,cpp}.
 
 Computes the derivative of the map taking forward rates one step to the next
 with respect to a change in the pseudo-root. Evolution is log-Euler. Three

@@ -1,7 +1,6 @@
 """FactorSpreadedHazardRateCurve — multiplicative hazard-rate spread.
 
-# C++ parity: ql/experimental/credit/factorspreadedhazardratecurve.hpp
-   (v1.42.1).
+# C++ parity: ql/experimental/credit/factorspreadedhazardratecurve.hpp.
 
 Given a base ``DefaultProbabilityTermStructure`` and a multiplicative
 ``Quote`` ``factor``, the resulting hazard rate is::

@@ -1,7 +1,6 @@
 """Concrete alpha(t) forms.
 
-# C++ parity: ql/models/marketmodels/models/alphaformconcrete.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/models/alphaformconcrete.{hpp,cpp}.
 
 Two parametric forms used by the coterminal-swap-market-model caplet
 calibration:

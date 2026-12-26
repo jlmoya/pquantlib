@@ -1,6 +1,6 @@
 """BMAIndex — Bond Market Association (SIFMA) short-term tax-exempt index.
 
-# C++ parity: ql/indexes/bmaindex.{hpp,cpp} (v1.42.1, 099987f0).
+# C++ parity: ql/indexes/bmaindex.{hpp,cpp}.
 
 The BMA index has tenor one week, is fixed weekly on Wednesdays, and is
 applied with a one-day fixing gap from Thursdays on for one week. It is the

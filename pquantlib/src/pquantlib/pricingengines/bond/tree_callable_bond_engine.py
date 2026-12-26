@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 class TreeCallableFixedRateBondEngine(LatticeShortRateModelEngine[CallableBondArguments, CallableBondResults]):
     """Numerical-lattice callable fixed-rate bond engine.
 
-    # C++ parity: ``class TreeCallableFixedRateBondEngine`` (treecallablebondengine.hpp:33-59).
+    # C++ parity: ``class TreeCallableFixedRateBondEngine`` (treecallablebondengine.hpp:34-57).
     """
 
     def __init__(
@@ -49,7 +49,7 @@ class TreeCallableFixedRateBondEngine(LatticeShortRateModelEngine[CallableBondAr
         observe(self, term_structure)
 
     def calculate(self) -> None:
-        # C++ parity: treecallablebondengine.cpp:47-93, with the spread of the arguments.
+        # C++ parity: treecallablebondengine.cpp:46-87, with the spread of the arguments.
         results = self._results
         results.reset()
         args = self._arguments
@@ -92,7 +92,7 @@ class TreeCallableZeroCouponBondEngine(TreeCallableFixedRateBondEngine):
     """Numerical-lattice callable zero-coupon bond engine.
 
     # C++ parity: ``class TreeCallableZeroCouponBondEngine``
-    # (treecallablebondengine.hpp:61-86) — identical behaviour, distinct type.
+    # (treecallablebondengine.hpp:61-78) — identical behaviour, distinct type.
     """
 
 

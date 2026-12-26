@@ -1,6 +1,6 @@
 """InterpolatedZeroCurve — yield curve from zero rates at known dates.
 
-# C++ parity: ql/termstructures/yield/zerocurve.hpp (v1.42.1)
+# C++ parity: ql/termstructures/yield/zerocurve.hpp
 
 C++ templates ``InterpolatedZeroCurve<Interpolator>``; Python takes a
 ``InterpolationFactory`` callable that maps ``(xs, ys) → Interpolation``

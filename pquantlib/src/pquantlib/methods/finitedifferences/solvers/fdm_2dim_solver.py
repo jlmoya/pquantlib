@@ -1,7 +1,6 @@
 """Fdm2DimSolver — roll a 2-D FD problem back to t=0 and spline the result.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdm2dimsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdm2dimsolver.{hpp,cpp}.
 
 The rolled-back solution vector is reshaped into a ``(dim[1], dim[0])``
 matrix — rows are the second direction, columns the first, matching the

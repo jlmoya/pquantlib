@@ -1,6 +1,6 @@
 """Optimization problem bundle (cost + constraint + current state).
 
-# C++ parity: ql/math/optimization/problem.hpp (v1.42.1).
+# C++ parity: ql/math/optimization/problem.hpp.
 
 C++ stores the cost function and constraint by reference (warning in
 ``problem.hpp:37``), with mutable state for the current minimum, the
@@ -29,7 +29,7 @@ class Problem:
     """Constrained optimization problem.
 
     # C++ parity: ``class Problem`` in
-    # ql/math/optimization/problem.hpp:42-113 (v1.42.1).
+    # ql/math/optimization/problem.hpp:42-113.
 
     Stores cost function and constraint as references (Python: as
     attributes — identity-preserving). The current value, function

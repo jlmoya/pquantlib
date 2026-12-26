@@ -1,6 +1,6 @@
 """LinearTsrPricer — CMS-coupon pricing with a linear terminal-swap-rate model.
 
-# C++ parity: ql/cashflows/lineartsrpricer.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/lineartsrpricer.hpp + .cpp.
 
 Prices a CMS coupon by static replication under a linear terminal swap-rate
 model whose slope is linked to a Gaussian (GSR) short-rate model. Reference:
@@ -40,7 +40,7 @@ Following the house convention for nested C++ types (cf. ``RateAveraging``,
 #   C++, and ``None`` raises a ``LibraryException`` here, at the same points.
 #
 # KNOWN UPSTREAM DEFECTS, REPRODUCED DELIBERATELY (see ``_optionlet_price``
-# and ``_strike_from_price``): in v1.43 the ``PriceThreshold`` strategy is
+# and ``_strike_from_price``): in C++ the ``PriceThreshold`` strategy is
 # inert. Both quirks are pinned by the cross-validation probe
 # ``v143/cf/lineartsr``.
 """
@@ -182,7 +182,7 @@ class Settings:
         """# C++ parity: ``Settings::withPriceThreshold`` — BOTH overloads.
 
         .. warning:: ``price_threshold`` is stored but never read by the
-           v1.43 model; see :meth:`LinearTsrPricer._optionlet_price`.
+           v1.44.1 model; see :meth:`LinearTsrPricer._optionlet_price`.
         """
         self.strategy = Strategy.PriceThreshold
         self.price_threshold = price_threshold
@@ -583,7 +583,7 @@ class LinearTsrPricer(CmsCouponPricer, MeanRevertingPricer):
             # (lineartsrpricer.cpp:283). ``price_threshold`` is stored and
             # never read. Combined with the guess/bracket defect documented on
             # ``_strike_from_price``, this branch always returns the plain rate
-            # bound. Do not "fix" it: C++ v1.43 is the source of truth and the
+            # bound. Do not "fix" it: C++ is the source of truth and the
             # reference JSON pins this exact behaviour.
             bound = self._strike_from_price(self._settings.vega_ratio, option_type, strike)
             if option_type == OptionType.Call:

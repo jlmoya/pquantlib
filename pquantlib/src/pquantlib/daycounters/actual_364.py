@@ -1,6 +1,6 @@
 """Actual/364 day counter.
 
-# C++ parity: ql/time/daycounters/actual364.hpp (v1.42.1).
+# C++ parity: ql/time/daycounters/actual364.hpp.
 
 No include-last-day variant in C++; year fraction is (d2 - d1) / 364.
 """

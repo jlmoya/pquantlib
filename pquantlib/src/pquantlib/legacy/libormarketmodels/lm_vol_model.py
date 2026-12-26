@@ -1,6 +1,6 @@
 """LmVolatilityModel — abstract caplet volatility model for LIBOR market models.
 
-# C++ parity: ql/legacy/libormarketmodels/lmvolmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/legacy/libormarketmodels/lmvolmodel.{hpp,cpp}.
 
 The model owns a fixed number of ``Parameter`` objects (the calibration
 arguments) and exposes the instantaneous forward-rate volatilities at a given

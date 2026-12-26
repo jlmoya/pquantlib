@@ -1,7 +1,6 @@
 """CapFloorTermVolatilityStructure — abstract cap/floor term-vol surface.
 
-# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolatilitystructure.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/capfloor/capfloortermvolatilitystructure.{hpp,cpp}.
 
 C++ defines the ATM cap/floor term volatility surface as a function of
 ``(maturity Period|Date|Time, strike Rate)`` with three constructors

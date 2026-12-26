@@ -1,6 +1,6 @@
 """QuantoBarrierOption — quanto version of a single-asset barrier option.
 
-# C++ parity: ql/instruments/quantobarrieroption.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/quantobarrieroption.{hpp,cpp}.
 
 Same barrier mechanics as :class:`BarrierOption`, with the payout
 converted at a fixed exchange rate.

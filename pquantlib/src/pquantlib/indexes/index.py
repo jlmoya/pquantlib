@@ -1,6 +1,6 @@
 """Index — purely virtual base for all rate / equity / inflation indexes.
 
-# C++ parity: ql/index.hpp (v1.43)
+# C++ parity: ql/index.hpp
 
 Index IS both Observer and Observable (C++): rate-helper-style downstream
 consumers register with the index; the index may itself register with

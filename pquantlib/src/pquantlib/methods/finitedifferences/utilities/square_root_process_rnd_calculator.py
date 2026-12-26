@@ -1,7 +1,6 @@
 """SquareRootProcessRNDCalculator — transition density of a CIR/Heston variance.
 
-# C++ parity: ql/methods/finitedifferences/utilities/squarerootprocessrndcalculator.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/squarerootprocessrndcalculator.{hpp,cpp}.
 
 The transition law of ``dv = kappa(theta - v)dt + sigma sqrt(v) dW`` is a
 scaled non-central chi-square: with ``d = 4 kappa / sigma^2``,

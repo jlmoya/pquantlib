@@ -274,7 +274,7 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
 
         ``IterativeBootstrap`` writes ``ts_->maxDate_`` for every curve it
         drives, but ``InterpolatedSurvivalProbabilityCurve::maxDate`` /
-        ``InterpolatedHazardRateCurve::maxDate`` (v1.43) return ``dates_.back()``
+        ``InterpolatedHazardRateCurve::maxDate`` return ``dates_.back()``
         unconditionally, so the value never surfaces. Accepted and dropped
         here rather than silently diverging by honouring it.
         """

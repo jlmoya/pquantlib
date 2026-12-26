@@ -1,7 +1,6 @@
 """FdmHestonHullWhiteOp — Heston / Hull-White hybrid linear operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmhestonhullwhiteop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmhestonhullwhiteop.{hpp,cpp}.
 
 Three grid directions: ``x = log S`` (0), the Heston variance ``v`` (1)
 and the Hull-White state ``x_r`` (2). The operator is

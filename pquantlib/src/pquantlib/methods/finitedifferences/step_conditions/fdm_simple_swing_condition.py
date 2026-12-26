@@ -1,7 +1,6 @@
 """FdmSimpleSwingCondition — exercise decision for a swing option.
 
-# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsimpleswingcondition.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/stepconditions/fdmsimpleswingcondition.{hpp,cpp}.
 
 A swing option grants a fixed number of exercise rights over a set of
 exercise dates. One mesh direction (``swing_direction``) is discrete and

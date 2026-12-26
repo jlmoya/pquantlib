@@ -1,6 +1,6 @@
 """ExchangeContract — a futures exchange contract specification.
 
-# C++ parity: ql/experimental/commodities/exchangecontract.hpp (v1.42.1).
+# C++ parity: ql/experimental/commodities/exchangecontract.hpp.
 
 A value type describing one exchange-traded futures contract: its code, its
 expiration date, and the start/end dates of the underlying delivery period.

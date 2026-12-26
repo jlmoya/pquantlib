@@ -1,6 +1,6 @@
 """Gumbel copula.
 
-# C++ parity: ql/math/copulas/gumbelcopula.hpp + gumbelcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/gumbelcopula.hpp + gumbelcopula.cpp.
 """
 
 from __future__ import annotations

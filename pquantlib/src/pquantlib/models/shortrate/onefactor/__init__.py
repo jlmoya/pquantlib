@@ -1,7 +1,7 @@
 """One-factor short-rate models.
 
 # C++ parity: ql/models/shortrate/onefactormodel.{hpp,cpp} +
-# ql/models/shortrate/onefactormodels/* (v1.42.1).
+# ql/models/shortrate/onefactormodels/*.
 
 Hierarchy:
 

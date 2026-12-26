@@ -1,7 +1,7 @@
 """EnergySwap — abstract base for energy swaps (pricing periods).
 
 # C++ parity: ql/experimental/commodities/energyswap.hpp +
-#             energyswap.cpp (v1.42.1).
+#             energyswap.cpp.
 
 An :class:`EnergyCommodity` priced over a list of
 :class:`~pquantlib.experimental.commodities.pricing_period.PricingPeriod`

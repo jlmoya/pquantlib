@@ -1,7 +1,6 @@
 """FdmIndicesOnBoundary — flat indices of a boundary hypersurface.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmindicesonboundary.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmindicesonboundary.{hpp,cpp}.
 
 Given a layout, a direction and a side, collect the flat indices of every
 grid node whose coordinate along ``direction`` sits at the extreme

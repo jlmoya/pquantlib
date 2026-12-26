@@ -1,6 +1,6 @@
 """Ornstein-Uhlenbeck mean-reverting 1-D process.
 
-# C++ parity: ql/processes/ornsteinuhlenbeckprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/ornsteinuhlenbeckprocess.{hpp,cpp}.
 
 Describes the SDE
 
@@ -33,7 +33,7 @@ class OrnsteinUhlenbeckProcess(StochasticProcess1D):
     """Mean-reverting Ornstein-Uhlenbeck process.
 
     # C++ parity: ``class OrnsteinUhlenbeckProcess : public StochasticProcess1D``
-    # in ornsteinuhlenbeckprocess.hpp:41-63 (v1.42.1).
+    # in ornsteinuhlenbeckprocess.hpp:41-63.
     """
 
     __slots__ = ("_level", "_path_grid", "_path_steps", "_speed", "_volatility", "_x0")

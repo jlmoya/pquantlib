@@ -2,7 +2,7 @@
 AssetOrNothing payoffs.
 
 # C++ parity: there is no separate ``DigitalOption`` class in C++
-# QuantLib v1.42.1 — binary options are constructed by combining a
+# QuantLib — binary options are constructed by combining a
 # ``CashOrNothingPayoff`` / ``AssetOrNothingPayoff`` with a vanilla
 # ``EuropeanOption``. The Python port follows the same idiom; this
 # module exports a small ``DigitalOption`` alias for documentation

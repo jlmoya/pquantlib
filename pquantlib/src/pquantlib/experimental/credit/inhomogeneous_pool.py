@@ -1,6 +1,6 @@
 """InhomogeneousPool — pool with per-issuer notionals + recoveries.
 
-# C++ parity: ql/experimental/credit/inhomogeneouspooldef.hpp:45-170 (v1.43).
+# C++ parity: ql/experimental/credit/inhomogeneouspooldef.hpp:45-170.
 
 The C++ header defines :class:`InhomogeneousPoolLossModel` — the loss
 distribution of a finite pool of heterogeneous LGDs, obtained by Hull-White

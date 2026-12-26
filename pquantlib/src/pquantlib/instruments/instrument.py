@@ -1,6 +1,6 @@
 """Instrument abstract base + InstrumentResults carrier.
 
-# C++ parity: ql/instrument.hpp + ql/instrument.cpp (v1.42.1).
+# C++ parity: ql/instrument.hpp + ql/instrument.cpp.
 
 C++ design:
 

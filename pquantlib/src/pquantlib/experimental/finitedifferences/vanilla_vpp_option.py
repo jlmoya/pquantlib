@@ -1,7 +1,6 @@
 """VanillaVPPOption — vanilla virtual-power-plant option.
 
-# C++ parity: ql/experimental/finitedifferences/vanillavppoption.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/finitedifferences/vanillavppoption.{hpp,cpp}.
 
 A virtual power plant (VPP) is a financial instrument that pays the
 spark-spread profit between a power index and a fuel (gas) index,

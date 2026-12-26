@@ -1,7 +1,6 @@
 """LogNormalFwdRateBalland — Balland-drift forward-rate evolver.
 
-# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateballand.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/evolvers/lognormalfwdrateballand.{hpp,cpp}.
 
 A predictor-corrector variant using Balland's drift approximation: after the
 predictor step the forwards are replaced by the geometric mean

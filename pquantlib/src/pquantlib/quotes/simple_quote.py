@@ -1,6 +1,6 @@
 """SimpleQuote — concrete leaf Quote storing a mutable scalar value.
 
-# C++ parity: ql/quotes/simplequote.hpp (v1.42.1)
+# C++ parity: ql/quotes/simplequote.hpp
 
 Python uses ``float | None`` as the storage type, with ``None``
 representing the C++ ``Null<Real>()`` sentinel for "invalid". The

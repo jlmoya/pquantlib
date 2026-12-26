@@ -1,6 +1,6 @@
 """SquareRootProcess — CIR-type square-root diffusion.
 
-# C++ parity: ql/processes/squarerootprocess.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/processes/squarerootprocess.{hpp,cpp}.
 
 Describes the square-root (Cox-Ingersoll-Ross) process
 

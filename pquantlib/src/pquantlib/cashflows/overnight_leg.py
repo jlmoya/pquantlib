@@ -1,7 +1,6 @@
 """overnight_leg — keyword-argument façade over :class:`OvernightLeg`.
 
-# C++ parity: ql/cashflows/overnightindexedcoupon.hpp class ``OvernightLeg``
-  (v1.43).
+# C++ parity: ql/cashflows/overnightindexedcoupon.hpp class ``OvernightLeg``.
 
 The chained builder itself lives next to the coupon it builds, in
 :mod:`pquantlib.cashflows.overnight_indexed_coupon`. This module gives it as a

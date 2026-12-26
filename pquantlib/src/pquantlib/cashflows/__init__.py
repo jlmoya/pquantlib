@@ -1,6 +1,6 @@
 """Cash flow primitives.
 
-# C++ parity: ql/cashflow.hpp + ql/cashflows/*.hpp (v1.42.1).
+# C++ parity: ql/cashflow.hpp + ql/cashflows/*.hpp.
 
 Public surface in alphabetical order:
 

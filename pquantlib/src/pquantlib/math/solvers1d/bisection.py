@@ -1,6 +1,6 @@
 """Bisection 1-D solver.
 
-# C++ parity: ql/math/solvers1d/bisection.hpp (v1.42.1) class ``Bisection``.
+# C++ parity: ql/math/solvers1d/bisection.hpp class ``Bisection``.
 
 Algorithm inspired by Press, Teukolsky, Vetterling and Flannery,
 *Numerical Recipes in C*, 2nd ed., Cambridge University Press.

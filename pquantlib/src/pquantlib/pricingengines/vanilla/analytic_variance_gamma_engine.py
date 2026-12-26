@@ -1,7 +1,6 @@
 """VarianceGammaEngine — analytic European pricing under a VG process.
 
-# C++ parity: ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/experimental/variancegamma/analyticvariancegammaengine.{hpp,cpp}.
 
 Prices a European vanilla option by conditioning on the Gamma subordinator
 ``T`` and integrating the conditional Black-Scholes price against the Gamma

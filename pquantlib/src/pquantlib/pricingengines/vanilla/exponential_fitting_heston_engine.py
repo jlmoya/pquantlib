@@ -1,7 +1,7 @@
 """ExponentialFittingHestonEngine — Heston pricing by exponentially-fitted quadrature.
 
 # C++ parity: ql/pricingengines/vanilla/exponentialfittinghestonengine.{hpp,cpp}
-# (v1.43) — ``class ExponentialFittingHestonEngine : public
+# — ``class ExponentialFittingHestonEngine : public
 # GenericModelEngine<HestonModel, VanillaOption::arguments,
 # VanillaOption::results>``.
 
@@ -66,7 +66,7 @@ from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
 
 #: Exponentially-fitted Gauss-Laguerre table, transliterated character for
 #: character from the anonymous-namespace ``const double values4[][129]`` in
-#: ql/pricingengines/vanilla/exponentialfittinghestonengine.cpp (v1.43).
+#: ql/pricingengines/vanilla/exponentialfittinghestonengine.cpp.
 #: Layout per row: ``omega, x[0..63], w[0..63]``. The C++ derives the rule order
 #: as ``(129 - 1) / 2 == 64`` from the array shape; :data:`_ORDER` does the same.
 _VALUES4: Final[tuple[tuple[float, ...], ...]] = (
@@ -237,7 +237,7 @@ class ExponentialFittingHestonEngine(GenericEngine[OptionArguments, OneAssetOpti
     """Heston engine on an exponentially-fitted Gauss-Laguerre rule.
 
     # C++ parity: ``class ExponentialFittingHestonEngine`` in
-    # ql/pricingengines/vanilla/exponentialfittinghestonengine.hpp:48-69 (v1.43).
+    # ql/pricingengines/vanilla/exponentialfittinghestonengine.hpp:48-69.
     """
 
     #: C++ parity: ``typedef AnalyticHestonEngine::ComplexLogFormula ControlVariate``

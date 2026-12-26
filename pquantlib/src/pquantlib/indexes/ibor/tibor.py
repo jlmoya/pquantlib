@@ -1,6 +1,6 @@
 """Tibor — Tokyo Interbank Offered Rate, fixed by JBA.
 
-# C++ parity: ql/indexes/ibor/tibor.hpp (v1.43).
+# C++ parity: ql/indexes/ibor/tibor.hpp.
 """
 
 from __future__ import annotations

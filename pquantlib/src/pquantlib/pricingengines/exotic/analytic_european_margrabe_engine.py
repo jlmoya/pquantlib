@@ -1,7 +1,7 @@
 """AnalyticEuropeanMargrabeEngine — Margrabe 1978 closed form.
 
 # C++ parity:
-# ql/pricingengines/exotic/analyticeuropeanmargrabeengine.{hpp,cpp} (v1.43).
+# ql/pricingengines/exotic/analyticeuropeanmargrabeengine.{hpp,cpp}.
 
 Reference: W. Margrabe, "The Value of an Option to Exchange One Asset
 for Another", Journal of Finance 33 (March 1978), 177-186.

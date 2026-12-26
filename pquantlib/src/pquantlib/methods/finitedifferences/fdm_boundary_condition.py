@@ -1,7 +1,7 @@
 """Boundary condition base for the modern (Fdm*) finite-difference framework.
 
 # C++ parity: ql/methods/finitedifferences/boundarycondition.hpp
-# (v1.43) — ``template <class Operator> class BoundaryCondition``,
+# — ``template <class Operator> class BoundaryCondition``,
 # instantiated as ``BoundaryCondition<FdmLinearOp>``; and
 # ql/methods/finitedifferences/utilities/fdmboundaryconditionset.hpp
 # — ``typedef OperatorTraits<FdmLinearOp>::bc_set FdmBoundaryConditionSet``.

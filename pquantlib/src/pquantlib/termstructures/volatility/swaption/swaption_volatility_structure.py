@@ -1,7 +1,6 @@
 """SwaptionVolatilityStructure — abstract swaption vol surface.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionvolstructure.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionvolstructure.{hpp,cpp}.
 
 Volatility, variance, shift and smile as a function of the option, given as a tenor, a date or a time, and of the
 swap, given as a tenor or as a length in years.

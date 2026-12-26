@@ -1,7 +1,7 @@
 """Barrier option (one asset).
 
 # C++ parity: ql/instruments/barrieroption.{hpp,cpp} +
-# ql/instruments/barriertype.hpp (v1.42.1).
+# ql/instruments/barriertype.hpp.
 
 C++ design:
 

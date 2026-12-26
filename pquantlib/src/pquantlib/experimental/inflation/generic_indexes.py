@@ -1,6 +1,6 @@
 """Generic inflation indexes (for testing / stripping).
 
-# C++ parity: ql/experimental/inflation/genericindexes.hpp (v1.42.1) —
+# C++ parity: ql/experimental/inflation/genericindexes.hpp —
    ``GenericRegion`` + ``GenericCPI`` + ``YYGenericCPI``.
 
 These exist so the YoY optionlet stripper can build a "fake" YoY index
@@ -51,7 +51,7 @@ class GenericCPI(ZeroInflationIndex):
 class YYGenericCPI(YoYInflationIndex):
     """Quoted year-on-year generic CPI (family ``"YY_CPI"``, region Generic).
 
-    # C++ parity: ``YYGenericCPI`` (genericindexes.hpp:57-94). The C++ class
+    # C++ parity: ``YYGenericCPI`` (genericindexes.hpp:57-71). The C++ class
     # has a deprecated ``interpolated``-taking overload; we keep the single
     # current-form constructor (interpolation defaults to ``False``,
     # matching the non-deprecated overload).

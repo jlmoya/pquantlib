@@ -1,8 +1,7 @@
 """MarketModelPathwiseInverseFloater — pathwise (Greeks-aware) inverse floater.
 
 # C++ parity:
-# ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/pathwise/pathwiseproductinversefloater.{hpp,cpp}.
 
 The pathwise analogue of ``MultiStepInverseFloater``. At step ``i`` it pays the
 net of an inverse-floating coupon ``max(strike - mult*libor, 0) * fixedAccrual``

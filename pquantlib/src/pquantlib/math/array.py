@@ -1,6 +1,6 @@
 """Array — rank-1 dense float64 vector type alias.
 
-# C++ parity: ql/math/array.hpp (v1.42.1) — ``QuantLib::Array``.
+# C++ parity: ql/math/array.hpp — ``QuantLib::Array``.
 
 C++ uses a hand-rolled ``Array`` class wrapping a ``std::valarray`` (and
 historically ``boost::numeric::ublas::vector``). JQuantLib reimplemented

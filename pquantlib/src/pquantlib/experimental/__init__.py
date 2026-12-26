@@ -1,6 +1,6 @@
 """Experimental QuantLib modules.
 
-# C++ parity: ql/experimental/* (v1.42.1).
+# C++ parity: ql/experimental/*.
 
 Modules under ``pquantlib.experimental`` correspond to C++
 ``QuantLib/ql/experimental``: prototyped or specialised features that

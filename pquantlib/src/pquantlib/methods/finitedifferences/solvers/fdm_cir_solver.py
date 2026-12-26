@@ -1,7 +1,6 @@
 """FdmCIRSolver — equity under a CIR stochastic short rate.
 
-# C++ parity: ql/methods/finitedifferences/solvers/fdmcirsolver.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/fdmcirsolver.{hpp,cpp}.
 
 The mesh is (log-spot, short rate); the operator ``FdmCIROp`` couples them
 through the correlation ``rho`` and discounts at the *stochastic* rate, so

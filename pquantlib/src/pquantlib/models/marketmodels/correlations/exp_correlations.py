@@ -1,7 +1,6 @@
 """Exponential instantaneous correlation + ExponentialForwardCorrelation.
 
-# C++ parity: ql/models/marketmodels/correlations/expcorrelations.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/models/marketmodels/correlations/expcorrelations.{hpp,cpp}.
 
 ``exponential_forward_correlation`` is the C++ free function
 ``exponentialCorrelations`` — the closed-form exponential instantaneous

@@ -1,6 +1,6 @@
 """Close-to-close local volatility estimator.
 
-# C++ parity: ql/models/volatility/simplelocalestimator.hpp @ v1.43
+# C++ parity: ql/models/volatility/simplelocalestimator.hpp
 # (header-only — there is no .cpp).
 """
 

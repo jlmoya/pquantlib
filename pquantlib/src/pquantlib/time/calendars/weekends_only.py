@@ -1,6 +1,6 @@
 """WeekendsOnly — Sat+Sun are holidays, all other days are business days.
 
-# C++ parity: ql/time/calendars/weekendsonly.hpp (v1.42.1).
+# C++ parity: ql/time/calendars/weekendsonly.hpp.
 
 Note: C++ ``WeekendsOnly().name()`` returns the lowercase string
 ``"weekends only"`` (with a space, not capitalized) — preserved here.

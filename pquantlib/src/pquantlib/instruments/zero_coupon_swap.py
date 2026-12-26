@@ -1,6 +1,6 @@
 """ZeroCouponSwap — single-payment-at-maturity fixed-vs-float swap.
 
-# C++ parity: ql/instruments/zerocouponswap.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/zerocouponswap.{hpp,cpp}.
 
 The contract pays a *single* fixed cashflow ``N^FIX = N * [(1+R)^T - 1]``
 and a *single* floating cashflow that equals

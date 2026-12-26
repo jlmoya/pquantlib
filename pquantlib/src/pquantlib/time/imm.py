@@ -1,6 +1,6 @@
 """IMM (International Money Market) date helpers.
 
-# C++ parity: ql/time/imm.hpp + ql/time/imm.cpp (v1.42.1).
+# C++ parity: ql/time/imm.hpp + ql/time/imm.cpp.
 
 C++ exposes these as static methods on a ``struct IMM``. This module
 carries them as module-level free functions (the implementation) and also

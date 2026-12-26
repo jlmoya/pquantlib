@@ -1,7 +1,6 @@
 """GaussNonCentralChiSquaredPolynomial — orthogonal polynomial for quadrature.
 
-# C++ parity: ql/experimental/math/gaussiannoncentralchisquaredpolynomial.{hpp,cpp}
-# @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/gaussiannoncentralchisquaredpolynomial.{hpp,cpp}.
 
 Builds the orthogonal polynomial of the non-central chi-squared distribution
 (parameters ``nu`` degrees of freedom, ``lambda`` non-centrality) for use with

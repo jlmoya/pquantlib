@@ -1,7 +1,6 @@
 """ConstantCapFloorTermVolatility — constant cap/floor term vol.
 
-# C++ parity: ql/termstructures/volatility/capfloor/constantcapfloortermvol.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/termstructures/volatility/capfloor/constantcapfloortermvol.{hpp,cpp}.
 
 C++ exposes four constructors (floating/fixed reference x Quote/Vol);
 PQuantLib mirrors them via the standard ``Quote | float`` polymorphism

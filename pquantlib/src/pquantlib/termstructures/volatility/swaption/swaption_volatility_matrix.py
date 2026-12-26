@@ -1,6 +1,6 @@
 """SwaptionVolatilityMatrix — swaption volatilities at the money, by option and swap.
 
-# C++ parity: ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/volatility/swaption/swaptionvolmatrix.{hpp,cpp}.
 
 The rows belong to the options and the columns to the swaps. Between them the volatilities, and the shifts of a
 shifted lognormal matrix, are interpolated linearly in both directions; ``flat_extrapolation`` keeps the ones of

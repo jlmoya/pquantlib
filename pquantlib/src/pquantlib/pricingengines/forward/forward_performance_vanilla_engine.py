@@ -1,6 +1,6 @@
 """ForwardPerformanceVanillaEngine — forward-starting *performance* vanilla.
 
-# C++ parity: ql/pricingengines/forward/forwardperformanceengine.hpp (v1.43)
+# C++ parity: ql/pricingengines/forward/forwardperformanceengine.hpp
 # — ``template <class Engine> class ForwardPerformanceVanillaEngine :
 # public ForwardVanillaEngine<Engine>``.
 

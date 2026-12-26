@@ -1,6 +1,6 @@
 """Two-dimensional integration by nesting two 1-D integrators.
 
-# C++ parity: ql/math/integrals/twodimensionalintegral.hpp (v1.43).
+# C++ parity: ql/math/integrals/twodimensionalintegral.hpp.
 
 ``int_{a_x}^{b_x} int_{a_y}^{b_y} f(x, y) dy dx`` is evaluated as an outer
 integration in ``x`` whose integrand is itself an inner integration in ``y``.

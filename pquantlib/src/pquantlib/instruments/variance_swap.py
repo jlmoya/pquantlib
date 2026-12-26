@@ -1,6 +1,6 @@
 """Variance swap.
 
-# C++ parity: ql/instruments/varianceswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/varianceswap.{hpp,cpp}.
 
 A forward contract on realized variance: at maturity the long pays
 

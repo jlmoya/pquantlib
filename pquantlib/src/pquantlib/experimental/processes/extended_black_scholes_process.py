@@ -1,7 +1,6 @@
 """ExtendedBlackScholesMertonProcess — GBSM with a selectable evolve scheme.
 
-# C++ parity: ql/experimental/processes/extendedblackscholesprocess.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/experimental/processes/extendedblackscholesprocess.{hpp,cpp}.
 
 The experimental extended Black-Scholes-Merton process specialises
 :class:`GeneralizedBlackScholesProcess` by letting the caller choose the

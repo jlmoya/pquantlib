@@ -1,6 +1,6 @@
 """TwoAssetCorrelationOption — two-asset correlation option.
 
-# C++ parity: ql/instruments/twoassetcorrelationoption.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/instruments/twoassetcorrelationoption.{hpp,cpp}.
 
 This option pays a payoff based on the value at exercise of the
 second asset and its corresponding strike (``X2``), but only if the

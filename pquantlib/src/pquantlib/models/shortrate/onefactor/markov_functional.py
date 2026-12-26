@@ -1,6 +1,6 @@
 """MarkovFunctional — the one-factor Markov functional model.
 
-# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp} (v1.43).
+# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.{hpp,cpp}.
 
 The numeraire is not known in closed form but tabulated over time and state. The
 table is found backwards: at each calibration date the digital prices of the

@@ -1,7 +1,6 @@
 """FdmBlackScholesFwdOp — Black-Scholes Fokker-Planck (forward) operator.
 
-# C++ parity: ql/methods/finitedifferences/operators/fdmblackscholesfwdop.{hpp,cpp}
-# (v1.43).
+# C++ parity: ql/methods/finitedifferences/operators/fdmblackscholesfwdop.{hpp,cpp}.
 
 The *forward* (Fokker-Planck) equation for the transition density
 ``p(x, t)`` in log-spot coordinates ``x = log S`` is the formal adjoint

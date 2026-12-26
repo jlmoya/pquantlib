@@ -1,6 +1,6 @@
 """TreeLattice2D — two-dimensional tree-based lattice.
 
-# C++ parity: ql/methods/lattices/lattice2d.hpp (v1.43) —
+# C++ parity: ql/methods/lattices/lattice2d.hpp —
 #             ``template <class Impl, class T = TrinomialTree>
 #              class TreeLattice2D``.
 

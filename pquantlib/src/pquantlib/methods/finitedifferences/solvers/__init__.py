@@ -1,6 +1,6 @@
 """FD solver-desc DTO, backward time-stepping solver, and the solver family.
 
-# C++ parity: ql/methods/finitedifferences/solvers/ (v1.43).
+# C++ parity: ql/methods/finitedifferences/solvers/.
 
 Three layers live here:
 

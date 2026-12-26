@@ -1,6 +1,6 @@
 """Finite-difference utilities.
 
-# C++ parity: ql/methods/finitedifferences/utilities/ @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/.
 
 Boundary conditions, inner-value calculators, mesher integrals and the
 escrowed-dividend machinery shared by the modern (``Fdm*``) FD framework.

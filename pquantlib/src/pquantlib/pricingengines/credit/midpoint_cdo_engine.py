@@ -1,6 +1,6 @@
 """MidPointCDOEngine — midpoint-Riemann CDO engine.
 
-# C++ parity: ql/experimental/credit/midpointcdoengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/midpointcdoengine.{hpp,cpp}.
 
 For each coupon, approximates the default time by the midpoint of the
 accrual period and computes:

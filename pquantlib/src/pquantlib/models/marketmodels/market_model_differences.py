@@ -1,6 +1,6 @@
 """Differences between the volatilities of two market models.
 
-# C++ parity: ql/models/marketmodels/marketmodeldifferences.{hpp,cpp} (v1.43).
+# C++ parity: ql/models/marketmodels/marketmodeldifferences.{hpp,cpp}.
 
 A negative difference of variances gives NaN. The header of C++ declares a
 ``coterminalSwapPseudoRoots`` with three arguments that has no body; the function

@@ -1,7 +1,6 @@
 """FdmDirichletBoundary — constant value on one face of the grid.
 
-# C++ parity: ql/methods/finitedifferences/utilities/fdmdirichletboundary.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# C++ parity: ql/methods/finitedifferences/utilities/fdmdirichletboundary.{hpp,cpp}.
 
 Pins every node on the ``side`` face along ``direction`` to
 ``value_on_boundary``. ``apply_before_applying`` / ``apply_before_solving``

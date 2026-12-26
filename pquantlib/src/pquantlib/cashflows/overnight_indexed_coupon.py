@@ -1,6 +1,6 @@
 """OvernightIndexedCoupon + OvernightLeg — overnight coupon and its leg builder.
 
-# C++ parity: ql/cashflows/overnightindexedcoupon.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/overnightindexedcoupon.hpp + .cpp.
 
 The coupon owns the schedule: the dates each overnight fixing is observed on
 (``fixing_dates``), the dates it is a deposit rate for (``value_dates``) and the

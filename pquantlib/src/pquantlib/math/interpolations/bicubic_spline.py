@@ -1,6 +1,6 @@
 """Bicubic spline interpolation on a 2-D grid.
 
-# C++ parity: ql/math/interpolations/bicubicsplineinterpolation.hpp (v1.43).
+# C++ parity: ql/math/interpolations/bicubicsplineinterpolation.hpp.
 
 C++ ``BicubicSpline`` is **not** a tensor-product B-spline. It is a
 composition of 1-D *natural* cubic splines, rebuilt on every evaluation:

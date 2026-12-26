@@ -1,6 +1,6 @@
 """Botswana calendar.
 
-# C++ parity: ql/time/calendars/botswana.hpp + botswana.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/botswana.hpp + botswana.cpp.
 """
 
 from __future__ import annotations

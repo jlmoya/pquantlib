@@ -1,7 +1,7 @@
 """MCForwardEuropeanHestonEngine — MC forward-start European under Heston.
 
 # C++ parity: ql/pricingengines/forward/mcforwardeuropeanhestonengine.{hpp,cpp}
-# (v1.43) — ``template <class RNG = PseudoRandom, class S = Statistics,
+# — ``template <class RNG = PseudoRandom, class S = Statistics,
 #  class P = HestonProcess> class MCForwardEuropeanHestonEngine
 #      : public MCForwardVanillaEngine<MultiVariate, RNG, S>``,
 # ``class ForwardEuropeanHestonPathPricer : public PathPricer<MultiPath>``, and
@@ -66,7 +66,7 @@ class ForwardEuropeanHestonPathPricer(PathPricer[MultiPath]):
     """Terminal payoff struck at ``multiPath[0][reset_index] * moneyness``.
 
     # C++ parity: ``ForwardEuropeanHestonPathPricer``
-    # (mcforwardeuropeanhestonengine.hpp:112-125, .cpp:20-42).
+    # (mcforwardeuropeanhestonengine.hpp:111-124, .cpp:20-42).
 
     Only the asset leg is read; the variance leg is ignored entirely.
     """
@@ -105,7 +105,7 @@ class MCForwardEuropeanHestonEngine(MCForwardVanillaEngine[MultiPath]):
     """MC engine for a forward-starting European under a Heston-like process.
 
     # C++ parity: ``MCForwardEuropeanHestonEngine<RNG, S, P>``
-    # (mcforwardeuropeanhestonengine.hpp:48-84, 130-217).
+    # (mcforwardeuropeanhestonengine.hpp:48-83, 129-212).
     """
 
     def __init__(
@@ -127,7 +127,7 @@ class MCForwardEuropeanHestonEngine(MCForwardVanillaEngine[MultiPath]):
             time_steps=time_steps,
             time_steps_per_year=time_steps_per_year,
             # C++ hard-wires brownianBridge = false
-            # (mcforwardeuropeanhestonengine.hpp:144).
+            # (mcforwardeuropeanhestonengine.hpp:143).
             brownian_bridge=False,
             antithetic_variate=antithetic_variate,
             required_samples=required_samples,
@@ -170,7 +170,7 @@ class MCForwardEuropeanHestonEngine(MCForwardVanillaEngine[MultiPath]):
 
     def path_pricer(self) -> PathPricer[MultiPath]:
         """# C++ parity: ``MCForwardEuropeanHestonEngine::pathPricer``
-        # (mcforwardeuropeanhestonengine.hpp:153-184)."""
+        # (mcforwardeuropeanhestonengine.hpp:152-181)."""
         args = self._arguments
         assert args.reset_date is not None
         reset_time = self._process.time(args.reset_date)
@@ -180,14 +180,14 @@ class MCForwardEuropeanHestonEngine(MCForwardVanillaEngine[MultiPath]):
         """The same pricer with reset index 0 — i.e. a plain vanilla.
 
         # C++ parity: ``MCForwardEuropeanHestonEngine::controlPathPricer``
-        # (mcforwardeuropeanhestonengine.hpp:186-217) — "First entry in TimeGrid
+        # (mcforwardeuropeanhestonengine.hpp:183-212) — "First entry in TimeGrid
         # is 0, so use the existing path pricer reset at 0".
         """
         return self._make_path_pricer(0)
 
     def control_pricing_engine(self) -> PricingEngine | None:
         """# C++ parity: ``MCForwardEuropeanHestonEngine::controlPricingEngine``
-        # (mcforwardeuropeanhestonengine.hpp:76-83)."""
+        # (mcforwardeuropeanhestonengine.hpp:76-82)."""
         process = self._process
         qassert.require(isinstance(process, HestonProcess), "Heston-like process required")
         assert isinstance(process, HestonProcess)
@@ -198,7 +198,7 @@ class MakeMCForwardEuropeanHestonEngine:
     """Fluent builder for :class:`MCForwardEuropeanHestonEngine`.
 
     # C++ parity: ``MakeMCForwardEuropeanHestonEngine<RNG, S, P>``
-    # (mcforwardeuropeanhestonengine.hpp:89-109, 219-306).
+    # (mcforwardeuropeanhestonengine.hpp:88-108, 214-300).
 
     Unlike ``MakeMCEuropeanHestonEngine`` in the vanilla wave — which rejects
     over-specified steps *early*, inside ``withSteps`` / ``withStepsPerYear`` —

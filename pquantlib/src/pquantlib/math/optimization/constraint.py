@@ -1,6 +1,6 @@
 """Optimization constraint hierarchy.
 
-# C++ parity: ql/math/optimization/constraint.hpp (v1.42.1).
+# C++ parity: ql/math/optimization/constraint.hpp.
 
 The C++ implementation uses the PIMPL pattern (``Constraint::Impl``
 abstract inner class held by ``shared_ptr``). Python idiom collapses
@@ -8,7 +8,7 @@ that to a single abstract base ``Constraint`` whose subclasses
 override ``test``, ``upper_bound``, ``lower_bound`` directly — there
 is no need for a separate Impl layer.
 
-The full v1.43 hierarchy is present: ``NoConstraint``,
+The full v1.44.1 hierarchy is present: ``NoConstraint``,
 ``PositiveConstraint``, ``BoundaryConstraint``,
 ``NonhomogeneousBoundaryConstraint`` (the per-coordinate box ``LBFGSB``
 reads its bounds from) and ``CompositeConstraint`` (the conjunction of
@@ -37,7 +37,7 @@ class Constraint(ABC):
     """Abstract base for optimization constraints.
 
     # C++ parity: ``class Constraint`` (and its inner ``Impl``) in
-    # ql/math/optimization/constraint.hpp (v1.42.1).
+    # ql/math/optimization/constraint.hpp.
 
     The C++ class is concrete-but-empty (``empty()`` returns true when
     no Impl is set); pquantlib makes it abstract because Python's
@@ -55,7 +55,7 @@ class Constraint(ABC):
         """Element-wise upper bound (defaults to +max for every component).
 
         # C++ parity: ``Constraint::Impl::upperBound`` default impl,
-        # ql/math/optimization/constraint.hpp:44-47 (v1.42.1).
+        # ql/math/optimization/constraint.hpp:44-47.
         """
         result = np.full(params.shape, _REAL_MAX, dtype=np.float64)
         qassert.require(
@@ -68,7 +68,7 @@ class Constraint(ABC):
         """Element-wise lower bound (defaults to -max for every component).
 
         # C++ parity: ``Constraint::Impl::lowerBound`` default impl,
-        # ql/math/optimization/constraint.hpp:49-52 (v1.42.1).
+        # ql/math/optimization/constraint.hpp:49-52.
         """
         result = np.full(params.shape, -_REAL_MAX, dtype=np.float64)
         qassert.require(
@@ -111,7 +111,7 @@ class NoConstraint(Constraint):
     """Unconstrained — always satisfied.
 
     # C++ parity: ``class NoConstraint`` in
-    # ql/math/optimization/constraint.hpp:79-89 (v1.42.1).
+    # ql/math/optimization/constraint.hpp:79-89.
     """
 
     def test(self, params: npt.NDArray[np.float64]) -> bool:
@@ -122,7 +122,7 @@ class PositiveConstraint(Constraint):
     """All components strictly positive (``p_i > 0``).
 
     # C++ parity: ``class PositiveConstraint`` in
-    # ql/math/optimization/constraint.hpp:92-111 (v1.42.1).
+    # ql/math/optimization/constraint.hpp:92-111.
     """
 
     def test(self, params: npt.NDArray[np.float64]) -> bool:
@@ -137,7 +137,7 @@ class BoundaryConstraint(Constraint):
     """All components in the closed interval ``[low, high]``.
 
     # C++ parity: ``class BoundaryConstraint`` in
-    # ql/math/optimization/constraint.hpp:114-137 (v1.42.1).
+    # ql/math/optimization/constraint.hpp:114-137.
     """
 
     __slots__ = ("_high", "_low")
@@ -160,7 +160,7 @@ class CompositeConstraint(Constraint):
     """Conjunction of two constraints.
 
     # C++ parity: ``class CompositeConstraint`` in
-    # ql/math/optimization/constraint.hpp:140-174 (v1.43).
+    # ql/math/optimization/constraint.hpp:140-174.
 
     ``test`` is the logical AND of both sub-tests; the bounds are the
     tightest of the two (element-wise ``min`` of the upper bounds,
@@ -192,7 +192,7 @@ class NonhomogeneousBoundaryConstraint(Constraint):
     """The i-th component lies in its own interval ``[low_i, high_i]``.
 
     # C++ parity: ``class NonhomogeneousBoundaryConstraint`` in
-    # ql/math/optimization/constraint.hpp:176-203 (v1.43).
+    # ql/math/optimization/constraint.hpp:176-203.
 
     Unlike ``BoundaryConstraint`` the interval varies per coordinate, so
     the bounds are arrays rather than scalars. Use ``+/-sys.float_info.max``

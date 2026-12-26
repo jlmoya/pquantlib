@@ -1,6 +1,6 @@
 """Central-limit Gaussian random number generator.
 
-# C++ parity: ql/math/randomnumbers/centrallimitgaussianrng.hpp (v1.43) —
+# C++ parity: ql/math/randomnumbers/centrallimitgaussianrng.hpp —
 # ``template <class RNG> class CLGaussianRng``.
 
 Uses the fact that the sum of twelve uniform deviates on (-1/2, 1/2) is

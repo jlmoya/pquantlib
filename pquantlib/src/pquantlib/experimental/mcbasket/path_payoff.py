@@ -1,6 +1,6 @@
 """PathPayoff — abstract payoff over a full multi-asset path.
 
-# C++ parity: ql/experimental/mcbasket/pathpayoff.hpp (v1.42.1).
+# C++ parity: ql/experimental/mcbasket/pathpayoff.hpp.
 
 A ``PathPayoff`` computes, for a single realized multi-asset path, the
 vector of cashflow payments and (optionally) the early-exercise values

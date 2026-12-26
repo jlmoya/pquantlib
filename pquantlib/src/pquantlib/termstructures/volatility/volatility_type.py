@@ -1,6 +1,6 @@
 """VolatilityType — Black/Normal enum for smile sections.
 
-# C++ parity: ql/termstructures/volatility/volatilitytype.hpp (v1.42.1).
+# C++ parity: ql/termstructures/volatility/volatilitytype.hpp.
 
 C++ ``enum VolatilityType { ShiftedLognormal, Normal }``. ShiftedLognormal
 is the default — the underlying is assumed to follow a shifted-lognormal

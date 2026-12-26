@@ -1,6 +1,6 @@
 """Pathwise-greeks Jacobians for the BGM/LIBOR market model.
 
-# C++ parity: ql/models/marketmodels/pathwisegreeks/ (v1.42.1).
+# C++ parity: ql/models/marketmodels/pathwisegreeks/.
 
 The analytic building blocks of pathwise market vegas:
 

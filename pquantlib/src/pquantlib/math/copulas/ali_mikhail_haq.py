@@ -1,6 +1,6 @@
 """Ali-Mikhail-Haq copula.
 
-# C++ parity: ql/math/copulas/alimikhailhaqcopula.hpp + alimikhailhaqcopula.cpp (v1.42.1).
+# C++ parity: ql/math/copulas/alimikhailhaqcopula.hpp + alimikhailhaqcopula.cpp.
 """
 
 from __future__ import annotations

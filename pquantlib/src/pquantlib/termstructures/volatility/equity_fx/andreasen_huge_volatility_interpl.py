@@ -1,7 +1,7 @@
 """Andreasen-Huge local-volatility calibration and interpolation.
 
 # C++ parity: ql/termstructures/volatility/equityfx/andreasenhugevolatilityinterpl.hpp +
-#             andreasenhugevolatilityinterpl.cpp (v1.43).
+#             andreasenhugevolatilityinterpl.cpp.
 
 Reference: Andreasen J., Huge B., 2010. *Volatility Interpolation*,
 https://ssrn.com/abstract=1694972.

@@ -1,8 +1,7 @@
 """MultiStepInverseFloater — an inverse floater as a multi-step product.
 
 # C++ parity:
-# ql/models/marketmodels/products/multistep/multistepinversefloater.{hpp,cpp}
-# (v1.42.1).
+# ql/models/marketmodels/products/multistep/multistepinversefloater.{hpp,cpp}.
 
 A single product. At step ``i`` it pays the net of an inverse-floating coupon
 ``max(strike - mult * libor, 0) * fixedAccrual`` minus a floating coupon

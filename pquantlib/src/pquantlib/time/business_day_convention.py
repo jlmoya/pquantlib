@@ -1,6 +1,6 @@
 """Business-day-adjustment convention enum.
 
-# C++ parity: ql/time/businessdayconvention.hpp (v1.42.1) —
+# C++ parity: ql/time/businessdayconvention.hpp —
 # enum BusinessDayConvention.
 
 Values are sequential starting at 0. The first three (Following,

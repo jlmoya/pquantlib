@@ -1,7 +1,6 @@
 """BasisIncompleteOrdered — incremental ordered orthonormal basis (Gram-Schmidt).
 
-# C++ parity: ql/math/matrixutilities/basisincompleteordered.{hpp,cpp}
-# (v1.42.1).
+# C++ parity: ql/math/matrixutilities/basisincompleteordered.{hpp,cpp}.
 
 Builds an orthonormal basis one vector at a time: each candidate is projected
 onto the orthogonal complement of the basis so far, then normalised (or

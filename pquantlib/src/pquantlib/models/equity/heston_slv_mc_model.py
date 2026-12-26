@@ -1,6 +1,6 @@
 """HestonSLVMCModel — Heston stochastic-local-vol model calibrated by Monte Carlo.
 
-# C++ parity: ql/models/equity/hestonslvmcmodel.{hpp,cpp} (v1.43).
+# C++ parity: ql/models/equity/hestonslvmcmodel.{hpp,cpp}.
 
 The leverage function follows from the simulation itself. At each time step the paths are sorted by the spot and divided
 into ``n_bins`` bins, and in each bin::

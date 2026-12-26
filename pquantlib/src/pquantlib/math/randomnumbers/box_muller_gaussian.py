@@ -1,6 +1,6 @@
 """Box-Muller Gaussian RNG over a uniform RNG.
 
-# C++ parity: ql/math/randomnumbers/boxmullergaussianrng.hpp (v1.42.1) —
+# C++ parity: ql/math/randomnumbers/boxmullergaussianrng.hpp —
 # the templated ``BoxMullerGaussianRng<RNG>``.
 
 The C++ implementation uses Marsaglia's polar variant of Box-Muller:
@@ -27,7 +27,7 @@ class BoxMullerGaussianRng[Urng: RandomNumberGenerator]:
     """Box-Muller Gaussian RNG over a uniform RNG.
 
     # C++ parity: ``BoxMullerGaussianRng<RNG>`` in
-    # ql/math/randomnumbers/boxmullergaussianrng.hpp (v1.42.1).
+    # ql/math/randomnumbers/boxmullergaussianrng.hpp.
 
     The PEP 695 ``[Urng: RandomNumberGenerator]`` upper-bound mirrors
     the C++ duck-typed template parameter at the type-checker level

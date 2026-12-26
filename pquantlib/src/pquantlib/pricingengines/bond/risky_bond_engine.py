@@ -1,6 +1,6 @@
 """RiskyBondEngine — bond pricer with default risk and recovery.
 
-# C++ parity: ql/pricingengines/bond/riskybondengine.{hpp,cpp} (v1.43),
+# C++ parity: ql/pricingengines/bond/riskybondengine.{hpp,cpp},
 #             ``class RiskyBondEngine : public Bond::engine``.
 
 Every cashflow is contingent on survival, and each coupon period contributes a
@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 class RiskyBondEngine(GenericEngine[BondArguments, BondResults]):
     """Risky pricing engine for bonds.
 
-    # C++ parity: ``class RiskyBondEngine`` (riskybondengine.hpp:70-83).
+    # C++ parity: ``class RiskyBondEngine`` (riskybondengine.hpp:64-77).
     """
 
     def __init__(
@@ -77,7 +77,7 @@ class RiskyBondEngine(GenericEngine[BondArguments, BondResults]):
         return self._recovery_rate
 
     def yield_ts(self) -> YieldTermStructureProtocol:
-        """C++ parity: riskybondengine.hpp:91."""
+        """C++ parity: riskybondengine.hpp:86."""
         return self._yield_ts
 
     # --- engine ------------------------------------------------------------

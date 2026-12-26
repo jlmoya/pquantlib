@@ -1,7 +1,6 @@
 """InterpolatedHazardRateCurve — hazard rates at known dates.
 
-# C++ parity: ql/termstructures/credit/interpolatedhazardratecurve.hpp
-   (v1.42.1).
+# C++ parity: ql/termstructures/credit/interpolatedhazardratecurve.hpp.
 
 C++ default interpolator is ``BackwardFlat`` (piecewise-constant hazard
 rate between nodes, taking the right-hand value). Python takes an

@@ -1,6 +1,6 @@
 """InflationCoupon — abstract coupon paying an inflation-index ratio.
 
-# C++ parity: ql/cashflows/inflationcoupon.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/cashflows/inflationcoupon.{hpp,cpp}.
 
 The C++ ``InflationCoupon`` extends ``Coupon`` with an inflation-index
 slot, an ``observationLag`` period (mirroring the lag at which the
