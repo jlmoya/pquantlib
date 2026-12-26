@@ -53,7 +53,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
     """Strike-vol slice with interpolation (cubic-natural by default).
 
     Args:
-        strikes: x-axis (strikes); must be sorted ascending.
+        strikes: x-axis (strikes); must be sorted ascending, and can be equal.
         volatilities: volatilities at the strikes, or
         std_devs: standard deviations at the strikes, as numbers or quotes.
         atm_level: ATM forward, a number or a quote; without it ``atm_level()`` fails.
@@ -110,6 +110,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
             if std_devs is not None
             else np.ascontiguousarray(volatilities, dtype=np.float64)
         )
+        qassert.require(not np.any(np.diff(ks) < 0.0), "Strikes have to be sorted in ascending order")
         qassert.require(
             ks.size >= 2,
             f"not enough points to interpolate: at least 2 required, {ks.size} provided",
@@ -117,10 +118,6 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
         qassert.require(
             ks.size == self._vols.size,
             "strikes and volatilities must have the same length",
-        )
-        qassert.require(
-            bool(np.all(np.diff(ks) > 0.0)),
-            "Strikes have to be sorted in ascending order",
         )
         self._strikes: Array = ks
         self._atm_level: Quote = _quote(atm_level)
@@ -130,7 +127,7 @@ class InterpolatedSmileSection(SmileSection, LazyObject):
         self._sqrt_time: float = ieee.sqrt(self.exercise_time())
         self._flat_strike_extrapolation: bool = flat_strike_extrapolation
         self._factory: InterpolatorFactory = interpolator if interpolator is not None else _default_interpolator
-        self._interp: Any = self._factory(ks, self._vols)
+        self._interp: Any = self._factory(ks, self._vols) if std_devs is None else None
 
     # --- LazyObject ----------------------------------------------------
 
