@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
@@ -109,3 +110,15 @@ def test_basket_option_holds_payoff_and_exercise() -> None:
     assert opt.payoff() is bp
     assert opt.exercise() is ex
     assert not opt.is_expired()
+
+
+@pytest.mark.parametrize("mutate_input", [True, False])
+def test_average_basket_owns_weights(mutate_input: bool) -> None:
+    # QuantLib v1.44.1, basketoption.hpp:70-83.
+    weights = np.array([0.5, 0.5], dtype=np.float64)
+    payoff = AverageBasketPayoff(_base_call(), weights)
+    target = weights if mutate_input else payoff.weights()
+    target[:] = [1.0, 0.0]
+    prices = [120.0, 80.0]
+    tolerance.exact(payoff.evaluate(prices), 0.0)
+    tolerance.exact(AverageBasketPayoff(_base_call(), target).evaluate(prices), 20.0)
