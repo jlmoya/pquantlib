@@ -12,6 +12,7 @@ The data deliberately carries at least two negatives per dimension, so
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -198,3 +199,22 @@ def test_reset_clears_the_quadratic_sum() -> None:
     covariance = stats.covariance()
     # (1,3) and (2,4): variance 2 in both components, covariance 2.
     assert np.array_equal(covariance, np.array([[2.0, 2.0], [2.0, 2.0]]))
+
+
+def test_correlation_with_underflowing_variance_product() -> None:
+    stats = SequenceStatistics(1)
+    stats.add([1e-100])
+    stats.add([-1e-100])
+    assert stats.correlation()[0, 0] == math.inf
+    assert stats.samples() == 2
+
+
+def test_correlation_distinguishes_underflow_from_zero_variance() -> None:
+    stats = SequenceStatistics(3)
+    stats.add([1e-100, -1e-100, 0.0])
+    stats.add([-1e-100, 1e-100, 0.0])
+    assert stats.correlation().tolist() == [
+        [math.inf, -math.inf, 0.0],
+        [-math.inf, math.inf, 0.0],
+        [0.0, 0.0, 1.0],
+    ]
