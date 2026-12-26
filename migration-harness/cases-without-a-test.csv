@@ -1,1 +1,2 @@
 file,case,reason
+piecewiseblackvariancesurface,testSmileSectionRequiresSharedPtr,"It checks the error for a C++ object on the stack. Every Python object is on the heap."

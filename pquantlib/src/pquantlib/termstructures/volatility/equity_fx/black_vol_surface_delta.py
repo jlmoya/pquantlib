@@ -447,14 +447,6 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
         """
         return self.black_vol_smile(self.time_from_reference(d))
 
-    def _smile_section_impl(self, t: float) -> SmileSection:
-        """# C++ parity: none — v1.43's ``BlackVolTermStructure`` smile hook.
-
-        The base class would wrap this surface in a read-back adapter; this
-        surface has a native smile, so it hands back the real section.
-        """
-        return self.black_vol_smile(t)
-
     # --- BlackVolatilityTermStructure hook ---------------------------------
 
     def _black_vol_impl(self, t: float, strike: float) -> float:

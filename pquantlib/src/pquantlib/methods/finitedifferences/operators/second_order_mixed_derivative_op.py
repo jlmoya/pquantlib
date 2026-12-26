@@ -15,7 +15,10 @@ stencils with the appropriate zero rows are used.
 
 from __future__ import annotations
 
+from itertools import product
 from typing import final
+
+import numpy as np
 
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.nine_point_linear_op import (
@@ -33,13 +36,16 @@ class SecondOrderMixedDerivativeOp(NinePointLinearOp):
     def __init__(self, d0: int, d1: int, mesher: FdmMesher) -> None:  # noqa: PLR0915 (per-case stencil branches)
         super().__init__(d0, d1, mesher)
         layout = mesher.layout()
-        dim = layout.dim()
-        for iter_ in layout.iter():
-            i = iter_.index
-            hm_d0 = mesher.dminus(iter_, d0)
-            hp_d0 = mesher.dplus(iter_, d0)
-            hm_d1 = mesher.dminus(iter_, d1)
-            hp_d1 = mesher.dplus(iter_, d1)
+        steps0, steps1 = mesher.steps(d0), mesher.steps(d1)
+        coordinates0, coordinates1 = layout.coordinates(d0), layout.coordinates(d1)
+        last0, last1 = layout.dim()[d0] - 1, layout.dim()[d1] - 1
+        # One region after the other: first, last or (-1) inner points of either direction.
+        regions0 = np.where(coordinates0 == 0, 0, np.where(coordinates0 == last0, last0, -1))
+        regions1 = np.where(coordinates1 == 0, 0, np.where(coordinates1 == last1, last1, -1))
+        for c0, c1 in product({0, last0, -1}, {0, last1, -1}):
+            i = np.nonzero((regions0 == c0) & (regions1 == c1))[0]
+            hm_d0, hp_d0 = (step[i] for step in steps0)
+            hm_d1, hp_d1 = (step[i] for step in steps1)
             zetam1 = hm_d0 * (hm_d0 + hp_d0)
             zeta0 = hm_d0 * hp_d0
             zetap1 = hp_d0 * (hm_d0 + hp_d0)
@@ -47,10 +53,6 @@ class SecondOrderMixedDerivativeOp(NinePointLinearOp):
             phi0 = hm_d1 * hp_d1
             phip1 = hp_d1 * (hm_d1 + hp_d1)
 
-            c0 = iter_.coordinates[d0]
-            c1 = iter_.coordinates[d1]
-            last0 = dim[d0] - 1
-            last1 = dim[d1] - 1
             if c0 == 0 and c1 == 0:
                 # Lower-left corner.
                 self._a00[i] = self._a01[i] = self._a02[i] = self._a10[i] = self._a20[i] = 0.0

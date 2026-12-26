@@ -12,8 +12,6 @@ from __future__ import annotations
 
 from typing import final
 
-import numpy as np
-
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_1d_mesher import Fdm1dMesher
@@ -51,11 +49,12 @@ class FdmMesherComposite(FdmMesher):
         return self._meshers[direction].location(iterator.coordinates[direction])
 
     def locations(self, direction: int) -> Array:
-        ret = np.empty(self._layout.size(), dtype=np.float64)
-        loc_1d = self._meshers[direction].locations()
-        for iter_ in self._layout.iter():
-            ret[iter_.index] = loc_1d[iter_.coordinates[direction]]
-        return ret
+        return self._meshers[direction].locations()[self._layout.coordinates(direction)]
+
+    def steps(self, direction: int) -> tuple[Array, Array]:
+        dminus, dplus = self._meshers[direction].steps()
+        coordinates = self._layout.coordinates(direction)
+        return dminus[coordinates], dplus[coordinates]
 
 
 __all__ = ["FdmMesherComposite"]
