@@ -7,6 +7,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.experimental.processes.extended_black_scholes_process import ExtendedBlackScholesMertonProcess
+from pquantlib.math.randomnumbers.sobol_brownian_bridge_rsg import SobolBrownianBridgeRsg
 from pquantlib.methods.montecarlo.gaussian_sequence_generator import SequenceSample
 from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
@@ -14,6 +15,7 @@ from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
 from pquantlib.processes.heston_process import Discretization, HestonProcess
+from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
@@ -198,3 +200,16 @@ def test_other_schemes_and_jumps_are_taken_one_by_one() -> None:
         discretization=Discretization.QuadraticExponential,
     )
     assert bates.evolve_path(_GRID, dw) is None
+
+
+def test_ornstein_uhlenbeck_paths_with_a_sobol_bridge_are_the_same_as_step_by_step() -> None:
+    process = OrnsteinUhlenbeckProcess(-0.8, 0.15, 100.0, 90.0)
+    numbers = SobolBrownianBridgeRsg(1, len(_GRID) - 1)
+    generator = PathGenerator.with_time_grid(process, _GRID, numbers)
+    for _ in range(3):
+        dw = numbers.next_sequence()
+        for sign, sample in ((1.0, generator.next), (-1.0, generator.antithetic)):
+            values = [process.x0()]
+            for i in range(len(_GRID) - 1):
+                values.append(process.evolve_1d(_GRID[i], values[-1], _GRID.dt(i), sign * float(dw[i])))
+            assert sample().value.values.tolist() == values

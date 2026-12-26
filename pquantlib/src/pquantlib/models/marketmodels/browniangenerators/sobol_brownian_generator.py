@@ -175,6 +175,12 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
         self._last_step += 1
         return 1.0
 
+    def next_whole_path(self) -> list[list[float]]:
+        """``next_path`` and all its ``next_step`` at once: the variates by step and factor. Not in C++."""
+        self.next_path()
+        self._last_step = self._steps
+        return self._path
+
     def number_of_factors(self) -> int:
         return self._factors
 
