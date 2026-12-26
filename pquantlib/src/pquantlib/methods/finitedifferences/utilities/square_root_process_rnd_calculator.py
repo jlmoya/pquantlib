@@ -46,14 +46,14 @@ class SquareRootProcessRNDCalculator(RiskNeutralDensityCalculator):
         self._v0: float = v0
         self._kappa: float = kappa
         self._theta: float = theta
-        # C++ parity: d_(4*kappa/(sigma*sigma)), df_(d_*theta).
-        self._d: float = 4.0 * kappa / (sigma * sigma)
+        # QuantLib v1.44.1 squarerootprocessrndcalculator.cpp:28-40 leaves validation to Boost.
+        self._d: float = ieee.divide(4.0 * kappa, sigma * sigma)
         self._df: float = self._d * theta
 
     def _params(self, t: float) -> tuple[float, float]:
         """``(k, ncp)`` — the scale and non-centrality at horizon ``t``."""
         e = ieee.exp(-self._kappa * t)
-        k = self._d / (1.0 - e)
+        k = ieee.divide(self._d, 1.0 - e)
         return k, k * self._v0 * e
 
     def pdf(self, v: float, t: float, /) -> float:
