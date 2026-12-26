@@ -65,5 +65,5 @@ def test_discount_extrap(curve: InterpolatedSpreadDiscountCurve, cpp_ref: dict[s
 
 def test_discount_spreaded_term_structure_alias() -> None:
     # Cluster-scope alias; SpreadDiscountCurve is the C++ canonical typedef.
-    assert DiscountSpreadedTermStructure.__value__ is InterpolatedSpreadDiscountCurve
-    assert SpreadDiscountCurve.__value__ is InterpolatedSpreadDiscountCurve
+    assert DiscountSpreadedTermStructure is InterpolatedSpreadDiscountCurve
+    assert SpreadDiscountCurve is InterpolatedSpreadDiscountCurve
