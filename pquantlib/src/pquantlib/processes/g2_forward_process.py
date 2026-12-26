@@ -254,7 +254,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         x0: npt.NDArray[np.float64],
         dt: float,
     ) -> npt.NDArray[np.float64]:
-        # C++ parity: g2process.cpp:222-236 — same rho-rescaling as G2.
+        # C++ parity: v1.44.1 g2process.cpp:222-236 — same rho-rescaling as G2.
         sigma1 = self._x_process.std_deviation_1d(t0, float(x0[0]), dt)
         sigma2 = self._y_process.std_deviation_1d(t0, float(x0[1]), dt)
         expa = ieee.exp(-self._a * dt)
@@ -265,7 +265,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         den = (0.5 * self._sigma * self._eta) * ieee.sqrt(
             (1.0 - expa * expa) * (1.0 - expb * expb) / (self._a * self._b)
         )
-        new_rho = h / den
+        new_rho = ieee.divide(h, den)
         out = np.zeros((2, 2), dtype=np.float64)
         out[0, 0] = sigma1
         out[0, 1] = 0.0

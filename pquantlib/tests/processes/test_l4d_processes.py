@@ -341,3 +341,14 @@ class TestHullWhiteForwardProcess:
         hwf = HullWhiteForwardProcess(flat_5_curve, 0.0, 0.01)
         expected = 0.5 * 0.01 * 0.01 * 1.0 * (2.0 * 10.0 - 1.0 - 0.0)
         tight(hwf.M_T(0.0, 1.0, 10.0), expected)
+
+
+@pytest.mark.parametrize("forward", [False, True])
+def test_g2_zero_step_correlation(forward: bool) -> None:
+    if forward:
+        process = G2ForwardProcess(0.1, 0.01, 0.2, 0.02, 0.5)
+        process.set_forward_measure_time(1.0)
+    else:
+        process = G2Process(0.1, 0.01, 0.2, 0.02, 0.5)
+    matrix = process.std_deviation(0.0, np.zeros(2), 0.0)
+    assert np.isnan(matrix[1, 0])
