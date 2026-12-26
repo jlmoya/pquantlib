@@ -51,6 +51,15 @@ class _LineFactors(NamedTuple):
     beta: list[Array]
 
 
+class _OrderedFactors(NamedTuple):
+    a: float
+    b: float
+    bands: tuple[Array, Array, Array]
+    a_lower: list[float]
+    temp: list[float]
+    beta: list[float]
+
+
 class TripleBandLinearOp(FdmLinearOp):
     """Triple-band linear operator.
 
@@ -58,6 +67,7 @@ class TripleBandLinearOp(FdmLinearOp):
     """
 
     _factors: _LineFactors | None = None
+    _ordered_factors: _OrderedFactors | None = None
 
     def __init__(self, direction: int, mesher: FdmMesher) -> None:
         self._direction: int = direction
@@ -330,28 +340,52 @@ class TripleBandLinearOp(FdmLinearOp):
         spacing = self._mesher.layout().spacing()[self._direction]
         return x.reshape(len(rows), -1, spacing).swapaxes(0, 1).ravel()
 
-    def _solve_in_order(self, r: Array, a: float, b: float) -> Array:
-        order = self._reverse_index
-        lower, diag, upper, rhs = (
-            np.asarray(x, dtype=np.float64)[order].tolist() for x in (self._lower, self._diag, self._upper, r)
-        )
-        x: list[float] = []
-        temp: list[float] = [0.0]
-        beta = a * diag[0] + b
-        if beta == 0.0:
+    def _factors_in_order(self, a: float, b: float) -> _OrderedFactors:
+        bands = (self._lower, self._diag, self._upper)
+        factors = self._ordered_factors
+        if (
+            factors is not None
+            and (factors.a, factors.b) == (a, b)
+            and all(np.array_equal(x, y) for x, y in zip(factors.bands, bands, strict=True))
+        ):
+            return factors
+        lower, diag, upper = (np.asarray(x, dtype=np.float64)[self._reverse_index].tolist() for x in bands)
+        pivot = a * diag[0] + b
+        if pivot == 0.0:
             qassert.fail("division by zero")
-        beta = 1.0 / beta
-        x.append(rhs[0] * beta)
-        for j in range(1, len(rhs)):
-            temp.append(a * upper[j - 1] * beta)
-            beta = b + a * (diag[j] - temp[j] * lower[j])
-            if beta == 0.0:
+        beta_j = 1.0 / pivot
+        temp, beta = [0.0], [beta_j]
+        for j in range(1, len(diag)):
+            temp_j = a * upper[j - 1] * beta_j
+            pivot = b + a * (diag[j] - temp_j * lower[j])
+            if pivot == 0.0:
                 qassert.fail("division by zero")
-            beta = 1.0 / beta
-            x.append((rhs[j] - a * lower[j] * x[j - 1]) * beta)
-        for j in range(len(rhs) - 2, -1, -1):
-            x[j] -= temp[j + 1] * x[j + 1]
-        solved = np.empty(len(rhs), dtype=np.float64)
+            beta_j = 1.0 / pivot
+            temp.append(temp_j)
+            beta.append(beta_j)
+        self._ordered_factors = _OrderedFactors(
+            a=a,
+            b=b,
+            bands=(self._lower.copy(), self._diag.copy(), self._upper.copy()),
+            a_lower=[a * v for v in lower],
+            temp=temp,
+            beta=beta,
+        )
+        return self._ordered_factors
+
+    def _solve_in_order(self, r: Array, a: float, b: float) -> Array:
+        factors = self._factors_in_order(a, b)
+        order = self._reverse_index
+        rhs = np.asarray(r, dtype=np.float64)[order].tolist()
+        previous = rhs[0] * factors.beta[0]
+        x = [previous]
+        for rhs_j, a_lower_j, beta_j in zip(rhs[1:], factors.a_lower[1:], factors.beta[1:], strict=True):
+            previous = (rhs_j - a_lower_j * previous) * beta_j
+            x.append(previous)
+        for j in range(len(x) - 2, -1, -1):
+            previous = x[j] - factors.temp[j + 1] * previous
+            x[j] = previous
+        solved = np.empty(len(x), dtype=np.float64)
         solved[order] = x
         return solved
 
