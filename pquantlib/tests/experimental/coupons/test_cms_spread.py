@@ -44,7 +44,7 @@ from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -100,9 +100,6 @@ def _swap_index(tenor_years: int, curve: FlatForward) -> SwapIndex:
 
 def test_swap_spread_index_fixing(reference_data: dict[str, Any]) -> None:
     """fixing = g1*fix1 + g2*fix2 vs C++.
-
-    TIGHT: exact algebraic combination of two swap-rate forecast fixings,
-    which are themselves discount-factor ratios on a shared flat curve.
     """
     curve = _curve()
     s10 = _swap_index(10, curve)
@@ -343,7 +340,7 @@ def test_quanto_adjustment_lognormal() -> None:
     assert volatility is not None
     t1 = volatility.time_from_reference(d1)
     expected = 0.03 * math.exp(0.20 * 0.15 * 0.30 * t1)
-    loose(pricer.quanto_adjusted_fixing(fixing), expected)
+    tight(pricer.quanto_adjusted_fixing(fixing), expected)
 
 
 def test_quanto_adjustment_normal() -> None:
@@ -370,7 +367,7 @@ def test_quanto_adjustment_normal() -> None:
     assert volatility is not None
     t1 = volatility.time_from_reference(d1)
     expected = 0.03 + 0.010 * 0.15 * 0.30 * t1
-    loose(pricer.quanto_adjusted_fixing(fixing), expected)
+    tight(pricer.quanto_adjusted_fixing(fixing), expected)
 
 
 def test_quanto_adjustment_identity_for_past_fixing() -> None:

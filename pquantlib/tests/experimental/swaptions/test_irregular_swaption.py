@@ -46,7 +46,7 @@ from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import (
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -124,19 +124,16 @@ def _build_irregular_swap(
 
 
 def test_irregular_swap_npv(reference_data: dict[str, Any]) -> None:
-    """Step-down IrregularSwap NPV + per-leg NPVs vs C++.
-
-    LOOSE: discounted-cashflow swap on a flat curve.
-    """
+    """Step-down IrregularSwap NPV + per-leg NPVs vs C++."""
     curve = _curve()
     swap = _build_irregular_swap(
         curve, _d(15, Month.January, 2025), _d(15, Month.January, 2028)
     )
     swap.set_pricing_engine(DiscountingSwapEngine(curve))
 
-    loose(swap.npv(), reference_data["irr_swap_npv"])
-    loose(swap.fixed_leg_npv(), reference_data["irr_swap_fixed_npv"])
-    loose(swap.floating_leg_npv(), reference_data["irr_swap_float_npv"])
+    tight(swap.npv(), reference_data["irr_swap_npv"])
+    tight(swap.fixed_leg_npv(), reference_data["irr_swap_fixed_npv"])
+    tight(swap.floating_leg_npv(), reference_data["irr_swap_float_npv"])
 
 
 def test_irregular_swap_type_and_legs() -> None:
@@ -208,13 +205,9 @@ def _hagan_setup() -> tuple[FlatForward, IrregularSwaption, HaganIrregularSwapti
 
 
 def test_hagan_swaption_npv(reference_data: dict[str, Any]) -> None:
-    """Hagan irregular-swaption NPV vs C++.
-
-    LOOSE: Hagan linear-TSR super-replication basket (lstsq solve + sum of
-    Bachelier vanilla-swaption prices).
-    """
+    """Hagan irregular-swaption NPV vs C++."""
     _curve_obj, swaption, _engine = _hagan_setup()
-    loose(swaption.npv(), reference_data["hagan_swaption_npv"])
+    tight(swaption.npv(), reference_data["hagan_swaption_npv"])
 
 
 def test_hagan_swaption_positive() -> None:

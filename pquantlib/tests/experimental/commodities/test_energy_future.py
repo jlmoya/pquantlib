@@ -118,7 +118,7 @@ def test_energy_future_npv(cpp_ref: dict[str, Any], base_settings: None) -> None
     index.add_fixing(_TODAY, 31.0)
 
     fut = EnergyFuture(1, q, trade_price, index, nct)
-    tolerance.loose(fut.npv(), cpp_ref["future_npv"])
+    tolerance.tight(fut.npv(), cpp_ref["future_npv"])
 
 
 def test_energy_future_buysell_sign(base_settings: None) -> None:
@@ -136,7 +136,7 @@ def test_energy_future_buysell_sign(base_settings: None) -> None:
     buy = EnergyFuture(1, q, trade_price, index, nct)
     sell = EnergyFuture(-1, q, trade_price, index, nct)
     # Sell side is the exact negative of the buy side.
-    tolerance.loose(sell.npv(), -buy.npv())
+    tolerance.tight(sell.npv(), -buy.npv())
 
 
 def test_energy_future_accessors(base_settings: None) -> None:
@@ -175,7 +175,7 @@ def test_energy_future_uses_forward_when_no_recent_quote(base_settings: None) ->
 
     fut = EnergyFuture(1, q, trade_price, index, nct)
     # forward price at today (node 15-Mar -> 30). NPV = (30-28)*1000*1*1 = 2000.
-    tolerance.loose(fut.npv(), 2000.0)
+    tolerance.tight(fut.npv(), 2000.0)
     assert any(
         e.error_level == PricingErrorLevel.WARNING for e in fut.pricing_errors
     )

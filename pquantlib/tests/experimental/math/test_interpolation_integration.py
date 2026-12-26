@@ -70,11 +70,7 @@ def test_piecewise_function_empty_y_rejected() -> None:
 def test_piecewise_integral(cpp_ref: dict[str, Any]) -> None:
     base = TrapezoidIntegral(1e-12, 100000)
     pwi = PiecewiseIntegral(base, [2.0], avoid_critical_points=True)
-    tolerance.loose(
-        pwi(lambda x: x, 0.0, 4.0),
-        cpp_ref["piecewise_integral_x_0_4"],
-        reason="trapezoid quadrature with critical-point split.",
-    )
+    tolerance.tight(pwi(lambda x: x, 0.0, 4.0), cpp_ref["piecewise_integral_x_0_4"])
 
 
 # ---- multidim Gaussian quadrature (separability) ----
@@ -82,24 +78,17 @@ def test_piecewise_integral(cpp_ref: dict[str, Any]) -> None:
 
 def test_multidim_quadrature_separable(cpp_ref: dict[str, Any]) -> None:
     q2 = MultidimGaussianQuadrature(2, 12)
-    tolerance.loose(
-        q2(lambda v: v[0] ** 2 * v[1] ** 2),
-        cpp_ref["multidim_quad_x2y2_dim2"],
-        reason="Golub-Welsch eigen-decomposition vs C++ TqrEigenDecomposition.",
-    )
+    tolerance.tight(q2(lambda v: v[0] ** 2 * v[1] ** 2), cpp_ref["multidim_quad_x2y2_dim2"])
     q1 = MultidimGaussianQuadrature(1, 12)
     one_d = q1(lambda v: v[0] ** 2)
-    tolerance.loose(one_d, cpp_ref["multidim_quad_x2_dim1"])
+    tolerance.tight(one_d, cpp_ref["multidim_quad_x2_dim1"])
     # the separable product factorises exactly.
-    tolerance.loose(one_d * one_d, cpp_ref["multidim_quad_product_ref"])
+    tolerance.tight(one_d * one_d, cpp_ref["multidim_quad_product_ref"])
 
 
 def test_multidim_quadrature_dim3(cpp_ref: dict[str, Any]) -> None:
     q3 = MultidimGaussianQuadrature(3, 12)
-    tolerance.loose(
-        q3(lambda v: v[0] ** 2 * v[1] ** 2 * v[2] ** 2),
-        cpp_ref["multidim_quad_x2y2z2_dim3"],
-    )
+    tolerance.tight(q3(lambda v: v[0] ** 2 * v[1] ** 2 * v[2] ** 2), cpp_ref["multidim_quad_x2y2z2_dim3"])
 
 
 def test_multidim_quadrature_order() -> None:
@@ -113,10 +102,7 @@ def test_multidim_quadrature_order() -> None:
 def test_multidim_integrator_box(cpp_ref: dict[str, Any]) -> None:
     t = TrapezoidIntegral(1e-10, 100000)
     mdi = MultidimIntegral([t, t])
-    tolerance.loose(
-        mdi(lambda v: v[0] * v[1], [0.0, 0.0], [1.0, 2.0]),
-        cpp_ref["multidim_trap_xy_box"],
-    )
+    tolerance.tight(mdi(lambda v: v[0] * v[1], [0.0, 0.0], [1.0, 2.0]), cpp_ref["multidim_trap_xy_box"])
 
 
 def test_multidim_integrator_dimension_mismatch() -> None:

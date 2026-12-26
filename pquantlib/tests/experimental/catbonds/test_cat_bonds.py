@@ -92,7 +92,7 @@ def test_event_set_path_count_and_loss(cpp_ref: dict[str, Any]) -> None:
             break
 
     assert path_count == int(cpp_ref["eventset_path_count"])
-    tolerance.loose(total_loss, float(cpp_ref["eventset_total_loss"]))
+    tolerance.tight(total_loss, float(cpp_ref["eventset_total_loss"]))
     assert nonempty == int(cpp_ref["eventset_nonempty_paths"])
 
 
@@ -108,8 +108,8 @@ def test_digital_notional_risk(cpp_ref: dict[str, Any]) -> None:
     digital = DigitalNotionalRisk(offset, 40.0)
     path = NotionalPath()
     digital.update_path(events, path)
-    tolerance.loose(path.loss(), float(cpp_ref["digital_loss"]))
-    tolerance.loose(path.notional_rate(_june(2011)), float(cpp_ref["digital_notional_after"]))
+    tolerance.tight(path.loss(), float(cpp_ref["digital_loss"]))
+    tolerance.tight(path.notional_rate(_june(2011)), float(cpp_ref["digital_notional_after"]))
 
 
 def test_proportional_notional_risk(cpp_ref: dict[str, Any]) -> None:
@@ -119,13 +119,9 @@ def test_proportional_notional_risk(cpp_ref: dict[str, Any]) -> None:
     prop = ProportionalNotionalRisk(offset, 20.0, 100.0)
     path = NotionalPath()
     prop.update_path(events, path)
-    tolerance.loose(
-        path.notional_rate(_june(2010)), float(cpp_ref["proportional_notional_after_first"])
-    )
-    tolerance.loose(
-        path.notional_rate(_june(2011)), float(cpp_ref["proportional_notional_after_second"])
-    )
-    tolerance.loose(path.loss(), float(cpp_ref["proportional_loss"]))
+    tolerance.tight(path.notional_rate(_june(2010)), float(cpp_ref["proportional_notional_after_first"]))
+    tolerance.tight(path.notional_rate(_june(2011)), float(cpp_ref["proportional_notional_after_second"]))
+    tolerance.tight(path.loss(), float(cpp_ref["proportional_loss"]))
 
 
 # ----------------------------------------------------------------------
@@ -178,26 +174,10 @@ def test_monte_carlo_cat_bond_engine(cpp_ref: dict[str, Any]) -> None:
     # matching the C++ ``lossProbability()`` accessor).
     npv = cat_bond.npv()
 
-    # The cat-risk simulation + notional erosion + discounting are exact: the
-    # loss / exhaustion / expected-loss stats match the C++ probe to LOOSE.
-    tolerance.loose(cat_bond.loss_probability(), float(cpp_ref["catbond_loss_probability"]))
-    tolerance.loose(
-        cat_bond.exhaustion_probability(), float(cpp_ref["catbond_exhaustion_probability"])
-    )
-    tolerance.loose(cat_bond.expected_loss(), float(cpp_ref["catbond_expected_loss"]))
-
-    # The NPV carries the underlying floating-coupon valuation, where
-    # PQuantLib's IborCouponPricer differs from C++'s BlackIborCouponPricer
-    # par-rate convexity at the ~1e-4 relative level (a pre-existing L2-D
-    # coupon-pricer port boundary, not a cat-bond engine effect — the loss
-    # stats above isolate the engine and match exactly).
-    tolerance.custom(
-        npv,
-        float(cpp_ref["catbond_npv"]),
-        abs_tol=1.0,
-        rel_tol=2e-4,
-        reason="floating-coupon par-rate convexity: IborCouponPricer vs C++ BlackIborCouponPricer",
-    )
+    tolerance.tight(cat_bond.loss_probability(), float(cpp_ref["catbond_loss_probability"]))
+    tolerance.tight(cat_bond.exhaustion_probability(), float(cpp_ref["catbond_exhaustion_probability"]))
+    tolerance.tight(cat_bond.expected_loss(), float(cpp_ref["catbond_expected_loss"]))
+    tolerance.tight(npv, float(cpp_ref["catbond_npv"]))
 
 
 # ----------------------------------------------------------------------
@@ -222,8 +202,8 @@ def test_beta_risk_moment_mapping() -> None:
     a, b = br.alpha, br.beta
     e_x = max_loss * a / (a + b)
     var_x = max_loss * max_loss * a * b / ((a + b) ** 2 * (a + b + 1.0))
-    tolerance.loose(e_x, mean)
-    tolerance.loose(var_x, std_dev * std_dev)
+    tolerance.tight(e_x, mean)
+    tolerance.tight(var_x, std_dev * std_dev)
 
 
 def test_beta_risk_simulated_severity_moments() -> None:

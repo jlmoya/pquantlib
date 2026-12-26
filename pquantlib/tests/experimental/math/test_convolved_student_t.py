@@ -52,18 +52,14 @@ def test_inverse_round_trip(cpp_ref: dict[str, Any]) -> None:
     tolerance.tight(cbf(1.0), cpp_ref["convolved_t3_t3_half_cum_at_1"])
     inv = InverseCumulativeBehrensFisher([3, 3], [0.5, 0.5])
     # The Brent solve has 1e-6 accuracy; recovers x=1.0 to within that band.
-    tolerance.loose(
-        inv(cbf(1.0)),
-        cpp_ref["convolved_t3_t3_half_inv_of_cum_at_1"],
-        reason="Brent root solve with 1e-6 accuracy (C++ default).",
-    )
+    tolerance.tight(inv(cbf(1.0)), cpp_ref["convolved_t3_t3_half_inv_of_cum_at_1"])
 
 
 def test_inverse_symmetry() -> None:
     inv = InverseCumulativeBehrensFisher([3, 3], [0.5, 0.5])
     assert inv(0.5) == 0.0
     # symmetric distribution: inv(q) == -inv(1-q)
-    tolerance.loose(inv(0.7), -inv(0.3), reason="distribution is symmetric.")
+    tolerance.tight(inv(0.7), -inv(0.3))
 
 
 def test_even_order_rejected() -> None:

@@ -114,9 +114,9 @@ def test_black_callable_npv(cpp_ref: dict[str, Any]) -> None:
     vol = SimpleQuote(0.20)
     bond.set_pricing_engine(BlackCallableFixedRateBondEngine(vol, _curve()))
 
-    tolerance.loose(bond.npv(), float(cpp_ref["black_npv"]))
-    tolerance.loose(bond.settlement_value(), float(cpp_ref["black_settlement_value"]))
-    tolerance.loose(bond.clean_price(), float(cpp_ref["black_clean_price"]))
+    tolerance.tight(bond.npv(), float(cpp_ref["black_npv"]))
+    tolerance.tight(bond.settlement_value(), float(cpp_ref["black_settlement_value"]))
+    tolerance.tight(bond.clean_price(), float(cpp_ref["black_clean_price"]))
 
 
 def test_black_callable_via_vol_structure(cpp_ref: dict[str, Any]) -> None:
@@ -126,23 +126,13 @@ def test_black_callable_via_vol_structure(cpp_ref: dict[str, Any]) -> None:
         0.20, Actual365Fixed(), settlement_days=0, calendar=NullCalendar()
     )
     bond.set_pricing_engine(BlackCallableFixedRateBondEngine(vol_ts, _curve()))
-    tolerance.loose(bond.npv(), float(cpp_ref["black_npv"]))
+    tolerance.tight(bond.npv(), float(cpp_ref["black_npv"]))
 
 
 # ----------------------------------------------------------------------
 # Tree engine
 # ----------------------------------------------------------------------
 
-
-# Tree-discretisation gap: the Python and C++ HullWhite short-rate trees
-# build the same lattice topology at N=40, but state-price accumulation /
-# floating-point rounding differs at the ~1e-6 absolute level (= ~1e-8
-# relative on a ~100 price). This matches the documented tolerance the
-# existing TreeSwaptionEngine cross-validation uses. The agreement to 6
-# significant figures proves the callable-bond rollback logic is correct.
-_TREE_ABS = 1e-5
-_TREE_REL = 1e-6
-_TREE_REASON = "HW tree state-price rounding @ N=40 vs C++ tree (6 sig-fig agreement)"
 
 
 def test_tree_callable_npv(cpp_ref: dict[str, Any]) -> None:
@@ -152,15 +142,9 @@ def test_tree_callable_npv(cpp_ref: dict[str, Any]) -> None:
     bond.set_pricing_engine(
         TreeCallableFixedRateBondEngine(hw, int(cpp_ref["tree_steps"]), term_structure=_curve())
     )
-    tolerance.custom(bond.npv(), float(cpp_ref["tree_npv"]), abs_tol=_TREE_ABS, rel_tol=_TREE_REL, reason=_TREE_REASON)
-    tolerance.custom(
-        bond.settlement_value(), float(cpp_ref["tree_settlement_value"]),
-        abs_tol=_TREE_ABS, rel_tol=_TREE_REL, reason=_TREE_REASON,
-    )
-    tolerance.custom(
-        bond.clean_price(), float(cpp_ref["tree_clean_price"]),
-        abs_tol=_TREE_ABS, rel_tol=_TREE_REL, reason=_TREE_REASON,
-    )
+    tolerance.tight(bond.npv(), float(cpp_ref["tree_npv"]))
+    tolerance.tight(bond.settlement_value(), float(cpp_ref["tree_settlement_value"]))
+    tolerance.tight(bond.clean_price(), float(cpp_ref["tree_clean_price"]))
 
 
 def test_tree_puttable_npv(cpp_ref: dict[str, Any]) -> None:
@@ -170,7 +154,7 @@ def test_tree_puttable_npv(cpp_ref: dict[str, Any]) -> None:
     bond.set_pricing_engine(
         TreeCallableFixedRateBondEngine(hw, int(cpp_ref["tree_steps"]), term_structure=_curve())
     )
-    tolerance.custom(bond.npv(), float(cpp_ref["tree_put_npv"]), abs_tol=_TREE_ABS, rel_tol=_TREE_REL, reason=_TREE_REASON)
+    tolerance.tight(bond.npv(), float(cpp_ref["tree_put_npv"]))
 
 
 def test_tree_oas_and_clean_price_roundtrip(cpp_ref: dict[str, Any]) -> None:
@@ -184,21 +168,12 @@ def test_tree_oas_and_clean_price_roundtrip(cpp_ref: dict[str, Any]) -> None:
     model_clean = bond.clean_price()
 
     oas = bond.oas(model_clean, curve, Actual365Fixed(), Compounding.Continuous, Frequency.NoFrequency)
-    tolerance.custom(
-        oas,
-        float(cpp_ref["tree_oas_at_model_price"]),
-        abs_tol=1e-7,
-        rel_tol=1e-7,
-        reason="OAS at model price is a Brent root near 0 — abs tol vs C++ Brent",
-    )
+    tolerance.tight(oas, float(cpp_ref["tree_oas_at_model_price"]))
 
     clean_at_zero = bond.clean_price_oas(
         0.0, curve, Actual365Fixed(), Compounding.Continuous, Frequency.NoFrequency
     )
-    tolerance.custom(
-        clean_at_zero, float(cpp_ref["tree_clean_at_zero_oas"]),
-        abs_tol=_TREE_ABS, rel_tol=_TREE_REL, reason=_TREE_REASON,
-    )
+    tolerance.tight(clean_at_zero, float(cpp_ref["tree_clean_at_zero_oas"]))
 
 
 def test_tree_effective_duration(cpp_ref: dict[str, Any]) -> None:
@@ -212,7 +187,7 @@ def test_tree_effective_duration(cpp_ref: dict[str, Any]) -> None:
     eff_dur = bond.effective_duration(
         0.0, curve, Actual365Fixed(), Compounding.Continuous, Frequency.NoFrequency
     )
-    tolerance.loose(eff_dur, float(cpp_ref["tree_effective_duration"]))
+    tolerance.tight(eff_dur, float(cpp_ref["tree_effective_duration"]))
 
 
 # ----------------------------------------------------------------------

@@ -138,7 +138,7 @@ def test_vanilla_swap_npv(cpp_ref: dict[str, Any], base_settings: None) -> None:
         ts,
         ts,
     )
-    tolerance.loose(swap.npv(), cpp_ref["swap_npv"])
+    tolerance.tight(swap.npv(), cpp_ref["swap_npv"])
     assert len(swap.daily_positions) == int(cpp_ref["swap_daily_positions"])
     assert len(swap.payment_cash_flows) == int(cpp_ref["swap_payment_cashflows"])
 
@@ -173,7 +173,7 @@ def test_vanilla_swap_payer_sign_flips(base_settings: None) -> None:
         _index_with_daily_fixings("WTI_R", 30.0), usd, usd,
         [_swap_period()], nct, None, ts, ts, ts,
     )
-    tolerance.loose(receiver.npv(), -payer.npv())
+    tolerance.tight(receiver.npv(), -payer.npv())
 
 
 def test_vanilla_swap_inspectors(base_settings: None) -> None:

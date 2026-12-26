@@ -13,11 +13,7 @@ The test case is identical to the C++ ``testVPPIntrinsicValue``:
 * Each efficiency yields heat_rate = 1/efficiency.
 
 Expected values are the C++ reference NPVs (which themselves match the
-mixed-integer LP reference from the Spanderen blog post). LOOSE tier
-because the closed-form DP NPV uses 168 hourly steps with floating-point
-maxima accumulated through each step — the C++ vs Python numbers
-diverge only in the ULP-tail (small numerical noise) but easily within
-the LOOSE tolerance for power-market dollar-magnitude values.
+mixed-integer LP reference from the Spanderen blog post).
 """
 
 from __future__ import annotations
@@ -36,7 +32,7 @@ from pquantlib.experimental.finitedifferences.vanilla_vpp_option import (
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -126,13 +122,9 @@ def test_dynprog_npv_matches_cpp_per_efficiency(
     r_ts: FlatForward,
 ) -> None:
     """NPV for the i-th efficiency case matches the C++ ``testVPPIntrinsicValue``
-    reference value at LOOSE tolerance. The first case (efficiency=0.35) is
+    reference value. The first case (efficiency=0.35) is
     exactly zero (cold VPP regime); the rest are positive 4- and 5-digit
     dollar values.
-
-    The C++ test uses ``1e-4`` absolute tolerance; the Python LOOSE tier
-    (1e-8 abs/rel) is tighter — confirming exact ULP-tail matching of the
-    DP algorithm.
     """
     ref = cpp_ref["dynprog_intrinsic"]
     efficiencies = ref["efficiencies"]
@@ -159,10 +151,7 @@ def test_dynprog_npv_matches_cpp_per_efficiency(
     )
     option.set_pricing_engine(engine)
     npv = option.npv()
-    # LOOSE tier (1e-8) is enough — the algorithm is closed-form DP so the
-    # Python NPV matches the C++ NPV essentially bit-identically across
-    # 168 backward steps.
-    loose(npv, expected, reason="DP closed-form NPV across 168 hourly steps")
+    tight(npv, expected)
 
 
 def test_dynprog_zero_efficiency_case_is_zero(

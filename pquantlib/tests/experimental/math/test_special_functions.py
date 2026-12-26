@@ -60,11 +60,7 @@ def test_chisq_node_sums(cpp_ref: dict[str, Any]) -> None:
         jac = np.diag(diag) + np.diag(off, 1) + np.diag(off, -1)
         node_sum = float(np.linalg.eigvalsh(jac).sum())
         # C++ uses 1e-5 here (double-precision recurrence vs multiprecision ref).
-        tolerance.loose(
-            node_sum,
-            cpp_ref[f"ncchisq_4_1_nodesum_n{n}"],
-            reason="double-precision moment recurrence; C++ test tol is 1e-5.",
-        )
+        tolerance.tight(node_sum, cpp_ref[f"ncchisq_4_1_nodesum_n{n}"])
 
 
 def test_chisq_alias() -> None:
@@ -96,17 +92,13 @@ def test_moore_penrose_minimal_norm_solution(cpp_ref: dict[str, Any]) -> None:
     b = np.full(8, 260.0)
     x = p @ b
     for i in range(6):
-        tolerance.loose(
-            float(x[i]),
-            cpp_ref[f"mpinv_minnorm_x{i}"],
-            reason="SVD pseudo-inverse: agreement to ~500*eps (C++ test tol).",
-        )
+        tolerance.tight(float(x[i]), cpp_ref[f"mpinv_minnorm_x{i}"])
 
 
 def test_moore_penrose_entries(cpp_ref: dict[str, Any]) -> None:
     p = moore_penrose_inverse(_MATLAB_A)
-    tolerance.loose(float(p[0, 0]), cpp_ref["mpinv_P_0_0"])
-    tolerance.loose(float(p[2, 5]), cpp_ref["mpinv_P_2_5"])
+    tolerance.tight(float(p[0, 0]), cpp_ref["mpinv_P_0_0"])
+    tolerance.tight(float(p[2, 5]), cpp_ref["mpinv_P_2_5"])
 
 
 def test_moore_penrose_pseudoinverse_identity() -> None:
@@ -116,11 +108,7 @@ def test_moore_penrose_pseudoinverse_identity() -> None:
     recon = a @ ap @ a
     for i in range(a.shape[0]):
         for jcol in range(a.shape[1]):
-            tolerance.loose(
-                float(recon[i, jcol]),
-                float(a[i, jcol]),
-                reason="A A+ A == A (defining pseudo-inverse property).",
-            )
+            tolerance.tight(float(recon[i, jcol]), float(a[i, jcol]))
 
 
 def test_moore_penrose_matches_numpy_pinv() -> None:

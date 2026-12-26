@@ -42,7 +42,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom, loose, tight
+from pquantlib.testing.tolerance import custom, tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -121,9 +121,7 @@ def test_binomial_knockin_call_matches_cpp_probe_400(
 
 # ---------------------------------------------------------------------------
 # Convergence to the Ikeda-Kunitomo analytic limit. Binomial barrier
-# engines have ~O(1/sqrt(n)) convergence so at 400 steps we should be
-# within ~0.1 of the analytic value (LOOSE tolerance won't work; use
-# custom with a documented bound).
+# engines have ~O(1/sqrt(n)) convergence.
 # ---------------------------------------------------------------------------
 _CONVERGENCE_ABS: float = 0.15
 _CONVERGENCE_REL: float = 0.15
@@ -201,5 +199,5 @@ def test_in_out_parity_at_400_steps(
     # Vanilla at these params is ~11.34 (matches C++ analytic
     # 0.527 KO + 10.597 KI = 11.124 approx, which our binomial sums to
     # 11.118).
-    loose(total, ko_opt.npv() + ki_opt.npv())  # trivial; identity check
+    tight(total, ko_opt.npv() + ki_opt.npv())  # trivial; identity check
     assert 10.5 <= total <= 12.0, f"in-out sum {total} outside sane range"

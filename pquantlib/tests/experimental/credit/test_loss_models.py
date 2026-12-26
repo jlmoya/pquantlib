@@ -370,11 +370,7 @@ def test_binomial_equals_recursive_for_equal_names(name: str) -> None:
     """The adjusted binomial is the exact distribution when all names are alike."""
     ObservableSettings().evaluation_date = _TODAY
     d = _horizon(5)
-    # LOOSE: the binomial losses carry the quadrature weights' sum, 1 - 1e-12.
-    tolerance.loose(
-        _priced(f"binomial_{name}")[0].expected_tranche_loss(d),
-        _priced(f"recursive_{name}")[0].expected_tranche_loss(d),
-    )
+    tolerance.tight(_priced(f"binomial_{name}")[0].expected_tranche_loss(d), _priced(f"recursive_{name}")[0].expected_tranche_loss(d))
 
 
 # -----------------------------------------------------------------------------

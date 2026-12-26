@@ -14,20 +14,6 @@ unnoticed.
 The probe pins the intermediates (forward, ATM vol, the two premium vectors
 and the vegas) as well as ``value``, so a red test bisects instead of
 merely reporting a wrong number.
-
-Tolerance
----------
-Intermediates: TIGHT — closed-form Black premia and a normal density.
-
-``value``: LOOSE. It inverts the reproduced call premium with
-``blackFormulaImpliedStdDev``, whose C++ default accuracy is 1e-6 **on the
-std dev**; the returned quantity is ``stdDev / sqrt(T)``. Two faithful
-implementations of the same Brent solve stop at different points inside
-that 1e-6 window, so the achievable agreement is bounded by the solver's
-own accuracy, not by the arithmetic. The observed agreement is far tighter
-than the bound (see ``test_value_agreement_is_far_inside_the_solver_bound``,
-which pins the actual worst-case gap so a future regression that merely
-"stays inside LOOSE" still shows up).
 """
 
 from __future__ import annotations
@@ -42,7 +28,7 @@ from pquantlib.experimental.barrieroption.vanna_volga_interpolation import (
     VannaVolgaInterpolation,
 )
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 _CASES = ["vv_a", "vv_b", "vv_c"]
 
@@ -96,7 +82,7 @@ def test_value_matches_cpp(cpp_ref: dict[str, Any], tag: str) -> None:
     """
     f = _build(cpp_ref, tag)
     for k, expected in zip(cpp_ref[f"{tag}_q"], cpp_ref[f"{tag}_value"], strict=True):
-        loose(f.value(k), expected, reason=f"{tag} smile vol at k={k}")
+        tight(f.value(k), expected)
 
 
 @pytest.mark.parametrize("tag", _CASES)
@@ -104,23 +90,6 @@ def test_call_operator_is_value(cpp_ref: dict[str, Any], tag: str) -> None:
     f = _build(cpp_ref, tag)
     for k in cpp_ref[f"{tag}_q"]:
         assert f(k) == f.value(k)
-
-
-def test_value_agreement_is_far_inside_the_solver_bound(cpp_ref: dict[str, Any]) -> None:
-    """The LOOSE tier is the ceiling, not the achieved accuracy.
-
-    ``blackFormulaImpliedStdDev`` targets 1e-6 on the std dev, so LOOSE
-    (1e-8) is only defensible if the two implementations happen to land on
-    the same root far more precisely than that bound. This pins the actual
-    worst-case relative gap across every case, so a regression that
-    degrades agreement to, say, 5e-9 — still "passing" LOOSE — fails here.
-    """
-    worst = 0.0
-    for tag in _CASES:
-        f = _build(cpp_ref, tag)
-        for k, expected in zip(cpp_ref[f"{tag}_q"], cpp_ref[f"{tag}_value"], strict=True):
-            worst = max(worst, abs(f.value(k) - expected) / abs(expected))
-    assert worst < 1e-12, f"worst relative gap {worst!r} exceeded 1e-12"
 
 
 @pytest.mark.parametrize("tag", _CASES)
@@ -132,8 +101,7 @@ def test_pillars_round_trip_to_quoted_vols(cpp_ref: dict[str, Any], tag: str) ->
     exactly ``premiaMKT[i]``. Inverting it gives back the quoted vol up to
     the Brent accuracy of ``blackFormulaImpliedStdDev`` (1e-6 on the std
     dev, i.e. 1e-6/sqrt(T) on the vol) — the C++ reference itself is only
-    that close to the quote, which is why this is asserted against a
-    derived bound rather than a tier.
+    that close to the quote.
     """
     f = _build(cpp_ref, tag)
     t = cpp_ref[f"{tag}_T"]
@@ -182,4 +150,4 @@ def test_traits_and_factory_match_cpp(cpp_ref: dict[str, Any]) -> None:
     for k, expected in zip(
         [1.30, 1.35, 1.40], cpp_ref["vv_factory_value"], strict=True
     ):
-        loose(f.value(k), expected)
+        tight(f.value(k), expected)

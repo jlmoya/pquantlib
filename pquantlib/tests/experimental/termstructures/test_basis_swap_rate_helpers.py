@@ -25,7 +25,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_states import UnitedStates
@@ -69,7 +69,7 @@ def test_ibor_ibor_basis_implied_quote(ref: dict[str, Any]) -> None:
         False,
     )
     h.set_term_structure(other_fwd)
-    loose(h.implied_quote(), ref["iibasis_implied_quote"])
+    tight(h.implied_quote(), ref["iibasis_implied_quote"])
 
 
 def test_overnight_ibor_basis_implied_quote(ref: dict[str, Any]) -> None:
@@ -90,7 +90,7 @@ def test_overnight_ibor_basis_implied_quote(ref: dict[str, Any]) -> None:
         _curve(0.030),
     )
     h.set_term_structure(ibor_fwd)
-    loose(h.implied_quote(), ref["onibasis_implied_quote"])
+    tight(h.implied_quote(), ref["onibasis_implied_quote"])
 
 
 def test_swap_accessor() -> None:

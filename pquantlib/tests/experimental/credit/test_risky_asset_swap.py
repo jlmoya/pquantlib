@@ -88,22 +88,18 @@ def _build_asw() -> RiskyAssetSwap:
 
 
 def test_risky_asset_swap_npv_matches_cpp(cpp_ref: dict[str, Any]) -> None:
-    """The Euler-integral recovery + closed-form bond price reproduce
-    the C++ NPV. LOOSE tier: the daily Euler step accumulates ~1e-3
-    rounding over the 5y schedule but stays well within 1e-8 due to
-    the small magnitudes.
-    """
+    """The Euler-integral recovery + closed-form bond price reproduce the C++ NPV."""
     asw = _build_asw()
     ref = cpp_ref["risky_asset_swap"]
-    tolerance.loose(asw.npv(), ref["npv"])
-    tolerance.loose(asw.fair_spread(), ref["fair_spread"])
-    tolerance.loose(asw.float_annuity(), ref["float_annuity"])
+    tolerance.tight(asw.npv(), ref["npv"])
+    tolerance.tight(asw.fair_spread(), ref["fair_spread"])
+    tolerance.tight(asw.float_annuity(), ref["float_annuity"])
     tolerance.tight(asw.nominal(), ref["nominal"])
     tolerance.tight(asw.spread(), ref["spread"])
 
 
 def test_risky_asset_swap_option_npv_matches_cpp(cpp_ref: dict[str, Any]) -> None:
-    """The Bachelier spread-option NPV matches C++ to LOOSE tier."""
+    """The Bachelier spread-option NPV matches C++."""
     today = Date.from_ymd(15, Month.January, 2024)
     cal = TARGET()
     expiry = cal.advance(today, 1, TimeUnit.Years)
@@ -115,7 +111,7 @@ def test_risky_asset_swap_option_npv_matches_cpp(cpp_ref: dict[str, Any]) -> Non
         spread_volatility=0.40,
     )
     ref = cpp_ref["risky_asw_option"]
-    tolerance.loose(opt.npv(), ref["npv"])
+    tolerance.tight(opt.npv(), ref["npv"])
 
 
 def test_risky_asset_swap_fixed_payer_side_flip() -> None:

@@ -6,10 +6,10 @@
 Cross-validated against the W6-B C++ probe (``cluster/w6b``):
 
 - Curve: black vol / variance at the input pillar dates reproduce the
-  input vols (TIGHT); interpolated points match C++ Linear (LOOSE);
-  flat-variance extrapolation beyond the last pillar (LOOSE).
+  input vols; interpolated points match C++ Linear;
+  flat-variance extrapolation beyond the last pillar.
 - Surface: the pillars, an interior point and points outside of the grid,
-  also after a change of a quote (TIGHT).
+  also after a change of a quote.
 """
 
 from __future__ import annotations
@@ -83,15 +83,14 @@ def test_extended_black_variance_curve_interpolated_points() -> None:
         _CURVE["interp_variances"],
         strict=True,
     ):
-        # interpolation arm — LOOSE vs C++ Linear interpolation.
-        tolerance.loose(curve.black_vol_at_time(t, 0.0, True), vol_ref)
-        tolerance.loose(curve.black_variance_at_time(t, 0.0, True), var_ref)
+        tolerance.tight(curve.black_vol_at_time(t, 0.0, True), vol_ref)
+        tolerance.tight(curve.black_variance_at_time(t, 0.0, True), var_ref)
 
 
 def test_extended_black_variance_curve_extrapolation() -> None:
     curve = _build_curve()
     var = curve.black_variance_at_time(_CURVE["extrap_t"], 0.0, True)
-    tolerance.loose(var, _CURVE["extrap_variance"])
+    tolerance.tight(var, _CURVE["extrap_variance"])
 
 
 def test_extended_black_variance_curve_monotone_check() -> None:

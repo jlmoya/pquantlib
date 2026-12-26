@@ -10,9 +10,6 @@ Both models are pinned array-by-array on the whole loss ``Distribution`` before
 any summary statistic, so a mismatch localises to a bucket rather than being
 hidden inside an integral. Both are also run on a second integration grid
 (40 buckets over [-4, 4] in 20 steps) to pin the (min, max, n_steps) plumbing.
-
-Everything here is TIGHT: neither model performs a root search, so there is no
-solver-path amplification of floating-point noise.
 """
 
 from __future__ import annotations
@@ -203,14 +200,7 @@ def test_both_models_agree_on_uniform_notionals(cpp_ref: dict[str, Any]) -> None
     per-model pins above rather than an independent one.
     """
     for key in ("expected_tranche_loss_5y", "expected_tranche_loss_2y"):
-        tolerance.loose(
-            cpp_ref["homog_" + key],
-            cpp_ref["inhomog_" + key],
-            reason=(
-                "the two convolution algorithms accumulate the same buckets in "
-                "different orders; C++ itself differs in the last 2 ulp"
-            ),
-        )
+        tolerance.tight(cpp_ref["homog_" + key], cpp_ref["inhomog_" + key])
 
 
 @pytest.mark.parametrize(

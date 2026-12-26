@@ -118,7 +118,7 @@ def test_cross_uom_base_conversion() -> None:
         nct, BarrelUnitOfMeasure(), 1.0
     )
     assert total.unit_of_measure == BarrelUnitOfMeasure()
-    tolerance.loose(total.amount, 2.0)
+    tolerance.tight(total.amount, 2.0)
 
 
 def test_base_conversion_without_base_raises() -> None:
