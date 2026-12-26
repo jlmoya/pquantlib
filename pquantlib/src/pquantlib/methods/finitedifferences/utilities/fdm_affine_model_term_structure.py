@@ -21,6 +21,7 @@ from typing import Protocol, final, runtime_checkable
 import numpy as np
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.patterns.observer import Observer
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -50,6 +51,13 @@ class AffineModelLike(Protocol):
     def discount_bond(self, now: float, maturity: float, factors: Array, /) -> float: ...
 
     def register_with(self, observer: Observer, /) -> None: ...
+
+
+@runtime_checkable
+class _ExponentialAffine(Protocol):
+    """A model whose bond price is ``A exp(-B1 x1 - B2 x2 ...)``."""
+
+    def bond_coefficients(self, now: float, maturity: float) -> tuple[float, tuple[float, ...]]: ...
 
 
 @final
@@ -82,6 +90,9 @@ class FdmAffineModelTermStructure(YieldTermStructure):
         self._r: Array = np.asarray(r, dtype=np.float64)
         self._t: float = day_counter.year_fraction(model_reference_date, reference_date)
         self._model: AffineModelLike = model
+        # The curve is asked for the same few maturities at each node of a grid. Only the state differs between them.
+        self._affine: _ExponentialAffine | None = model if isinstance(model, _ExponentialAffine) else None
+        self._coefficients: dict[float, tuple[float, tuple[float, ...]]] = {}
         # C++ parity: ``registerWith(model_)`` — in PQuantLib the observable
         # owns the registration call, so the direction of the call is
         # inverted relative to C++'s Observer::registerWith.
@@ -101,7 +112,23 @@ class FdmAffineModelTermStructure(YieldTermStructure):
 
     def _discount_impl(self, t: float) -> float:
         """# C++ parity: ``discountImpl(Time T)`` — ``model->discountBond(t_, T+t_, r_)``."""
-        return self._model.discount_bond(self._t, t + self._t, self._r)
+        now, maturity = self._t, t + self._t
+        if self._affine is None:
+            return self._model.discount_bond(now, maturity, self._r)
+        coefficients = self._coefficients.get(maturity)
+        if coefficients is None:
+            coefficients = self._coefficients[maturity] = self._affine.bond_coefficients(now, maturity)
+        a, b = coefficients
+        if self._r.size != len(b):
+            return self._model.discount_bond(now, maturity, self._r)
+        exponent = -b[0] * float(self._r[0])
+        for b_i, x_i in zip(b[1:], self._r[1:].tolist(), strict=True):
+            exponent -= b_i * x_i
+        return a * ieee.exp(exponent)
+
+    def update(self) -> None:
+        self._coefficients.clear()
+        super().update()
 
 
 __all__ = ["AffineModelLike", "FdmAffineModelTermStructure"]
