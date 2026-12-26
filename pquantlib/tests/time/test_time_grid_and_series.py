@@ -164,3 +164,11 @@ def test_steps_between_mandatory_times_match_cpp() -> None:
         assert list(grid.times) == c["times"], c
         assert [grid.dt(i) for i in range(len(grid) - 1)] == c["dt"], c
         assert list(grid.mandatory_times) == c["mandatory"], c
+
+
+@pytest.mark.parametrize("index", [-1, -3, 3])
+def test_checked_grid_positions(index: int) -> None:
+    grid = TimeGrid.regular(1.0, 2)
+    assert grid[-1] == grid.at(2) == 1.0
+    with pytest.raises(IndexError):
+        grid.at(index)

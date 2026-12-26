@@ -27,6 +27,7 @@ from typing import ClassVar, Final
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.time._date_set_view import DateSetView
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -98,12 +99,14 @@ class Calendar(ABC):
         return self._is_weekend(w)
 
     @property
-    def added_holidays(self) -> frozenset[Date]:
-        return frozenset(self._changes.added)
+    def added_holidays(self) -> DateSetView:
+        """Read-only view of added holidays. Use .copy() for a frozen snapshot."""
+        return DateSetView(self._changes.added)
 
     @property
-    def removed_holidays(self) -> frozenset[Date]:
-        return frozenset(self._changes.removed)
+    def removed_holidays(self) -> DateSetView:
+        """Read-only view of removed holidays. Use .copy() for a frozen snapshot."""
+        return DateSetView(self._changes.removed)
 
     def add_holiday(self, d: Date) -> None:
         self._changes.removed.discard(d)

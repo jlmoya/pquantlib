@@ -66,3 +66,30 @@ def test_python_extensions(text: str, fmt: str) -> None:
 def test_invalid_python_time_raises() -> None:
     with pytest.raises(LibraryException, match="unable to parse"):
         parse_formatted("2015-09-16 25:00", "%Y-%m-%d %H:%M")
+
+
+@pytest.mark.parametrize(
+    ("text", "serial"),
+    [("2025", 45658), ("2025-01", 45658), ("2025-01-03", 45660), ("2025-01-03 ", 45660)],
+)
+def test_input_ends_before_time_directive(text: str, serial: int) -> None:
+    assert parse_formatted(text, "%Y-%m-%d %H:%M").serial == serial
+
+
+@pytest.mark.parametrize("text", ["-infinity", "+infinity", "not-a-date-time"])
+def test_special_date_before_time_directive(text: str) -> None:
+    # Boost returns the special value before reaching %H. Use the native serial conversion.
+    expected = next(c["expected"] for c in _CASES if c["name"] == text)
+    fmt = "%Y-%m-%d %H:%M"
+    if isinstance(expected, int):
+        assert parse_formatted(text, fmt).serial == expected
+    else:
+        with pytest.raises(LibraryException) as error:
+            parse_formatted(text, fmt)
+        assert str(error.value) == expected
+
+
+@pytest.mark.parametrize("fmt", ["%Y-%m-%d %x", "%Y-%m-%d %c"])
+@pytest.mark.parametrize("text", ["2025-01-03", "2025-01-03 Fri"])
+def test_locale_directive_repeats_date_fields(text: str, fmt: str) -> None:
+    assert parse_formatted(text, fmt).serial == 45660

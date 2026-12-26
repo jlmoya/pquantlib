@@ -8,12 +8,13 @@ The C++ static class is flattened to a module of free functions:
   only the length and the two dashes are checked, the constructor of ``Date``
   refuses what is no date, and a part without a number is a ``ValueError``.
 - ``parse_formatted(s, fmt)`` follows the Boost Gregorian date input facet.
-  Formats with Python-only directives use ``datetime.strptime`` instead.
+  Python-only directives use ``datetime.strptime`` when reached.
 """
 
 from __future__ import annotations
 
 import os
+import re
 from datetime import date, datetime
 from functools import lru_cache
 from struct import calcsize
@@ -28,7 +29,10 @@ from pquantlib.time.weekday import Weekday
 
 
 def parse_iso(s: str) -> Date:
-    """Parse ``YYYY-MM-DD`` (10 chars, dashes at positions 4 and 7)."""
+    """Parse ``YYYY-MM-DD`` (10 bytes, dashes at offsets 4 and 7)."""
+    if not s.isascii():
+        # One character per UTF-8 byte keeps std::string offsets and ASCII numeric prefixes.
+        s = s.encode().decode("latin1")
     qassert.require(
         len(s) == 10 and s[4] == "-" and s[7] == "-",
         "invalid format",
@@ -91,7 +95,7 @@ _SPECIAL = {
 
 
 @lru_cache
-def _fields(fmt: str) -> tuple[str, ...] | None:
+def _fields(fmt: str, *, extensions: bool = True) -> tuple[tuple[str, ...], bool]:
     """Each literal byte and %% consumes one byte without comparing it."""
     fields: list[str] = []
     # A conversion consumes just the first byte after %, even for multibyte text.
@@ -103,10 +107,10 @@ def _fields(fmt: str) -> tuple[str, ...] | None:
         field = next(chars, "")
         if field in _WIDTH or field in _NAMES or field == "%":
             fields.append(field)
-        elif field in _PYTHON_FIELDS:
-            return None
+        elif extensions and field in _PYTHON_FIELDS:
+            return (*fields, field), True
         # The facet ignores unrecognized conversions and a final bare %.
-    return tuple(fields)
+    return tuple(fields), False
 
 
 def _special_value(text: bytes, pos: int) -> tuple[int | None, int]:
@@ -122,7 +126,7 @@ def _special_value(text: bytes, pos: int) -> tuple[int | None, int]:
     return None, end
 
 
-def _boost_days(text: bytes, fields: tuple[str, ...]) -> int:
+def _boost_days(text: bytes, fields: tuple[str, ...]) -> int | None:
     """Boost 1.92 format_date_parser.hpp:249-450, relative to 1901-01-01."""
     if not text:
         return _NOT_A_DATE
@@ -146,7 +150,10 @@ def _boost_days(text: bytes, fields: tuple[str, ...]) -> int:
                 return _NOT_A_DATE if offset is None else offset
             continue
 
-        width = _WIDTH[field]
+        width = _WIDTH.get(field)
+        if width is None:
+            # There is input for a Python-only conversion. Keep its validation error.
+            return None
         digits = text[pos : pos + width]
         if field == "e":
             digits = digits.replace(b" ", b"0")
@@ -197,17 +204,26 @@ def parse_formatted(s: str, fmt: str) -> Date:
     1999 when Boost reads -1. English weekday names are
     consumed without verifying the weekday. Parsing stops when either
     the input or the format ends. Python week, time and locale directives
-    select strptime semantics for the entire format.
+    select strptime for the entire format. If that fails, a Gregorian
+    date can still finish before the first such directive.
     """
-    fields = _fields(fmt)
-    if fields is None:
+    fields, extended = _fields(fmt)
+    extension_error = None
+    if extended:
         try:
             dt = datetime.strptime(s, fmt)
+        except re.PatternError:
+            # Locale directives such as %x can repeat a named group from the date.
+            # No strptime format exists in that case. Boost ignores unknown directives.
+            fields, _ = _fields(fmt, extensions=False)
         except ValueError as exc:
-            qassert.fail(f"unable to parse '{s}' with format '{fmt}': {exc}")
-        return Date.from_ymd(dt.day, Month(dt.month), dt.year)
+            extension_error = exc
+        else:
+            return Date.from_ymd(dt.day, Month(dt.month), dt.year)
 
     days = _boost_days(s.encode().lstrip().lower(), fields)
+    if days is None:
+        qassert.fail(f"unable to parse '{s}' with format '{fmt}': {extension_error}")
     try:
         return Date.min_date() + days
     except LibraryException as exc:

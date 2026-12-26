@@ -113,3 +113,19 @@ def test_period_parse_round_trip_via_period_arithmetic() -> None:
     assert p.units == TimeUnit.Months
     # via direct addition
     assert p == Period(1, TimeUnit.Years) + Period(6, TimeUnit.Months)
+
+
+def test_iso_uses_utf8_byte_offsets() -> None:
+    with pytest.raises(LibraryException, match=r"^invalid format$"):
+        date_parser.parse_iso("2025-1é-01")
+    # The dashes are at byte offsets 4 and 7, but the month has no numeric prefix.
+    with pytest.raises(ValueError, match=r"^stoi: no conversion$"):
+        date_parser.parse_iso("2025-é-01")
+
+
+def test_period_uses_utf8_byte_limits() -> None:
+    assert period_parser.parse(" " * 46 + "é1D") == Period(1, TimeUnit.Days)
+    with pytest.raises(LibraryException, match=r"^period string length can be at most 50$"):
+        period_parser.parse(" " * 47 + "é1D")
+    with pytest.raises(LibraryException, match=r"^no units found while parsingé$"):
+        period_parser.parse("é")

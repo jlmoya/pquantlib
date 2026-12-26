@@ -522,10 +522,12 @@ class Schedule:
         return self._dates[i]
 
     def at(self, i: int) -> Date:
+        if i < 0:
+            raise IndexError("tuple index out of range")
         return self._dates[i]
 
     def date(self, i: int) -> Date:
-        return self._dates[i]
+        return self.at(i)
 
     @property
     def dates(self) -> tuple[Date, ...]:
@@ -612,10 +614,8 @@ class Schedule:
     def is_regular_at(self, i: int) -> bool:
         """1-based access matching C++ ``Schedule::isRegular(Size i)``."""
         qassert.require(self.has_is_regular(), "full interface (isRegular) not available")
-        qassert.require(
-            1 <= i <= len(self._is_regular),
-            f"index ({i}) must be in [1, {len(self._is_regular)}]",
-        )
+        if not 1 <= i <= len(self._is_regular):
+            qassert.fail(f"index ({i & _SIZE_MINUS_ONE}) must be in [1, {len(self._is_regular)}]")
         return self._is_regular[i - 1]
 
     # --- iteration + lookups -----------------------------------------------
