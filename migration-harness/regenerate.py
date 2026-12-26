@@ -97,6 +97,30 @@ def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tupl
         yield path, None
 
 
+def platform_report(produced: dict[str, str], references: Path) -> dict[str, dict[str, Any]]:
+    """Report raw cross-platform moves, including those below the overlay threshold."""
+    report: dict[str, dict[str, Any]] = {}
+    for rel, raw in sorted(produced.items()):
+        base = references / rel
+        if not base.exists():
+            report[rel] = {"missing_baseline": True}
+            continue
+        numeric = other = 0
+        largest, location = 0.0, ""
+        for path, size in differences(json.loads(base.read_text()), json.loads(raw)):
+            if size is None or not math.isfinite(size):
+                other += 1
+            else:
+                numeric += 1
+                if size > largest:
+                    largest, location = size, path
+        report[rel] = {
+            "numeric_differences": numeric, "other_differences": other,
+            "max_scaled_difference": largest, "largest_at": location,
+        }
+    return report
+
+
 def for_linux(rel: str, text: str, references: Path) -> str | None:
     """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
     text = text.replace("-nan", "nan")  # in messages: only the C library of Linux prints the sign of a NaN
@@ -123,6 +147,7 @@ def main() -> None:
     parser.add_argument("--timeout", type=int, default=600, help="seconds allowed for one run")
     parser.add_argument("--probes", type=Path, default=HARNESS / "cpp/build/probes", help="folder of the built probes")
     parser.add_argument("--references", type=Path, default=HARNESS / "references")
+    parser.add_argument("--platform-report", type=Path, help="raw differences before choosing platform overrides")
     args = parser.parse_args()
 
     declared = targets(args.probes)
@@ -147,6 +172,10 @@ def main() -> None:
     if not args.pattern:
         committed = {str(p.relative_to(args.references)) for p in args.references.rglob("*.json")}
         problems += [f"{r}: no probe writes this reference" for r in sorted(committed - produced.keys() - FROM_JAVA)]
+
+    if args.platform_report:
+        report = platform_report(produced, args.references)
+        args.platform_report.write_text(json.dumps(report, indent=2) + "\n")
 
     folder = args.references
     wanted: dict[str, str | None] = dict(produced)
