@@ -80,6 +80,13 @@ def test_extrapolation_allowed_by_default_in_value() -> None:
     _ = s(6.0, 0.02)  # no raise once enabled
 
 
+def test_row_mismatch_is_rejected_at_construction() -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:45-49 checks rows before fitting.
+    grid = np.arange(4, dtype=np.float64)
+    with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+        Polynomial2DSpline(grid, grid, np.ones((3, 4)))
+
+
 def test_column_mismatch_is_rejected_at_evaluation() -> None:
     # QuantLib v1.44.1 polynomial2Dspline.hpp:51-64 checks the sampled section.
     grid = np.arange(4, dtype=np.float64)

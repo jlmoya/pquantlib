@@ -174,9 +174,11 @@ class Polynomial2DSpline(Interpolation2D):
         )
 
     def _check_sizes(self, xs: Array, ys: Array, z: Matrix) -> None:
-        """Leave the column count to value() (QuantLib v1.44.1 polynomial2Dspline.hpp:57-64)."""
-        if z.shape[0] != ys.shape[0]:
-            super()._check_sizes(xs, ys, z)
+        """Defer both checks to the spline implementation.
+
+        QuantLib v1.44.1 polynomial2Dspline.hpp:45-64 checks rows in
+        calculate() and the accumulated section width in value().
+        """
 
     @property
     def impl(self) -> Polynomial2DSplineImpl:
