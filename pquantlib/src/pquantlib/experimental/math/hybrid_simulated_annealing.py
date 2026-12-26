@@ -1,7 +1,7 @@
 """Hybrid Simulated Annealing (SA + optional local optimizer).
 
 # C++ parity: ql/experimental/math/hybridsimulatedannealing.hpp
-# (v1.42.1) (Copyright 2015 Andres Hernandez).
+# (v1.44.1) (Copyright 2015 Andres Hernandez).
 
 Implementation follows Ingber (1989), "Very Fast Simulated
 Re-Annealing", *Mathl. Comput. Modelling*, 967-973.
@@ -85,7 +85,7 @@ class LocalOptimizeScheme(IntEnum):
     """When to invoke the local optimizer.
 
     # C++ parity: ``HybridSimulatedAnnealing::LocalOptimizeScheme``
-    # hybridsimulatedannealing.hpp:73-77.
+    # hybridsimulatedannealing.hpp:71-75.
     """
 
     NoLocalOptimize = 0
@@ -97,7 +97,7 @@ class ResetScheme(IntEnum):
     """How to reset the search state when ``reset_steps`` elapses.
 
     # C++ parity: ``HybridSimulatedAnnealing::ResetScheme``
-    # hybridsimulatedannealing.hpp:78-82.
+    # hybridsimulatedannealing.hpp:76-80.
     """
 
     NoResetScheme = 0
@@ -110,7 +110,7 @@ class HybridSimulatedAnnealing(OptimizationMethod):
 
     # C++ parity: ``template <Sampler, Probability, Temperature,
     # Reannealing> class HybridSimulatedAnnealing`` in
-    # hybridsimulatedannealing.hpp:70-260 (v1.42.1). The C++ template
+    # hybridsimulatedannealing.hpp:68-228 (v1.44.1). The C++ template
     # parameters become constructor arguments (the functors are plain
     # callables).
 
@@ -176,7 +176,7 @@ class HybridSimulatedAnnealing(OptimizationMethod):
         """Run hybrid SA; return the termination outcome.
 
         # C++ parity: ``HybridSimulatedAnnealing<...>::minimize``
-        # hybridsimulatedannealing.hpp:121-238. The driver is a single
+        # hybridsimulatedannealing.hpp:119-228. The driver is a single
         # faithful translation of one C++ function; PLR0915 (statement
         # count) is waived to preserve a 1:1 structural correspondence.
         """
@@ -266,15 +266,7 @@ class HybridSimulatedAnnealing(OptimizationMethod):
             self._temperature(current_temperature, current_temperature, anneal_step)
 
             # Check if temperature condition is breached.
-            # C++ parity note: the C++ loop initialises ``temperature
-            # Breached`` once (false) and updates it with
-            # ``temperatureBreached = temperatureBreached && ...``, so it
-            # can never flip to true (latent bug) — the loop terminates on
-            # max-iterations / stationary instead. Reproduced verbatim.
-            for i in range(n):
-                temperature_breached = (
-                    temperature_breached and current_temperature[i] < self._end_temperature
-                )
+            temperature_breached = all(t < self._end_temperature for t in current_temperature)
 
         if k > max_k:
             ec_type = Type.MaxIterations

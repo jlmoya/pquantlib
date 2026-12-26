@@ -1200,6 +1200,21 @@
     "optimization": "VeryFastSimulatedReAnnealing"
    },
    "name": "VeryFastSimulatedReAnnealing"
+  },
+  {
+   "expected": {
+    "evaluations": 122,
+    "point": [
+     -0.022494769070071967,
+     0.04269355342988157
+    ],
+    "type": 0,
+    "value": 0.002328754139986019
+   },
+   "inputs": {
+    "optimization": "SphereUntilCold"
+   },
+   "name": "SphereUntilCold"
   }
  ],
  "cpp_version": "1.44.1",
