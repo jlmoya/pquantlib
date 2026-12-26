@@ -1,0 +1,390 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.048258974034624
+    ],
+    [
+     100.0,
+     0.2449489742783178,
+     0.0
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.09250506340652831
+    ]
+   ],
+   "inputs": {
+    "formula": "Gatheral",
+    "theta": 0.06
+   },
+   "name": "Gatheral, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.048258974034624
+    ],
+    [
+     100.0,
+     0.2449489742783178,
+     0.0
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.09250506340652831
+    ]
+   ],
+   "inputs": {
+    "formula": "BranchCorrection",
+    "theta": 0.06
+   },
+   "name": "BranchCorrection, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AndersenPiterbarg",
+    "theta": 0.06
+   },
+   "name": "AndersenPiterbarg, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AndersenPiterbargOptCV",
+    "theta": 0.06
+   },
+   "name": "AndersenPiterbargOptCV, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.000001326644062
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     0.06388290703246291
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.0005279435384046849
+    ]
+   ],
+   "inputs": {
+    "formula": "AsymptoticChF",
+    "theta": 0.06
+   },
+   "name": "AsymptoticChF, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AngledContour",
+    "theta": 0.06
+   },
+   "name": "AngledContour, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     0.2449489742783178,
+     9.999999879908813
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     0.06388287551534688
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.0005279144627508003
+    ]
+   ],
+   "inputs": {
+    "formula": "AngledContourNoCV",
+    "theta": 0.06
+   },
+   "name": "AngledContourNoCV, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "OptimalCV",
+    "theta": 0.06
+   },
+   "name": "OptimalCV, 0.060000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.048258974034624
+    ],
+    [
+     100.0,
+     0.3,
+     0.0
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.09250506340652831
+    ]
+   ],
+   "inputs": {
+    "formula": "Gatheral",
+    "theta": 0.09
+   },
+   "name": "Gatheral, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.048258974034624
+    ],
+    [
+     100.0,
+     0.3,
+     0.0
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.09250506340652831
+    ]
+   ],
+   "inputs": {
+    "formula": "BranchCorrection",
+    "theta": 0.09
+   },
+   "name": "BranchCorrection, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AndersenPiterbarg",
+    "theta": 0.09
+   },
+   "name": "AndersenPiterbarg, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AndersenPiterbargOptCV",
+    "theta": 0.09
+   },
+   "name": "AndersenPiterbargOptCV, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     10.000001535893581
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     0.06388288981194279
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.0005279246374101376
+    ]
+   ],
+   "inputs": {
+    "formula": "AsymptoticChF",
+    "theta": 0.09
+   },
+   "name": "AsymptoticChF, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "AngledContour",
+    "theta": 0.09
+   },
+   "name": "AngledContour, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     0.3,
+     9.999999879908813
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     0.06388287551534688
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     0.0005279144627508003
+    ]
+   ],
+   "inputs": {
+    "formula": "AngledContourNoCV",
+    "theta": 0.09
+   },
+   "name": "AngledContourNoCV, 0.090000"
+  },
+  {
+   "expected": [
+    [
+     90.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     100.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ],
+    [
+     110.0,
+     "stdDev (nan) must be non-negative",
+     "stdDev (nan) must be non-negative"
+    ]
+   ],
+   "inputs": {
+    "formula": "OptimalCV",
+    "theta": 0.09
+   },
+   "name": "OptimalCV, 0.090000"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/volatility/equityfx/heston_black_vol_surface"
+}
