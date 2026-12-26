@@ -7,19 +7,35 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.currencies.america import USDCurrency
 from pquantlib.currencies.europe import EURCurrency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.experimental.credit.basket import Basket
+from pquantlib.experimental.credit.default_probability_key import NorthAmericaCorpDefaultKey
+from pquantlib.experimental.credit.default_type import Seniority
+from pquantlib.experimental.credit.issuer import Issuer
+from pquantlib.experimental.credit.nth_to_default import NthToDefault
+from pquantlib.experimental.credit.pool import Pool
+from pquantlib.experimental.finitedifferences.fd_ornstein_uhlenbeck_vanilla_engine import (
+    FdOrnsteinUhlenbeckVanillaEngine,
+)
+from pquantlib.experimental.inflation.cpi_cap_floor_engines import InterpolatingCPICapFloorEngine
+from pquantlib.experimental.inflation.interpolated_cpi_cap_floor_term_price_surface import (
+    InterpolatedCPICapFloorTermPriceSurface,
+)
 from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import EUHICP
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.instruments.bond_forward import BondForward, BondForwardPosition
 from pquantlib.instruments.bonds.zero_coupon_bond import ZeroCouponBond
 from pquantlib.instruments.cat_risk import BetaRisk
 from pquantlib.instruments.composite_instrument import CompositeInstrument
+from pquantlib.instruments.credit_default_swap import ProtectionSide
 from pquantlib.instruments.european_option import EuropeanOption
 from pquantlib.instruments.forward_rate_agreement import ForwardRateAgreement
 from pquantlib.instruments.fx_forward import FxForward
@@ -51,6 +67,8 @@ from pquantlib.pricingengines.credit.integral_cds_engine import IntegralCdsEngin
 from pquantlib.pricingengines.credit.isda_cds_engine import IsdaCdsEngine
 from pquantlib.pricingengines.credit.midpoint_cds_engine import MidPointCdsEngine
 from pquantlib.pricingengines.forward.discounting_fx_forward_engine import DiscountingFxForwardEngine
+from pquantlib.pricingengines.forward.mc_variance_swap_engine import MakeMCVarianceSwapEngine
+from pquantlib.pricingengines.forward.replicating_variance_swap_engine import ReplicatingVarianceSwapEngine
 from pquantlib.pricingengines.futures.discounting_perpetual_futures_engine import (
     DiscountingPerpetualFuturesEngine,
 )
@@ -88,8 +106,14 @@ from pquantlib.pricingengines.swaption.hagan_irregular_swaption_engine import (
 )
 from pquantlib.pricingengines.swaption.jamshidian_swaption_engine import JamshidianSwaptionEngine
 from pquantlib.pricingengines.swaption.tree_swaption_engine import TreeSwaptionEngine
+from pquantlib.processes.black_scholes_process import BlackScholesProcess
+from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
+from pquantlib.termstructures.inflation.interpolated_zero_inflation_curve import (
+    InterpolatedZeroInflationCurve,
+)
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.volatility.inflation.constant_yoy_optionlet_volatility import (
     ConstantYoYOptionletVolatility,
 )
@@ -108,6 +132,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
+from pquantlib.time.schedule import MakeSchedule
 from pquantlib.time.time_unit import TimeUnit
 
 _CASES: dict[str, Any] = {
@@ -290,6 +315,49 @@ def _listeners() -> dict[str, tuple[Observable, dict[str, Observable]]]:
         "IsdaCdsEngine": (IsdaCdsEngine(hazard, 0.4, curve), by_defaults),
     }
 
+    spot = SimpleQuote(100.0)
+    process = BlackScholesProcess(
+        x0=spot,
+        risk_free_ts=curve,
+        black_vol_ts=BlackConstantVol(reference_date=_TODAY, calendar=cal, day_counter=dc, volatility=0.2),
+    )
+    by_process: dict[str, Observable] = {"process": process, "spot": spot}
+    reverting = OrnsteinUhlenbeckProcess(1.0, 0.2, 3.0, 3.0)
+    nodes = [Date.from_ymd(1, Month.June, 2015), _TODAY + 5000]
+    hicp = EUHICP(InterpolatedZeroInflationCurve(_TODAY, nodes, [0.02, 0.02], Frequency.Monthly, dc))
+    hicp.add_fixing(nodes[0], 100.0, force_overwrite=True)
+    prices = InterpolatedCPICapFloorTermPriceSurface(
+        1.0,
+        0.02,
+        Period(3, TimeUnit.Months),
+        cal,
+        BusinessDayConvention.ModifiedFollowing,
+        dc,
+        hicp,
+        InterpolationType.Flat,
+        curve,
+        [0.02, 0.03],
+        [0.01, 0.02],
+        [Period(1, TimeUnit.Years), Period(3, TimeUnit.Years)],
+        np.full((2, 2), 10.0),
+        np.full((2, 2), 10.0),
+    )
+    listeners |= {
+        "ReplicatingVarianceSwapEngine": (
+            ReplicatingVarianceSwapEngine(process, 5.0, [100.0, 105.0], [95.0, 100.0]),
+            by_process,
+        ),
+        "MCVarianceSwapEngine": (
+            MakeMCVarianceSwapEngine(process).with_steps_per_year(10).with_samples(10).engine(),
+            by_process,
+        ),
+        "FdOrnsteinUhlenbeckVanillaEngine": (
+            FdOrnsteinUhlenbeckVanillaEngine(reverting, curve),
+            {"process": reverting, "curve": curve},
+        ),
+        "InterpolatingCPICapFloorEngine": (InterpolatingCPICapFloorEngine(prices), {"prices": prices}),
+    }
+
     reversion = SimpleQuote(0.03)
     by_reversion: dict[str, Observable] = {"mean reversion": reversion, "volatility": swaption_vol}
     listeners["NumericHaganPricer"] = NumericHaganPricer(swaption_vol, 0, reversion), by_reversion
@@ -300,6 +368,19 @@ def _listeners() -> dict[str, tuple[Observable, dict[str, Observable]]]:
     stock, composite = Stock(fx), CompositeInstrument()
     composite.add(stock)
     euribor = Euribor.six_months(own)
+    pool = Pool()
+    key = NorthAmericaCorpDefaultKey(EURCurrency(), Seniority.SecDom, Period(), 1.0)
+    for issuer in ("a", "b", "c"):
+        pool.add(issuer, Issuer([(key, hazard)]), key)
+    basket = Basket(_TODAY, ["a", "b", "c"], [100.0] * 3, pool)
+    premiums = (
+        MakeSchedule()
+        .from_date(_TODAY + 1)
+        .to(_TODAY + 366)
+        .with_tenor(Period(3, TimeUnit.Months))
+        .with_calendar(cal)
+        .build()
+    )
     instruments: dict[str, tuple[Instrument, dict[str, Observable]]] = {
         "Stock": (stock, {"quote": fx}),
         "CompositeInstrument": (composite, {"quote": fx}),
@@ -335,6 +416,10 @@ def _listeners() -> dict[str, tuple[Observable, dict[str, Observable]]]:
                 discount_curve=curve,
             ),
             {"curve": curve, "index": euribor},
+        ),
+        "NthToDefault": (
+            NthToDefault(basket, 2, ProtectionSide.Buyer, premiums, 0.0, 0.01, dc, 100.0, True),
+            {"basket": basket},
         ),
         "FxForward": (FxForward(100.0, EURCurrency(), 110.0, USDCurrency(), later, True), {}),
     }

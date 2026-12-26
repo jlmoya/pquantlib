@@ -293,6 +293,37 @@
   },
   {
    "expected": {
+    "process": false,
+    "spot": false
+   },
+   "inputs": {},
+   "name": "ReplicatingVarianceSwapEngine"
+  },
+  {
+   "expected": {
+    "process": false,
+    "spot": false
+   },
+   "inputs": {},
+   "name": "MCVarianceSwapEngine"
+  },
+  {
+   "expected": {
+    "curve": true,
+    "process": true
+   },
+   "inputs": {},
+   "name": "FdOrnsteinUhlenbeckVanillaEngine"
+  },
+  {
+   "expected": {
+    "prices": true
+   },
+   "inputs": {},
+   "name": "InterpolatingCPICapFloorEngine"
+  },
+  {
+   "expected": {
     "mean reversion": true,
     "volatility": true
    },
@@ -369,6 +400,14 @@
    },
    "inputs": {},
    "name": "FxForward"
+  },
+  {
+   "expected": {
+    "basket": true,
+    "evaluation date": true
+   },
+   "inputs": {},
+   "name": "NthToDefault"
   },
   {
    "expected": [

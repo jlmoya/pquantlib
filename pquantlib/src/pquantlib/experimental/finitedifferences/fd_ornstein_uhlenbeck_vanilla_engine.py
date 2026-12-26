@@ -99,6 +99,8 @@ class FdOrnsteinUhlenbeckVanillaEngine(GenericEngine[OptionArguments, OneAssetOp
         self._scheme_desc: FdmSchemeDesc = (
             scheme_desc if scheme_desc is not None else FdmSchemeDesc.crank_nicolson()
         )
+        process.register_with(self)
+        rTS.register_with(self)
 
     def calculate(self) -> None:
         """Compute NPV via backward FD rollback.

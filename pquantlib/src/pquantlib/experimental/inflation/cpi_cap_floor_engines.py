@@ -38,6 +38,7 @@ class InterpolatingCPICapFloorEngine(
     def __init__(self, price_surface: CPICapFloorTermPriceSurface) -> None:
         super().__init__(CPICapFloorArguments(), CPICapFloorResults())
         self._price_surf: CPICapFloorTermPriceSurface = price_surface
+        price_surface.register_with(self)
 
     def name(self) -> str:
         return "InterpolatingCPICapFloorEngine"
