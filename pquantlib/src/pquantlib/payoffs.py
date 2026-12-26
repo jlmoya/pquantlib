@@ -174,7 +174,6 @@ class PercentageStrikePayoff(StrikedTypePayoff):
             super().accept(visitor)
 
 
-@final
 class PlainVanillaPayoff(StrikedTypePayoff):
     """Plain vanilla Call/Put payoff: ``max(opt*(S-K), 0)``.
 
