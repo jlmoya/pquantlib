@@ -23,6 +23,8 @@ from pquantlib.math.randomnumbers.random_number_generator import (
     UniformSequenceGenerator,
     sequence_parts,
 )
+from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
+from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 
 
 class InverseCumulativeRsg[
@@ -60,12 +62,33 @@ class InverseCumulativeRsg[
         # C++ parity: ``nextSequence`` (inversecumulativersg.hpp:85-97).
         """
         values, weight = sequence_parts(self._usg.next_sequence())
-        x = self._x
-        icd = self._icd
-        for i in range(self._dimension):
-            x[i] = icd(float(values[i]))
+        self._x = self._mapped(values)
         self._x_weight = weight
-        return SequenceSample(value=x.copy(), weight=weight)
+        return SequenceSample(value=self._x.copy(), weight=weight)
+
+    def next_sequences(self, count: int) -> list[SequenceSample]:
+        """What ``count`` calls of ``next_sequence`` return."""
+        usg = self._usg
+        if isinstance(usg, SobolRsg):
+            uniforms = usg.next_sequences(count)
+            weights = [1.0] * count
+        elif isinstance(usg, RandomSequenceGenerator):
+            samples = usg.next_sequences(count)
+            uniforms = np.array([sample.value for sample in samples], dtype=np.float64)
+            weights = [sample.weight for sample in samples]
+        else:
+            return [self.next_sequence() for _ in range(count)]
+        values = self._mapped(uniforms)
+        self._x = values[-1].copy()
+        self._x_weight = weights[-1]
+        return [SequenceSample(value=x, weight=w) for x, w in zip(values, weights, strict=True)]
+
+    def _mapped(self, uniforms: Array) -> Array:
+        icd = self._icd
+        if isinstance(icd, InverseCumulativeNormal):
+            return icd.average + icd.sigma * InverseCumulativeNormal.standard_values(uniforms)
+        values = [icd(u) for u in uniforms.ravel().tolist()]
+        return np.array(values, dtype=np.float64).reshape(uniforms.shape)
 
     def last_sequence(self) -> SequenceSample:
         """Most recent mapped sequence.
