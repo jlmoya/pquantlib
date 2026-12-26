@@ -92,12 +92,15 @@ class UniformRandomSequenceGenerator:
         return self._dimension
 
     def next_sequence(self) -> SequenceSample:
-        out = np.empty(self._dimension, dtype=np.float64)
         w = 1.0
-        for i in range(self._dimension):
-            sample = self._urng.next()
-            out[i] = sample.value
-            w *= sample.weight
+        if isinstance(self._urng, MersenneTwisterUniformRng):
+            out = self._urng.next_reals(self._dimension)
+        else:
+            out = np.empty(self._dimension, dtype=np.float64)
+            for i in range(self._dimension):
+                sample = self._urng.next()
+                out[i] = sample.value
+                w *= sample.weight
         self._last = out
         self._weight = w
         return SequenceSample(value=out, weight=w)
@@ -128,9 +131,7 @@ class InverseCumulativeNormalRsg:
 
     def next_sequence(self) -> SequenceSample:
         unif = self._urs_gen.next_sequence()
-        gauss = np.empty(self._dimension, dtype=np.float64)
-        for i in range(self._dimension):
-            gauss[i] = InverseCumulativeNormal.standard_value(float(unif.value[i]))
+        gauss = InverseCumulativeNormal.standard_values(unif.value)
         self._last = gauss
         self._weight = unif.weight
         return SequenceSample(value=gauss, weight=unif.weight)

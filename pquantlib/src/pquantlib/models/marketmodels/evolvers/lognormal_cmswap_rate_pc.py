@@ -13,10 +13,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import inner_product
 from pquantlib.models.marketmodels.curvestates.cm_swap_curve_state import (
     CMSwapCurveState,
 )
@@ -74,11 +73,14 @@ class LogNormalCmSwapRatePc(MarketModelEvolver):
         self._generator = factory.create(self._number_of_factors, steps - initial_step)
         self._current_step = initial_step
 
+        # Of each step the rows of the matrix.
+        self._pseudo_roots: list[list[list[float]]] = []
         self._calculators: list[CMSMMDriftCalculator] = []
         self._fixed_drifts: list[list[float]] = []
         rate_taus = market_model.evolution().rate_taus()
         for j in range(steps):
             a = market_model.pseudo_root(j)
+            self._pseudo_roots.append(a.tolist())
             self._calculators.append(
                 CMSMMDriftCalculator(
                     a,
@@ -89,8 +91,8 @@ class LogNormalCmSwapRatePc(MarketModelEvolver):
                     spanning_forwards,
                 )
             )
-            variances = np.einsum("ij,ij->i", a, a)
-            self._fixed_drifts.append([-0.5 * float(v) for v in variances])
+            variances = [inner_product(row, row) for row in self._pseudo_roots[j]]
+            self._fixed_drifts.append([-0.5 * v for v in variances])
 
         self._set_cm_swap_rates(list(market_model.initial_rates()))
 
@@ -135,15 +137,14 @@ class LogNormalCmSwapRatePc(MarketModelEvolver):
 
         # b) evolve swap rates up to T2 using D1.
         weight = self._generator.next_step(self._brownians)
-        a = self._market_model.pseudo_root(self._current_step)
+        a = self._pseudo_roots[self._current_step]
         fixed_drift = self._fixed_drifts[self._current_step]
-        brownians = np.asarray(self._brownians, dtype=np.float64)
 
         alive = self._alive[self._current_step]
         n = self._number_of_rates
         for i in range(alive, n):
             self._log_swap_rates[i] += self._drifts1[i] + fixed_drift[i]
-            self._log_swap_rates[i] += float(a[i] @ brownians)
+            self._log_swap_rates[i] += inner_product(a[i], self._brownians)
             self._swap_rates[i] = ieee.exp(self._log_swap_rates[i]) - self._displacements[i]
 
         # intermediate curve state update (predictor).

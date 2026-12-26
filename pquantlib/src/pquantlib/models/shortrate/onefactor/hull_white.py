@@ -382,6 +382,14 @@ class HullWhite(Vasicek, TermStructureConsistentModel):
     # --- static utility -------------------------------------------------
 
     @staticmethod
+    def fixed_reversion() -> list[bool]:
+        """The mask for ``calibrate`` that leaves the reversion as it is.
+
+        # C++ parity: hullwhite.hpp:80-84.
+        """
+        return [True, False]
+
+    @staticmethod
     def convexity_bias(
         futures_price: float,
         t: float,

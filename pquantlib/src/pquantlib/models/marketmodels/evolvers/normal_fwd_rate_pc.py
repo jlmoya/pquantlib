@@ -13,8 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
-
+from pquantlib.math.array import inner_product
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.driftcomputation.lmm_normal_drift_calculator import (
     LMMNormalDriftCalculator,
@@ -64,10 +63,13 @@ class NormalFwdRatePc(MarketModelEvolver):
         self._generator = factory.create(self._number_of_factors, steps - initial_step)
         self._current_step = initial_step
 
+        # Of each step the rows of the matrix.
+        self._pseudo_roots: list[list[list[float]]] = []
         self._calculators: list[LMMNormalDriftCalculator] = []
         rate_taus = market_model.evolution().rate_taus()
         for j in range(steps):
             a = market_model.pseudo_root(j)
+            self._pseudo_roots.append(a.tolist())
             self._calculators.append(
                 LMMNormalDriftCalculator(a, rate_taus, numeraires[j], self._alive[j])
             )
@@ -101,14 +103,13 @@ class NormalFwdRatePc(MarketModelEvolver):
 
         # b) evolve forwards up to T2 using D1.
         weight = self._generator.next_step(self._brownians)
-        a = self._market_model.pseudo_root(self._current_step)
-        brownians = np.asarray(self._brownians, dtype=np.float64)
+        a = self._pseudo_roots[self._current_step]
 
         alive = self._alive[self._current_step]
         n = self._number_of_rates
         for i in range(alive, n):
             self._forwards[i] += self._drifts1[i]
-            self._forwards[i] += float(a[i] @ brownians)
+            self._forwards[i] += inner_product(a[i], self._brownians)
 
         # c) recompute drifts D2 using the predicted forwards.
         self._calculators[self._current_step].compute(self._forwards, self._drifts2)

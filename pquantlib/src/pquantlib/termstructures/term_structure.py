@@ -27,6 +27,7 @@ from abc import ABC, abstractmethod
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.math.closeness import close_enough
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.termstructures.extrapolator import Extrapolator
@@ -151,7 +152,8 @@ class TermStructure(Observable, Extrapolator, ABC):
 
     def check_range(self, d: Date, extrapolate: bool) -> None:
         """Raise unless ``d`` is within the curve's valid range."""
-        if d < self.reference_date():
+        # Every call for a curve comes here, so the messages are only put together when they are needed.
+        if not d >= self.reference_date():
             qassert.fail(f"date ({d}) before reference date ({self.reference_date()})")
         if not (extrapolate or self.allows_extrapolation() or d <= self.max_date()):
             qassert.fail(f"date ({d}) is past max curve date ({self.max_date()})")
@@ -160,5 +162,7 @@ class TermStructure(Observable, Extrapolator, ABC):
         """Raise unless ``t`` is within the curve's valid time range."""
         if not t >= 0.0:
             qassert.fail(f"negative time ({t:g}) given")
-        if not (extrapolate or self.allows_extrapolation() or t <= self.max_time()):
-            qassert.fail(f"time ({t:g}) is past max curve time ({self.max_time():g})")
+        if not (extrapolate or self.allows_extrapolation()):
+            max_time = self.max_time()
+            if not (t <= max_time or close_enough(t, max_time)):
+                qassert.fail(f"time ({t:g}) is past max curve time ({max_time:g})")

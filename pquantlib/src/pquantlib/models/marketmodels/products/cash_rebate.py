@@ -42,7 +42,7 @@ class MarketModelCashRebate(MarketModelMultiProduct):
     ) -> None:
         self._evolution = evolution
         self._payment_times = list(payment_times)
-        self._amounts = np.asarray(amounts, dtype=np.float64)
+        self._amounts = np.array(amounts, dtype=np.float64)
         self._number_of_products = number_of_products
         self._current_index = 0
 

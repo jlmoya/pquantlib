@@ -9,6 +9,7 @@ C++ parity:
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -16,6 +17,7 @@ import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.processes.gsr_process import GsrProcess
+from pquantlib.processes.mf_state_process import MfStateProcess
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import loose, tight
 
@@ -195,3 +197,21 @@ def test_gsr_process_set_vols_then_explicit_flush() -> None:
     initial = 0.01 * 0.01 / (2 * 0.05) * (1.0 - np.exp(-2 * 0.05))
     ratio = new_var / initial
     assert expected_factor_min < ratio < expected_factor_max
+
+
+def test_arrays_belong_to_the_process() -> None:
+    """What happens to the arrays of the caller afterwards does not matter."""
+    times, vols, reversions = np.array([1.0]), np.array([0.005, 0.006]), np.array([0.03])
+    gsr = GsrProcess(times, vols, reversions)
+    markov = MfStateProcess(0.03, times, vols)
+    expected = [gsr.variance_1d(0.0, 0.0, 2.0), markov.variance_1d(0.0, 0.0, 2.0)]
+    for array in (times, vols, reversions):
+        array.fill(math.nan)
+    gsr.flush_cache()
+    assert [gsr.variance_1d(0.0, 0.0, 2.0), markov.variance_1d(0.0, 0.0, 2.0)] == expected
+
+    vols = np.array([0.005, 0.006])
+    gsr.set_vols(vols)
+    vols.fill(math.nan)
+    gsr.flush_cache()
+    assert gsr.variance_1d(0.0, 0.0, 2.0) == expected[0]

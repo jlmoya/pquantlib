@@ -53,7 +53,7 @@ class RatePseudoRootJacobianNumerical:
         displacements: list[float],
     ) -> None:
         # C++ parity: RatePseudoRootJacobianNumerical ctor.
-        self._pseudo_root = np.asarray(pseudo_root, dtype=np.float64)
+        self._pseudo_root = np.array(pseudo_root, dtype=np.float64)
         self._alive_index = alive_index
         self._taus = list(taus)
         self._displacements = list(displacements)
@@ -142,10 +142,10 @@ class RatePseudoRootJacobian:
         displacements: list[float],
     ) -> None:
         # C++ parity: RatePseudoRootJacobian ctor.
-        self._pseudo_root = np.asarray(pseudo_root, dtype=np.float64)
+        self._pseudo_root = np.array(pseudo_root, dtype=np.float64)
         self._alive_index = alive_index
         self._taus = list(taus)
-        self._pseudo_bumps = [np.asarray(b, dtype=np.float64) for b in pseudo_bumps]
+        self._pseudo_bumps = [np.array(b, dtype=np.float64) for b in pseudo_bumps]
         self._displacements = list(displacements)
         self._number_bumps = len(pseudo_bumps)
         self._factors = self._pseudo_root.shape[1]
@@ -265,7 +265,7 @@ class RatePseudoRootJacobianAllElements:
         displacements: list[float],
     ) -> None:
         # C++ parity: RatePseudoRootJacobianAllElements ctor.
-        self._pseudo_root = np.asarray(pseudo_root, dtype=np.float64)
+        self._pseudo_root = np.array(pseudo_root, dtype=np.float64)
         self._alive_index = alive_index
         self._taus = list(taus)
         self._displacements = list(displacements)

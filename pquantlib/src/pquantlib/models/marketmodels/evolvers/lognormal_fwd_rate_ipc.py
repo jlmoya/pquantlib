@@ -13,10 +13,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import inner_product
 from pquantlib.models.marketmodels.curvestates.lmm_curve_state import LMMCurveState
 from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import (
     LMMDriftCalculator,
@@ -76,16 +75,21 @@ class LogNormalFwdRateIpc(MarketModelEvolver):
         self._generator = factory.create(self._number_of_factors, steps - initial_step)
         self._current_step = initial_step
 
+        # Of each step the rows of the matrix.
+        self._pseudo_roots: list[list[list[float]]] = []
         self._calculators: list[LMMDriftCalculator] = []
+        self._covariances: list[list[list[float]]] = []
         self._fixed_drifts: list[list[float]] = []
         for j in range(steps):
             a = market_model.pseudo_root(j)
+            self._pseudo_roots.append(a.tolist())
             self._calculators.append(
                 LMMDriftCalculator(
                     a, self._displacements, self._rate_taus, numeraires[j], self._alive[j]
                 )
             )
             c = market_model.covariance(j)
+            self._covariances.append(c.tolist())
             self._fixed_drifts.append([-0.5 * float(c[k, k]) for k in range(n)])
 
         self._set_forwards(list(market_model.initial_rates()))
@@ -121,19 +125,18 @@ class LogNormalFwdRateIpc(MarketModelEvolver):
             self._drifts1[:] = self._initial_drifts
 
         weight = self._generator.next_step(self._brownians)
-        a = self._market_model.pseudo_root(self._current_step)
-        c = self._market_model.covariance(self._current_step)
+        a = self._pseudo_roots[self._current_step]
+        c = self._covariances[self._current_step]
         fixed_drift = self._fixed_drifts[self._current_step]
-        brownians = np.asarray(self._brownians, dtype=np.float64)
 
         alive = self._alive[self._current_step]
         n = self._number_of_rates
         for i in range(n - 1, alive - 1, -1):
             drifts2 = 0.0
             for j in range(i + 1, n):
-                drifts2 -= self._g[j] * float(c[i, j])
+                drifts2 -= self._g[j] * c[i][j]
             self._log_forwards[i] += 0.5 * (self._drifts1[i] + drifts2) + fixed_drift[i]
-            self._log_forwards[i] += float(a[i] @ brownians)
+            self._log_forwards[i] += inner_product(a[i], self._brownians)
             self._forwards[i] = ieee.exp(self._log_forwards[i]) - self._displacements[i]
             self._g[i] = (
                 self._rate_taus[i]

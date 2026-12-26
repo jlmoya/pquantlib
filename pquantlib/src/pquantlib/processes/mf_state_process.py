@@ -76,8 +76,8 @@ class MfStateProcess(StochasticProcess1D):
         self._reversion_zero: bool = (
             self._reversion < QL_EPSILON and -self._reversion < QL_EPSILON
         )
-        self._times: npt.NDArray[np.float64] = np.asarray(times, dtype=np.float64)
-        self._vols: npt.NDArray[np.float64] = np.asarray(vols, dtype=np.float64)
+        self._times: npt.NDArray[np.float64] = np.array(times, dtype=np.float64)
+        self._vols: npt.NDArray[np.float64] = np.array(vols, dtype=np.float64)
         self._check_times_vols()
 
     # --- MarkovFunctional-only mutators ----------------------------------
@@ -88,7 +88,7 @@ class MfStateProcess(StochasticProcess1D):
         # C++ parity: mfstateprocess.cpp:31-35. Private in C++ with
         # ``friend class MarkovFunctional``; only that model should call it.
         """
-        self._times = np.asarray(times, dtype=np.float64)
+        self._times = np.array(times, dtype=np.float64)
         self._check_times_vols()
         self.notify_observers()
 
@@ -98,7 +98,7 @@ class MfStateProcess(StochasticProcess1D):
         # C++ parity: mfstateprocess.cpp:37-41. Private in C++ with
         # ``friend class MarkovFunctional``; only that model should call it.
         """
-        self._vols = np.asarray(vols, dtype=np.float64)
+        self._vols = np.array(vols, dtype=np.float64)
         self._check_times_vols()
         self.notify_observers()
 

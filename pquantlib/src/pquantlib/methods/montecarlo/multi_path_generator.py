@@ -121,18 +121,15 @@ class MultiPathGenerator:
         for j in range(m):
             path[j].values[0] = float(asset[j])
 
-        temp = np.empty(n, dtype=np.float64)
+        values = np.array(seq.value, dtype=np.float64)
+        if antithetic:
+            values = -values
         for i in range(1, path.path_size()):
             offset = (i - 1) * n
             t = self._time_grid[i - 1]
             dt = self._time_grid.dt(i - 1)
-            if antithetic:
-                for k in range(n):
-                    temp[k] = -float(seq.value[offset + k])
-            else:
-                for k in range(n):
-                    temp[k] = float(seq.value[offset + k])
-            asset = self._process.evolve(t, asset, dt, temp)
+            increments = values[offset : offset + n]
+            asset = self._process.evolve(t, asset, dt, increments)
             for j in range(m):
                 path[j].values[i] = float(asset[j])
         return MultiPathSample(value=path, weight=seq.weight)
