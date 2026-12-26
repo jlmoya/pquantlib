@@ -23,7 +23,7 @@ def cpp_ref() -> dict[str, Any]:
 
 
 def test_commodity_type() -> None:
-    # C++ parity: testCommodityType (commodityunitofmeasure.cpp, v1.44.1).
+    # C++ parity: test-suite/commodityunitofmeasure.cpp, testCommodityType.
     commodity_type = CommodityType("Heating Oil", "HO")
     assert commodity_type.name == "Heating Oil"
     assert commodity_type.code == "HO"

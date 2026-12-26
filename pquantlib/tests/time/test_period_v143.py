@@ -101,7 +101,7 @@ def test_comparison_with_another_type_is_not_an_error() -> None:
 
 
 def test_negative_period_comparison() -> None:
-    """``testNegativePeriodComparison`` of test-suite/period.cpp.
+    """# C++ parity: test-suite/period.cpp, testNegativePeriodComparison.
 
     Negating both periods must reverse their ordering, and must keep undecidable
     comparisons undecidable.

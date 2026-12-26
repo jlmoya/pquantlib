@@ -101,6 +101,7 @@ class SumExponentialsRootSolver:
         "_f_prime_ctr",
         "_k",
         "_sig",
+        "_terms",
     )
 
     def __init__(
@@ -112,6 +113,7 @@ class SumExponentialsRootSolver:
         qassert.require(
             self._a.shape == self._sig.shape, "Arrays must have the same size"
         )
+        self._terms: list[tuple[float, float]] = list(zip(self._a.tolist(), self._sig.tolist(), strict=True))
         self._k: float = k
         self._f_ctr: int = 0
         self._f_prime_ctr: int = 0
@@ -126,8 +128,8 @@ class SumExponentialsRootSolver:
         """
         self._f_ctr += 1
         s = 0.0
-        for i in range(self._a.shape[0]):
-            s += float(self._a[i]) * ieee.exp(float(self._sig[i]) * x)
+        for a, sig in self._terms:
+            s += a * ieee.exp(sig * x)
         return s - self._k
 
     def derivative(self, x: float) -> float:
@@ -137,9 +139,8 @@ class SumExponentialsRootSolver:
         """
         self._f_prime_ctr += 1
         s = 0.0
-        for i in range(self._a.shape[0]):
-            sig_i = float(self._sig[i])
-            s += float(self._a[i]) * sig_i * ieee.exp(sig_i * x)
+        for a, sig in self._terms:
+            s += a * sig * ieee.exp(sig * x)
         return s
 
     def second_derivative(self, x: float) -> float:
@@ -150,9 +151,8 @@ class SumExponentialsRootSolver:
         """
         self._f_double_prime_ctr += 1
         s = 0.0
-        for i in range(self._a.shape[0]):
-            sig_i = float(self._sig[i])
-            s += float(self._a[i]) * sig_i * sig_i * ieee.exp(sig_i * x)
+        for a, sig in self._terms:
+            s += a * sig * sig * ieee.exp(sig * x)
         return s
 
     # --- evaluation counters ------------------------------------------------
@@ -220,6 +220,33 @@ class SumExponentialsRootSolver:
         raise AssertionError("unknown strategy type")
 
 
+def single_factor_basket_value(
+    payoff: PlainVanillaPayoff, forwards: Array, std_dev: Array, discount: float, x_tol: float = 1e4 * _QL_EPSILON
+) -> tuple[float, float | None]:
+    """The price for weighted forwards that all depend on one factor, and C++'s additional result ``d``.
+
+    # C++ parity: the calculation of ``SingleFactorBsmBasketEngine`` after it has read the market
+    # (singlefactorbsmbasketengine.cpp:158-188). There is no ``d`` if no volatility is left.
+    """
+    if all(close_enough(x, 0.0) for x in std_dev.tolist()):
+        return discount * payoff(total(forwards.tolist())), None
+
+    strike = payoff.strike()
+    d = -SumExponentialsRootSolver(
+        forwards * elementwise.exp(-0.5 * (std_dev * std_dev)), std_dev, strike
+    ).get_root(x_tol, SumExponentialsRootSolver.Strategy.Brent)
+
+    n_dist = CumulativeNormalDistribution()
+    cp = 1.0 if payoff.option_type() == OptionType.Call else -1.0
+
+    # C++ std::inner_product with init = -strike*N(cp*d) and the binary op
+    # (x, y) -> x*N(cp*(d + y)); the accumulation order is index order.
+    acc = -strike * n_dist(cp * d)
+    for forward, sigma in zip(forwards.tolist(), std_dev.tolist(), strict=True):
+        acc += forward * n_dist(cp * (d + sigma))
+    return cp * discount * acc, d
+
+
 class SingleFactorBsmBasketEngine(
     GenericEngine[OptionArguments, BasketOptionResults]
 ):
@@ -268,7 +295,6 @@ class SingleFactorBsmBasketEngine(
             isinstance(payoff, PlainVanillaPayoff), "non-plain vanilla payoff given"
         )
         assert isinstance(payoff, PlainVanillaPayoff)
-        strike = payoff.strike()
 
         weights: Array = avg_payoff.weights()
         qassert.require(
@@ -291,34 +317,13 @@ class SingleFactorBsmBasketEngine(
         dr0 = extractor.get_interest_rate_df(maturity_date)
 
         std_dev = extractor.get_black_std_dev(maturity_date)
-        v = std_dev * std_dev
 
-        fwd_basket = weights * s * dq / dr0
-
-        # All vols zero -> the basket is deterministic; return the discounted
-        # intrinsic and write NO additionalResults["d"].
-        if all(close_enough(float(x), 0.0) for x in std_dev):
-            results.value = dr0 * payoff(total(fwd_basket.tolist()))
-            return
-
-        d = -SumExponentialsRootSolver(
-            fwd_basket * elementwise.exp(-0.5 * v), std_dev, strike
-        ).get_root(self._x_tol, SumExponentialsRootSolver.Strategy.Brent)
-
-        n_dist = CumulativeNormalDistribution()
-        cp = 1.0 if payoff.option_type() == OptionType.Call else -1.0
-
-        # C++ std::inner_product with init = -strike*N(cp*d) and the binary op
-        # (x, y) -> x*N(cp*(d + y)); the accumulation order is index order.
-        acc = -strike * n_dist(cp * d)
-        for i in range(self._n):
-            acc += float(fwd_basket[i]) * n_dist(cp * (d + float(std_dev[i])))
-
-        results.value = cp * dr0 * acc
-        results.additional_results["d"] = d
+        results.value, d = single_factor_basket_value(payoff, weights * s * dq / dr0, std_dev, dr0, self._x_tol)
+        if d is not None:
+            results.additional_results["d"] = d
 
     def update(self) -> None:
         self.notify_observers()
 
 
-__all__ = ["SingleFactorBsmBasketEngine", "SumExponentialsRootSolver"]
+__all__ = ["SingleFactorBsmBasketEngine", "SumExponentialsRootSolver", "single_factor_basket_value"]

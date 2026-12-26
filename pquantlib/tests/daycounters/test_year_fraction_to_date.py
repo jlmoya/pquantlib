@@ -101,6 +101,7 @@ _BULK: Final[list[DayCounter]] = [
 
 
 def test_year_fraction_2_date_bulk() -> None:
+    """# C++ parity: test-suite/daycounters.cpp, testYearFraction2DateBulk."""
     for dc in _BULK:
         for i in range(-360, 730):
             today = Date.from_ymd(1, Month.January, 2020) + i
@@ -112,6 +113,7 @@ def test_year_fraction_2_date_bulk() -> None:
 
 
 def test_year_fraction_2_date_rounding() -> None:
+    """# C++ parity: test-suite/daycounters.cpp, testYearFraction2DateRounding."""
     d1, d2 = Date.from_ymd(1, Month.February, 2023), Date.from_ymd(17, Month.February, 2124)
     for dc in (Thirty360(thirty_360.Convention.USA), Actual360(True)):
         t = dc.year_fraction(d1, d2)

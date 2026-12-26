@@ -9,9 +9,13 @@ data provided". Two currencies are equal if both are empty, or if neither is and
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.math.rounding import Rounding
+
+if TYPE_CHECKING:
+    from pquantlib.currencies.money import Money
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +123,14 @@ class Currency:
     def empty(self) -> bool:
         """True if this currency was built without data."""
         return self._data is None
+
+    def __mul__(self, value: float) -> Money:
+        """An amount in this currency: ``50000.0 * EURCurrency()``."""
+        from pquantlib.currencies.money import Money  # noqa: PLC0415 - money.py imports this module
+
+        return Money(value, self)
+
+    __rmul__ = __mul__
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Currency):

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from enum import IntEnum
+from typing import overload
 
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
@@ -199,6 +200,12 @@ class Money:
 
     def __rmul__(self, x: float) -> Money:
         return self.__mul__(x)
+
+    @overload
+    def __truediv__(self, other: Money) -> float: ...
+
+    @overload
+    def __truediv__(self, other: float) -> Money: ...
 
     def __truediv__(self, other: Money | float) -> Money | float:
         """``money / scalar`` -> Money; ``money / money`` -> Real ratio."""

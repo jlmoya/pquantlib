@@ -703,6 +703,14 @@ class CubicInterpolation(CubicInterpolationBaseImpl):
         h = x - float(self._xs[j])
         return float(self._ys[j]) + h * (self._a[j] + h * (self._b[j] + h * self._c[j]))
 
+    def values_at(self, x: Array) -> Array:
+        """The values at many points at once, also outside the range; the same numbers as one by one."""
+        j = np.maximum(np.searchsorted(self._xs[:-1], x, side="right") - 1, 0)
+        a, b, c = (np.array(coefficients)[j] for coefficients in (self._a, self._b, self._c))
+        with np.errstate(all="ignore"):
+            h = x - self._xs[j]
+            return self._ys[j] + h * (a + h * (b + h * c))
+
     def _primitive(self, x: float) -> float:
         j = self._locate(x)
         h = x - float(self._xs[j])

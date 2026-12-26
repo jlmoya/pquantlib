@@ -38,11 +38,11 @@ def _updates_enabled_again() -> Iterator[None]:  # pyright: ignore[reportUnusedF
 
 
 def test_deep_update() -> None:
-    """testDeepUpdate"""
+    """# C++ parity: test-suite/observable.cpp, testDeepUpdate."""
     settings = ObservableSettings()
     today = settings.evaluation_date_or_today()
     settings.disable_updates(deferred=True)
-    curve = FlatForward.from_rate(today, 0.02, Actual365Fixed())
+    curve = FlatForward.from_rate(None, 0.02, Actual365Fixed(), settlement_days=0, calendar=NullCalendar())
     quote = SimpleQuote(0.20)
     volatility = StrippedOptionletAdapter(
         StrippedOptionlet(
@@ -98,7 +98,7 @@ class _Observer:
 
 
 def test_add_and_delete_observer_during_notify_observers() -> None:
-    """testAddAndDeleteObserverDuringNotifyObservers"""
+    """# C++ parity: test-suite/observable.cpp, testAddAndDeleteObserverDuringNotifyObservers."""
     initial = 20
     rng = MersenneTwisterUniformRng(42)
     for _ in range(100):
@@ -112,7 +112,7 @@ def test_add_and_delete_observer_during_notify_observers() -> None:
 
 
 def test_deferred_observer_lifetime() -> None:
-    """testDeferredObserverLifetime"""
+    """# C++ parity: test-suite/observable.cpp, testDeferredObserverLifetime."""
     settings = ObservableSettings()
     settings.evaluation_date = Date.from_ymd(24, Month.December, 2025)
     helper = ZeroCouponInflationSwapHelper(
@@ -132,7 +132,10 @@ def test_deferred_observer_lifetime() -> None:
 
 
 def test_duplicate_registration() -> None:
-    """testDuplicateRegistration: an observer that registers twice is notified once, and unregisters at once."""
+    """An observer that registers twice is notified once, and unregisters at once.
+
+    # C++ parity: test-suite/observable.cpp, testDuplicateRegistration.
+    """
 
     class UpdateCounter:
         counter = 0
@@ -142,17 +145,17 @@ def test_duplicate_registration() -> None:
 
     observable = Observable()
     first, second = UpdateCounter(), UpdateCounter()
-    observable.register_with(first)
-    observable.register_with(first)
+    assert observable.register_with(first)
+    assert not observable.register_with(first)
     observable.register_with(second)
 
     observable.notify_observers()
     assert (first.counter, second.counter) == (1, 1)
 
-    observable.unregister_with(first)
+    assert observable.unregister_with(first) == 1
     observable.notify_observers()
     assert (first.counter, second.counter) == (1, 2)
 
-    observable.register_with(first)
+    assert observable.register_with(first)
     observable.notify_observers()
     assert (first.counter, second.counter) == (2, 3)

@@ -18,7 +18,7 @@ from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.interest_rate import InterestRate
-from pquantlib.math.rounding import ClosestRounding
+from pquantlib.math.rounding import Rounding
 from pquantlib.testing import tolerance
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -122,7 +122,7 @@ def test_implied_rate_compound_lt_1_negative_rate() -> None:
 
 
 def test_conversions() -> None:
-    """``testConversions`` of test-suite/interestrates.cpp."""
+    """# C++ parity: test-suite/interestrates.cpp, testConversions."""
     simple, compounded, continuous = Compounding.Simple, Compounding.Compounded, Compounding.Continuous
     annual, semiannual, quarterly = Frequency.Annual, Frequency.Semiannual, Frequency.Quarterly
     cases = [
@@ -146,7 +146,7 @@ def test_conversions() -> None:
         (0.1000, simple, annual, 1.0 / 12, compounded, Frequency.Monthly, 0.1000),
     ]
     dc = Actual360()
-    rounding = ClosestRounding(4)
+    rounding = Rounding(4)
     d1 = Date.todays_date()
     d2 = d1
     for r, comp, freq, t, comp2, freq2, expected in cases:
