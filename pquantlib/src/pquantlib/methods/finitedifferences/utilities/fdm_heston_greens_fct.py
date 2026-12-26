@@ -80,7 +80,7 @@ class FdmHestonGreensFct:
     def get(self, t: float, algorithm: FdmHestonGreensFctAlgorithm) -> Array:
         """Density on the grid at horizon ``t``.
 
-        # C++ parity: ``FdmHestonGreensFct::get``.
+        # C++ parity: v1.44.1 fdmhestongreensfct.cpp:63-105.
         """
         p = self._process
         r = p.risk_free_rate().forward_rate(0.0, t, Compounding.Continuous).rate()
@@ -100,10 +100,14 @@ class FdmHestonGreensFct:
         out = np.zeros(layout.size(), dtype=np.float64)
 
         sd_x = l0 * ieee.sqrt(v0 * t)
-        sqrt_rnd = SquareRootProcessRNDCalculator(v0, kappa, theta, sigma)
+        sqrt_rnd = None
+        if algorithm == FdmHestonGreensFctAlgorithm.ZeroCorrelation:
+            sqrt_rnd = SquareRootProcessRNDCalculator(v0, kappa, theta, sigma)
         sd_v = sigma * ieee.sqrt(v0 * t)
         z0 = v0 + kappa * (theta - v0) * t
-        power_exponent = 1.0 - 2.0 * kappa * theta / (sigma * sigma)
+        power_exponent = None
+        if self._trafo_type == TransformationType.Power:
+            power_exponent = 1.0 - 2.0 * kappa * theta / (sigma * sigma)
 
         gaussian_norm = 0.0
         if algorithm == FdmHestonGreensFctAlgorithm.Gaussian:
@@ -114,7 +118,7 @@ class FdmHestonGreensFct:
             v_raw = self._mesher.location(it, 1)
             v = ieee.exp(v_raw) if self._trafo_type == TransformationType.Log else v_raw
 
-            if algorithm == FdmHestonGreensFctAlgorithm.ZeroCorrelation:
+            if sqrt_rnd is not None:
                 p_x = ieee.divide(_ONE_OVER_SQRT_TWO_PI, sd_x) * ieee.exp(
                     -0.5 * ieee.power(ieee.divide(x - x0, sd_x), 2.0)
                 )
@@ -134,7 +138,7 @@ class FdmHestonGreensFct:
 
             if self._trafo_type == TransformationType.Log:
                 ret *= v
-            elif self._trafo_type == TransformationType.Power:
+            elif power_exponent is not None:
                 ret *= ieee.power(v, power_exponent)
             elif self._trafo_type != TransformationType.Plain:
                 raise LibraryException("unknown transformation type")
