@@ -1,6 +1,6 @@
 """PiecewiseSpreadYieldCurve — bootstrapped multiplicative spread over a base curve.
 
-# C++ parity: ql/termstructures/yield/piecewisespreadyieldcurve.hpp (v1.43)
+# C++ parity: ql/termstructures/yield/piecewisespreadyieldcurve.hpp (v1.44.1)
 #   template <class Traits, class Interpolator,
 #             template <class> class Bootstrap = IterativeBootstrap>
 #   class PiecewiseSpreadYieldCurve
@@ -26,7 +26,7 @@ import numpy as np
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
 from pquantlib.termstructures.yield_.interpolated_spread_discount_curve import (
@@ -68,8 +68,10 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         bootstrap: a ``GlobalBootstrap`` for this curve; ``None`` means the
             iterative one.
 
-    Day counter, calendar and reference date are the base curve's, as in
-    C++ (spreaddiscountcurve.hpp:117-137).
+    Day counter, calendar, settlement days and reference date are the base
+    curve's, and at construction also whether it extrapolates. As its
+    ``update`` is that of the piecewise curve, it does not follow the base
+    curve in that later on.
     """
 
     def __init__(
@@ -98,10 +100,10 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
             bootstrap=bootstrap,
         )
         observe(self, base_curve)
+        self.enable_extrapolation(base_curve.allows_extrapolation())
 
     # ---- inspectors forwarded to the base curve ---------------------------
-    # C++ parity: spreaddiscountcurve.hpp:117-137 — the spread curve has no
-    # day counter / calendar / reference date of its own.
+    # C++ parity: RelativeDerivedYieldTermStructure (derivedtermstructure.hpp:92-105).
 
     def base_curve(self) -> YieldTermStructure:
         """# C++ parity: ``InterpolatedSpreadDiscountCurve::baseCurve``."""
@@ -113,11 +115,14 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
     def calendar(self) -> Calendar:
         return self._base.calendar()
 
+    def settlement_days(self) -> int:
+        return self._base.settlement_days()
+
     def reference_date(self) -> Date:
         return self._base.reference_date()
 
     def max_date(self) -> Date:
-        """# C++ parity: spreaddiscountcurve.hpp:139-143.
+        """# C++ parity: spreaddiscountcurve.hpp:116-119.
 
         ``min(baseCurve->maxDate(), maxDate_ ? maxDate_ : dates_.back())``.
         """
@@ -151,13 +156,16 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         base curve and no day counter / calendar / jumps — its own
         accessors delegate to the base.
         """
-        self._underlying = InterpolatedSpreadDiscountCurve(  # type: ignore[assignment]
+        underlying = InterpolatedSpreadDiscountCurve(
             base_curve=self._base,
             dates=list(dates),
             dfs=self._seed_data(len(dates)),
             interpolator=self._interpolator,
         )
-        u: Any = self._underlying
+        # In C++ this is the curve itself. It must not refuse on its own a base curve that moves.
+        stop_observing(underlying, self._base)
+        u: Any = underlying
+        self._underlying = u
         u._dates = list(dates)
         u._times = list(times)
         u._data = list(data)
