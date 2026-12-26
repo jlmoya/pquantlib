@@ -1,25 +1,13 @@
-"""Cross-validation tests for CRRDividendOptionHelper / European / American.
+"""Cross-check the European and American CRR dividend helpers.
 
-# Retired-API compat layer — W-S3a.
+The Java emitter (cluster/ws2_java.json) supplies NPV, delta, gamma and
+theta for a put with three quarterly dividends. Like CRRDividendOptionTest,
+we also check the price and all five Greeks against C++ measurements.
 
-Java parity: ``org.jquantlib.testsuite.helpers.CRRDividendOptionTest`` —
-ported 1:1 from the JQuantLib test class.
-
-PRIMARY gate (correctness) — same-algorithm vs JQuantLib Java
--------------------------------------------------------------
-``migration-harness/references/cluster/ws2_java.json`` holds the NPV +
-greeks produced by the JQuantLib ``CRR{European,American}DividendOptionHelper``
-on the canonical scenario (Put, K=40, S=36, r=6%, q=0%, vol=20%,
-settlement=1998-05-17, maturity=1999-05-17, 3x annual dividends of 2.06).
-
-The Python helpers are built on the same
-:class:`~pquantlib_helpers.pricingengines.vanilla.binomial_dividend_vanilla_engine.BinomialDividendVanillaEngine`
-that W-S2 proved bit-faithful to Java, so:
-
-* NPV / delta / gamma / theta — ``tight`` (abs 1e-14 / rel 1e-12).
-
-vega / rho / implied_vol — sanity gates only (bump-and-revalue; economic sign
-and magnitude are checked, not exact bit reproduction).
+The C++ calculation uses a 1095-step QuantLib v1.44.1 CRR tree with escrowed dividends
+(bsmlattice.hpp:83-87). The legacy helper differences the first two up
+nodes for delta and gamma, uses the observable spot for Black-Scholes
+theta (greeks.cpp:29-34), and bumps volatility and rate by ±0.01%.
 """
 
 from __future__ import annotations
@@ -119,12 +107,19 @@ def _make_american() -> CRRAmericanDividendOptionHelper:
 
 
 # ---------------------------------------------------------------------------
-# PRIMARY gate — exact same-algorithm reproduction vs JQuantLib Java
+# Price and Greeks against C++ and the Java emitter
 # ---------------------------------------------------------------------------
 
 
 class TestCRREuropeanDividendOption:
-    """European CRR dividend-option helper — Java same-algorithm gate."""
+    def test_price_and_greeks_against_cpp(self) -> None:
+        option = _make_european()
+        tolerance.tight(option.npv(), 8.082408848496181)
+        tolerance.tight(option.delta(), -0.8398250472769381)
+        tolerance.tight(option.gamma(), 0.03747956126680651)
+        tolerance.tight(option.theta(), 1.327496404977154)
+        tolerance.tight(option.vega(), 6.8546868534191665)
+        tolerance.tight(option.rho(), -36.336109969041054)
 
     def test_npv(self) -> None:
         option = _make_european()
@@ -153,7 +148,14 @@ class TestCRREuropeanDividendOption:
 
 
 class TestCRRAmericanDividendOption:
-    """American CRR dividend-option helper — Java same-algorithm gate."""
+    def test_price_and_greeks_against_cpp(self) -> None:
+        option = _make_american()
+        tolerance.tight(option.npv(), 9.98353150491365)
+        tolerance.exact(option.delta(), -1.0)
+        tolerance.exact(option.gamma(), 0.0)
+        tolerance.tight(option.theta(), 2.7590118902766037)
+        tolerance.exact(option.vega(), 0.0)
+        tolerance.tight(option.rho(), -3.214262530804035)
 
     def test_npv(self) -> None:
         option = _make_american()
@@ -187,12 +189,7 @@ class TestCRRAmericanDividendOption:
 
 
 class TestCRREuropeanGreeksSanity:
-    """Sanity checks for bump-and-revalue greeks (European).
-
-    vega / rho are not in the Java reference (the test class prints them but
-    does not assert them — ``//TODO`` comments in the Java source). We verify
-    economic sign and order of magnitude.
-    """
+    """Additional sign and magnitude checks for vega and rho."""
 
     def test_vega_positive(self) -> None:
         """Higher vol → higher put price → vega > 0."""
