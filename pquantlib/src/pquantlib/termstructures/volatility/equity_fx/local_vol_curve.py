@@ -20,6 +20,7 @@ from __future__ import annotations
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.ieee import sqrt
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import (
     BlackVarianceCurve,
 )
@@ -78,3 +79,7 @@ class LocalVolCurve(LocalVolTermStructure):
         )
         derivative = (var2 - var1) / _DT
         return sqrt(derivative)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(LocalVolCurve, self, visitor):
+            super().accept(visitor)

@@ -57,7 +57,7 @@ _MODULES: Final = {
     "cashflows.yoy_inflation_coupon": "YoYInflationCoupon",
     "cashflows.capflored_inflation_coupon": "CappedFlooredYoYInflationCoupon",
     "cashflows.stub_ibor_coupon": "StubIborCoupon",
-    "experimental.credit.default_event": "DefaultEvent FailureToPayEvent BankruptcyEvent",
+    "experimental.credit.default_event": "DefaultEvent FailureToPayEvent BankruptcyEvent DefaultSettlement",
     "experimental.commodities.commodity_cash_flow": "CommodityCashFlow",
     "experimental.fx.fx_reset_cash_flows": "FxResetCoupon FxResetNotionalExchange",
     "termstructures.bootstrap_helper": "BootstrapHelper RelativeDateBootstrapHelper",
@@ -83,13 +83,44 @@ _MODULES: Final = {
     "experimental.volatility.equity_fx_vol_surface": "EquityFXVolSurface",
     "experimental.volatility.interest_rate_vol_surface": "InterestRateVolSurface",
     "experimental.volatility.sabr_vol_surface": "SabrVolSurface",
+    "termstructures.volatility.equity_fx.black_vol_term_structure": """BlackVolTermStructure
+        BlackVolatilityTermStructure BlackVarianceTermStructure""",
+    "termstructures.volatility.equity_fx.black_constant_vol": "BlackConstantVol",
+    "termstructures.volatility.equity_fx.black_variance_curve": "BlackVarianceCurve",
+    "termstructures.volatility.equity_fx.black_variance_surface": "BlackVarianceSurface",
+    "termstructures.volatility.equity_fx.black_vol_surface_delta": "BlackVolatilitySurfaceDelta",
+    "termstructures.volatility.equity_fx.implied_vol_term_structure": "ImpliedVolTermStructure",
+    "termstructures.volatility.equity_fx.piecewise_black_variance_surface": "PiecewiseBlackVarianceSurface",
+    "experimental.volatility.extended_black_variance_curve": "ExtendedBlackVarianceCurve",
+    "experimental.volatility.extended_black_variance_surface": "ExtendedBlackVarianceSurface",
+    "termstructures.volatility.equity_fx.local_vol_term_structure": "LocalVolTermStructure",
+    "termstructures.volatility.equity_fx.local_constant_vol": "LocalConstantVol",
+    "termstructures.volatility.equity_fx.local_vol_curve": "LocalVolCurve",
+    "termstructures.volatility.equity_fx.local_vol_surface": "LocalVolSurface",
     "experimental.mcbasket.path_payoff": "PathPayoff",
 }
-_CLASSES: Final[dict[str, type]] = {
-    name: getattr(importlib.import_module(f"pquantlib.{module}"), name)
-    for module, names in _MODULES.items()
-    for name in names.split()
+_WITHOUT_A_VISITOR: Final = {
+    "termstructures.volatility.equity_fx.heston_black_vol_surface": "HestonBlackVolSurface",
+    "termstructures.volatility.equity_fx.andreasen_huge_volatility_adapter": "AndreasenHugeVolatilityAdapter",
+    "experimental.volatility.sabr_vol_term_structure": "SABRVolTermStructure",
+    "termstructures.volatility.equity_fx.no_except_local_vol_surface": "NoExceptLocalVolSurface",
+    "termstructures.volatility.equity_fx.fixed_local_vol_surface": "FixedLocalVolSurface",
+    "termstructures.volatility.equity_fx.grid_model_local_vol_surface": "GridModelLocalVolSurface",
+    "termstructures.volatility.equity_fx.andreasen_huge_local_vol_adapter": "AndreasenHugeLocalVolAdapter",
 }
+"""Classes that no visitor is written for: they are visited as what they inherit from."""
+
+
+def _classes(modules: dict[str, str]) -> dict[str, type]:
+    return {
+        name: getattr(importlib.import_module(f"pquantlib.{module}"), name)
+        for module, names in modules.items()
+        for name in names.split()
+    }
+
+
+_CLASSES: Final = _classes(_MODULES)
+_VISITED: Final = _CLASSES | _classes(_WITHOUT_A_VISITOR)
 
 
 class _Visitor:
@@ -121,7 +152,7 @@ def _object(name: str) -> Any:
         underlying = _new(CappedFlooredIborCoupon if name.endswith("on Ibor") else CappedFlooredCoupon)
         stripped.underlying = lambda: underlying
         return stripped
-    return _new(_CLASSES[name])
+    return _new(_VISITED[name])
 
 
 @pytest.mark.parametrize("name", _CASES)

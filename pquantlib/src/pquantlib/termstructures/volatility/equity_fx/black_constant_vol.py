@@ -21,6 +21,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -76,3 +77,7 @@ class BlackConstantVol(BlackVolatilityTermStructure):
     def _black_vol_impl(self, t: float, strike: float) -> float:
         _ = t, strike  # constant in both
         return self._volatility.value()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackConstantVol, self, visitor):
+            super().accept(visitor)

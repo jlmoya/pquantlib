@@ -62,6 +62,7 @@ from pquantlib.math.interpolations.cubic_interpolation import (
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import Linear
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.vanilla.black_delta_calculator import BlackDeltaCalculator
 from pquantlib.quotes.quote import Quote
@@ -483,6 +484,10 @@ class BlackVolatilitySurfaceDelta(BlackVolatilityTermStructure):
             strike = self.atm_level(tme)
 
         return self.black_vol_smile(tme).volatility(strike)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVolatilitySurfaceDelta, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["BlackVolatilitySurfaceDelta", "SmileInterpolationMethod"]
