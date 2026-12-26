@@ -4,6 +4,7 @@
 
 #include "../../common.hpp"
 #include <ql/experimental/credit/riskyassetswap.hpp>
+#include <ql/pricingengines/swap/discountingswapengine.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/credit/flathazardrate.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -37,6 +38,8 @@ int main() {
             // an expired swap has not calculated what the fair spread needs, C++ reads uninitialized memory
             if (!instrument.isExpired())
                 expected["fairSpread"] = swap.fairSpread();
+            swap.setPricingEngine(ext::make_shared<DiscountingSwapEngine>(discount));
+            expected["withEngine"] = swap.NPV();
             out.addCase(std::string(fixedLeg.dates().back() == end ? "whole life" : "last day") +
                             (include ? ", with reference date events" : ""),
                         {{"end", fixedLeg.dates().back().serialNumber()}, {"include", include}},

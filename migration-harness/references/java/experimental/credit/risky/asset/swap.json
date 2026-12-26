@@ -4,7 +4,8 @@
    "expected": {
     "expired": false,
     "fairSpread": 0.012933919713208123,
-    "npv": 99.38937725636413
+    "npv": 99.38937725636413,
+    "withEngine": 99.38937725636413
    },
    "inputs": {
     "end": 42996,
@@ -15,7 +16,8 @@
   {
    "expected": {
     "expired": true,
-    "npv": 0.0
+    "npv": 0.0,
+    "withEngine": 0.0
    },
    "inputs": {
     "end": 42263,
@@ -27,7 +29,8 @@
    "expected": {
     "expired": false,
     "fairSpread": 0.012933919713208123,
-    "npv": 99.38937725636413
+    "npv": 99.38937725636413,
+    "withEngine": 99.38937725636413
    },
    "inputs": {
     "end": 42996,
@@ -39,7 +42,8 @@
    "expected": {
     "expired": false,
     "fairSpread": 0.0,
-    "npv": 92.30227446779287
+    "npv": 92.30227446779287,
+    "withEngine": 92.30227446779287
    },
    "inputs": {
     "end": 42263,
