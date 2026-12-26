@@ -51,6 +51,26 @@ def _option(option_type: OptionType, strike: float, maturity: Date, engine: Pric
     return option
 
 
+def test_far_out_of_the_money_binomial_engines() -> None:
+    today = Date.from_ymd(15, Month.August, 2026)
+    tomorrow = today + 1
+    process = _process(today, 0.01, 0.03, 0.15, Actual365Fixed())
+    leisen_reimer = BinomialVanillaEngine(process, 801, TreeBuilder.LeisenReimer)
+
+    expected = _option(OptionType.Put, 500.0, tomorrow, AnalyticEuropeanEngine(process)).npv()
+    calculated = _option(OptionType.Put, 500.0, tomorrow, leisen_reimer).npv()
+    assert abs(calculated - expected) <= 1.0e-6 * expected
+
+    # the up probability of Joshi is an asymptotic series and diverges this far from the money
+    joshi = BinomialVanillaEngine(process, 801, TreeBuilder.Joshi4)
+    with pytest.raises(LibraryException, match="invalid up probability"):
+        _option(OptionType.Put, 500.0, tomorrow, joshi).npv()
+
+    # in the other direction the one of Leisen and Reimer rounds to one, which leaves no down step
+    with pytest.raises(LibraryException, match="invalid up probability"):
+        _option(OptionType.Call, 20.0, tomorrow, leisen_reimer).npv()
+
+
 def test_large_drift_binomial_engines() -> None:
     today = Date.from_ymd(15, Month.August, 2026)
     maturity = today + Period(1, TimeUnit.Years)

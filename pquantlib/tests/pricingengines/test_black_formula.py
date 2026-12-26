@@ -29,6 +29,7 @@ from pquantlib.pricingengines.black_formula import (
     black_formula_implied_std_dev,
     black_formula_implied_std_dev_approximation,
     black_formula_implied_std_dev_approximation_rs,
+    black_formula_implied_std_dev_li_rs,
     black_formula_std_dev_derivative,
     black_formula_vol_derivative,
 )
@@ -274,3 +275,35 @@ def test_implied_std_dev_approximation_rs_stays_finite(
     approximation = black_formula_implied_std_dev_approximation_rs(option_type, 1.0 / ratio, 1.0, price, 1.0)
     assert math.isfinite(approximation)
     assert approximation >= 0.0
+
+
+@pytest.mark.parametrize("discount", [1.0, 0.97])
+@pytest.mark.parametrize(
+    ("option_type", "strike", "forward"),
+    [
+        (_CALL, 50.0, 100.0),
+        (_PUT, 100.0, 50.0),
+        (_CALL, 0.03, 0.05),
+        (_PUT, 0.05, 0.03),
+        (_CALL, 1000.0, 1234.5),
+        (_PUT, 1234.5, 1000.0),
+    ],
+)
+def test_deep_in_the_money_prices_not_below_intrinsic(
+    option_type: OptionType, strike: float, forward: float, discount: float
+) -> None:
+    moneyness = int(option_type) * (forward - strike)
+    intrinsic = discount * max(moneyness, 0.0)
+    assert black_formula(option_type, strike, forward, 0.01, discount) >= intrinsic
+    assert bachelier_black_formula(option_type, strike, forward, moneyness / 20.0, discount) >= intrinsic
+
+
+def test_implied_std_dev_li_rs_at_intrinsic() -> None:
+    compared = 0
+    for ratio in (1.5, 2.0, 5.0, 10.0):
+        for std_dev in (1e-7, 1e-4, 0.01):
+            price = black_formula(_CALL, 1.0 / ratio, 1.0, std_dev, 1.0)
+            if black_formula_implied_std_dev(_CALL, 1.0 / ratio, 1.0, price, 1.0) == 0.0:
+                compared += 1
+                assert black_formula_implied_std_dev_li_rs(_CALL, 1.0 / ratio, 1.0, price, 1.0) == 0.0
+    assert compared > 0

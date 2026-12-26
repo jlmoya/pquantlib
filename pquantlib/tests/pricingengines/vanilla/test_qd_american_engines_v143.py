@@ -18,18 +18,14 @@ reconstruct each case rather than restating constants.
 
 Tolerances
 ----------
-TIGHT is used where the quantity is algebraic and the two implementations
-evaluate the same closed form: :meth:`QdPlusAmericanEngine.x_max`, the
-Chebyshev node positions, and the iteration schemes' integrator fingerprints.
+TIGHT is used for :meth:`QdPlusAmericanEngine.x_max`, the Chebyshev node
+positions, the iteration schemes' integrator fingerprints, and also for the
+solved boundaries and the add-on integrand: the port takes the same steps as
+C++, down to the number of evaluations.
 
-LOOSE (1e-8 relative) is the tier for everything the engines *compute*: the
-boundary is the root of a transcendental equation solved only to the engine's
-own ``eps`` (1e-8 or 1e-10 in these cases), and the price is a quadrature of an
-integrand built on top of that root. Agreement is therefore governed by those
-tolerances, not by the last bits of the arithmetic. In practice the port does
-much better -- 347 of the 363 pinned numbers land inside TIGHT and the worst
-non-degenerate case is 1.3e-11 -- but LOOSE is what the algorithm entitles us
-to claim.
+LOOSE (1e-8 relative) is the tier for the prices, which are quadratures of that
+integrand: the tanh-sinh rule of the port is not Boost's, and three prices
+differ by up to 4e-12.
 
 One case needs more, and it is the tiny-volatility one; the derivation is in
 :func:`test_tiny_volatility_is_quadrature_limited`.
@@ -267,16 +263,9 @@ def test_put_exercise_boundary_at_tau(name: str) -> None:
     The evaluation count is the sharpest structural check available: it is the
     number of ``QdPlusBoundaryEvaluator.__call__`` invocations, so it pins the
     bracket-widening loop, the per-solver iteration and the Halley/Brent
-    fallback all at once. It is asserted exactly for the three well-conditioned
-    markets.
-
-    Market ``m4`` (sigma = 1e-6 over 40 years) is the exception, and only by
-    one: the residual at the returned root is at the 1e-16 level -- e.g. C++
-    reports 4.4e-16 where this port reaches exactly 0.0 -- and Brent's
-    ``close(f_root, 0)`` test therefore costs or saves exactly one extra
-    iteration depending on which side of that the last bit lands. The value is
-    unaffected. A tolerance of one evaluation is the honest statement; a wrong
-    algorithm would be out by far more.
+    fallback all at once. Both agree also for market ``m4`` (sigma = 1e-6 over
+    40 years), where the last bit of the normal distribution decides about one
+    iteration.
     """
     case = CPP[name]
     inputs, expected = case["inputs"], case["expected"]
@@ -289,12 +278,8 @@ def test_put_exercise_boundary_at_tau(name: str) -> None:
         float(inputs["T"]),
         float(inputs["tau"]),
     )
-    tolerance.loose(boundary, float(expected["boundary"]))
-
-    slack = 1 if inputs["market"] == "m4" else 0
-    assert abs(evaluations - int(expected["evaluations"])) <= slack, (
-        f"{name}: {evaluations} evaluations, C++ reports {expected['evaluations']}"
-    )
+    tolerance.tight(boundary, float(expected["boundary"]))
+    assert evaluations == int(expected["evaluations"])
 
 
 @pytest.mark.parametrize("name", CURVE_CASES)
@@ -313,13 +298,13 @@ def test_put_exercise_boundary_curve(name: str) -> None:
     assert len(nodes) == len(expected["nodes"])
     for i, z in enumerate(nodes):
         tolerance.tight(float(z), float(expected["nodes"][i]))
-        tolerance.loose(
+        tolerance.tight(
             interp(float(z), allow_extrapolation=True),
             float(expected["node_values"][i]),
         )
 
     for i, z in enumerate(inputs["z"]):
-        tolerance.loose(
+        tolerance.tight(
             interp(float(z), allow_extrapolation=True), float(expected["values"][i])
         )
 
@@ -346,7 +331,7 @@ def test_add_on_value(name: str) -> None:
         interp,
     )
     for i, z in enumerate(inputs["z"]):
-        tolerance.loose(add_on(float(z)), float(expected["values"][i]))
+        tolerance.tight(add_on(float(z)), float(expected["values"][i]))
 
 
 # --- iteration schemes ------------------------------------------------------
