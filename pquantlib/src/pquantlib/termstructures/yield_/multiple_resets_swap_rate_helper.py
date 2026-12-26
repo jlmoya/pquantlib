@@ -24,6 +24,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -158,6 +159,10 @@ class MultipleResetsSwapRateHelper(
 
     def spread(self) -> float:
         return self._spread
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(MultipleResetsSwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["MultipleResetsSwapRateHelper"]

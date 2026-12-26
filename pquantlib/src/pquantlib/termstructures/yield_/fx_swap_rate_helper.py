@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -169,3 +170,7 @@ class FxSwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def adjustment_calendar(self) -> Calendar:
         return self._joint_calendar
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FxSwapRateHelper, self, visitor):
+            super().accept(visitor)

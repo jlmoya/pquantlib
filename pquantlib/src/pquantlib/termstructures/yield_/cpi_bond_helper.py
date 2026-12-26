@@ -34,6 +34,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.yield_.bond_helper import BondHelper, BondPriceType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
@@ -115,6 +116,10 @@ class CPIBondHelper(BondHelper):
             ),
             price_type,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CPIBondHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["CPIBondHelper"]

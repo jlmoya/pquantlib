@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.bond import BondPriceType as _BondPriceType
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -113,6 +114,10 @@ class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
     def price_type(self) -> BondPriceType:
         return self._price_type
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BondHelper, self, visitor):
+            super().accept(visitor)
+
 
 class FixedRateBondHelper(BondHelper):
     """Fixed-coupon bond helper for curve bootstrap.
@@ -163,3 +168,7 @@ class FixedRateBondHelper(BondHelper):
             ),
             price_type,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FixedRateBondHelper, self, visitor):
+            super().accept(visitor)

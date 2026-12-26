@@ -424,11 +424,9 @@ class CashFlows:
 
         C++ parity: ql/cashflows/cashflows.cpp:445-466 ``bps(leg, YieldTermStructure&, ...)``.
 
-        This implementation foregoes the C++ Visitor-based BPSCalculator
-        (visitor dispatch is deferred carve-out in this port) and walks
-        the leg directly, summing ``nominal * accrual_period * df`` for
-        each Coupon. Non-Coupon cashflows contribute zero (matching the
-        C++ visitor's ``visit(Coupon&)`` body — see cashflows.cpp:398-416).
+        Sums ``nominal * accrual_period * df`` over the coupons. The other
+        cash flows contribute nothing, as in the ``BPSCalculator`` visitor of
+        C++ (cashflows.cpp:398-416).
         """
         if not leg:
             return 0.0

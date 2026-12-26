@@ -25,6 +25,7 @@ from pquantlib.event import SimpleEvent
 from pquantlib.experimental.finitedifferences.swing_exercise import SwingExercise
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 
@@ -51,6 +52,10 @@ class VanillaForwardPayoff(StrikedTypePayoff):
         if self._option_type == OptionType.Call:
             return price - self._strike
         return self._strike - price
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(VanillaForwardPayoff, self, visitor):
+            super().accept(visitor)
 
 
 class VanillaSwingOptionArguments(OptionArguments):

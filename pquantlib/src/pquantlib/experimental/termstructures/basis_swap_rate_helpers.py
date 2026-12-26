@@ -32,6 +32,7 @@ from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.swap import BASIS_POINT, Leg, Swap
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -256,6 +257,10 @@ class IborIborBasisSwapRateHelper(_BasisSwapRateHelper):
             self._ibor_leg(other_index, self._use_indexed_coupons, self._other_stubs),
         )
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(IborIborBasisSwapRateHelper, self, visitor):
+            super().accept(visitor)
+
 
 @final
 class OvernightIborBasisSwapRateHelper(_BasisSwapRateHelper):
@@ -330,6 +335,10 @@ class OvernightIborBasisSwapRateHelper(_BasisSwapRateHelper):
             self._ibor_leg(other_index, self._use_indexed_coupons, self._ibor_stubs),
         )
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OvernightIborBasisSwapRateHelper, self, visitor):
+            super().accept(visitor)
+
 
 @final
 class OvernightOvernightBasisSwapRateHelper(_BasisSwapRateHelper):
@@ -391,6 +400,10 @@ class OvernightOvernightBasisSwapRateHelper(_BasisSwapRateHelper):
             self._overnight_leg(tenor, base_index, self._base_averaging_method, telescopic),
             self._overnight_leg(tenor, other_index, self._other_averaging_method, telescopic),
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OvernightOvernightBasisSwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = [

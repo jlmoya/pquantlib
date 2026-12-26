@@ -21,6 +21,7 @@ from abc import abstractmethod
 
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 # Module-level null Date constant for default args (avoids B008).
@@ -148,3 +149,7 @@ class Coupon(CashFlow):
     @abstractmethod
     def accrued_amount(self, d: Date) -> float:
         """Accrued amount at the given date."""
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(Coupon, self, visitor):
+            super().accept(visitor)

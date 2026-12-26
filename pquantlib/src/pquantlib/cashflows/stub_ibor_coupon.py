@@ -5,8 +5,6 @@
 :class:`StubIndexSelection` has the candidates. They are complete indices, each with its own conventions, fixings and
 forecast curve. :meth:`pquantlib.cashflows.ibor_coupon.IborLeg.with_stub_index_selection` applies it to the periods
 that the schedule marks as irregular.
-
-``StubIborCoupon::accept`` has no counterpart: the port has no visitors of cash flows.
 """
 
 from __future__ import annotations
@@ -24,6 +22,7 @@ from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -204,6 +203,10 @@ class StubIborCoupon(IborCoupon):
         return settings.enforces_todays_historic_fixings or all(
             index.has_historical_fixing(fixing_date) for index, _ in self._weighted_index.components()
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(StubIborCoupon, self, visitor):
+            super().accept(visitor)
 
 
 def _select_components(

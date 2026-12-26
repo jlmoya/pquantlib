@@ -1,0 +1,1365 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "NullPayoff"
+    ],
+    "chosen": [
+     "NullPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "NullPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "FloatingTypePayoff"
+    ],
+    "chosen": [
+     "FloatingTypePayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "FloatingTypePayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "PlainVanillaPayoff"
+    ],
+    "chosen": [
+     "PlainVanillaPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "PlainVanillaPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "PercentageStrikePayoff"
+    ],
+    "chosen": [
+     "PercentageStrikePayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "PercentageStrikePayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "AssetOrNothingPayoff"
+    ],
+    "chosen": [
+     "AssetOrNothingPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "AssetOrNothingPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "CashOrNothingPayoff"
+    ],
+    "chosen": [
+     "CashOrNothingPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "CashOrNothingPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "GapPayoff"
+    ],
+    "chosen": [
+     "GapPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "GapPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "SuperFundPayoff"
+    ],
+    "chosen": [
+     "SuperFundPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "SuperFundPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "SuperSharePayoff"
+    ],
+    "chosen": [
+     "SuperSharePayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "SuperSharePayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "VanillaForwardPayoff"
+    ],
+    "chosen": [
+     "VanillaForwardPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "VanillaForwardPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff"
+    ],
+    "chosen": [
+     "Payoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "ForwardTypePayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "DoubleStickyRatchetPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "RatchetPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "StickyPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "RatchetMaxPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "RatchetMinPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "StickyMaxPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff",
+     "DoubleStickyRatchetPayoff"
+    ],
+    "chosen": [
+     "DoubleStickyRatchetPayoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "StickyMinPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff"
+    ],
+    "chosen": [
+     "Payoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "MinBasketPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff"
+    ],
+    "chosen": [
+     "Payoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "MaxBasketPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff"
+    ],
+    "chosen": [
+     "Payoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "AverageBasketPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Payoff"
+    ],
+    "chosen": [
+     "Payoff"
+    ],
+    "none": "not a payoff visitor"
+   },
+   "inputs": {},
+   "name": "SpreadBasketPayoff"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event"
+    ],
+    "chosen": [
+     "Event"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "SimpleEvent"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "Callability"
+    ],
+    "chosen": [
+     "Callability"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "Callability"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "Callability"
+    ],
+    "chosen": [
+     "Callability"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "SoftCallability"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "SimpleCashFlow"
+    ],
+    "chosen": [
+     "SimpleCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "SimpleCashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "SimpleCashFlow",
+     "Redemption"
+    ],
+    "chosen": [
+     "Redemption"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "Redemption"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "SimpleCashFlow",
+     "AmortizingPayment"
+    ],
+    "chosen": [
+     "AmortizingPayment"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "AmortizingPayment"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Dividend"
+    ],
+    "chosen": [
+     "Dividend"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FixedDividend"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Dividend"
+    ],
+    "chosen": [
+     "Dividend"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FractionalDividend"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "IndexedCashFlow"
+    ],
+    "chosen": [
+     "IndexedCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "IndexedCashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "IndexedCashFlow",
+     "EquityCashFlow"
+    ],
+    "chosen": [
+     "EquityCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "EquityCashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "IndexedCashFlow",
+     "ZeroInflationCashFlow"
+    ],
+    "chosen": [
+     "ZeroInflationCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "ZeroInflationCashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "IndexedCashFlow"
+    ],
+    "chosen": [
+     "IndexedCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CPICashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FixedRateCoupon"
+    ],
+    "chosen": [
+     "FixedRateCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FixedRateCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon"
+    ],
+    "chosen": [
+     "FloatingRateCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FloatingRateCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "IborCoupon"
+    ],
+    "chosen": [
+     "IborCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "IborCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CmsCoupon"
+    ],
+    "chosen": [
+     "CmsCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CmsCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CmsSpreadCoupon"
+    ],
+    "chosen": [
+     "CmsSpreadCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CmsSpreadCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "OvernightIndexedCoupon"
+    ],
+    "chosen": [
+     "OvernightIndexedCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "OvernightIndexedCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "AverageBMACoupon"
+    ],
+    "chosen": [
+     "AverageBMACoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "AverageBMACoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "MultipleResetsCoupon"
+    ],
+    "chosen": [
+     "MultipleResetsCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "MultipleResetsCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "RangeAccrualFloatersCoupon"
+    ],
+    "chosen": [
+     "RangeAccrualFloatersCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "RangeAccrualFloatersCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon",
+     "CappedFlooredIborCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredIborCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredIborCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon",
+     "CappedFlooredCmsCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredCmsCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredCmsCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon",
+     "CappedFlooredCmsSpreadCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredCmsSpreadCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredCmsSpreadCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "CappedFlooredOvernightIndexedCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredOvernightIndexedCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredOvernightIndexedCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "Event",
+     "CashFlow",
+     "CashFlow",
+     "Coupon",
+     "Coupon",
+     "FloatingRateCoupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredCoupon",
+     "StrippedCappedFlooredCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "StrippedCappedFlooredCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "Event",
+     "CashFlow",
+     "CashFlow",
+     "Coupon",
+     "Coupon",
+     "FloatingRateCoupon",
+     "FloatingRateCoupon",
+     "CappedFlooredCoupon",
+     "CappedFlooredIborCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredIborCoupon",
+     "StrippedCappedFlooredCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "StrippedCappedFlooredCoupon on Ibor"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "DigitalCoupon"
+    ],
+    "chosen": [
+     "DigitalCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DigitalCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "DigitalCoupon",
+     "DigitalIborCoupon"
+    ],
+    "chosen": [
+     "DigitalIborCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DigitalIborCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "DigitalCoupon",
+     "DigitalCmsCoupon"
+    ],
+    "chosen": [
+     "DigitalCmsCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DigitalCmsCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "DigitalCoupon",
+     "DigitalCmsSpreadCoupon"
+    ],
+    "chosen": [
+     "DigitalCmsSpreadCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DigitalCmsSpreadCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "InflationCoupon",
+     "CPICoupon"
+    ],
+    "chosen": [
+     "CPICoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CPICoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "InflationCoupon",
+     "YoYInflationCoupon"
+    ],
+    "chosen": [
+     "YoYInflationCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "YoYInflationCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "InflationCoupon",
+     "YoYInflationCoupon",
+     "CappedFlooredYoYInflationCoupon"
+    ],
+    "chosen": [
+     "CappedFlooredYoYInflationCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CappedFlooredYoYInflationCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "IborCoupon",
+     "StubIborCoupon"
+    ],
+    "chosen": [
+     "StubIborCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "StubIborCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "DefaultEvent"
+    ],
+    "chosen": [
+     "DefaultEvent"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "DefaultEvent"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "DefaultEvent"
+    ],
+    "chosen": [
+     "DefaultEvent"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FailureToPayEvent"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "DefaultEvent"
+    ],
+    "chosen": [
+     "DefaultEvent"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "BankruptcyEvent"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "CommodityCashFlow"
+    ],
+    "chosen": [
+     "CommodityCashFlow"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "CommodityCashFlow"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "Coupon",
+     "FloatingRateCoupon",
+     "FxResetCoupon"
+    ],
+    "chosen": [
+     "FxResetCoupon"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FxResetCoupon"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "Event",
+     "CashFlow",
+     "FxResetNotionalExchange"
+    ],
+    "chosen": [
+     "FxResetNotionalExchange"
+    ],
+    "none": "not an event visitor"
+   },
+   "inputs": {},
+   "name": "FxResetNotionalExchange"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "FuturesRateHelper"
+    ],
+    "chosen": [
+     "FuturesRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "FuturesRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "DepositRateHelper"
+    ],
+    "chosen": [
+     "DepositRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "DepositRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "FraRateHelper"
+    ],
+    "chosen": [
+     "FraRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "FraRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "SwapRateHelper"
+    ],
+    "chosen": [
+     "SwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "SwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "BMASwapRateHelper"
+    ],
+    "chosen": [
+     "BMASwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "BMASwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "FxSwapRateHelper"
+    ],
+    "chosen": [
+     "FxSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "FxSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OISRateHelper"
+    ],
+    "chosen": [
+     "OISRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "OISRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OvernightIndexFutureRateHelper"
+    ],
+    "chosen": [
+     "OvernightIndexFutureRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "OvernightIndexFutureRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OvernightIndexFutureRateHelper"
+    ],
+    "chosen": [
+     "OvernightIndexFutureRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "SofrFutureRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "MultipleResetsSwapRateHelper"
+    ],
+    "chosen": [
+     "MultipleResetsSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "MultipleResetsSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "BondHelper"
+    ],
+    "chosen": [
+     "BondHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "BondHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "BondHelper",
+     "FixedRateBondHelper"
+    ],
+    "chosen": [
+     "FixedRateBondHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "FixedRateBondHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "BondHelper",
+     "CPIBondHelper"
+    ],
+    "chosen": [
+     "CPIBondHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "CPIBondHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "IborIborBasisSwapRateHelper"
+    ],
+    "chosen": [
+     "IborIborBasisSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "IborIborBasisSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OvernightIborBasisSwapRateHelper"
+    ],
+    "chosen": [
+     "OvernightIborBasisSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "OvernightIborBasisSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OvernightOvernightBasisSwapRateHelper"
+    ],
+    "chosen": [
+     "OvernightOvernightBasisSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "OvernightOvernightBasisSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+    ],
+    "chosen": [
+     "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "ConstNotionalCrossCurrencyBasisSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "MtMCrossCurrencyBasisSwapRateHelper"
+    ],
+    "chosen": [
+     "MtMCrossCurrencyBasisSwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "MtMCrossCurrencyBasisSwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "ConstNotionalCrossCurrencySwapRateHelper"
+    ],
+    "chosen": [
+     "ConstNotionalCrossCurrencySwapRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "ConstNotionalCrossCurrencySwapRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BootstrapHelper",
+     "OvernightIndexedFundingRateHelper"
+    ],
+    "chosen": [
+     "OvernightIndexedFundingRateHelper"
+    ],
+    "none": "not a bootstrap-helper visitor"
+   },
+   "inputs": {},
+   "name": "OvernightIndexedFundingRateHelper"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackAtmVolCurve"
+    ],
+    "chosen": [
+     "BlackAtmVolCurve"
+    ],
+    "none": "not a BlackAtmVolCurve visitor"
+   },
+   "inputs": {},
+   "name": "BlackAtmVolCurve"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "AbcdAtmVolCurve"
+    ],
+    "chosen": [
+     "AbcdAtmVolCurve"
+    ],
+    "none": "not a AbcdAtmVolCurve visitor"
+   },
+   "inputs": {},
+   "name": "AbcdAtmVolCurve"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolSurface"
+    ],
+    "chosen": [
+     "BlackVolSurface"
+    ],
+    "none": "not a BlackVolSurface term structure visitor"
+   },
+   "inputs": {},
+   "name": "BlackVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "EquityFXVolSurface"
+    ],
+    "chosen": [
+     "EquityFXVolSurface"
+    ],
+    "none": "not a EquityFXVolSurface term structure visitor"
+   },
+   "inputs": {},
+   "name": "EquityFXVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "BlackVolSurface",
+     "InterestRateVolSurface",
+     "SabrVolSurface"
+    ],
+    "chosen": [
+     "SabrVolSurface"
+    ],
+    "none": "not a BlackVolSurface term structure visitor"
+   },
+   "inputs": {},
+   "name": "SabrVolSurface"
+  },
+  {
+   "expected": {
+    "accepted": [
+     "PathPayoff"
+    ],
+    "chosen": [
+     "PathPayoff"
+    ],
+    "none": "not a path-payoff visitor"
+   },
+   "inputs": {},
+   "name": "PathPayoff"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/patterns/visitors"
+}

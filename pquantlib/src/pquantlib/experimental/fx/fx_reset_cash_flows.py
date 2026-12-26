@@ -22,6 +22,7 @@ from pquantlib.currencies.money import Money
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable, observe, stop_observing
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar, EmptyCalendar
@@ -267,6 +268,10 @@ class FxResetCoupon(FloatingRateCoupon):
     def fx_reset_pricer(self) -> FxResetPricer | None:
         return self._fx_reset_pricer
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FxResetCoupon, self, visitor):
+            super().accept(visitor)
+
 
 class FxResetNotionalExchange(CashFlow):
     """The notional of the previous reset less that of the current one.
@@ -326,6 +331,10 @@ class FxResetNotionalExchange(CashFlow):
 
     def fx_reset_pricer(self) -> FxResetPricer | None:
         return self._fx_reset_pricer
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FxResetNotionalExchange, self, visitor):
+            super().accept(visitor)
 
 
 def set_fx_reset_pricer(leg: Iterable[CashFlow], pricer: FxResetPricer | None) -> None:

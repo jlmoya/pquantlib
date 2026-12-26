@@ -18,6 +18,7 @@ from __future__ import annotations
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.currencies.currency import Currency
 from pquantlib.currencies.money import Money
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import iso_date
 
@@ -87,6 +88,10 @@ class CommodityCashFlow(CashFlow):
     @property
     def finalized(self) -> bool:
         return self._finalized
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CommodityCashFlow, self, visitor):
+            super().accept(visitor)
 
 
 class CommodityCashFlows(dict[Date, CommodityCashFlow]):

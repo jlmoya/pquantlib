@@ -20,6 +20,7 @@ from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.instruments.swap import BASIS_POINT, Swap
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -235,6 +236,10 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
     def swap(self) -> Swap:
         """The overnight leg, and the exchanges of principal as the second leg."""
         return self._swap
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OvernightIndexedFundingRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["OvernightIndexedFundingRateHelper"]

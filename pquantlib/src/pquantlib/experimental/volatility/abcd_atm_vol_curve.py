@@ -32,7 +32,7 @@ from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.abcd_interpolation import AbcdInterpolation
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.visitor import Visitor
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -223,15 +223,9 @@ class AbcdAtmVolCurve(BlackAtmVolCurve):
         vol = self._atm_vol_impl(t)
         return vol * vol * t
 
-    def accept(self, visitor: object) -> None:
-        """Hand this curve to a visitor.
-
-        # C++ parity: ``AbcdAtmVolCurve::accept``; the ``isinstance`` check is the
-        # ``dynamic_cast``.
-        """
-        if not isinstance(visitor, Visitor):
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(AbcdAtmVolCurve, self, visitor):
             qassert.fail("not a AbcdAtmVolCurve visitor")
-        visitor.visit(self)
 
 
 __all__ = ["AbcdAtmVolCurve"]

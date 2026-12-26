@@ -21,6 +21,7 @@ from __future__ import annotations
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.volatility.black_vol_surface import BlackVolSurface
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -74,6 +75,10 @@ class InterestRateVolSurface(BlackVolSurface):
         # calendar adjustment (the fixing_date read-back below handles it).
         start = settlement + p
         return i.fixing_date(start)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(InterestRateVolSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["InterestRateVolSurface"]

@@ -21,7 +21,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.patterns.visitor import Visitor
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
@@ -71,15 +71,9 @@ class PathPayoff(ABC):
     def basis_system_dimension(self) -> int:
         """Dimension of the regression basis (== len of each state)."""
 
-    def accept(self, visitor: object) -> None:
-        """Hand this payoff to a visitor.
-
-        # C++ parity: ``PathPayoff::accept``; the ``isinstance`` check is the
-        # ``dynamic_cast``.
-        """
-        if not isinstance(visitor, Visitor):
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(PathPayoff, self, visitor):
             qassert.fail("not a path-payoff visitor")
-        visitor.visit(self)
 
 
 __all__ = ["PathPayoff"]

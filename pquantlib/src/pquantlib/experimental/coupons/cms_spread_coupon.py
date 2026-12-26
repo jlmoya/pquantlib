@@ -15,8 +15,6 @@ fixed-coupon fallback). That template is reproduced here rather than referenced,
 because PQuantLib has no shared ``FloatingLeg`` helper.
 
 # C++ parity divergences:
-# - ``accept`` / ``AcyclicVisitor`` Visitability is not ported (consistent with
-#   the rest of the cashflows port).
 # - The C++ builder is consumed via an implicit ``operator Leg()``
 #   (``Leg leg = CmsSpreadLeg(...).withNotionals(...);``). Python has no
 #   implicit conversion, so the chain is finished with :meth:`CmsSpreadLeg.leg`
@@ -37,6 +35,7 @@ from pquantlib.cashflows.capped_floored_coupon import CappedFlooredCoupon
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.cms_spread_coupon import CmsSpreadCoupon
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.time_unit import TimeUnit
 
@@ -184,6 +183,10 @@ class CappedFlooredCmsSpreadCoupon(CappedFlooredCoupon):
         underlying = self._underlying
         assert isinstance(underlying, CmsSpreadCoupon)
         return underlying.swap_spread_index()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredCmsSpreadCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class CmsSpreadLeg:

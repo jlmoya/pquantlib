@@ -27,8 +27,6 @@ OvernightIndexedCoupon. As in C++ it is a class of its own and not a kind of
 A kept rate does not ask the pricer. So when a capped coupon calculates its
 caplet while its underlying coupon has kept its rate, the pricer is still that of
 the coupon that asked last. C++ does the same.
-
-``accept`` / ``AcyclicVisitor`` Visitability is not ported.
 """
 
 from __future__ import annotations
@@ -40,6 +38,7 @@ from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.overnight_indexed_coupon_pricer import OvernightIndexedCouponPricer
 from pquantlib.math.closeness import close_enough
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
 if TYPE_CHECKING:
@@ -208,6 +207,10 @@ class CappedFlooredCoupon(FloatingRateCoupon):
         """# C++ parity: ql/cashflows/capflooredcoupon.cpp:103-105."""
         return self._underlying.convexity_adjustment()
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredCoupon, self, visitor):
+            super().accept(visitor)
+
 
 class CappedFlooredIborCoupon(CappedFlooredCoupon):
     """Capped/floored Ibor coupon.
@@ -254,6 +257,10 @@ class CappedFlooredIborCoupon(CappedFlooredCoupon):
             fixing_convention,
         )
         super().__init__(underlying, cap, floor)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredIborCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class CappedFlooredCmsCoupon(CappedFlooredCoupon):
@@ -308,6 +315,10 @@ class CappedFlooredCmsCoupon(CappedFlooredCoupon):
             fixing_convention,
         )
         super().__init__(underlying, cap, floor)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredCmsCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class CappedFlooredOvernightIndexedCoupon(FloatingRateCoupon):
@@ -514,6 +525,10 @@ class CappedFlooredOvernightIndexedCoupon(FloatingRateCoupon):
     def convexity_adjustment(self) -> float:
         """# C++ parity: ``convexityAdjustment()`` (overnightindexedcoupon.cpp:346)."""
         return self._underlying.convexity_adjustment()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredOvernightIndexedCoupon, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = [

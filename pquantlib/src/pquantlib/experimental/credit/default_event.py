@@ -1,15 +1,10 @@
 """DefaultEvent + concrete-event subclasses.
 
-# C++ parity: ql/experimental/credit/defaultevent.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/experimental/credit/defaultevent.{hpp,cpp} @ v1.44.1.
 
 A ``DefaultEvent`` records a realised credit event on bonds of a given
 seniority + currency at a specific date, optionally accompanied by a
 ``DefaultSettlement`` carrying per-seniority recovery rates.
-
-The C++ class inherits from ``Event`` (date + Observable). Python folds
-the date/``has_occurred`` API in directly (mirroring the CashFlow port).
-There is no Observable participation in this layer — events are
-immutable post-construction.
 
 Equality (``__eq__``) follows C++ ``operator==``: currency + default type
 + date + seniority — settlement data does NOT participate.
@@ -31,6 +26,7 @@ from dataclasses import dataclass, field
 
 from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
+from pquantlib.event import Event
 from pquantlib.experimental.credit.default_probability_key import DefaultProbKey
 from pquantlib.experimental.credit.default_type import (
     AtomicDefault,
@@ -40,6 +36,7 @@ from pquantlib.experimental.credit.default_type import (
     Seniority,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 # ISDA conventional recovery-rate defaults indexed by Seniority IntEnum
@@ -144,7 +141,7 @@ class DefaultSettlement:
 _NULL_DATE: Date = Date()
 
 
-class DefaultEvent:
+class DefaultEvent(Event):
     """Realised credit event on bonds of a given currency + seniority.
 
     Fields mirror C++ ``DefaultEvent`` (defaultevent.hpp:49):
@@ -160,14 +157,6 @@ class DefaultEvent:
     with empty recoveries (and ``has_settled() == False``).
     """
 
-    __slots__ = (
-        "_currency",
-        "_default_date",
-        "_event_type",
-        "_seniority",
-        "_settlement",
-    )
-
     def __init__(
         self,
         credit_event_date: Date,
@@ -176,6 +165,7 @@ class DefaultEvent:
         bonds_seniority: Seniority,
         settlement: DefaultSettlement | None = None,
     ) -> None:
+        super().__init__()
         self._default_date = credit_event_date
         self._event_type = atomic_ev_type
         self._currency = currency
@@ -292,27 +282,6 @@ class DefaultEvent:
         """True iff this event has an associated settlement date."""
         return self._settlement.date != _NULL_DATE
 
-    def has_occurred(
-        self, ref_date: Date | None = None, include_ref_date: bool | None = None
-    ) -> bool:
-        """Whether this event has occurred at ``ref_date``.
-
-        Same semantics as ``CashFlow.has_occurred``: if ``ref_date`` is
-        ``None`` or null, return False; otherwise compare dates.
-
-        # C++ parity divergence: C++ falls back to
-        # Settings::evaluationDate(); Python requires an explicit ref_date
-        # (matching the existing CashFlow port pattern).
-        """
-        if ref_date is None or ref_date == _NULL_DATE:
-            return False
-        if ref_date < self._default_date:
-            return False
-        if self._default_date < ref_date:
-            return True
-        include = include_ref_date if include_ref_date is not None else False
-        return not include
-
     def recovery_rate(self, seniority: Seniority) -> float | None:
         """Return the recovery rate of a settled event, or None if unsettled.
 
@@ -388,6 +357,10 @@ class DefaultEvent:
             )
         )
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DefaultEvent, self, visitor):
+            super().accept(visitor)
+
 
 # ----- concrete event subclasses ----------------------------------------------
 
@@ -398,8 +371,6 @@ class FailureToPayEvent(DefaultEvent):
     # C++ parity: ql/experimental/credit/defaultevent.hpp:199 +
     # defaultevent.cpp:148-192.
     """
-
-    __slots__ = ("_defaulted_amount",)
 
     def __init__(
         self,

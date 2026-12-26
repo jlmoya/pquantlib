@@ -23,6 +23,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -214,3 +215,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def forward_start(self) -> Period:
         return self._fwd_start
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(SwapRateHelper, self, visitor):
+            super().accept(visitor)

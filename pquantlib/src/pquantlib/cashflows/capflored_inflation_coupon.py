@@ -34,6 +34,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
@@ -289,6 +290,10 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
                 cap >= floor,
                 f"cap level ({cap:g}) less than floor level ({floor:g})",
             )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CappedFlooredYoYInflationCoupon, self, visitor):
+            super().accept(visitor)
 
 
 # Python-side aliases. See module docstring for the rationale.

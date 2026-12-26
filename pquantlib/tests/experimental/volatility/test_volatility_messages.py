@@ -24,6 +24,7 @@ from pquantlib.experimental.volatility.no_arb_sabr_smile_section import NoArbSab
 from pquantlib.experimental.volatility.sabr_vol_surface import SabrVolSurface
 from pquantlib.experimental.volatility.svi_smile_section import SviSmileSection
 from pquantlib.indexes.ibor.euribor import Euribor6M
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.flat_smile_section import FlatSmileSection
@@ -124,8 +125,8 @@ class _Visitor:
     def __init__(self) -> None:
         self.seen: list[object] = []
 
-    def visit(self, target: object) -> None:
-        self.seen.append(target)
+    def visitor_of(self, _visited: type) -> Visitor[object]:
+        return self.seen.append
 
 
 def _abcd(tenors: Sequence[Period], n: int, flags: Sequence[bool] = (True,)) -> AbcdAtmVolCurve:

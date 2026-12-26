@@ -22,8 +22,6 @@ Plus the :func:`dividend_vector` helper building a sequence of
 
 Python divergences from C++:
 
-- ``accept(AcyclicVisitor&)`` (visitability) is omitted — the Visitor
-  protocol is a deferred carve-out across all cashflow classes in this port.
 - C++ ``Null<Real>()`` sentinel for "no nominal" is replaced by Python
   ``None`` on the ``nominal`` parameter.
 - C++ names the helper ``DividendVector`` (PascalCase free function).
@@ -37,6 +35,7 @@ from abc import abstractmethod
 
 from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 
@@ -68,6 +67,10 @@ class Dividend(CashFlow):
         # (dividend.hpp:48). Python cannot overload ``amount`` by arity, so
         # the two-argument form is exposed under a distinct method name.
         """
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(Dividend, self, visitor):
+            super().accept(visitor)
 
 
 class FixedDividend(Dividend):

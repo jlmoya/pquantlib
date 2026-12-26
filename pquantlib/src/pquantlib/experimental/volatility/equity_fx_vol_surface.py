@@ -19,7 +19,7 @@ from __future__ import annotations
 from pquantlib import qassert
 from pquantlib.experimental.volatility.black_vol_surface import BlackVolSurface
 from pquantlib.math import ieee
-from pquantlib.patterns.visitor import Visitor
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 
@@ -74,15 +74,9 @@ class EquityFXVolSurface(BlackVolSurface):
         qassert.require(var1 < var2, "non-increasing variances")
         return var2 - var1
 
-    def accept(self, visitor: object) -> None:
-        """Hand this surface to a visitor.
-
-        # C++ parity: ``EquityFXVolSurface::accept``; the ``isinstance`` check is the
-        # ``dynamic_cast``.
-        """
-        if not isinstance(visitor, Visitor):
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(EquityFXVolSurface, self, visitor):
             qassert.fail("not a EquityFXVolSurface term structure visitor")
-        visitor.visit(self)
 
 
 __all__ = ["EquityFXVolSurface"]

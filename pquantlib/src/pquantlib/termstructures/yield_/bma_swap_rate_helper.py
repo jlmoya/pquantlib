@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -181,6 +182,10 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
 
     def ibor_index(self) -> IborIndex:
         return self._ibor_index
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BMASwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["BMASwapRateHelper"]

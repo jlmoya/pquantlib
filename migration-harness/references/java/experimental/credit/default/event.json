@@ -1,0 +1,168 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     false,
+     false,
+     true,
+     true
+    ],
+    [
+     false,
+     false,
+     true,
+     true
+    ],
+    [
+     false,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": false,
+    "today": -1
+   },
+   "name": "today -1"
+  },
+  {
+   "expected": [
+    [
+     false,
+     false,
+     false,
+     true
+    ],
+    [
+     false,
+     false,
+     true,
+     true
+    ],
+    [
+     false,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": true,
+    "today": -1
+   },
+   "name": "today -1 included"
+  },
+  {
+   "expected": [
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     false,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": false,
+    "today": 0
+   },
+   "name": "today 0"
+  },
+  {
+   "expected": [
+    [
+     false,
+     false,
+     false,
+     true
+    ],
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     false,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": true,
+    "today": 0
+   },
+   "name": "today 0 included"
+  },
+  {
+   "expected": [
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     true,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": false,
+    "today": 1
+   },
+   "name": "today 1"
+  },
+  {
+   "expected": [
+    [
+     true,
+     false,
+     false,
+     true
+    ],
+    [
+     true,
+     false,
+     true,
+     true
+    ],
+    [
+     true,
+     false,
+     false,
+     true
+    ]
+   ],
+   "inputs": {
+    "included": true,
+    "today": 1
+   },
+   "name": "today 1 included"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/experimental/credit/default/event"
+}

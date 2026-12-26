@@ -16,6 +16,7 @@ from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -169,3 +170,7 @@ class FraRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
         self._apply_pillar_choice(self._pillar_choice)
         self._fixing_date = index.fixing_date(earliest)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FraRateHelper, self, visitor):
+            super().accept(visitor)

@@ -30,6 +30,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor_index import IborIndex, check_spanning_time
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.singleton import Singleton
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -238,6 +239,10 @@ class IborCoupon(FloatingRateCoupon):
         qassert.require(curve is not None, f"null term structure set to this instance of {idx.name()}")
         assert curve is not None
         return (curve.discount(period.value_date) / curve.discount(period.end_date) - 1.0) / period.spanning_time
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(IborCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class IborLeg:

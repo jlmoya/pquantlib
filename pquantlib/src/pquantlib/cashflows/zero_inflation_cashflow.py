@@ -13,7 +13,6 @@ Python divergences from C++:
 
 - We take the start/end/observation_lag explicitly and forward to the
   base ``IndexedCashFlow`` constructor with the lag-adjusted dates.
-- The C++ ``Visitor`` accept() is omitted.
 """
 
 from __future__ import annotations
@@ -21,6 +20,7 @@ from __future__ import annotations
 from pquantlib.cashflows.indexed_cashflow import IndexedCashFlow
 from pquantlib.indexes.inflation.cpi import InterpolationType, lagged_fixing
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
@@ -86,3 +86,7 @@ class ZeroInflationCashFlow(IndexedCashFlow):
             self._observation_lag,
             self._interpolation,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ZeroInflationCashFlow, self, visitor):
+            super().accept(visitor)

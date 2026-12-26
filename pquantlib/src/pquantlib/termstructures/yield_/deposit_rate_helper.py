@@ -16,6 +16,7 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -109,3 +110,7 @@ class DepositRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._latest_date = maturity
         self._latest_relevant_date = maturity
         self._pillar_date = maturity
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DepositRateHelper, self, visitor):
+            super().accept(visitor)

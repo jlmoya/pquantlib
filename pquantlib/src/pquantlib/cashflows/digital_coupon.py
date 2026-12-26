@@ -19,7 +19,6 @@ Payoffs (``csi`` = +1 long / -1 short):
 If ``naked_option`` is set, the underlying ``rate`` term is dropped.
 
 # C++ parity divergences:
-# - ``accept`` / ``AcyclicVisitor`` Visitability not ported.
 # - ``Position::Type`` → :class:`~pquantlib.position.PositionType`.
 """
 
@@ -33,6 +32,7 @@ from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.replication import DigitalReplication, Replication
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.position import PositionType
 
 if TYPE_CHECKING:
@@ -361,6 +361,10 @@ class DigitalCoupon(FloatingRateCoupon):
     def convexity_adjustment(self) -> float:
         """# C++ parity: ql/cashflows/digitalcoupon.cpp:256-258."""
         return self._underlying.convexity_adjustment()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DigitalCoupon, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["DigitalCoupon"]

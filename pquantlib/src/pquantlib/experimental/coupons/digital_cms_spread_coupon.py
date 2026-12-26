@@ -13,7 +13,6 @@ forwards to the ``FloatingDigitalLeg`` template in
 ql/cashflows/cashflowvectors.hpp:221-313, reproduced here.
 
 # C++ parity divergences:
-# - ``accept`` / ``AcyclicVisitor`` Visitability is not ported.
 # - The C++ builder is consumed via an implicit ``operator Leg()``; Python
 #   finishes the chain with :meth:`DigitalCmsSpreadLeg.leg` (or ``__call__``).
 # - C++ ``DigitalCmsSpreadLeg`` performs no null-index check (unlike
@@ -36,6 +35,7 @@ from pquantlib.experimental.coupons.cms_spread_coupon import (
     get,
     get_int,
 )
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.position import PositionType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
@@ -82,6 +82,10 @@ class DigitalCmsSpreadCoupon(DigitalCoupon):
             replication,
             naked_option,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DigitalCmsSpreadCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class DigitalCmsSpreadLeg:

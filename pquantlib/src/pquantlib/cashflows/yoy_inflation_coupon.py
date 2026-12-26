@@ -17,6 +17,7 @@ from pquantlib.cashflows.inflation_coupon import InflationCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.cpi import InterpolationType, lagged_yoy_rate
 from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 
@@ -110,3 +111,7 @@ class YoYInflationCoupon(InflationCoupon):
         # C++ parity: ql/cashflows/yoyinflationcoupon.hpp:89-91 (inline).
         """
         return (self.rate() - self._spread) / self._gearing
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(YoYInflationCoupon, self, visitor):
+            super().accept(visitor)

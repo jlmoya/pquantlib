@@ -1,26 +1,47 @@
-"""Visitor pattern as runtime-checkable Protocols.
+"""Visitors.
 
-# C++ parity: ql/patterns/visitor.hpp (v1.42.1) — class Visitor<T>, AcyclicVisitor.
+# C++ parity: ql/patterns/visitor.hpp @ v1.44.1 — ``AcyclicVisitor`` and ``Visitor<T>``.
 
-Python's structural typing collapses the C++/Java separate
-Visitor / Visitable / PolymorphicVisitor / PolymorphicVisitable family
-into one ``Visitor`` Protocol + one ``Visitable`` Protocol. The C++
-template type-parameter is dropped because structural matching at the
-``.visit`` call site is what the runtime actually checks; type-narrowing
-on a specific target type is done by the visit-method's own signature
-in concrete Visitor classes.
+In C++ a visitor inherits from ``Visitor<T>`` for each class that it visits,
+and ``accept`` asks for the one of the class it is written for with a
+``dynamic_cast``. Here it is asked with :meth:`AcyclicVisitor.visitor_of`, and
+what visits one class is a function::
+
+    class Strikes:
+        def __init__(self) -> None:
+            self.strikes: list[float] = []
+
+        def visitor_of(self, visited: type) -> Visitor[Any] | None:
+            return {PlainVanillaPayoff: self.vanilla, Payoff: self.other}.get(visited)
 """
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from collections.abc import Callable
+from typing import Any, Protocol, runtime_checkable
+
+type Visitor[T] = Callable[[T], None]
+"""What visits the objects of one class."""
 
 
 @runtime_checkable
-class Visitor(Protocol):
-    def visit(self, target: object) -> None: ...
+class AcyclicVisitor(Protocol):
+    """An object that visits some classes."""
+
+    def visitor_of(self, visited: type) -> Visitor[Any] | None:
+        """The function that visits objects as a ``visited``; ``None`` when this visitor does not know the class."""
+        ...
 
 
 @runtime_checkable
 class Visitable(Protocol):
-    def accept(self, visitor: Visitor) -> None: ...
+    def accept(self, visitor: AcyclicVisitor) -> None: ...
+
+
+def visit_as(visited: type, target: object, visitor: object) -> bool:
+    """Hand ``target`` to the visitor as a ``visited``. Tells whether the visitor knows that class."""
+    visit = visitor.visitor_of(visited) if isinstance(visitor, AcyclicVisitor) else None
+    if visit is None:
+        return False
+    visit(target)
+    return True

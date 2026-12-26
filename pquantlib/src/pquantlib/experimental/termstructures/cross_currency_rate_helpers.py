@@ -57,6 +57,7 @@ from pquantlib.instruments.const_notional_cross_currency_fixed_vs_floating_swap 
 )
 from pquantlib.instruments.swap import SwapType
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_const_notional_cross_currency_swap_engine import (
     DiscountingConstNotionalCrossCurrencySwapEngine,
 )
@@ -403,6 +404,10 @@ class ConstNotionalCrossCurrencyBasisSwapRateHelper(CrossCurrencyBasisSwapRateHe
         """The underlying par swap."""
         return self._swap
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ConstNotionalCrossCurrencyBasisSwapRateHelper, self, visitor):
+            super().accept(visitor)
+
 
 @final
 class MtMCrossCurrencyBasisSwapRateHelper(CrossCurrencyBasisSwapRateHelperBase):
@@ -498,6 +503,10 @@ class MtMCrossCurrencyBasisSwapRateHelper(CrossCurrencyBasisSwapRateHelperBase):
         """The calendar given for the FX fixing dates, possibly an empty one."""
         return self._fx_reset_fixing_calendar
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(MtMCrossCurrencyBasisSwapRateHelper, self, visitor):
+            super().accept(visitor)
+
 
 @final
 class ConstNotionalCrossCurrencySwapRateHelper(CrossCurrencySwapRateHelperBase):
@@ -586,6 +595,10 @@ class ConstNotionalCrossCurrencySwapRateHelper(CrossCurrencySwapRateHelperBase):
     def swap(self) -> ConstNotionalCrossCurrencyFixedVsFloatingSwap:
         """The underlying par swap."""
         return self._swap
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ConstNotionalCrossCurrencySwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = [

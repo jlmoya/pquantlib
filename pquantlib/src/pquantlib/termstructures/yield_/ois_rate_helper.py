@@ -20,6 +20,7 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
@@ -324,6 +325,10 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def telescopic_value_dates(self) -> bool:
         return self._telescopic_value_dates
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OISRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["OISRateHelper"]

@@ -28,6 +28,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
@@ -123,6 +124,10 @@ class BootstrapHelper[TS](Observable, ABC):
 
     def update(self) -> None:
         self.notify_observers()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BootstrapHelper, self, visitor):
+            qassert.fail("not a bootstrap-helper visitor")
 
 
 class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
