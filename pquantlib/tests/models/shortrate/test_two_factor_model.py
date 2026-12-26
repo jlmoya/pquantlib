@@ -6,8 +6,6 @@
 
 from __future__ import annotations
 
-import math
-
 import pytest
 
 from pquantlib.exceptions import LibraryException
@@ -15,6 +13,7 @@ from pquantlib.models.model import CalibratedModel
 from pquantlib.models.shortrate.short_rate_model import ShortRateModel
 from pquantlib.models.shortrate.two_factor_model import ShortRateDynamics, TwoFactorModel
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
+from pquantlib.testing import tolerance
 
 
 def test_short_rate_model_is_calibrated_model() -> None:
@@ -49,7 +48,7 @@ def test_short_rate_dynamics_exposes_processes_and_correlation() -> None:
     assert dyn.x_process is x_proc
     assert dyn.y_process is y_proc
     assert dyn.correlation == -0.5
-    assert math.isclose(dyn.short_rate(0.0, 0.01, 0.02), 0.03, abs_tol=1e-14)
+    tolerance.tight(dyn.short_rate(0.0, 0.01, 0.02), 0.03)
 
 
 def test_tree_raises_deferred_exception() -> None:

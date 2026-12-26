@@ -40,7 +40,7 @@ from pquantlib.models.marketmodels.models.piecewise_constant_abcd_variance impor
 )
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 
 @pytest.fixture
@@ -91,9 +91,9 @@ def test_original_calibration(ref: dict[str, Any]) -> None:
     assert result is bool(ref["oc_result"])
     assert calibrator.failures() == int(ref["oc_failures"])
 
-    # iterative deviation metrics (LOOSE — depends on convergence path)
-    loose(calibrator.caplet_rms_error(), ref["oc_caplet_rms"])
-    loose(calibrator.caplet_max_error(), ref["oc_caplet_max"])
+    # iterative deviation metrics
+    tight(calibrator.caplet_rms_error(), ref["oc_caplet_rms"])
+    tight(calibrator.caplet_max_error(), ref["oc_caplet_max"])
     # swaption fit is perfect by construction (errors ~1e-17)
     assert calibrator.swaption_rms_error() < 1e-12
     assert calibrator.swaption_max_error() < 1e-12
@@ -111,7 +111,7 @@ def test_original_calibration(ref: dict[str, Any]) -> None:
     caplet_tot_cov = flmm.total_covariance(n - 1)
     for i in range(n):
         v = math.sqrt(caplet_tot_cov[i, i] / rate_times[i])
-        loose(v, ref[f"oc_caplet_vol_{i}"])
+        tight(v, ref[f"oc_caplet_vol_{i}"])
 
     # perfect swaption fit: rebuild swap terminal covariance
     swap_term_cov = np.zeros((n, n), dtype=np.float64)

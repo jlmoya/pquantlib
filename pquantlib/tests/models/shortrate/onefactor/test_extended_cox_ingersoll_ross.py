@@ -19,7 +19,7 @@ from pquantlib.payoffs import OptionType
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -63,28 +63,14 @@ def test_ecir_discount_bond(reference_data: dict[str, Any]) -> None:
 
 
 def test_ecir_discount_bond_option_call(reference_data: dict[str, Any]) -> None:
-    """Call option via shifted non-central chi-square decomposition.
-
-    LOOSE tier: scipy.ncx2 vs C++ series — see L4-B CIR test docstring.
-    """
+    """Call option via shifted non-central chi-square decomposition."""
     ref = reference_data["extended_cox_ingersoll_ross"]
     ecir = _build_ecir()
-    loose(
-        ecir.discount_bond_option(OptionType.Call, 0.85, 1.0, 5.0),
-        ref["discount_bond_option_call"],
-        reason="scipy.ncx2 vs C++ series",
-    )
+    tight(ecir.discount_bond_option(OptionType.Call, 0.85, 1.0, 5.0), ref["discount_bond_option_call"])
 
 
 def test_ecir_discount_bond_option_put(reference_data: dict[str, Any]) -> None:
-    """Put option via shifted non-central chi-square decomposition.
-
-    LOOSE tier: scipy.ncx2 vs C++ series — see L4-B CIR test docstring.
-    """
+    """Put option via shifted non-central chi-square decomposition."""
     ref = reference_data["extended_cox_ingersoll_ross"]
     ecir = _build_ecir()
-    loose(
-        ecir.discount_bond_option(OptionType.Put, 0.85, 1.0, 5.0),
-        ref["discount_bond_option_put"],
-        reason="scipy.ncx2 vs C++ series",
-    )
+    tight(ecir.discount_bond_option(OptionType.Put, 0.85, 1.0, 5.0), ref["discount_bond_option_put"])

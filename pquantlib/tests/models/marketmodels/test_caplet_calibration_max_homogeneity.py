@@ -41,7 +41,7 @@ from pquantlib.models.marketmodels.models.piecewise_constant_abcd_variance impor
 )
 from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 
 @pytest.fixture
@@ -70,7 +70,7 @@ def test_sphere_cylinder_case2(ref: dict[str, Any]) -> None:
     opt = SphereCylinderOptimizer(5.0, 1.0, 1.0, 1.0, 2.0, math.sqrt(20.0))
     assert opt.is_intersection_non_empty() is bool(ref["sc2_nonempty"])
     y1, y2, y3 = opt.find_closest(100, 1e-8)
-    # golden-section minimiser — match C++ to the iteration (TIGHT).
+    # golden-section minimiser — match C++ to the iteration.
     tight(y1, ref["sc2_close_y1"])
     tight(y2, ref["sc2_close_y2"])
     tight(y3, ref["sc2_close_y3"])
@@ -121,9 +121,9 @@ def test_max_homogeneity_calibration(ref: dict[str, Any]) -> None:
     assert result is bool(ref["mh_result"])
     assert calibrator.failures() == int(ref["mh_failures"])
 
-    # iterative deviation metrics (LOOSE — depends on convergence path)
-    loose(calibrator.caplet_rms_error(), ref["mh_caplet_rms"])
-    loose(calibrator.caplet_max_error(), ref["mh_caplet_max"])
+    # iterative deviation metrics
+    tight(calibrator.caplet_rms_error(), ref["mh_caplet_rms"])
+    tight(calibrator.caplet_max_error(), ref["mh_caplet_max"])
     assert calibrator.swaption_rms_error() < 1e-12
     assert calibrator.swaption_max_error() < 1e-12
 
@@ -140,11 +140,11 @@ def test_max_homogeneity_calibration(ref: dict[str, Any]) -> None:
     caplet_tot_cov = flmm.total_covariance(n - 1)
     for i in range(n):
         v = math.sqrt(caplet_tot_cov[i, i] / rate_times[i])
-        loose(v, ref[f"mh_caplet_vol_{i}"])
+        tight(v, ref[f"mh_caplet_vol_{i}"])
         # 1bp absolute tolerance vs the market caplet vols (C++ test assert)
         assert math.fabs(v - f["caplet_vols"][i]) < 1e-4
 
-    # perfect swaption fit (TIGHT)
+    # perfect swaption fit
     swap_term_cov = np.zeros((n, n), dtype=np.float64)
     for i in range(n):
         pr = np.asarray(swap_pseudo_roots[i], dtype=np.float64)
