@@ -27,5 +27,8 @@
   "sob_xf_f1_s2": -0.01080018419585338,
   "acc_mean": 102.49999999999999,
   "acc_samples": 4,
-  "proxy_value": 102.49999999999999
+  "proxy_value": 102.49999999999999,
+  "proxy_constraint": 0.046057791537667779,
+  "proxy_base": 104,
+  "proxy_greek": -3.0000000000000284
 }

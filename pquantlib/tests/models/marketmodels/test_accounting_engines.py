@@ -83,10 +83,10 @@ class _SeqStats:
 
 # --- Python stubs mirroring the C++ probe -----------------------------------
 class _StubEvolver(MarketModelEvolver):
-    def __init__(self) -> None:
+    def __init__(self, rates: list[float] | None = None) -> None:
         self._numeraires = [_NUMERAIRE]
         self._state = LMMCurveState(_rate_times4())
-        self._state.set_on_forward_rates([_FORWARD, _FORWARD, _FORWARD])
+        self._state.set_on_forward_rates(rates or [_FORWARD, _FORWARD, _FORWARD])
         self._step = 0
 
     def numeraires(self) -> list[int]:
@@ -205,6 +205,52 @@ def test_proxy_greek_engine_multiple_path_values() -> None:
     stats = _SeqStats(1)
     engine.multiple_path_values(stats, [], 3)
     tight(stats.mean()[0], 102.5)
+
+
+class _RecordingEvolver(_StubEvolver, ConstrainedEvolver):
+    constraint = 0.0
+
+    def set_constraint_type(
+        self, start_index_of_swap_rate: list[int], end_index_of_swap_rate: list[int]
+    ) -> None:
+        pass
+
+    def set_this_constraint(self, rate_constraints: list[float], is_constraint_active: list[bool]) -> None:
+        if is_constraint_active[0]:
+            self.constraint = rate_constraints[0]
+
+
+@pytest.mark.parametrize("change", ["shifts", "shift", "weights", "row", "coefficient", "start", "end"])
+def test_proxy_copies_containers_and_shares_evolvers(ref: dict[str, Any], change: str) -> None:
+    base = _RecordingEvolver([0.02, 0.04, 0.08])
+    constrained = _RecordingEvolver()
+    shifts: list[list[ConstrainedEvolver]] = [[constrained]]
+    weights = [[[-2.0, 2.0]]]
+    starts, ends = [0] * 3, [3] * 3
+    engine = ProxyGreekEngine(base, shifts, weights, starts, ends, _StubProduct(), _INIT_NUMERAIRE)
+    match change:
+        case "shifts":
+            shifts[0] = [base]
+        case "shift":
+            shifts[0][0] = base
+        case "weights":
+            weights[0] = [[0.0, 2.0]]
+        case "row":
+            weights[0][0] = [0.0, 2.0]
+        case "coefficient":
+            weights[0][0][0] = 0.0
+        case "start":
+            starts[0] = 1
+        case "end":
+            ends[0] = 2
+        case _:
+            raise AssertionError(change)
+
+    stats, greek = _SeqStats(1), _SeqStats(1)
+    engine.multiple_path_values(stats, [[greek]], 1)
+    tight(constrained.constraint, ref["proxy_constraint"])
+    tight(stats.mean()[0], ref["proxy_base"])
+    tight(greek.mean()[0], ref["proxy_greek"])
 
 
 # --- ConstrainedEvolver is abstract -----------------------------------------
