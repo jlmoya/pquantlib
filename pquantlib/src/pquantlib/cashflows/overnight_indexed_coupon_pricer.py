@@ -46,6 +46,7 @@ from pquantlib.math import ieee
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.termstructures.extrapolator import Extrapolator
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -73,7 +74,7 @@ def _forwarding_curve(index: OvernightIndexProtocol) -> YieldTermStructureProtoc
     if accessor is None:
         return None
     curve: YieldTermStructureProtocol | None = accessor()
-    qassert.require(curve is not None, f"null term structure set to this instance of {index.name()}")
+    qassert.require(linked(curve) is not None, f"null term structure set to this instance of {index.name()}")
     return curve
 
 

@@ -27,6 +27,7 @@ from pquantlib.currencies.america import USDCurrency
 from pquantlib.daycounters.actual_actual import ActualActual, Convention
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.patterns.observer import observe
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.compounding import Compounding
@@ -139,7 +140,7 @@ class BMAIndex(InterestRateIndex):
         """
         ts = self._term_structure
         qassert.require(
-            ts is not None,
+            linked(ts) is not None,
             f"null term structure set to this instance of {self.name()}",
         )
         assert ts is not None

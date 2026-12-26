@@ -42,6 +42,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import bachelier_black_formula
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
@@ -183,7 +184,7 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
 
         self._today = ObservableSettings().evaluation_date_or_today()
 
-        discount_curve = self._coupon_discount_curve
+        discount_curve = linked(self._coupon_discount_curve)
         if discount_curve is None:
             s1 = index.swap_index1()
             discount_curve = (

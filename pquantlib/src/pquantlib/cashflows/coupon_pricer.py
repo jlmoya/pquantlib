@@ -34,6 +34,7 @@ from pquantlib.pricingengines.black_formula import (
     black_formula,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
@@ -193,7 +194,7 @@ class BlackIborCouponPricer(IborCouponPricer):
         super().initialize(coupon)
         assert self._coupon is not None
         index = self._coupon.ibor_index()
-        curve = index.forecast_term_structure() if isinstance(index, IborIndex) else None
+        curve = linked(index.forecast_term_structure()) if isinstance(index, IborIndex) else None
         if curve is None:
             self._discount = None
         else:

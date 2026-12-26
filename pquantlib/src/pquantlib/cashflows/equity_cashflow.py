@@ -50,6 +50,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVolTermStructure,
 )
@@ -72,7 +73,8 @@ def _configure_dividend_curve(dividend: YieldTermStructure | None) -> YieldTermS
     # The curve is rebuilt on every ``price()`` call, so it re-snaps whenever
     # the evaluation date moves, as the C++ moving-mode curve would.
     """
-    if dividend is not None:
+    if linked(dividend) is not None:
+        assert dividend is not None
         return dividend
     return FlatForward.from_rate(ObservableSettings().evaluation_date_or_today(), 0.0, Actual365Fixed())
 
@@ -211,7 +213,7 @@ class EquityQuantoCashFlowPricer(EquityCashFlowPricer):
         self._growth_only_payoff = cash_flow.growth_only()
 
         qassert.require(
-            self._quanto_currency_term_structure is not None,
+            linked(self._quanto_currency_term_structure) is not None,
             "Quanto currency term structure handle cannot be empty.",
         )
         qassert.require(
@@ -256,7 +258,7 @@ class EquityQuantoCashFlowPricer(EquityCashFlowPricer):
         # QuantoTermStructure::zeroYieldImpl and throws there; PQuantLib has
         # no handle indirection, so the same failure is raised up front.
         qassert.require(
-            interest_curve is not None,
+            linked(interest_curve) is not None,
             f"null interest rate term structure set to this instance of {index.name()}",
         )
         assert interest_curve is not None

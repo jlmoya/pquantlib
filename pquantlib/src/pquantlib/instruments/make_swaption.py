@@ -39,6 +39,7 @@ from pquantlib.instruments.swaption import (
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -184,7 +185,7 @@ class MakeSwaption:
         if self._strike is None:
             # ATM on curve(s) attached to index.
             qassert.require(
-                index.forwarding_term_structure() is not None,
+                linked(index.forwarding_term_structure()) is not None,
                 f"null term structure set to this instance of {index.name()}",
             )
             temp = index.underlying_swap(fixing_date)

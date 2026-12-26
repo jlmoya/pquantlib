@@ -28,6 +28,7 @@ from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula,
     black_formula,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
@@ -104,12 +105,11 @@ class YoYInflationCouponPricer(InflationCouponPricer):
         self._payment_date = coupon.date()
 
         self._discount = 1.0
-        if self._nominal_term_structure is None:
+        curve = linked(self._nominal_term_structure)
+        if curve is None:
             self._discount = None
-        else:
-            ref = self._nominal_term_structure.reference_date()
-            if self._payment_date > ref:
-                self._discount = self._nominal_term_structure.discount(self._payment_date)
+        elif self._payment_date > curve.reference_date():
+            self._discount = curve.discount(self._payment_date)
 
     # ---- InflationCouponPricer interface -----------------------------
 

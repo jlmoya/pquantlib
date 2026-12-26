@@ -5,10 +5,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 
+from pquantlib.cashflows.coupon_pricer import BlackIborCouponPricer
+from pquantlib.cashflows.ibor_coupon import IborCoupon
+from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.bma_index import BMAIndex
+from pquantlib.indexes.ibor.cdi import Cdi
+from pquantlib.indexes.ibor.euribor import Euribor6M
+from pquantlib.indexes.ibor.sofr import Sofr
+from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.instruments.make_ois import MakeOIS
+from pquantlib.instruments.make_swaption import MakeSwaption
+from pquantlib.instruments.make_vanilla_swap import MakeVanillaSwap
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure, linked
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -23,6 +36,8 @@ from pquantlib.termstructures.yield_.piecewise_zero_spreaded_term_structure impo
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
+from pquantlib.time.period import Period
+from pquantlib.time.time_unit import TimeUnit
 from tests.cpp_suite.utilities import Flag
 
 _TODAY = Date.from_ymd(16, Month.September, 2015)
@@ -107,3 +122,44 @@ def test_spreaded_curves_can_be_built_before_their_base_curve() -> None:
     link.link_to(base)
     for late, early in pairs:
         assert late.discount(3.0) == early.discount(3.0)
+
+
+_FIVE_YEARS = Period(5, TimeUnit.Years)
+
+
+def _ibor_coupon_rate(curve: RelinkableYieldTermStructure | None) -> float:
+    coupon = IborCoupon(_LATER + 180, 1.0, _LATER, _LATER + 180, 2, Euribor6M(curve))
+    coupon.set_pricer(BlackIborCouponPricer())
+    return coupon.rate()
+
+
+_USES: dict[str, Callable[[RelinkableYieldTermStructure | None], object]] = {
+    "ibor": lambda curve: Euribor6M(curve).fixing(_LATER),
+    "cdi": lambda curve: Cdi(curve).fixing(_LATER),
+    "bma": lambda curve: BMAIndex(curve).fixing(Date.from_ymd(17, Month.September, 2025)),
+    "ibor coupon": _ibor_coupon_rate,
+    "overnight coupon": lambda curve: (
+        OvernightIndexedCoupon(_LATER + 180, 1.0, _LATER, _LATER + 180, Sofr(curve)).rate()
+    ),
+    "swap": lambda curve: MakeVanillaSwap(_FIVE_YEARS, Euribor6M(curve)).build(),
+    "ois": lambda curve: MakeOIS(_FIVE_YEARS, Sofr(curve)).build(),
+    "swaption": lambda curve: MakeSwaption(EuriborSwapIsdaFixA(_FIVE_YEARS, curve), _FIVE_YEARS).build(),
+}
+
+
+@pytest.mark.parametrize("use", _USES)
+@pytest.mark.parametrize("given", [None, RelinkableYieldTermStructure()], ids=["no curve", "empty link"])
+def test_an_index_says_that_its_curve_is_missing(use: str, given: RelinkableYieldTermStructure | None) -> None:
+    with pytest.raises(LibraryException, match="null term structure set to this instance of "):
+        _USES[use](given)
+
+
+def test_a_past_coupon_needs_no_curve() -> None:
+    index = Euribor6M(RelinkableYieldTermStructure())
+    fixing_date = index.fixing_calendar().advance(_TODAY, -20, TimeUnit.Days)
+    index.add_fixing(fixing_date, 0.01)
+    start = index.value_date(fixing_date)
+    end = index.maturity_date(start)
+    coupon = IborCoupon(end, 1.0, start, end, 2, index)
+    coupon.set_pricer(BlackIborCouponPricer())
+    assert coupon.rate() == 0.01

@@ -31,6 +31,7 @@ from pquantlib.indexes.ibor_index import IborIndex, check_spanning_time
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.singleton import Singleton
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -236,7 +237,7 @@ class IborCoupon(FloatingRateCoupon):
 
         # C++ IborIndex::forecastFixing(d1, d2, t) — iborindex.hpp:140-148.
         curve = idx.forecast_term_structure()
-        qassert.require(curve is not None, f"null term structure set to this instance of {idx.name()}")
+        qassert.require(linked(curve) is not None, f"null term structure set to this instance of {idx.name()}")
         assert curve is not None
         return (curve.discount(period.value_date) / curve.discount(period.end_date) - 1.0) / period.spanning_time
 
