@@ -53,7 +53,53 @@ def _f_x(m: float, h: float, k: float, rho: float) -> float:
     return sub / (sub + un_cor * (m + k * k))
 
 
-def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — one closed form per parity class; splitting them would break the line-for-line correspondence with the C++
+type _Factors = list[tuple[float, float]]
+"""For each j of a loop: the factor of ``f_j`` and the one of ``dgj``."""
+
+
+def _factors(n: int) -> _Factors:
+    if n % 2 == 0:
+        return [((j - 1.5) / (j - 1), (j - 2) / (2 * j - 3)) for j in range(3, n // 2 + 1)]
+    return [((j - 1) / (j - 0.5), (2 * j - 3) / (j - 1)) for j in range(2, (n - 1) // 2 + 1)]
+
+
+def _sum(total: float, f_j: float, g_j: float, dgj: float, div: float, mult: float, factors: _Factors) -> float:
+    """``total`` and the terms of the rest of the j's."""
+    for f_factor, g_factor in factors:
+        f_j *= f_factor / div
+        dgj *= g_factor * mult
+        g_j += dgj
+        total += f_j * g_j
+    return total
+
+
+def _even_sum(x: float, sgn: float, div: float, n: int, factors: _Factors) -> float:
+    """The sum in the second and in the third line of equation (10)."""
+    gj_m = sgn * 2 / math.pi  # multiplier for g_j
+    # initializations for j = 1:
+    f_j = ieee.sqrt(math.pi / div)
+    g_j = 1 + gj_m * _arctan(ieee.sqrt(x), ieee.sqrt(1 - x))
+    total = f_j * g_j
+    if n < 4:
+        return total
+    # different formulas for j = 2:
+    f_j *= 0.5 / div
+    dgj = gj_m * ieee.sqrt(x * (1 - x))
+    g_j += dgj
+    total += f_j * g_j
+    return _sum(total, f_j, g_j, dgj, div, 2 * (1 - x), factors)
+
+
+def _odd_sum(x: float, sgn: float, div: float, factors: _Factors) -> float:
+    """The sum in the second and in the third line of equation (11)."""
+    # initializations for j = 1:
+    f_j = 2 / ieee.sqrt(math.pi) / div
+    dgj = sgn * ieee.sqrt(x)
+    g_j = 1 + dgj
+    return _sum(f_j * g_j, f_j, g_j, dgj, div, (1 - x) / 2, factors)
+
+
+def _p_n(h: float, k: float, n: int, rho: float, factors: _Factors) -> float:
     """The bivariate Student-t CDF itself.
 
     # C++ parity: ``P_n`` — bivariatestudenttdistribution.cpp:50-160.
@@ -70,56 +116,12 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
 
     if n % 2 == 0:
         # n is even, equation (10).
-        # C++ parity: bivariatestudenttdistribution.cpp:62-105.
-        # first line of (10)
         res = _arctan(ieee.sqrt(un_cor), -rho) / _M_TWOPI
-
-        # second line of (10)
-        dg_m = 2 * (1 - x_hk)  # multiplier for dgj
-        gj_m = sgn_hk * 2 / math.pi  # multiplier for g_j
-        # initializations for j = 1:
-        f_j = ieee.sqrt(math.pi / div_k)
-        g_j = 1 + gj_m * _arctan(ieee.sqrt(x_hk), ieee.sqrt(1 - x_hk))
-        total = f_j * g_j
-        if n >= 4:
-            # different formulas for j = 2:
-            f_j *= 0.5 / div_k
-            dgj = gj_m * ieee.sqrt(x_hk * (1 - x_hk))
-            g_j += dgj
-            total += f_j * g_j
-            # and then the loop for the rest of the j's:
-            for j in range(3, n // 2 + 1):
-                f_j *= (j - 1.5) / (j - 1) / div_k
-                dgj *= (j - 2) / (2 * j - 3) * dg_m
-                g_j += dgj
-                total += f_j * g_j
-        res += k / div * total
-
-        # third line of (10)
-        dg_m = 2 * (1 - x_kh)
-        gj_m = sgn_kh * 2 / math.pi
-        # initializations for j = 1:
-        f_j = ieee.sqrt(math.pi / div_h)
-        g_j = 1 + gj_m * _arctan(ieee.sqrt(x_kh), ieee.sqrt(1 - x_kh))
-        total = f_j * g_j
-        if n >= 4:
-            # different formulas for j = 2:
-            f_j *= 0.5 / div_h
-            dgj = gj_m * ieee.sqrt(x_kh * (1 - x_kh))
-            g_j += dgj
-            total += f_j * g_j
-            # and then the loop for the rest of the j's:
-            for j in range(3, n // 2 + 1):
-                f_j *= (j - 1.5) / (j - 1) / div_h
-                dgj *= (j - 2) / (2 * j - 3) * dg_m
-                g_j += dgj
-                total += f_j * g_j
-        res += h / div * total
+        res += k / div * _even_sum(x_hk, sgn_hk, div_k, n, factors)
+        res += h / div * _even_sum(x_kh, sgn_kh, div_h, n, factors)
         return res
 
     # n is odd, equation (11).
-    # C++ parity: bivariatestudenttdistribution.cpp:107-157.
-    # first line of (11)
     hk = h * k
     hkcn = hk + rho * n
     sqrt_expr = ieee.sqrt(h * h - 2 * rho * hk + k * k + n * un_cor)
@@ -130,38 +132,9 @@ def _p_n(h: float, k: float, n: int, rho: float) -> float:  # noqa: PLR0915 — 
         )
         / _M_TWOPI
     )
-
     if n > 1:
-        # second line of (11)
-        mult = (1 - x_hk) / 2
-        # initializations for j = 1:
-        f_j = 2 / ieee.sqrt(math.pi) / div_k
-        dgj = sgn_hk * ieee.sqrt(x_hk)
-        g_j = 1 + dgj
-        total = f_j * g_j
-        # and then the loop for the rest of the j's:
-        for j in range(2, (n - 1) // 2 + 1):
-            f_j *= (j - 1) / (j - 0.5) / div_k
-            dgj *= (2 * j - 3) / (j - 1) * mult
-            g_j += dgj
-            total += f_j * g_j
-        res += k / div * total
-
-        # third line of (11)
-        mult = (1 - x_kh) / 2
-        # initializations for j = 1:
-        f_j = 2 / ieee.sqrt(math.pi) / div_h
-        dgj = sgn_kh * ieee.sqrt(x_kh)
-        g_j = 1 + dgj
-        total = f_j * g_j
-        # and then the loop for the rest of the j's:
-        for j in range(2, (n - 1) // 2 + 1):
-            f_j *= (j - 1) / (j - 0.5) / div_h
-            dgj *= (2 * j - 3) / (j - 1) * mult
-            g_j += dgj
-            total += f_j * g_j
-        res += h / div * total
-
+        res += k / div * _odd_sum(x_hk, sgn_hk, div_k, factors)
+        res += h / div * _odd_sum(x_kh, sgn_kh, div_h, factors)
     return res
 
 
@@ -178,16 +151,17 @@ class BivariateCumulativeStudentDistribution:
     rho: correlation.
     """
 
-    __slots__ = ("_n", "_rho")
+    __slots__ = ("_factors", "_n", "_rho")
 
     def __init__(self, n: int, rho: float) -> None:
         self._n: int = n
         self._rho: float = float(rho)
         qassert.require(self._n > 0, "degrees of freedom must be positive")
         qassert.require(-1.0 <= self._rho <= 1.0, f"rho must be in [-1, 1] ({self._rho:g} not allowed)")
+        self._factors: _Factors = _factors(self._n)
 
     def __call__(self, x: float, y: float) -> float:
-        return _p_n(x, y, self._n, self._rho)
+        return _p_n(x, y, self._n, self._rho, self._factors)
 
 
 __all__ = ["BivariateCumulativeStudentDistribution"]

@@ -75,6 +75,7 @@ from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.expm1 import expm1, log1p
 from pquantlib.math.ieee import divide, log, sqrt
 from pquantlib.math.integrals.exponential_integrals import ci, si
 from pquantlib.math.integrals.fourier_integration import FourierIntegration
@@ -97,36 +98,6 @@ if TYPE_CHECKING:
 #: ``FourierIntegration::calculate`` compares its ``maxBound()`` against the same
 #: sentinel.
 _NULL_REAL = 3.4028234663852886e38
-
-
-# ---------------------------------------------------------------------------
-# complex expm1 / log1p — ql/math/expm1.{hpp,cpp}
-# ---------------------------------------------------------------------------
-def _cexpm1(z: complex) -> complex:
-    """``exp(z) - 1`` without cancellation for small ``|z|``.
-
-    # C++ parity: ``QuantLib::expm1(const std::complex<Real>&)`` in
-    # ql/math/expm1.cpp:26-40 (v1.43).
-    """
-    if abs(z) < 1.0:
-        a, b = z.real, z.imag
-        exp_1 = ieee.expm1(a)
-        s = ieee.sin(0.5 * b)
-        cos_1 = -2 * s * s
-        return complex(exp_1 * cos_1 + exp_1 + cos_1, ieee.sin(b) * ieee.exp(a))
-    return cmath.exp(z) - 1.0
-
-
-def _clog1p(z: complex) -> complex:
-    """``log(1 + z)`` without cancellation for small ``|z|``.
-
-    # C++ parity: ``QuantLib::log1p(const std::complex<Real>&)`` in
-    # ql/math/expm1.cpp:42-53 (v1.43).
-    """
-    a, b = z.real, z.imag
-    if abs(a) < 0.5 and abs(b) < 0.5:
-        return complex(0.5 * ieee.log1p(a * a + 2 * a + b * b), cmath.phase(1.0 + z))
-    return cmath.log(1.0 + z)
 
 
 class ComplexLogFormula(IntEnum):
@@ -821,9 +792,9 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
             if g.real * d.real + g.imag * d.imag > 0.0:
                 r = minus_sigma2 * z * complex(x, y + 1) / (g + d)
 
-            y_t = _cexpm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t, 0.0)
+            y_t = expm1(-d * t) / (2.0 * d) if (d.real != 0.0 or d.imag != 0.0) else complex(-0.5 * t, 0.0)
 
-            a = scale * (r * t - 2.0 * _clog1p(-r * y_t))
+            a = scale * (r * t - 2.0 * log1p(-r * y_t))
             b = z * complex(x, y + 1) * y_t / (1.0 - r * y_t)
             return a + v0 * b
 

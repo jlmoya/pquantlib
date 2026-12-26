@@ -12,16 +12,14 @@ bug, its growth is capped at 5x with a 1.89e-4 error threshold, and it fails
 loudly after 10000 steps or below ``hmin`` rather than returning a status.
 
 The generic ``T`` of the C++ template is instantiated for ``Real`` and for
-``std::complex<Real>``; the Python port is written against ``complex``, which
-subsumes both, and the 1-D entry point returns whatever the caller's ODE
-returns.
+``std::complex<Real>``. Here the type of the initial values decides.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from typing import Final
+from typing import Final, cast
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -66,11 +64,11 @@ _DC5: Final[float] = -277.0 / 14336.0
 _DC6: Final[float] = _C6 - 0.25
 
 # The C++ typedefs, as Python type aliases.
-type OdeFct = Callable[[float, Sequence[float]], list[float]]
-type OdeFct1d = Callable[[float, float], float]
+type OdeFct[T: (float, complex)] = Callable[[float, Sequence[T]], list[T]]
+type OdeFct1d[T: (float, complex)] = Callable[[float, T], T]
 
 
-class OdeFctWrapper:
+class OdeFctWrapper[T: (float, complex)]:
     """Adapt a 1-D ODE to the vector signature.
 
     # C++ parity: ``detail::OdeFctWrapper`` — adaptiverungekutta.hpp:131-143.
@@ -81,10 +79,10 @@ class OdeFctWrapper:
 
     __slots__ = ("_ode1d",)
 
-    def __init__(self, ode1d: OdeFct1d) -> None:
-        self._ode1d: OdeFct1d = ode1d
+    def __init__(self, ode1d: OdeFct1d[T]) -> None:
+        self._ode1d: OdeFct1d[T] = ode1d
 
-    def __call__(self, x: float, y: Sequence[float]) -> list[float]:
+    def __call__(self, x: float, y: Sequence[T]) -> list[T]:
         return [self._ode1d(x, y[0])]
 
 
@@ -108,13 +106,13 @@ class AdaptiveRungeKutta:
         self._h1: float = h1
         self._hmin: float = hmin
 
-    def solve(self, ode: OdeFct, y1: Sequence[float], x1: float, x2: float) -> list[float]:
+    def solve[T: (float, complex)](self, ode: OdeFct[T], y1: Sequence[T], x1: float, x2: float) -> list[T]:
         """Integrate ``f'(x) = F(x, f(x))`` from ``x1`` to ``x2``.
 
         # C++ parity: the vector ``operator()`` — adaptiverungekutta.hpp:100-129.
         """
         n = len(y1)
-        y = [float(v) for v in y1]
+        y = [_number(v) for v in y1]
         y_scale = [0.0] * n
         x = x1
         h = self._h1 * (1 if x1 <= x2 else -1)
@@ -135,22 +133,22 @@ class AdaptiveRungeKutta:
             h = hnext
         return qassert.fail(f"Too many steps ({_MAXSTP}) in AdaptiveRungeKutta")
 
-    def solve_1d(self, ode: OdeFct1d, y1: float, x1: float, x2: float) -> float:
+    def solve_1d[T: (float, complex)](self, ode: OdeFct1d[T], y1: T, x1: float, x2: float) -> T:
         """Scalar entry point.
 
         # C++ parity: the scalar ``operator()`` — adaptiverungekutta.hpp:147-154.
         """
         return self.solve(OdeFctWrapper(ode), [y1], x1, x2)[0]
 
-    def _rkqs(
+    def _rkqs[T: (float, complex)](
         self,
-        y: list[float],
-        dydx: Sequence[float],
+        y: list[T],
+        dydx: Sequence[T],
         x: float,
         htry: float,
         eps: float,
         y_scale: Sequence[float],
-        derivs: OdeFct,
+        derivs: OdeFct[T],
     ) -> tuple[float, float, float]:
         """One quality-controlled step. Mutates ``y``; returns (x, hdid, hnext).
 
@@ -187,13 +185,13 @@ class AdaptiveRungeKutta:
             return x, hdid, hnext
 
     @staticmethod
-    def _rkck(
-        y: Sequence[float],
-        dydx: Sequence[float],
+    def _rkck[T: (float, complex)](
+        y: Sequence[T],
+        dydx: Sequence[T],
         x: float,
         h: float,
-        derivs: OdeFct,
-    ) -> tuple[list[float], list[float]]:
+        derivs: OdeFct[T],
+    ) -> tuple[list[T], list[T]]:
         """One Cash-Karp step; returns (yout, yerr).
 
         # C++ parity: ``rkck`` — adaptiverungekutta.hpp:219-247.
@@ -232,6 +230,11 @@ class AdaptiveRungeKutta:
             for i in range(n)
         ]
         return yout, yerr
+
+
+def _number[T: (float, complex)](v: T) -> T:
+    """``v`` as a number of Python, without the types of NumPy."""
+    return cast("T", complex(v) if isinstance(v, complex) else float(v))
 
 
 __all__ = ["AdaptiveRungeKutta", "OdeFct", "OdeFct1d", "OdeFctWrapper"]

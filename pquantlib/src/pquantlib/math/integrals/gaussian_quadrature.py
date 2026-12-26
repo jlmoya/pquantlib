@@ -166,36 +166,20 @@ class MultiDimGaussianIntegration:
         self, ns: Sequence[int], gen_quad: Callable[[int], GaussianQuadrature]
     ) -> None:
         # C++ parity: gaussianquadratures.cpp:64-94.
-        total = 1
-        for e in ns:
-            total *= e
+        quads = {order: gen_quad(order) for order in dict.fromkeys(ns)}
+        total = math.prod(ns)
         weights = np.ones(total, dtype=np.float64)
-        m = len(ns)
-        n = total
-        x: list[Array] = [np.zeros(m, dtype=np.float64) for _ in range(n)]
-
-        # C++ std::partial_sum(ns.begin(), ns.end()-1, spacing.begin()+1, *)
-        spacing = [1] * m
-        for j in range(1, m):
-            spacing[j] = spacing[j - 1] * ns[j - 1]
-
-        n2weights: dict[int, Array] = {}
-        n2x: dict[int, Array] = {}
-        for quad_order in ns:
-            if quad_order not in n2x:
-                quad = gen_quad(quad_order)
-                n2x[quad_order] = quad.x()
-                n2weights[quad_order] = quad.weights()
-
-        for i in range(n):
-            for j in range(m):
-                quad_order = ns[j]
-                nx = (i // spacing[j]) % ns[j]
-                weights[i] *= float(n2weights[quad_order][nx])
-                x[i][j] = n2x[quad_order][nx]
+        nodes = np.empty((total, len(ns)), dtype=np.float64)
+        numbers = np.arange(total)
+        spacing = 1  # the first dimension runs fastest
+        for j, order in enumerate(ns):
+            nx = numbers // spacing % order
+            weights *= quads[order].weights()[nx]
+            nodes[:, j] = quads[order].x()[nx]
+            spacing *= order
 
         self._weights: Array = weights
-        self._x: list[Array] = x
+        self._x: list[Array] = list(nodes)
 
     def weights(self) -> Array:
         # C++ parity: gaussianquadratures.hpp:87.
@@ -208,8 +192,8 @@ class MultiDimGaussianIntegration:
     def __call__(self, f: Callable[[Array], float]) -> float:
         # C++ parity: gaussianquadratures.cpp:96-104.
         s = 0.0
-        for i in range(len(self._x)):
-            s += float(self._weights[i]) * float(f(self._x[i]))
+        for weight, x in zip(self._weights.tolist(), self._x, strict=True):
+            s += weight * float(f(x))
         return s
 
 

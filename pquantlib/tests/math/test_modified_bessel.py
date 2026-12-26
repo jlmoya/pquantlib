@@ -180,14 +180,14 @@ def test_orders_at_and_next_to_integers(case: dict[str, Any]) -> None:
 def test_modified_bessel_functions_regression_cases(
     nu: float, x: float, expected_i: float, expected_k: float
 ) -> None:
-    """``testModifiedBesselFunctionsRegressionCases``, functions.cpp:266-318."""
+    """# C++ parity: test-suite/functions.cpp, testModifiedBesselFunctionsRegressionCases."""
     tolerance_ = 5e4 * 2.220446049250313e-16
     assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * expected_i
     assert abs(modified_bessel_k(nu, x) - expected_k) <= tolerance_ * expected_k
 
 
 def test_weighted_modified_bessel_functions() -> None:
-    """``testWeightedModifiedBesselFunctions``, functions.cpp:320-396."""
+    """# C++ parity: test-suite/functions.cpp, testWeightedModifiedBesselFunctions."""
     epsilon = 2.220446049250313e-16
     pairs = (
         (modified_bessel_i_exponentially_weighted, modified_bessel_i),

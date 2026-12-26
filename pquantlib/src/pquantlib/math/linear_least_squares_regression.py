@@ -99,7 +99,9 @@ class LinearRegression(GeneralLinearLeastSquares):
     """``y_i = a_0 + a_1 x_0 + ... + a_n x_{n-1} + eps``.
 
     # C++ parity: ``class LinearRegression`` —
-    # linearleastsquaresregression.hpp:75-88, ctors at :91-105.
+    # linearleastsquaresregression.hpp:75-88, ctors at :91-105. The third
+    # argument is the intercept or, as in the other constructor of C++, the
+    # basis functions themselves.
     """
 
     __slots__ = ()
@@ -108,9 +110,9 @@ class LinearRegression(GeneralLinearLeastSquares):
         self,
         x: Sequence[RegressionArgument],
         y: Sequence[float],
-        intercept: float = 1.0,
+        intercept: float | Sequence[BasisFunction] = 1.0,
     ) -> None:
-        super().__init__(x, y, LinearFcts(x, intercept).fcts())
+        super().__init__(x, y, intercept if isinstance(intercept, Sequence) else LinearFcts(x, intercept).fcts())
 
 
 class LinearLeastSquaresRegression(GeneralLinearLeastSquares):
