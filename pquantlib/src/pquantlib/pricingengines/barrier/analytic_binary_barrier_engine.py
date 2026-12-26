@@ -8,7 +8,7 @@
 
 # C++ parity:
 # ql/pricingengines/barrier/analyticbinarybarrierengine.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Closed-form pricing for American-exercise binary (cash-or-nothing or
 asset-or-nothing) barrier options under Black-Scholes dynamics.
@@ -26,6 +26,8 @@ The engine handles three branches:
 """
 
 from __future__ import annotations
+
+import math
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
@@ -47,6 +49,7 @@ from pquantlib.payoffs import (
     OptionType,
     StrikedTypePayoff,
 )
+from pquantlib.pricingengines.american_payoff_at_hit import log_cumulative_normal
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.vanilla.analytic_european_engine import (
     AnalyticEuropeanEngine,
@@ -222,6 +225,13 @@ class AnalyticBinaryBarrierEngine(
             cum_x2 = cnd(x2)
             cum_y1 = cnd(y1)
             cum_y2 = cnd(y2)
+
+            # at small variance (H/S)^(2 mu) can overflow where N(y) underflows;
+            # the product is finite, so it is taken in logs
+            if not math.isfinite(h_s_2mu):
+                cum_y1 = ieee.exp(2.0 * mu * log_h_s + log_cumulative_normal(y1))
+                cum_y2 = ieee.exp(2.0 * mu * log_h_s + log_cumulative_normal(y2))
+                h_s_2mu = 1.0
         else:
             cum_x1 = 1.0 if log_s_x > 0.0 else 0.0
             cum_x2 = 1.0 if log_s_h > 0.0 else 0.0
