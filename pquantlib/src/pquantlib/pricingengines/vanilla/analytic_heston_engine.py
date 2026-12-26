@@ -67,7 +67,6 @@ import cmath
 import math
 from collections.abc import Callable
 from enum import IntEnum
-from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -77,24 +76,8 @@ from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.ieee import divide, log, sqrt
-from pquantlib.math.integrals.discrete_integrals import (
-    DiscreteSimpsonIntegrator,
-    DiscreteTrapezoidIntegrator,
-)
-from pquantlib.math.integrals.exp_sinh_integral import ExpSinhIntegral
 from pquantlib.math.integrals.exponential_integrals import ci, si
-from pquantlib.math.integrals.gaussian_quadrature import (
-    GaussChebyshev2ndIntegration,
-    GaussChebyshevIntegration,
-    GaussianQuadrature,
-    GaussLaguerreIntegration,
-    GaussLegendreIntegration,
-)
-from pquantlib.math.integrals.integrator import Integrator
-from pquantlib.math.integrals.kronrod import GaussKronrodAdaptive
-from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
-from pquantlib.math.integrals.simpson import SimpsonIntegral
-from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
+from pquantlib.math.integrals.fourier_integration import FourierIntegration
 from pquantlib.math.optimization.boost_minima import brent_find_minima
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
@@ -106,14 +89,12 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 if TYPE_CHECKING:
     from pquantlib.time.date import Date
 
-_MAX_REAL = 1.7976931348623157e308
-
 #: C++ ``Null<Real>()`` == ``std::numeric_limits<float>::max()``
 #: (ql/utilities/null.hpp). NOT ``QL_MAX_REAL``: ``Null<Real>`` deliberately
 #: picks the *float* maximum so it round-trips through a ``float``. The
 #: distinction matters here — the first ``AnalyticHestonEngine`` constructor
 #: leaves ``andersenPiterbargEpsilon_`` at ``Null<Real>()``, and
-#: ``Integration::calculate`` compares its ``maxBound()`` against the same
+#: ``FourierIntegration::calculate`` compares its ``maxBound()`` against the same
 #: sentinel.
 _NULL_REAL = 3.4028234663852886e38
 
@@ -175,317 +156,8 @@ class ComplexLogFormula(IntEnum):
     OptimalCV = 7
 
 
-class _Algorithm(IntEnum):
-    """# C++ parity: ``AnalyticHestonEngine::Integration::Algorithm`` (hpp:241-246)."""
-
-    GaussLobatto = 0
-    GaussKronrod = 1
-    Simpson = 2
-    Trapezoid = 3
-    DiscreteTrapezoid = 4
-    DiscreteSimpson = 5
-    GaussLaguerre = 6
-    GaussLegendre = 7
-    GaussChebyshev = 8
-    GaussChebyshev2nd = 9
-    ExpSinh = 10
-
-
-def _integrand1(c_inf: float, f: Callable[[float], float]) -> Callable[[float], float]:
-    """# C++ parity: anonymous-namespace ``integrand1`` (analytichestonengine.cpp:54-66)."""
-
-    def g(x: float) -> float:
-        if (1.0 - x) * c_inf > QL_EPSILON:
-            return f(-ieee.log(0.5 - 0.5 * x) / c_inf) / ((1.0 - x) * c_inf)
-        return 0.0
-
-    return g
-
-
-def _integrand2(c_inf: float, f: Callable[[float], float]) -> Callable[[float], float]:
-    """# C++ parity: anonymous-namespace ``integrand2`` (analytichestonengine.cpp:68-80)."""
-
-    def g(x: float) -> float:
-        if x * c_inf > QL_EPSILON:
-            return f(-ieee.log(x) / c_inf) / (x * c_inf)
-        return 0.0
-
-    return g
-
-
-def _integrand3(c_inf: float, f: Callable[[float], float]) -> Callable[[float], float]:
-    """# C++ parity: anonymous-namespace ``integrand3`` (analytichestonengine.cpp:82-90)."""
-    inner = _integrand2(c_inf, f)
-
-    def g(x: float) -> float:
-        return inner(1.0 - x)
-
-    return g
-
-
-@lru_cache(maxsize=16)
-def _gauss_laguerre(order: int) -> GaussLaguerreIntegration:
-    """The rule does not depend on the model, and engines are built by the hundred for one forward-starting option."""
-    return GaussLaguerreIntegration(order)
-
-
-class Integration:
-    """Quadrature strategy for the Heston Fourier integral.
-
-    # C++ parity: ``class AnalyticHestonEngine::Integration``
-    # (analytichestonengine.hpp:198-255, .cpp:878-1065, v1.43).
-
-    Constructed only through the named factories, exactly as in C++ where the
-    constructors are private. Also reachable as
-    ``AnalyticHestonEngine.Integration``.
-    """
-
-    __slots__ = ("_gaussian_quadrature", "_int_algo", "_integrator")
-
-    def __init__(
-        self,
-        int_algo: _Algorithm,
-        integrator: Integrator | None = None,
-        gaussian_quadrature: GaussianQuadrature | None = None,
-    ) -> None:
-        """# C++ parity: the two private ctors (analytichestonengine.cpp:878-885)."""
-        self._int_algo: _Algorithm = int_algo
-        self._integrator: Integrator | None = integrator
-        self._gaussian_quadrature: GaussianQuadrature | None = gaussian_quadrature
-
-    # --- non-adaptive factories -------------------------------------------
-
-    @classmethod
-    def gauss_laguerre(cls, integration_order: int = 128) -> Integration:
-        """# C++ parity: ``Integration::gaussLaguerre`` (.cpp:924-930)."""
-        qassert.require(
-            integration_order <= 192, "maximum integraton order (192) exceeded"
-        )
-        return cls(
-            _Algorithm.GaussLaguerre,
-            gaussian_quadrature=_gauss_laguerre(integration_order),
-        )
-
-    @classmethod
-    def gauss_legendre(cls, integration_order: int = 128) -> Integration:
-        """# C++ parity: ``Integration::gaussLegendre`` (.cpp:932-937)."""
-        return cls(
-            _Algorithm.GaussLegendre,
-            gaussian_quadrature=GaussLegendreIntegration(integration_order),
-        )
-
-    @classmethod
-    def gauss_chebyshev(cls, integration_order: int = 128) -> Integration:
-        """# C++ parity: ``Integration::gaussChebyshev`` (.cpp:939-944)."""
-        return cls(
-            _Algorithm.GaussChebyshev,
-            gaussian_quadrature=GaussChebyshevIntegration(integration_order),
-        )
-
-    @classmethod
-    def gauss_chebyshev_2nd(cls, integration_order: int = 128) -> Integration:
-        """# C++ parity: ``Integration::gaussChebyshev2nd`` (.cpp:946-951)."""
-        return cls(
-            _Algorithm.GaussChebyshev2nd,
-            gaussian_quadrature=GaussChebyshev2ndIntegration(integration_order),
-        )
-
-    # --- adaptive factories ------------------------------------------------
-
-    @classmethod
-    def gauss_lobatto(
-        cls,
-        rel_tolerance: float | None,
-        abs_tolerance: float | None,
-        max_evaluations: int = 1000,
-        use_convergence_estimate: bool = False,
-    ) -> Integration:
-        """# C++ parity: ``Integration::gaussLobatto`` (.cpp:886-895).
-
-        ``None`` stands for C++'s ``Null<Real>()``, which every caller in
-        ``analytichestonengine.cpp`` passes as the *absolute* tolerance. It is
-        translated to the sentinel's actual value rather than forwarded:
-        ``Integrator.__init__`` evaluates ``absolute_accuracy > QL_EPSILON``,
-        which raises ``TypeError`` on ``None``, and ``GaussLobattoIntegral``
-        then selects ``min(absAccuracy, accuracy * relTolerance)`` — with
-        ``Null<Real>()`` in that slot the relative criterion always wins, which
-        is the behaviour C++ relies on.
-        """
-        return cls(
-            _Algorithm.GaussLobatto,
-            integrator=GaussLobattoIntegral(
-                max_evaluations,
-                _NULL_REAL if abs_tolerance is None else abs_tolerance,
-                rel_tolerance,
-                use_convergence_estimate,
-            ),
-        )
-
-    @classmethod
-    def gauss_kronrod(cls, abs_tolerance: float, max_evaluations: int = 1000) -> Integration:
-        """# C++ parity: ``Integration::gaussKronrod`` (.cpp:897-904)."""
-        return cls(
-            _Algorithm.GaussKronrod,
-            integrator=GaussKronrodAdaptive(abs_tolerance, max_evaluations),
-        )
-
-    @classmethod
-    def simpson(cls, abs_tolerance: float, max_evaluations: int = 1000) -> Integration:
-        """# C++ parity: ``Integration::simpson`` (.cpp:906-913)."""
-        return cls(
-            _Algorithm.Simpson,
-            integrator=SimpsonIntegral(abs_tolerance, max_evaluations),
-        )
-
-    @classmethod
-    def trapezoid(cls, abs_tolerance: float, max_evaluations: int = 1000) -> Integration:
-        """# C++ parity: ``Integration::trapezoid`` (.cpp:915-922)."""
-        return cls(
-            _Algorithm.Trapezoid,
-            integrator=TrapezoidIntegral(abs_tolerance, max_evaluations),
-        )
-
-    @classmethod
-    def discrete_simpson(cls, evaluations: int = 1000) -> Integration:
-        """# C++ parity: ``Integration::discreteSimpson`` (.cpp:953-958)."""
-        return cls(
-            _Algorithm.DiscreteSimpson,
-            integrator=DiscreteSimpsonIntegrator(evaluations),
-        )
-
-    @classmethod
-    def discrete_trapezoid(cls, evaluations: int = 1000) -> Integration:
-        """# C++ parity: ``Integration::discreteTrapezoid`` (.cpp:960-965)."""
-        return cls(
-            _Algorithm.DiscreteTrapezoid,
-            integrator=DiscreteTrapezoidIntegrator(evaluations),
-        )
-
-    @classmethod
-    def exp_sinh(cls, rel_tolerance: float = 1e-8) -> Integration:
-        """# C++ parity: ``Integration::expSinh`` (.cpp:967-972)."""
-        return cls(_Algorithm.ExpSinh, integrator=ExpSinhIntegral(rel_tolerance))
-
-    # --- inspectors ---------------------------------------------------------
-
-    def number_of_evaluations(self) -> int:
-        """# C++ parity: ``Integration::numberOfEvaluations`` (.cpp:974-982)."""
-        if self._integrator is not None:
-            return self._integrator.number_of_evaluations()
-        if self._gaussian_quadrature is not None:
-            return self._gaussian_quadrature.order()
-        raise LibraryException("neither Integrator nor GaussianQuadrature given")
-
-    def is_adaptive_integration(self) -> bool:
-        """# C++ parity: ``Integration::isAdaptiveIntegration`` (.cpp:984-990)."""
-        return self._int_algo in (
-            _Algorithm.GaussLobatto,
-            _Algorithm.GaussKronrod,
-            _Algorithm.Simpson,
-            _Algorithm.Trapezoid,
-            _Algorithm.ExpSinh,
-        )
-
-    # --- the integral itself -------------------------------------------------
-
-    def calculate(
-        self,
-        c_inf: float,
-        f: Callable[[float], float],
-        max_bound: Callable[[], float | None] | float | None = None,
-        scaling: float = 1.0,
-    ) -> float:
-        """Integrate ``f`` over ``(0, inf)``.
-
-        # C++ parity: ``Integration::calculate`` (.cpp:992-1044). ``max_bound``
-        # may be a callable (C++'s ``std::function<Real()>``), a plain float
-        # (the second overload) or ``None`` (C++'s empty ``std::function``);
-        # it is consulted ONLY by the adaptive and discrete algorithms —
-        # Gauss-Laguerre ignores it entirely.
-        #
-        # The callable is invoked LAZILY, exactly where C++ invokes it: inside
-        # ``if (maxBound && maxBound() != Null<Real>())``, i.e. only on the
-        # branches that can use a finite bound. Evaluating it eagerly is not a
-        # harmless reordering — for the control-variate formulas ``maxBound``
-        # is ``andersenPiterbargIntegrationLimit``, which Brent-solves
-        # ``-log(epsilon)/c_inf`` and throws outright when
-        # ``andersenPiterbargEpsilon`` is left at its ``Null<Real>()`` default.
-        # C++ reaches Gauss-Laguerre without ever calling it, so that default
-        # is perfectly usable there; a port that calls it first turns the
-        # library's default-constructed engine into an exception.
-        """
-
-        def bound() -> float | None:
-            # C++ ``maxBound && maxBound() != Null<Real>()``.
-            value = max_bound() if callable(max_bound) else max_bound
-            return None if value is None or value == _NULL_REAL else value
-
-        if self._int_algo == _Algorithm.GaussLaguerre:
-            assert self._gaussian_quadrature is not None
-            return self._gaussian_quadrature(f)
-        if self._int_algo in (
-            _Algorithm.GaussLegendre,
-            _Algorithm.GaussChebyshev,
-            _Algorithm.GaussChebyshev2nd,
-        ):
-            assert self._gaussian_quadrature is not None
-            return self._gaussian_quadrature(_integrand1(c_inf, f))
-        if self._int_algo == _Algorithm.ExpSinh:
-            assert self._integrator is not None
-            return scaling * self._integrator(lambda x: f(scaling * x), 0.0, _MAX_REAL)
-        if self._int_algo in (
-            _Algorithm.Simpson,
-            _Algorithm.Trapezoid,
-            _Algorithm.GaussLobatto,
-            _Algorithm.GaussKronrod,
-        ):
-            assert self._integrator is not None
-            upper = bound()
-            if upper is not None:
-                return self._integrator(f, 0.0, upper)
-            return self._integrator(_integrand2(c_inf, f), 0.0, 1.0)
-        if self._int_algo in (_Algorithm.DiscreteTrapezoid, _Algorithm.DiscreteSimpson):
-            assert self._integrator is not None
-            upper = bound()
-            if upper is not None:
-                return self._integrator(f, 0.0, upper)
-            return self._integrator(_integrand3(c_inf, f), 0.0, 1.0)
-        raise LibraryException("unknwon integration algorithm")
-
-    @staticmethod
-    def andersen_piterbarg_integration_limit(
-        c_inf: float, epsilon: float, v0: float, t: float
-    ) -> float:
-        """Upper integration bound for the Andersen-Piterbarg forms.
-
-        # C++ parity: ``Integration::andersenPiterbargIntegrationLimit``
-        # (.cpp:1046-1065). Two Brent solves; the second is allowed to fail and
-        # its failure falls back to the first root, exactly as in C++.
-        """
-        log_epsilon = ieee.log(epsilon)
-
-        def u_max(u: float) -> float:
-            # C++ parity: anonymous-namespace ``u_Max`` (.cpp:92-108).
-            return c_inf * u + ieee.log(u) + log_epsilon
-
-        u_max_guess = -ieee.log(epsilon) / c_inf
-        u_max_step = 0.1 * u_max_guess
-        root = Brent().solve(u_max, QL_EPSILON * u_max_guess, u_max_guess, u_max_step)
-
-        v0t2 = 0.5 * v0 * t
-
-        def u_hat_max(u: float) -> float:
-            # C++ parity: anonymous-namespace ``uHat_Max`` (.cpp:111-127).
-            return v0t2 * u * u + ieee.log(u) + log_epsilon
-
-        try:
-            u_hat_guess = ieee.sqrt(-ieee.log(epsilon) / v0t2)
-            u_hat = Brent().solve(
-                u_hat_max, QL_EPSILON * u_hat_guess, u_hat_guess, 0.001 * u_hat_guess
-            )
-        except (LibraryException, ValueError, ZeroDivisionError, OverflowError):
-            return root
-        return max(root, u_hat)
+#: # C++ parity: ``typedef FourierIntegration Integration`` in ``AnalyticHestonEngine`` (analytichestonengine.hpp, v1.44.1).
+Integration = FourierIntegration
 
 
 class AP_Helper:  # noqa: N801  (C++ class name, character for character)
