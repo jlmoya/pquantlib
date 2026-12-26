@@ -220,6 +220,12 @@ def test_lagged_yoy_rate_invalid_interpolation_raises(
 # ---- IndexedCashFlow -------------------------------------------------------
 
 
+def test_indexed_cashflow_rejects_missing_index_at_construction() -> None:
+    payment = Date.from_ymd(19, Month.March, 2014)
+    with pytest.raises(LibraryException, match=r"^no index provided$"):
+        IndexedCashFlow(100.0, None, payment - 2, payment - 1, payment)
+
+
 @pytest.mark.parametrize(("growth_only", "finite"), [(False, 200.0), (True, 100.0)])
 def test_indexed_cashflow_zero_base_fixing(growth_only: bool, finite: float) -> None:
     today = Date.from_ymd(19, Month.March, 2014)

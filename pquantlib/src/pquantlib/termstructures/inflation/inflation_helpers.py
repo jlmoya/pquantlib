@@ -262,13 +262,16 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         *,
         start_date: Date | None = None,
     ) -> None:
+        # Let the date reach the helper through the forecast index before
+        # its direct callback (QuantLib v1.44.1 inflationhelpers.cpp:214-218,273).
+        forecast_index = index.clone(None)
         super().__init__(
             quote,
             observation_lag,
             start_date,
             maturity,
             index,
-            is_interpolated(interpolation, index.clone(None)),
+            is_interpolated(interpolation, forecast_index),
             pillar,
             custom_pillar_date,
         )
@@ -279,7 +282,7 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         self._interpolation: InterpolationType = interpolation
         self._nominal_yts: YieldTermStructureProtocol = nominal_yts
         with self._detach_on_failure():
-            self._forecast_index: YoYInflationIndex = index.clone(None)
+            self._forecast_index: YoYInflationIndex = forecast_index
 
             self._forecast_index.register_with(self)
             _register(nominal_yts, self)

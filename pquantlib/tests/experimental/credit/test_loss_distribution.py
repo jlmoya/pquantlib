@@ -399,3 +399,14 @@ def test_bucketing_checks_losses_only_for_positive_mass() -> None:
 
     with pytest.raises(LibraryException, match=r"^loss -1 must be >= 0$"):
         buckets([10.0, -1.0], [0.99, 0.25])
+
+
+@pytest.mark.parametrize(
+    ("volume", "message"),
+    [(-2.0, "loss -1 must be >= 0"), (-0.5, "u=0<k=1 at i=1")],
+)
+def test_bucketing_checks_highest_live_bucket_first(volume: float, message: str) -> None:
+    buckets = LossDistBucketing(10, 10.0)
+    with pytest.raises(LibraryException) as error:
+        buckets([1.0, volume], [0.5, 0.25])
+    assert str(error.value) == message

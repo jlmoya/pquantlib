@@ -255,16 +255,28 @@ def test_yoy_helper_keeps_swap_on_failed_date_change(days: int) -> None:
     )
     original = helper.swap()
     assert original.start_date() == today
+    starts: list[Date] = []
+
+    class Recorder:
+        def update(self) -> None:
+            starts.append(helper.swap().start_date())
+
+    recorder = Recorder()
+    helper.register_with(recorder)
     with pytest.raises(LibraryException) as error:
         settings.evaluation_date = maturity + 1
-    assert str(error.value).endswith(
+    assert str(error.value) == (
+        "could not notify one or more observers: "
         "could not notify one or more observers: effective date (September 17th, 2020) "
         "later than or equal to termination date (September 16th, 2020)"
     )
     assert settings.evaluation_date == maturity + 1
     assert helper.swap() is original
+    assert starts == [today]
     helper.update()
     assert helper.swap() is original
+    assert starts == [today, today]
     settings.evaluation_date = today + days
     assert helper.swap() is not original
     assert helper.swap().start_date() == today + days
+    assert starts == [today, today, today + days, today + days]
