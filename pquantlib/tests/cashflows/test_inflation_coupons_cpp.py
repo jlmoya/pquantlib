@@ -326,3 +326,35 @@ def test_cpi_coupon_rejects_missing_index_before_base_checks(base_cpi: float | N
         CPICoupon(end, 100.0, start, end, None, _LAG, _FLAT, Actual365Fixed(), 0.02, base_cpi=base_cpi)
     assert str(refused.value) == "no index provided"
     assert settings.observers() == before
+
+
+@pytest.mark.parametrize(
+    ("base_cpi", "base_date"),
+    [(None, None), (None, Date()), (0.0, None), (1e-16, _JULY), (-1e-16, None), (float("nan"), _JULY)],
+)
+def test_cpi_coupon_detaches_on_invalid_base(base_cpi: float | None, base_date: Date | None) -> None:
+    index = EUHICP()
+    settings = ObservableSettings()
+    before = index.observers(), settings.observers()
+    with pytest.raises(LibraryException) as refused:
+        CPICoupon(
+            _NEXT_YEAR, 100.0, _TODAY, _NEXT_YEAR, index, _LAG, _FLAT, Actual365Fixed(), 0.02, base_cpi, base_date
+        )
+    expected = (
+        "baseCPI and baseDate can not be both null, provide a valid baseCPI or baseDate"
+        if base_cpi is None
+        else "|baseCPI_| < 1e-16, future divide-by-zero problem"
+    )
+    assert str(refused.value) == expected
+    # Keep the traceback alive so weak references cannot hide a missed unregistration.
+    assert (index.observers(), settings.observers()) == before
+
+
+@pytest.mark.parametrize(("base_cpi", "base_date"), [(100.0, None), (None, _JULY), (100.0, _JULY)])
+def test_cpi_coupon_observes_index_and_date(base_cpi: float | None, base_date: Date | None) -> None:
+    index = EUHICP()
+    coupon = CPICoupon(
+        _NEXT_YEAR, 100.0, _TODAY, _NEXT_YEAR, index, _LAG, _FLAT, Actual365Fixed(), 0.02, base_cpi, base_date
+    )
+    assert coupon in index.observers()
+    assert coupon in ObservableSettings().observers()

@@ -96,20 +96,23 @@ class CPICoupon(InflationCoupon):
             ref_period_end=ref_period_end,
             ex_coupon_date=ex_coupon_date,
         )
-        if index is None:
-            # A traceback can keep the failed coupon subscribed to the evaluation date.
-            self.unregister_with_all()
-            qassert.fail("no index provided")
-        qassert.require(
-            base_cpi is not None or (base_date is not None and base_date != _NULL_DATE),
-            "baseCPI and baseDate can not be both null, "
-            "provide a valid baseCPI or baseDate",
-        )
-        if base_cpi is not None:
+        try:
+            if index is None:
+                qassert.fail("no index provided")
             qassert.require(
-                abs(base_cpi) > _CPI_EPSILON,
-                "|baseCPI_| < 1e-16, future divide-by-zero problem",
+                base_cpi is not None or (base_date is not None and base_date != _NULL_DATE),
+                "baseCPI and baseDate can not be both null, "
+                "provide a valid baseCPI or baseDate",
             )
+            if base_cpi is not None:
+                qassert.require(
+                    abs(base_cpi) > _CPI_EPSILON,
+                    "|baseCPI_| < 1e-16, future divide-by-zero problem",
+                )
+        except Exception:
+            # A retained traceback keeps the failed coupon alive after C++ would detach it.
+            self.unregister_with_all()
+            raise
         self._base_cpi: float | None = base_cpi
         self._fixed_rate: float = fixed_rate
         self._observation_interpolation: InterpolationType = observation_interpolation
