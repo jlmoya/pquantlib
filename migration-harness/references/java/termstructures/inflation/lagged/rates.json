@@ -1,0 +1,4614 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103826,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103826,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103826,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103826,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196722,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196722,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42205/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015882191780821918,
+    "zero": 0.015882191780821918
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015882191780821918,
+    "zero": 0.015882191780821918
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015882191780821918,
+    "zero": 0.015882191780821918
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015882191780821918,
+    "zero": 0.015882191780821918
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015,
+    "zero": 0.015
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015,
+    "zero": 0.015
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015134246575342465,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.015134246575342465,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/42628/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264022,
+    "zero": 0.02450341997264022
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264022,
+    "zero": 0.02450341997264022
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264022,
+    "zero": 0.02450341997264022
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264022,
+    "zero": 0.02450341997264022
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024125854993160056,
+    "zero": 0.024125854993160056
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024125854993160056,
+    "zero": 0.024125854993160056
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387141,
+    "zero": 0.024618331053351566
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387141,
+    "zero": 0.024618331053351566
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43890/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024622435020519837
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024622435020519837
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024999999999999998
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024999999999999998
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43983/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024622435020519837
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.024622435020519837
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024659370725034203,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/43992/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025377564979480165,
+    "zero": 0.025377564979480165
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02541450068399453,
+    "zero": 0.02541450068399453
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025377564979480165,
+    "zero": 0.025377564979480165
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02541450068399453,
+    "zero": 0.02541450068399453
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025414500683994524
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": false
+   },
+   "name": "monthly/plain/44084/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196826,
+    "zero": 0.022800348661491165
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196826,
+    "zero": 0.022800348661491165
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42205/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01588219178082184,
+    "zero": 0.013462332195248283
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01588219178082184,
+    "zero": 0.013462332195248283
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.01359625899152106
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.01359625899152106
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01588219178082184,
+    "zero": 0.013462332195248283
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01588219178082184,
+    "zero": 0.013462332195248283
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.01359625899152106
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.01359625899152106
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.014999999999999902,
+    "zero": 0.014999999999999902
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.014999999999999902,
+    "zero": 0.014999999999999902
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01513424657534257,
+    "zero": 0.016016438356164286
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.01513424657534257,
+    "zero": 0.016016438356164286
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/42628/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264016,
+    "zero": 0.023847689409836947
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264016,
+    "zero": 0.023847689409836947
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.023962526942030937
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.023962526942030937
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264016,
+    "zero": 0.023847689409836947
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02450341997264016,
+    "zero": 0.023847689409836947
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.023962526942030937
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.023962526942030937
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02412585499316,
+    "zero": 0.023664140024574065
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02412585499316,
+    "zero": 0.023664140024574065
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387149,
+    "zero": 0.0241563940577878
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387149,
+    "zero": 0.0241563940577878
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43890/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.02354683909289257
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.02354683909289257
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.023924007724078544
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.023924007724078544
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43983/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.025036935704514374
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.025036935704514374
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.02354683909289257
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.02354683909289257
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024659370725034213,
+    "zero": 0.023960904655390358
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/43992/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02537756497948007,
+    "zero": 0.024794099311417517
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025414500683994534,
+    "zero": 0.02483101399858567
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02537756497948007,
+    "zero": 0.024794099311417517
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025414500683994534,
+    "zero": 0.02483101399858567
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02499999999999991
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.025414500683994534
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": false,
+    "seasonal": true
+   },
+   "name": "monthly/seasonal/44084/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103824,
+    "zero": 0.010669398907103824
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103824,
+    "zero": 0.010669398907103824
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01040983606557377,
+    "zero": 0.01040983606557377
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103824,
+    "zero": 0.010669398907103824
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103824,
+    "zero": 0.010669398907103824
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196722,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196722,
+    "zero": 0.010669398907103826
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42205/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876712,
+    "zero": 0.015287671232876712
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876712,
+    "zero": 0.015287671232876712
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876712,
+    "zero": 0.015287671232876712
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876712,
+    "zero": 0.015287671232876712
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164384,
+    "zero": 0.016016438356164384
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.014166666666666666,
+    "zero": 0.014166666666666666
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.014166666666666666,
+    "zero": 0.014166666666666666
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015090571528927692,
+    "zero": 0.01622389482663455
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.015090571528927692,
+    "zero": 0.01622389482663455
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/42628/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024618331053351573,
+    "zero": 0.024618331053351573
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02399863201094391,
+    "zero": 0.02399863201094391
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02399863201094391,
+    "zero": 0.02399863201094391
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387141,
+    "zero": 0.024618331053351577
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387141,
+    "zero": 0.024618331053351577
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43890/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024622435020519837,
+    "zero": 0.025
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43983/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02437619699042408,
+    "zero": 0.02437619699042408
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.0246593707250342,
+    "zero": 0.025036935704514363
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/43992/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (July 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (July 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02512311901504788,
+    "zero": 0.02512311901504788
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02541450068399453,
+    "zero": 0.02541450068399453
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (July 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (July 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02512311901504788,
+    "zero": 0.02512311901504788
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02541450068399453,
+    "zero": 0.02541450068399453
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.02474965800273598,
+    "zero": 0.02474965800273598
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514363,
+    "zero": 0.025414500683994527
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": false
+   },
+   "name": "quarterly/plain/44084/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.010409836065573774,
+    "zero": -0.07204164662301571
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.010669398907103833,
+    "zero": -0.07180326463342424
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": "date (April 1st, 2015) is before base date (June 1st, 2015)",
+    "zero": "date (April 1st, 2015) is before base date (June 1st, 2015)"
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196826,
+    "zero": 0.022800348661491165
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.009426229508196826,
+    "zero": 0.022800348661491165
+   },
+   "inputs": {
+    "date": 42205,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42205/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876665,
+    "zero": 0.008761327881420478
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876665,
+    "zero": 0.008761327881420478
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.009485410436378627
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.009485410436378627
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876665,
+    "zero": 0.008761327881420478
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.015287671232876665,
+    "zero": 0.008761327881420478
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.009485410436378627
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.016016438356164286,
+    "zero": 0.009485410436378627
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.01416666666666666,
+    "zero": 0.01174946162296231
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.01416666666666666,
+    "zero": 0.01174946162296231
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.015090571528927788,
+    "zero": 0.013801786503767177
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.015090571528927788,
+    "zero": 0.013801786503767177
+   },
+   "inputs": {
+    "date": 42628,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/42628/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.024395858888531352
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.024395858888531352
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.024395858888531352
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02461833105335165,
+    "zero": 0.024395858888531352
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.023998632010943988,
+    "zero": 0.022111496273249154
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.023998632010943988,
+    "zero": 0.022111496273249154
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387149,
+    "zero": 0.022730053267051353
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02424076607387149,
+    "zero": 0.022730053267051353
+   },
+   "inputs": {
+    "date": 43890,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43890/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02457765656488431
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02457765656488431
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02457765656488431
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02499999999999991,
+    "zero": 0.02457765656488431
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.024777444964598327
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.02462243502051975,
+    "zero": 0.024777444964598327
+   },
+   "inputs": {
+    "date": 43983,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43983/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.024614577050323216
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.024614577050323216
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024376196990424148,
+    "zero": 0.0241537773994136
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (June 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (June 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.024659370725034213,
+    "zero": 0.024814372649379024
+   },
+   "inputs": {
+    "date": 43992,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/43992/3M/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (July 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (July 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/-1D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025123119015047823,
+    "zero": 0.023714345681880467
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/-1D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/-1D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025414500683994534,
+    "zero": 0.024005326920169212
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": -1,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/-1D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (July 1st, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (July 1st, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/0D/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.025123119015047823,
+    "zero": 0.023714345681880467
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": false,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/0D/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/0D/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025414500683994534,
+    "zero": 0.024005326920169212
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 0,
+    "linear": true,
+    "months": false,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/0D/linear/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/3M/flat"
+  },
+  {
+   "expected": {
+    "yoy": 0.024749658002735986,
+    "zero": 0.024327417719131716
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": false,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/3M/flat/extrapolate"
+  },
+  {
+   "expected": {
+    "yoy": "date (September 10th, 2020) is past max curve date (June 1st, 2020)",
+    "zero": "date (September 10th, 2020) is past max curve date (June 1st, 2020)"
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": false,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/3M/linear"
+  },
+  {
+   "expected": {
+    "yoy": 0.025036935704514374,
+    "zero": 0.024991986457032267
+   },
+   "inputs": {
+    "date": 44084,
+    "extrapolate": true,
+    "lag": 3,
+    "linear": true,
+    "months": true,
+    "quarterly": true,
+    "seasonal": true
+   },
+   "name": "quarterly/seasonal/44084/3M/linear/extrapolate"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/termstructures/inflation/lagged/rates"
+}
