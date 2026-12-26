@@ -13,8 +13,10 @@ The C++ static class is flattened to a module of free functions:
 
 from __future__ import annotations
 
+import os
 from datetime import date, datetime
 from functools import lru_cache
+from struct import calcsize
 from typing import cast
 
 from pquantlib import qassert
@@ -48,12 +50,41 @@ _WIDTH = {"Y": 4, "y": 2, "m": 2, "d": 2, "e": 2, "j": 3}
 # Week dates, time of day, zones, and locale-specific representations.
 _PYTHON_FIELDS = frozenset("GUWuwVHIklMSfpPTrRzZOcxX")
 _EPOCH = date(1901, 1, 1).toordinal()
-# Boost's special durations narrow to these day offsets in the pinned QuantLib build.
-_NOT_A_DATE = -2
+
+# Boost 1.92 date_duration.hpp:134-138 uses int_adapter<long>.
+_LONG_BITS = 8 * calcsize("l")
+
+
+def _serial_bits() -> int:
+    """QuantLib v1.44.1 time/date.hpp:128 uses int_fast32_t, 32 bits on Darwin."""
+    try:
+        libc = os.confstr("CS_GNU_LIBC_VERSION")
+    except (AttributeError, OSError, ValueError):
+        return 32
+    return _LONG_BITS if libc and libc.startswith("glibc ") else 32
+
+
+_SERIAL_BITS = _serial_bits()
+
+
+def _special_days(days: int) -> int:
+    """Effective offset after conversion and addition in Date::operator+."""
+    # date.hpp:408-410 adds the offset to serial 367. For LONG_MAX and
+    # LONG_MAX-1 on glibc this overflows signed long (undefined in C++).
+    # Model the pinned build's two's-complement result, including narrowing.
+    first = Date.min_date().serial
+    sign = 1 << (_SERIAL_BITS - 1)
+    serial = (first + days + sign) % (2 * sign) - sign
+    return serial - first
+
+
+# Boost int_adapter.hpp:56-67. Failed extraction leaves not-a-date-time.
+_LONG_MAX = (1 << (_LONG_BITS - 1)) - 1
+_NOT_A_DATE = _special_days(_LONG_MAX - 1)
 _SPECIAL = {
     b"not-a-date-time": _NOT_A_DATE,
-    b"+infinity": -1,
-    b"-infinity": 0,
+    b"+infinity": _special_days(_LONG_MAX),
+    b"-infinity": _special_days(-_LONG_MAX - 1),
     b"minimum-date-time": date(1400, 1, 1).toordinal() - _EPOCH,
     b"maximum-date-time": date.max.toordinal() - _EPOCH,
 }

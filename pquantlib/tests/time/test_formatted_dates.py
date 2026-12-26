@@ -2,15 +2,27 @@
 
 from __future__ import annotations
 
+import sys
 from datetime import datetime
 
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.testing.reference_reader import load
+from pquantlib.testing.reference_reader import load, load_every_system
 from pquantlib.time.date_parser import parse_formatted
 
-_CASES = load("java/time/formatted/dates")["cases"]
+_KEY = "java/time/formatted/dates"
+_CASES = load(_KEY)["cases"]
+
+
+def test_native_formatted_date_reference() -> None:
+    # The reader falls back to the macOS file if the Linux reference is missing.
+    mac, linux = load_every_system(_KEY)
+    assert len(mac["cases"]) == 233
+    assert [c["inputs"] for c in mac["cases"]] == [c["inputs"] for c in linux["cases"]]
+    assert linux["cases"] != mac["cases"]
+    native = linux if sys.platform == "linux" else mac
+    assert native["cases"] == _CASES
 
 
 def test_probe_covers_every_two_digit_year() -> None:
