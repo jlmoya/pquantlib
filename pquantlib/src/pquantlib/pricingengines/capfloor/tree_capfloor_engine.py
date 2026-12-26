@@ -1,6 +1,6 @@
 """TreeCapFloorEngine — numerical lattice engine for caps and floors.
 
-# C++ parity: ql/pricingengines/capfloor/treecapfloorengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/pricingengines/capfloor/treecapfloorengine.{hpp,cpp} (v1.44.1).
 
 The curve of a term-structure consistent model comes before the one given to
 the engine.
@@ -32,7 +32,7 @@ class TreeCapFloorEngine(LatticeShortRateModelEngine[CapFloorArguments, CapFloor
 
     def __init__(
         self,
-        model: ShortRateModel,
+        model: ShortRateModel | None,
         time_steps_or_grid: int | TimeGrid,
         term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:
