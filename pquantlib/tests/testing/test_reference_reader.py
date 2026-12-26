@@ -93,3 +93,26 @@ def test_load_prefers_the_reference_made_on_linux_there(
 @pytest.mark.parametrize(("key", "values"), [("a/moves", [1.0, 1.5]), ("a/same", [2.0])])
 def test_load_every_system(two_systems: Path, key: str, values: list[float]) -> None:
     assert [r["value"] for r in reference_reader.load_every_system(key, start=two_systems)] == values
+
+
+@pytest.mark.parametrize("every_system", [False, True], ids=["load", "load_every_system"])
+def test_preserves_signed_zero_and_exact_integers(two_systems: Path, every_system: bool) -> None:
+    # C++ streams accrued amounts as bare -0 and Faure sequences as long integers.
+    for folder in ("references", "references-linux"):
+        path = two_systems / "migration-harness" / folder / "a" / "numbers.json"
+        path.write_text('{"zeros": [-0, -0.0, 0], "sequence": 1350851717672992089, "text": "-0"}')
+
+    if every_system:
+        records = reference_reader.load_every_system("a/numbers", start=two_systems)
+        assert len(records) == 2
+    else:
+        records = [reference_reader.load("a/numbers", start=two_systems)]
+    for data in records:
+        bare, decimal, zero = data["zeros"]
+        tolerance.exact(bare, -0.0)
+        tolerance.exact(decimal, -0.0)
+        assert type(zero) is int
+        assert zero == 0
+        assert type(data["sequence"]) is int
+        assert data["sequence"] == 1350851717672992089
+        assert data["text"] == "-0"

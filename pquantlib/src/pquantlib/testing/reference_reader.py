@@ -35,6 +35,12 @@ def _find_references_root(start: Path) -> Path:
     raise FileNotFoundError(f"Could not find {_HARNESS_REL} starting from {start}")
 
 
+def _read(path: Path) -> dict[str, Any]:
+    # C++ streams can print negative floating-point zero as -0. Keep all other integers exact.
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f, parse_int=lambda token: -0.0 if token == "-0" else int(token))  # type: ignore[no-any-return]
+
+
 def load(key: str, *, start: Path | None = None) -> dict[str, Any]:
     """Load ``migration-harness/references/<key>.json`` as a dict.
 
@@ -47,8 +53,7 @@ def load(key: str, *, start: Path | None = None) -> dict[str, Any]:
     if sys.platform == "linux":
         own = root.with_name("references-linux") / f"{key}.json"
         path = own if own.exists() else path
-    with path.open("r", encoding="utf-8") as f:
-        return json.load(f)  # type: ignore[no-any-return]
+    return _read(path)
 
 
 def load_every_system(key: str, *, start: Path | None = None) -> list[dict[str, Any]]:
@@ -58,4 +63,4 @@ def load_every_system(key: str, *, start: Path | None = None) -> list[dict[str, 
     """
     root = _find_references_root(start if start is not None else Path(__file__).parent)
     paths = [folder / f"{key}.json" for folder in (root, root.with_name("references-linux"))]
-    return [json.loads(path.read_text(encoding="utf-8")) for path in paths if path.exists()]
+    return [_read(path) for path in paths if path.exists()]
