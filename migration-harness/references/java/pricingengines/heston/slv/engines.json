@@ -1,0 +1,94 @@
+{
+ "cases": [
+  {
+   "expected": [
+    8.707301036659269,
+    0.3850796645995559
+   ],
+   "inputs": {
+    "mixing": 1.0,
+    "sigma": 0.3
+   },
+   "name": "European, sigma 0.300000, mixing 1.000000"
+  },
+  {
+   "expected": [
+    4.4457746542439125,
+    0.438794327063676
+   ],
+   "inputs": {
+    "mixing": 1.0,
+    "sigma": 0.3
+   },
+   "name": "Asian, sigma 0.300000, mixing 1.000000"
+  },
+  {
+   "expected": [
+    8.860432563838637,
+    0.41982539874518887
+   ],
+   "inputs": {
+    "mixing": 0.6,
+    "sigma": 0.3
+   },
+   "name": "European, sigma 0.300000, mixing 0.600000"
+  },
+  {
+   "expected": [
+    4.557171588808762,
+    0.4644888356848347
+   ],
+   "inputs": {
+    "mixing": 0.6,
+    "sigma": 0.3
+   },
+   "name": "Asian, sigma 0.300000, mixing 0.600000"
+  },
+  {
+   "expected": [
+    6.032678613316978,
+    0.3524678816467097
+   ],
+   "inputs": {
+    "mixing": 1.0,
+    "sigma": 1.2
+   },
+   "name": "European, sigma 1.200000, mixing 1.000000"
+  },
+  {
+   "expected": [
+    3.3631728377892176,
+    0.32734115327399843
+   ],
+   "inputs": {
+    "mixing": 1.0,
+    "sigma": 1.2
+   },
+   "name": "Asian, sigma 1.200000, mixing 1.000000"
+  },
+  {
+   "expected": [
+    7.685802130501429,
+    0.36869046417628726
+   ],
+   "inputs": {
+    "mixing": 0.6,
+    "sigma": 1.2
+   },
+   "name": "European, sigma 1.200000, mixing 0.600000"
+  },
+  {
+   "expected": [
+    4.005216997965203,
+    0.37758659609500894
+   ],
+   "inputs": {
+    "mixing": 0.6,
+    "sigma": 1.2
+   },
+   "name": "Asian, sigma 1.200000, mixing 0.600000"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/heston/slv/engines"
+}

@@ -42,6 +42,7 @@ from pquantlib.pricingengines.asian.mc_discrete_asian_engine_base import (
 )
 from pquantlib.pricingengines.vanilla.mc_vanilla_engine import RngTraits
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.heston_slv_process import HestonSLVProcess
 from pquantlib.time.time_grid import TimeGrid
 
 #: # C++ parity: ``QL_MAX_REAL`` = ``std::numeric_limits<Real>::max()``.
@@ -131,7 +132,7 @@ class MCDiscreteGeometricAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Multi
 
     def __init__(
         self,
-        process: HestonProcess,
+        process: HestonProcess | HestonSLVProcess,
         *,
         antithetic_variate: bool = False,
         required_samples: int | None = None,
@@ -183,9 +184,9 @@ class MCDiscreteGeometricAPHestonEngine(MCDiscreteAveragingAsianEngineBase[Multi
 
         process = self._process
         qassert.require(
-            isinstance(process, HestonProcess), "Heston like process required"
+            isinstance(process, HestonProcess | HestonSLVProcess), "Heston like process required"
         )
-        assert isinstance(process, HestonProcess)
+        assert isinstance(process, HestonProcess | HestonSLVProcess)
 
         assert args.running_accumulator is not None
         assert args.past_fixings is not None
@@ -224,9 +225,9 @@ class MakeMCDiscreteGeometricAPHestonEngine:
     )
 
     def __init__(
-        self, process: HestonProcess, rng_traits: RngTraits = PseudoRandom
+        self, process: HestonProcess | HestonSLVProcess, rng_traits: RngTraits = PseudoRandom
     ) -> None:
-        self._process: HestonProcess = process
+        self._process: HestonProcess | HestonSLVProcess = process
         self._rng_traits: RngTraits = rng_traits
         self._antithetic: bool = False
         self._samples: int | None = None
