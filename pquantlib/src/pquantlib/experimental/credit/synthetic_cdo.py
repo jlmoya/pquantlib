@@ -23,7 +23,6 @@ engine via ``calculate()``.
 
 from __future__ import annotations
 
-from enum import IntEnum
 from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
@@ -33,6 +32,7 @@ from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.experimental.credit.basket import Basket
 from pquantlib.experimental.credit.gaussian_lhp_loss_model import GaussianLHPLossModel
+from pquantlib.instruments.credit_default_swap import ProtectionSide
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.solvers1d.brent import Brent
@@ -49,19 +49,6 @@ if TYPE_CHECKING:
 
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.schedule import Schedule
-
-
-class ProtectionSide(IntEnum):
-    """CDO protection side.
-
-    # C++ parity: ``Protection::Side`` namespace enum (ql/default.hpp).
-    # Mirrors the same-named enum in
-    # ``pquantlib.instruments.credit_default_swap`` (intentional —
-    # both CDS and CDO share the convention).
-    """
-
-    Buyer = 0
-    Seller = 1
 
 
 class SyntheticCDOArguments(PricingEngineArguments):

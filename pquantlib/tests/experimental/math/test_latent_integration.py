@@ -351,10 +351,10 @@ def test_integration_base_trapezoid_dim2(cpp: dict[str, Any]) -> None:
 
 
 def test_integration_type_enum_values(cpp: dict[str, Any]) -> None:
-    assert int(LatentModelIntegrationType.GAUSSIAN_QUADRATURE) == int(
+    assert int(LatentModelIntegrationType.GaussianQuadrature) == int(
         cpp["F_enum_GaussianQuadrature"]
     )
-    assert int(LatentModelIntegrationType.TRAPEZOID) == int(cpp["F_enum_Trapezoid"])
+    assert int(LatentModelIntegrationType.Trapezoid) == int(cpp["F_enum_Trapezoid"])
 
 
 def test_integration_factory_hardcoded_parameters(cpp: dict[str, Any]) -> None:
@@ -368,8 +368,8 @@ def test_integration_factory_hardcoded_parameters(cpp: dict[str, Any]) -> None:
 
     factory = LatentModel.IntegrationFactory
 
-    quad = factory.create_lm_integration(1, LatentModelIntegrationType.GAUSSIAN_QUADRATURE)
-    trap = factory.create_lm_integration(1, LatentModelIntegrationType.TRAPEZOID)
+    quad = factory.create_lm_integration(1, LatentModelIntegrationType.GaussianQuadrature)
+    trap = factory.create_lm_integration(1, LatentModelIntegrationType.Trapezoid)
     tolerance.tight(quad.integrate(_dens), cpp["F_factory_quad_gaussdens"])
     tolerance.tight(trap.integrate(_dens), cpp["F_factory_trap_gaussdens"])
 
@@ -383,13 +383,13 @@ def test_integration_factory_default_is_quadrature(cpp: dict[str, Any]) -> None:
     assert bool(cpp["F_factory_default_is_quadrature"])
     factory = LatentModel.IntegrationFactory
     assert factory.create_lm_integration(1).integrate(_dens) == factory.create_lm_integration(
-        1, LatentModelIntegrationType.GAUSSIAN_QUADRATURE
+        1, LatentModelIntegrationType.GaussianQuadrature
     ).integrate(_dens)
 
 
 def test_integration_factory_dim2(cpp: dict[str, Any]) -> None:
     lmi = LatentModel.IntegrationFactory.create_lm_integration(
-        2, LatentModelIntegrationType.GAUSSIAN_QUADRATURE
+        2, LatentModelIntegrationType.GaussianQuadrature
     )
     tolerance.tight(
         lmi.integrate(
@@ -459,9 +459,9 @@ def test_gaussian_integrated_expected_value(
     cpp: dict[str, Any], kind: str, name: str
 ) -> None:
     integration_type = (
-        LatentModelIntegrationType.GAUSSIAN_QUADRATURE
+        LatentModelIntegrationType.GaussianQuadrature
         if kind == "quad"
-        else LatentModelIntegrationType.TRAPEZOID
+        else LatentModelIntegrationType.Trapezoid
     )
     lm = _gauss_model(_W1, integration_type)
     tolerance.tight(
@@ -485,7 +485,7 @@ def test_gaussian_integrated_expected_value_matches_analytics(cpp: dict[str, Any
 
 
 def test_gaussian_integrated_expected_value_vector(cpp: dict[str, Any]) -> None:
-    lm = _gauss_model(_W1, LatentModelIntegrationType.GAUSSIAN_QUADRATURE)
+    lm = _gauss_model(_W1, LatentModelIntegrationType.GaussianQuadrature)
     got = lm.integrated_expected_value_v(_fv)
     for a, b in zip(got, cpp["G_gauss_quad_V"], strict=True):
         tolerance.tight(a, float(b))
@@ -493,13 +493,13 @@ def test_gaussian_integrated_expected_value_vector(cpp: dict[str, Any]) -> None:
 
 def test_trapezoid_facility_has_no_vector_integration(cpp: dict[str, Any]) -> None:
     assert bool(cpp["G_gauss_trap_V_throws"])
-    lm = _gauss_model(_W1, LatentModelIntegrationType.TRAPEZOID)
+    lm = _gauss_model(_W1, LatentModelIntegrationType.Trapezoid)
     with pytest.raises(LibraryException, match="No vector integration provided"):
         lm.integrated_expected_value_v(lambda v: [1.0])
 
 
 def test_two_systemic_factors(cpp: dict[str, Any]) -> None:
-    lm = _gauss_model(_W2, LatentModelIntegrationType.GAUSSIAN_QUADRATURE)
+    lm = _gauss_model(_W2, LatentModelIntegrationType.GaussianQuadrature)
     tolerance.tight(lm.integrated_expected_value(lambda v: 1.0), cpp["G_gauss2_quad_one"])
     tolerance.tight(
         lm.integrated_expected_value(lambda v: v[0] * v[1]), cpp["G_gauss2_quad_prod"]
@@ -530,7 +530,7 @@ def test_t_copula_density_and_variance_factors(cpp: dict[str, Any]) -> None:
 
 
 def test_t_copula_trapezoid_integration(cpp: dict[str, Any]) -> None:
-    lm = _t_model(LatentModelIntegrationType.TRAPEZOID)
+    lm = _t_model(LatentModelIntegrationType.Trapezoid)
     tolerance.tight(lm.integrated_expected_value(lambda v: 1.0), cpp["G_t_trap_one"])
     tolerance.tight(
         lm.integrated_expected_value(lambda v: v[0] * v[0]), cpp["G_t_trap_sqr"]
@@ -546,7 +546,7 @@ def test_t_copula_trapezoid_integration(cpp: dict[str, Any]) -> None:
     [("G_t_quad_one", 0), ("G_t_quad_sqr", 2)],
 )
 def test_t_copula_quadrature_integration(cpp: dict[str, Any], key: str, power: int) -> None:
-    lm = _t_model(LatentModelIntegrationType.GAUSSIAN_QUADRATURE)
+    lm = _t_model(LatentModelIntegrationType.GaussianQuadrature)
     tolerance.tight(
         lm.integrated_expected_value(lambda v: v[0] ** power), float(cpp[key])
     )

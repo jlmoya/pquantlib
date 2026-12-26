@@ -177,8 +177,8 @@ class LatentModelIntegrationType(IntEnum):
     # because ``IntegrationFactory`` switches on them.
     """
 
-    GAUSSIAN_QUADRATURE = 0
-    TRAPEZOID = 1
+    GaussianQuadrature = 0
+    Trapezoid = 1
 
 
 class GaussianQuadIntegrationBase(IntegrationBase, GaussianQuadMultidimIntegrator):
@@ -404,7 +404,7 @@ class LatentModel(Observable):
         def create_lm_integration(
             dimension: int,
             integration_type: LatentModelIntegrationType = (
-                LatentModelIntegrationType.GAUSSIAN_QUADRATURE
+                LatentModelIntegrationType.GaussianQuadrature
             ),
         ) -> LMIntegration:
             """# C++ parity: ``createLMIntegration`` (latentmodel.hpp:442-483).
@@ -413,9 +413,9 @@ class LatentModel(Observable):
             order 25, or one ``TrapezoidIntegral<Default>(1e-4, 20)`` per
             dimension over the cube ``[-35, 35]``.
             """
-            if integration_type == LatentModelIntegrationType.GAUSSIAN_QUADRATURE:
+            if integration_type == LatentModelIntegrationType.GaussianQuadrature:
                 return GaussianQuadIntegrationBase(dimension, 25)
-            if integration_type == LatentModelIntegrationType.TRAPEZOID:
+            if integration_type == LatentModelIntegrationType.Trapezoid:
                 integrals: list[Integrator] = [
                     TrapezoidIntegral(1.0e-4, 20) for _ in range(dimension)
                 ]
