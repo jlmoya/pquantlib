@@ -83,8 +83,8 @@ def cpp_subsystem(hpp: pathlib.Path) -> str:
 # types, detail:: helpers, nested Impl classes), or a class Python has under a
 # different name.
 #
-# "We haven't got to it yet" is NOT a rationale. Deferred work belongs in
-# docs/carve-outs.md and still counts as UNFLAGGED here, because a coverage
+# "We have not got to it yet" is NOT a reason. Such a class stays
+# UNFLAGGED, because a coverage
 # gate that can be silenced by intent is not a gate.
 #
 # EVIDENCE STANDARD. "It is a nested class" is NOT sufficient on its own. An

@@ -31,7 +31,7 @@ C++ is the source of truth: signatures, results, error messages and even known d
 - **Systems.** All of it runs on Linux and macOS for every change. The C libraries of the two systems round `exp`, `log` and `pow` differently, so C++ itself
   gives slightly different numbers on them; `migration-harness/references-linux` has those of Linux where they differ.
 
-What is deliberately different, and why, is in [`docs/carve-outs.md`](docs/carve-outs.md).
+What is deliberately different, and why, is in [`docs/differences.md`](docs/differences.md).
 
 ## The repository
 

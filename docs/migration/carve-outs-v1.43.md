@@ -1,4 +1,6 @@
-# PQuantLib carve-outs
+# PQuantLib carve-outs, up to v1.43 (history)
+
+This list was kept while the port grew. Nearly all of it was closed later; `../differences.md` tells what is different now.
 
 Comprehensive list of C++ QuantLib surface area NOT ported to PQuantLib. **Re-baselined against v1.43 during the 2026-08 coverage programme; the file previously described itself as current "as of the terminal release" against v1.42.1.** Two of its structural claims did not survive that check and are struck through in place rather than deleted — see the currencies entry and the pricingengines/math entry. Treat the remaining rationales as unverified until each is re-checked against v1.43. Each item includes the C++ source location, the rationale for deferral, and (where applicable) the access pattern for users who need the functionality.
 
