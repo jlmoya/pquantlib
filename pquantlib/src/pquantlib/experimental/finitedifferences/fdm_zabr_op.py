@@ -26,10 +26,7 @@ discretization composes ``SecondDerivativeOp`` (along each direction)
 scaled by the spatially-varying diffusion coefficients, plus the
 mixed-derivative term via ``SecondOrderMixedDerivativeOp``.
 
-This is the core of the **ZABR FD modes** carve-out (W2-A LocalVolatility
-/ FullFd / ProjectedHedge) — together with a solver wrapper, this
-operator enables `zabr_volatility(..., mode=...)` evaluation paths
-beyond the closed-form short-maturity lognormal model.
+:meth:`~pquantlib.termstructures.volatility.zabr.ZabrModel.full_fd_price` uses it.
 """
 
 from __future__ import annotations

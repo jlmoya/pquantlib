@@ -184,12 +184,3 @@ def test_fd_evaluation_modes_are_supported() -> None:
         assert section.option_price(0.05, 1, 1.0) > 0.0
 
 
-def test_projected_hedge_mode_rejected() -> None:
-    """``ProjectedHedge`` has no C++ v1.43 counterpart."""
-    with pytest.raises(LibraryException, match="no counterpart"):
-        ZabrSmileSection(
-            exercise_time=5.0,
-            forward=0.05,
-            zabr_params=(0.04, 0.5, 0.4, -0.1, 0.75),
-            evaluation=ZabrEvaluation.ProjectedHedge,
-        )

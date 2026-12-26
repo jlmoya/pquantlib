@@ -71,8 +71,8 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             max_guesses / backward_flat / cutoff_strike /
             single_pass_calibration: see :class:`XabrSwaptionVolatilityCube`.
         zabr_evaluation: ZABR evaluation mode (default
-            :attr:`ZabrEvaluation.ShortMaturityLognormal`). The FD
-            modes raise ``LibraryException``.
+            :attr:`ZabrEvaluation.ShortMaturityLognormal`, that of the C++
+            typedef).
     """
 
     def __init__(
