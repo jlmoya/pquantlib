@@ -72,7 +72,11 @@ from pquantlib.methods.finitedifferences.meshers.concentrating_1d_mesher import 
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines.black_formula import black_formula
+from pquantlib.pricingengines.black_formula import (
+    black_formula,
+    black_formula_implied_std_dev_approximation_rs,
+    black_formula_implied_std_dev_li_rs,
+)
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_local_vol_adapter import (
@@ -80,8 +84,6 @@ from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_local_vol_adap
 )
 from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_volatility_adapter import (
     AndreasenHugeVolatilityAdapter,
-    black_formula_implied_std_dev_approximation_rs,
-    black_formula_implied_std_dev_li_rs,
 )
 from pquantlib.termstructures.volatility.equity_fx.andreasen_huge_volatility_interpl import (
     AndreasenHugeVolatilityInterpl,
@@ -331,26 +333,14 @@ def test_li_rs_recovers_the_input_std_dev() -> None:
         tolerance.tight(got - li["input_std_dev"][i], li["li_rs_minus_input"][i])
 
 
-def test_li_rs_deep_out_of_the_money_fails_in_both_languages() -> None:
-    """The quantile of Boost's normal distribution refuses its argument.
-
-    The RS seed's ``C`` term is a difference of two nearly equal squares
-    (blackformula.cpp:293); at a ~1e-16 price it rounds negative, ``log(beta)``
-    is NaN, and so is the probability of the first step.
-    """
-    assert "boost::math::quantile" in _REF["throws"]["li_rs_deep_otm_breaks_down"]
-    # The seed itself does not throw in either language (C++ records "").
-    assert _REF["throws"]["li_rs_approximation_rs_deep_otm"] == ""
+def test_li_rs_deep_out_of_the_money_has_no_deviation() -> None:
+    """A price of 1.3e-16 is only the rounding of the intrinsic value on the other side of the parity."""
     price = black_formula(OptionType.Put, 70.0, 105.0, 0.05, 1.0)
-    assert math.isnan(
-        black_formula_implied_std_dev_approximation_rs(
-            OptionType.Put, 70.0, 105.0, price, 1.0, 0.0
-        )
+    args = (OptionType.Put, 70.0, 105.0, price, 1.0, 0.0)
+    assert black_formula_implied_std_dev_approximation_rs(*args) == _REF["li_rs"]["deep_otm_approximation_rs"]
+    assert (
+        black_formula_implied_std_dev_li_rs(*args, None, 1.0, 1e-6, 1000) == _REF["li_rs"]["deep_otm_li_rs"]
     )
-    with pytest.raises(LibraryException, match="argument of the inverse erfc"):
-        black_formula_implied_std_dev_li_rs(
-            OptionType.Put, 70.0, 105.0, price, 1.0, 0.0, None, 1.0, 1e-6, 1000
-        )
 
 
 def test_li_rs_rejects_a_negative_guess() -> None:

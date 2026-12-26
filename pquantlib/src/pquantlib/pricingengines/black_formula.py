@@ -1,6 +1,6 @@
 """Black 1976 formula family + Bachelier (normal) variant.
 
-# C++ parity: ql/pricingengines/blackformula.{hpp,cpp} (v1.43).
+# C++ parity: ql/pricingengines/blackformula.{hpp,cpp} (v1.44.1).
 
 Module-level free functions (matches C++ — no class wrapper):
 
@@ -348,6 +348,10 @@ def _af(x: float) -> float:
     return 0.5 * (1.0 + sign * sqrt(1.0 - ieee.exp(-M_2_PI * x * x)))
 
 
+def _sqrt_difference(gamma: float, y: float) -> float:
+    return sqrt(gamma + y) - sqrt(gamma - y) if math.isfinite(gamma) else 0.0
+
+
 def black_formula_implied_std_dev_approximation_rs(
     option_type: OptionType,
     strike: float,
@@ -356,9 +360,9 @@ def black_formula_implied_std_dev_approximation_rs(
     discount: float = 1.0,
     displacement: float = 0.0,
 ) -> float:
-    """Radoicic and Stefanica's explicit approximation; NaN where it does not apply.
+    """Radoicic and Stefanica's explicit approximation; zero for a price without time value.
 
-    # C++ parity: ``blackFormulaImpliedStdDevApproximationRS``.
+    # C++ parity: ``blackFormulaImpliedStdDevApproximationRS``, blackformula.cpp:256-323 (v1.44.1).
     """
     _check_parameters(strike, forward, displacement)
     qassert.require(black_price >= 0.0, f"blackPrice ({black_price:g}) must be non-negative")
@@ -380,7 +384,8 @@ def black_formula_implied_std_dev_approximation_rs(
     a_ = a_ * a_
     b = ieee.exp(M_2_PI * y)
     b_ = 4.0 * (b + divide(1.0, b)) - 2 * strike / forward * (a + divide(1.0, a)) * (ey2 + 1 - r2)
-    c = divide((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2)
+    # at the intrinsic value this is zero, and rounding can take it below
+    c = max(0.0, divide((r2 - (ey - 1) * (ey - 1)) * ((ey + 1) * (ey + 1) - r2), ey2))
 
     beta = divide(2 * c, b_ + sqrt(b_ * b_ + 4 * a_ * c))
     gamma = -M_PI_2 * log(beta)
@@ -392,7 +397,7 @@ def black_formula_implied_std_dev_approximation_rs(
             * (ey * _af(ieee.sqrt(2 * y)) - 0.5 if call else 0.5 - ey * _af(-ieee.sqrt(2 * y)))
         )
         if black_price <= m0:
-            return sqrt(gamma + y) - sqrt(gamma - y)
+            return _sqrt_difference(gamma, y)
         return sqrt(gamma + y) + sqrt(gamma - y)
     m0 = (
         strike
@@ -400,7 +405,7 @@ def black_formula_implied_std_dev_approximation_rs(
         * (0.5 * ey - _af(-ieee.sqrt(-2 * y)) if call else _af(ieee.sqrt(-2 * y)) - 0.5 * ey)
     )
     if black_price <= m0:
-        return sqrt(gamma - y) - sqrt(gamma + y)
+        return _sqrt_difference(gamma, -y)
     return sqrt(gamma + y) + sqrt(gamma - y)
 
 
@@ -576,6 +581,9 @@ def black_formula_implied_std_dev_li_rs(
         qassert.require(cs >= 0.0, "negative option price from in-out duality")
         x = -x
 
+    if cs == 0.0:
+        return 0.0
+
     n_iter = 0
     vkp1 = guess
     while True:
@@ -630,8 +638,7 @@ def black_formula_asset_itm_probability(
     _check_parameters(strike, forward, displacement)
     sign = int(option_type)
     if std_dev == 0.0:
-        # C++ has the comparison this way round: 1 for an option out of the money
-        return 1.0 if forward * sign < strike * sign else 0.0
+        return 1.0 if forward * sign > strike * sign else 0.0
 
     forward = forward + displacement
     strike = strike + displacement
@@ -756,8 +763,10 @@ def bachelier_black_formula_implied_vol(
     if close_enough(strike, forward):
         return divide(bachelier_price, sqrt(ttm) * _PHI.derivative(0.0))
 
-    time_value = bachelier_price - max(theta * (forward - strike), 0.0)
-    if close_enough(time_value, 0.0):
+    intrinsic_value = max(theta * (forward - strike), 0.0)
+    time_value = bachelier_price - intrinsic_value
+    # the difference of two close numbers is mostly rounding, so the numbers themselves are compared
+    if close_enough(bachelier_price, intrinsic_value):
         return 0.0
     qassert.require(
         time_value > 0.0,
@@ -850,7 +859,7 @@ def bachelier_black_formula_asset_itm_probability(
     qassert.require(std_dev >= 0.0, f"stdDev ({std_dev:g}) must be non-negative")
     d = (forward - strike) * int(option_type)
     if std_dev == 0.0:
-        return max(d, 0.0)  # the intrinsic value and not a probability, as in C++
+        return 1.0 if d > 0.0 else 0.0
     return _PHI(d / std_dev)
 
 

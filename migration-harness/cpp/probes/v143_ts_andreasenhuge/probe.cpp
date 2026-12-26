@@ -365,7 +365,15 @@ int main() {
         emitArray("input_price", inPrice, "    ");
         emitArray("approximation_rs", approxRS, "    ");
         emitArray("li_rs_std_dev", liRS, "    ");
-        emitArray("li_rs_minus_input", roundTripStdDev, "    ", true);
+        emitArray("li_rs_minus_input", roundTripStdDev, "    ");
+        // a price of 1.3e-16: nothing but the intrinsic value of the call is left
+        const Real tiny = blackFormula(Option::Put, 70.0, 105.0, 0.05, 1.0);
+        emitScalar("deep_otm_approximation_rs",
+                   blackFormulaImpliedStdDevApproximationRS(Option::Put, 70.0, 105.0, tiny, 1.0, 0.0), "    ");
+        emitScalar("deep_otm_li_rs",
+                   blackFormulaImpliedStdDevLiRS(Option::Put, 70.0, 105.0, tiny, 1.0, 0.0, Null<Real>(), 1.0,
+                                                 1e-6, 1000),
+                   "    ", true);
     }
     std::cout << "  },\n";
 
@@ -449,27 +457,6 @@ int main() {
                            flatCurve(kDividend), AndreasenHugeVolatilityInterpl::CubicSpline,
                            AndreasenHugeVolatilityInterpl::Call, kGridPoints, 200.0, 50.0);
                        ah.calibrationError();
-                   }),
-                   "    ");
-        // The RS seed's C term (blackformula.cpp:293) is a difference of two
-        // nearly equal squares; at a deep-OTM near-zero price it rounds
-        // negative, log(beta) is NaN, and the Maddock inverse normal throws a
-        // boost::math domain_error rather than a QuantLib::Error.  Recorded so
-        // a port that reproduces the arithmetic reproduces the failure mode
-        // too, instead of silently returning a plausible number.
-        // f=105, K=70, stdDev=0.05 -> put price 1.3e-16.  The RS seed itself
-        // survives; the LiRS iteration then feeds NaN into the Maddock inverse
-        // normal and boost::math throws a domain_error, NOT a QuantLib::Error.
-        emitString("li_rs_approximation_rs_deep_otm", tryRun([&]() {
-                       const Real price = blackFormula(Option::Put, 70.0, 105.0, 0.05, 1.0);
-                       (void)blackFormulaImpliedStdDevApproximationRS(Option::Put, 70.0, 105.0,
-                                                                     price, 1.0, 0.0);
-                   }),
-                   "    ");
-        emitString("li_rs_deep_otm_breaks_down", tryRun([&]() {
-                       const Real price = blackFormula(Option::Put, 70.0, 105.0, 0.05, 1.0);
-                       (void)blackFormulaImpliedStdDevLiRS(Option::Put, 70.0, 105.0, price, 1.0,
-                                                           0.0, Null<Real>(), 1.0, 1e-6, 1000);
                    }),
                    "    ", true);
     }
