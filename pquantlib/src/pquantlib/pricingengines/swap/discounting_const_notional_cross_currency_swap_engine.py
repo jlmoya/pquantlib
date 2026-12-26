@@ -37,6 +37,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
@@ -161,8 +162,8 @@ class DiscountingConstNotionalCrossCurrencySwapEngine(
         args = self._arguments
         results = self._results
 
-        dom_curve = self._domestic_ccy_discount_curve
-        for_curve = self._foreign_ccy_discount_curve
+        dom_curve = linked(self._domestic_ccy_discount_curve)
+        for_curve = linked(self._foreign_ccy_discount_curve)
         spot_fx = self._spot_fx
         qassert.require(
             dom_curve is not None and for_curve is not None,

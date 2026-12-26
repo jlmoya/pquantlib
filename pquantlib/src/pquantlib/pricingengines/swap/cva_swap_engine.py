@@ -67,6 +67,7 @@ from pquantlib.pricingengines.swaption.black_swaption_engine import BlackSwaptio
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -140,7 +141,7 @@ class CounterpartyAdjSwapEngine(
     def calculate(self) -> None:  # noqa: PLR0915
         # C++ parity: cvaswapengine.cpp:108-216.
         default_ts, swaptionlet_engine = self._default_ts, self._swaptionlet_engine
-        qassert.require(self._discount_curve is not None, "no discount term structure set")
+        qassert.require(linked(self._discount_curve) is not None, "no discount term structure set")
         qassert.require(default_ts is not None, "no ctpty default term structure set")
         qassert.require(swaptionlet_engine is not None, "no swap option engine set")
         assert default_ts is not None

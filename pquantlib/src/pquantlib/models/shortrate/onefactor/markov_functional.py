@@ -51,6 +51,7 @@ from pquantlib.models.shortrate.gaussian1d_model import (
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.payoffs import OptionType
 from pquantlib.processes.mf_state_process import MfStateProcess
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.volatility.atm_smile_section import AtmSmileSection
 from pquantlib.termstructures.volatility.kahale_smile_section import KahaleSmileSection
 from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
@@ -467,6 +468,7 @@ class MarkovFunctional(Gaussian1dModel, CalibratedModel):
         volatilities: Sequence[float],
         model_settings: MarkovFunctionalSettings | None,
     ) -> None:
+        qassert.require(linked(term_structure) is not None, "yield term structure handle is empty")
         Gaussian1dModel.__init__(self, term_structure=term_structure)
         CalibratedModel.__init__(self, n_arguments=1)
         # C++ takes the settings by value, and validate() can change them.

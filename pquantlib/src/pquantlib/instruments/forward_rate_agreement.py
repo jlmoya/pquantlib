@@ -41,6 +41,7 @@ from pquantlib.interest_rate import InterestRate
 from pquantlib.patterns.observer import observe
 from pquantlib.position import PositionType
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
@@ -173,9 +174,8 @@ class ForwardRateAgreement(Instrument):
         self._calculate_amount()
         # Discount curve: explicit one wins, else the index's forwarding
         # curve.
-        if self._discount_curve is not None:
-            discount = self._discount_curve
-        else:
+        discount = linked(self._discount_curve)
+        if discount is None:
             discount = self._index.forecast_term_structure()
             qassert.require(discount is not None, "empty Handle cannot be dereferenced")
             assert discount is not None

@@ -47,6 +47,7 @@ from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -343,7 +344,7 @@ class DiscountingPerpetualFuturesEngine(PerpetualFuturesEngine):
     def calculate(self) -> None:
         """# C++ parity: ``DiscountingPerpetualFuturesEngine::calculate``
         (discountingperpetualfuturesengine.cpp:58-244)."""
-        domestic, foreign = self._domestic_discount_curve, self._foreign_discount_curve
+        domestic, foreign = linked(self._domestic_discount_curve), linked(self._foreign_discount_curve)
         spot = self._asset_spot
         qassert.require(
             domestic is not None, "domestic discounting term structure handle is empty"

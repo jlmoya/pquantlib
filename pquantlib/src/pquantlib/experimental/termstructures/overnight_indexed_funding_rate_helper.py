@@ -23,6 +23,7 @@ from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.period import Period
@@ -74,7 +75,7 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
         qassert.require(overnight_index is not None, "null overnight index")
         assert overnight_index is not None
         qassert.require(
-            overnight_index.forecast_term_structure() is not None,
+            linked(overnight_index.forecast_term_structure()) is not None,
             "the overnight index must have a forwarding curve",
         )
         qassert.require(payment_tenor.length > 0, "non-positive payment tenor")

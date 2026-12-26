@@ -143,10 +143,7 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
         self._observations_no: int = len(self._observation_dates)
 
         rate_curve = index.forecast_term_structure()
-        qassert.require(
-            rate_curve is not None,
-            f"null term structure set to this instance of {index.name()}",
-        )
+        qassert.require(rate_curve is not None, "empty Handle cannot be dereferenced")
         assert rate_curve is not None
         reference_date = rate_curve.reference_date()
 
@@ -256,10 +253,7 @@ class RangeAccrualPricer(FloatingRateCouponPricer):
 
         index = coupon.ibor_index()
         rate_curve = index.forecast_term_structure()
-        qassert.require(
-            rate_curve is not None,
-            f"null term structure set to this instance of {index.name()}",
-        )
+        qassert.require(rate_curve is not None, "empty Handle cannot be dereferenced")
         assert rate_curve is not None
         self._discount = rate_curve.discount(payment_date)
         self._accrual_factor = coupon.accrual_period()
