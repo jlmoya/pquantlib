@@ -77,7 +77,9 @@ class _ParabolicColumn:
 
     def __init__(self, x: Array, y: Array) -> None:
         self._x: np.ndarray = np.ascontiguousarray(x, dtype=np.float64)
-        self._y: np.ndarray = np.ascontiguousarray(y, dtype=np.float64)
+        # The C++ column iterator reads the live ordinate even when the
+        # segment coefficients still reflect the previous matrix values.
+        self._y: np.ndarray = y
         qassert.require(self._x.shape[0] >= 2, "Parabolic needs at least 2 points")
         self._a, self._b, self._c = _parabolic_cubic_coeffs(self._x, self._y)
 
@@ -121,18 +123,17 @@ class Polynomial2DSplineImpl:
         self.calculate()
 
     def calculate(self) -> None:
-        """Build one ``Parabolic`` interpolation per z column (fixed x).
+        """Append one ``Parabolic`` interpolation per z column (fixed x).
 
-        # C++ parity: ``Polynomial2DSplineImpl::calculate``
-        # (polynomial2Dspline.hpp:47-56), including the row-count check.
+        QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 retains earlier
+        columns, so value() rejects the enlarged section after update().
         """
         qassert.require(
             self._z.shape[0] == self._ys.shape[0],
             "size mismatch of the interpolation data",
         )
-        self._polynomials = [
-            _ParabolicColumn(self._ys, self._z[:, k]) for k in range(self._xs.shape[0])
-        ]
+        for k in range(self._z.shape[1]):
+            self._polynomials.append(_ParabolicColumn(self._ys, self._z[:, k]))
 
     @property
     def polynomials(self) -> list[_ParabolicColumn]:
@@ -177,6 +178,10 @@ class Polynomial2DSpline(Interpolation2D):
     def impl(self) -> Polynomial2DSplineImpl:
         """The algorithm object (C++ ``Interpolation2D::impl_``)."""
         return self._impl
+
+    def update(self) -> None:
+        """Recalculate the shared implementation (v1.44.1 interpolation2d.hpp:176-178)."""
+        self._impl.calculate()
 
     def _value(self, x: float, y: float) -> float:
         return self._impl.value(x, y)

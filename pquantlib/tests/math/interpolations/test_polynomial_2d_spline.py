@@ -10,14 +10,17 @@ The probe grid is ``x = [1,2,3,4,5]`` (maturities, spline direction),
 
 from __future__ import annotations
 
+from copy import copy
 from typing import Any
 
 import numpy as np
 import pytest
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.math.interpolations.polynomial_2d_spline import Polynomial2DSpline
+from pquantlib.math.interpolations.polynomial_2d_spline import Polynomial, Polynomial2DSpline
 from pquantlib.testing import reference_reader, tolerance
+
+_SIZE_MISMATCH = r"^size mismatch of the interpolation data$"
 
 
 @pytest.fixture(scope="module")
@@ -75,3 +78,45 @@ def test_extrapolation_allowed_by_default_in_value() -> None:
         _ = s(6.0, 0.02)
     s.enable_extrapolation()
     _ = s(6.0, 0.02)  # no raise once enabled
+
+
+def test_update_appends_columns_and_value_rejects_the_section() -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 and interpolation2d.hpp:66,141-144,176-178.
+    grid = np.arange(4, dtype=np.float64)
+    s = Polynomial2DSpline(grid, grid, grid + 2.0 * grid[:, None])
+    shared = copy(s)
+    tolerance.exact(s(1.0, 1.0), 3.0)
+
+    for count in (8, 12):
+        shared.update()
+        with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+            s(1.0, 1.0)
+        with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+            shared(2.5, 1.5)
+        assert len(s.impl.polynomials) == count
+        with pytest.raises(
+            LibraryException,
+            match=r"^interpolation range is \[0, 3\] x \[0, 3\]: extrapolation at \(4, 1\) not allowed$",
+        ):
+            s(4.0, 1.0)
+        with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+            s(4.0, 1.0, allow_extrapolation=True)
+
+
+def test_columns_use_live_matrix_values_and_cached_coefficients() -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:51-55 and cubicinterpolation.hpp:780-783.
+    xs = np.arange(5, dtype=np.float64)
+    ys = np.arange(3, dtype=np.float64)
+    z = xs + 2.0 * ys[:, None]
+    s = Polynomial.interpolate(xs, ys, z)
+    tolerance.exact(s(1.0, 1.5), 4.0)
+    z[1, 1] = 13.0
+    tolerance.exact(s(1.0, 1.0), 13.0)
+    tolerance.exact(s(1.0, 1.5), 14.0)
+
+    fresh = Polynomial.interpolate(xs, ys, z)
+    for _ in range(2):
+        s.update()
+        with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
+            s(1.0, 1.5)
+        tolerance.exact(fresh(1.0, 1.5), 11.5)
