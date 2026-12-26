@@ -5,11 +5,6 @@
 The curve has a fixed or moving reference date like any ``TermStructure``, and
 in addition a base date, a frequency, an optional base rate and an optional
 seasonality.
-
-C++ v1.44.1 has neither an observation lag nor a nominal curve here. The port
-has both, ``None`` unless they are given, because
-``pquantlib.indexes.inflation.protocols.InflationTermStructureProtocol`` lists
-them. No curve of the port uses them.
 """
 
 from __future__ import annotations
@@ -22,18 +17,15 @@ from pquantlib.termstructures.term_structure import TermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
-from pquantlib.time.period import Period
 
 if TYPE_CHECKING:
     from pquantlib.termstructures.inflation.seasonality import Seasonality
-    from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 
 class InflationTermStructure(TermStructure):
     """Abstract base for inflation term structures.
 
     # C++ parity: ``InflationTermStructure`` in inflationtermstructure.hpp.
-    # See module docstring for divergences from v1.44.1.
     """
 
     def __init__(
@@ -42,8 +34,6 @@ class InflationTermStructure(TermStructure):
         base_date: Date,
         frequency: Frequency,
         day_counter: DayCounter,
-        observation_lag: Period | None = None,
-        nominal_term_structure: YieldTermStructureProtocol | None = None,
         base_rate: float | None = None,
         seasonality: Seasonality | None = None,
         reference_date: Date | None = None,
@@ -58,10 +48,6 @@ class InflationTermStructure(TermStructure):
         )
         self._base_date: Date = base_date
         self._frequency: Frequency = frequency
-        self._observation_lag: Period | None = observation_lag
-        self._nominal_term_structure: YieldTermStructureProtocol | None = (
-            nominal_term_structure
-        )
         self._base_rate: float | None = base_rate
         self._seasonality: Seasonality | None = seasonality
         self._check_seasonality()
@@ -73,12 +59,6 @@ class InflationTermStructure(TermStructure):
 
     def base_date(self) -> Date:
         return self._base_date
-
-    def observation_lag(self) -> Period | None:
-        return self._observation_lag
-
-    def nominal_term_structure(self) -> YieldTermStructureProtocol | None:
-        return self._nominal_term_structure
 
     def base_rate(self) -> float:
         """Return the base rate.

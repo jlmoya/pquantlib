@@ -1,7 +1,7 @@
 """InterpolatedZeroInflationCurve — zero-inflation curve from known (date, rate) nodes.
 
 # C++ parity: ql/termstructures/inflation/interpolatedzeroinflationcurve.hpp
-   (v1.42.1) — ``InterpolatedZeroInflationCurve<Interpolator>`` template.
+   (v1.44.1) — ``InterpolatedZeroInflationCurve<Interpolator>`` template.
 
 C++ specializes ``InterpolatedZeroInflationCurve<Linear>`` to
 ``ZeroInflationCurve``; Python takes a ``InterpolationFactory`` callable
@@ -12,18 +12,8 @@ in *time* space (year fractions from the reference date).
 C++ stores the dates twice (once as raw ``dates_`` and once converted to
 ``times_`` on ``InterpolatedCurve<I>``); we keep the same split for parity.
 
-Per the L7-A divergence policy on ``InflationTermStructure``:
-* ``observation_lag`` and ``nominal_term_structure`` are optional opt-in
-  fields. C++ deprecated ``observationLag()`` but downstream engines still
-  use it, so the L7-A spec re-instates both as typed slots.
-* The base date is ``dates[0]`` (matches the C++ constructor).
-
-The C++ constructor pulls ``baseRate`` from ``rates[0]`` implicitly via
-``ZeroInflationTermStructure(referenceDate, dates.at(0), ...)`` — but
-``baseRate`` actually lives in the ``InflationTermStructure`` slot only
-for the YoY abstract case (zero-inflation does not pin a curve-base
-rate). For closest parity we forward an explicit ``base_rate=None``
-(i.e. ``has_base_rate()`` returns ``False`` on the zero abstract).
+The base date is ``dates[0]``. The curve has no base rate, as in C++, where
+only the year-on-year curves have one.
 """
 
 from __future__ import annotations
@@ -42,11 +32,9 @@ from pquantlib.termstructures.inflation.zero_inflation_term_structure import (
     ZeroInflationTermStructure,
 )
 from pquantlib.termstructures.interpolated_curve import curve_times
-from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
-from pquantlib.time.period import Period
 
 InterpolationFactory = Callable[[Array, Array], Interpolation]
 
@@ -62,8 +50,7 @@ class InterpolatedZeroInflationCurve(ZeroInflationTermStructure):
     - ``day_counter``: used to convert anchor dates → times.
     - ``interpolator``: factory ``(xs, ys) → Interpolation``. Default
       ``LinearInterpolation`` (C++ ``ZeroInflationCurve`` typedef).
-    - ``seasonality`` / ``observation_lag`` / ``nominal_term_structure``:
-      optional, forwarded to the abstract base.
+    - ``seasonality``: optional, forwarded to the abstract base.
     """
 
     def __init__(
@@ -76,8 +63,6 @@ class InterpolatedZeroInflationCurve(ZeroInflationTermStructure):
         seasonality: Seasonality | None = None,
         interpolator: InterpolationFactory = LinearInterpolation,
         calendar: Calendar | None = None,
-        observation_lag: Period | None = None,
-        nominal_term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:
         qassert.require(len(dates) > 1, f"too few dates: {len(dates)}")
         qassert.require(
@@ -92,8 +77,6 @@ class InterpolatedZeroInflationCurve(ZeroInflationTermStructure):
             base_date=dates[0],
             frequency=frequency,
             day_counter=day_counter,
-            observation_lag=observation_lag,
-            nominal_term_structure=nominal_term_structure,
             seasonality=seasonality,
             reference_date=reference_date,
             calendar=calendar,

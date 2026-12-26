@@ -111,8 +111,6 @@ def test_inflation_termstructure_protocol_accessors_thread() -> None:
     assert isinstance(ts.max_date(), Date)
     assert isinstance(ts.base_date(), Date)
     assert isinstance(ts.frequency(), Frequency)
-    assert ts.observation_lag() is None
-    assert ts.nominal_term_structure() is None
     assert isinstance(ts.base_rate(), float)
 
 

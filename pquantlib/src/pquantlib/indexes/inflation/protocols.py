@@ -29,7 +29,6 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from pquantlib.indexes.inflation.region import Region
-from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -62,15 +61,11 @@ class InflationTermStructureProtocol(Protocol):
     """Minimum API for an inflation term structure (zero or YoY).
 
     L7-D's inflation cap/floor engines take this; L7-B's piecewise /
-    interpolated curves satisfy it. The ``nominal_term_structure`` slot
-    is Protocol-typed to keep the curve seam decoupled from concrete
-    yield-curve choices.
+    interpolated curves satisfy it.
     """
 
     def reference_date(self) -> Date: ...
     def max_date(self) -> Date: ...
     def base_date(self) -> Date: ...
     def frequency(self) -> Frequency: ...
-    def observation_lag(self) -> Period | None: ...
-    def nominal_term_structure(self) -> YieldTermStructureProtocol | None: ...
     def base_rate(self) -> float: ...

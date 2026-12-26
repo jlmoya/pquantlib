@@ -79,7 +79,6 @@ class _FlatYoYTermStructure(YoYInflationTermStructure):
             base_yoy_rate=rate,
             frequency=Frequency.Monthly,
             day_counter=ActualActual(ActualActualConvention.ISDA),
-            observation_lag=Period(3, TimeUnit.Months),
             reference_date=_EVAL_DATE,
             calendar=TARGET(),
         )

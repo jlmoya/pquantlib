@@ -1,7 +1,7 @@
 """InterpolatedYoYInflationCurve — YoY curve from known (date, rate) nodes.
 
 # C++ parity: ql/termstructures/inflation/interpolatedyoyinflationcurve.hpp
-   (v1.42.1) — ``InterpolatedYoYInflationCurve<Interpolator>`` template.
+   (v1.44.1) — ``InterpolatedYoYInflationCurve<Interpolator>`` template.
 
 The YoY analogue of ``InterpolatedZeroInflationCurve``: nodes are YoY
 inflation rates (which may be negative) and the interpolation runs in
@@ -32,11 +32,9 @@ from pquantlib.termstructures.inflation.yoy_inflation_term_structure import (
     YoYInflationTermStructure,
 )
 from pquantlib.termstructures.interpolated_curve import curve_times
-from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
-from pquantlib.time.period import Period
 
 InterpolationFactory = Callable[[Array, Array], Interpolation]
 
@@ -54,8 +52,6 @@ class InterpolatedYoYInflationCurve(YoYInflationTermStructure):
         seasonality: Seasonality | None = None,
         interpolator: InterpolationFactory = LinearInterpolation,
         calendar: Calendar | None = None,
-        observation_lag: Period | None = None,
-        nominal_term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:
         qassert.require(len(dates) > 1, f"too few dates: {len(dates)}")
         qassert.require(
@@ -71,8 +67,6 @@ class InterpolatedYoYInflationCurve(YoYInflationTermStructure):
             base_yoy_rate=rates[0],
             frequency=frequency,
             day_counter=day_counter,
-            observation_lag=observation_lag,
-            nominal_term_structure=nominal_term_structure,
             seasonality=seasonality,
             reference_date=reference_date,
             calendar=calendar,

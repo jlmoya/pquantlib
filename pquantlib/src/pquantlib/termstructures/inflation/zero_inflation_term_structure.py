@@ -1,6 +1,6 @@
 """ZeroInflationTermStructure — abstract base for zero-coupon inflation curves.
 
-# C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.42.1) —
+# C++ parity: ql/termstructures/inflationtermstructure.{hpp,cpp} (v1.44.1) —
    ``ZeroInflationTermStructure`` class.
 
 Concrete subclasses (L7-B InterpolatedZeroInflationCurve /
@@ -26,7 +26,6 @@ from pquantlib.termstructures.inflation.inflation_term_structure import (
     InflationTermStructure,
 )
 from pquantlib.termstructures.inflation.seasonality import Seasonality
-from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -47,8 +46,6 @@ class ZeroInflationTermStructure(InflationTermStructure):
         base_date: Date,
         frequency: Frequency,
         day_counter: DayCounter,
-        observation_lag: Period | None = None,
-        nominal_term_structure: YieldTermStructureProtocol | None = None,
         seasonality: Seasonality | None = None,
         reference_date: Date | None = None,
         calendar: Calendar | None = None,
@@ -58,8 +55,6 @@ class ZeroInflationTermStructure(InflationTermStructure):
             base_date=base_date,
             frequency=frequency,
             day_counter=day_counter,
-            observation_lag=observation_lag,
-            nominal_term_structure=nominal_term_structure,
             seasonality=seasonality,
             reference_date=reference_date,
             calendar=calendar,

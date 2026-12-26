@@ -84,7 +84,6 @@ class _FlatZeroInflationCurve(ZeroInflationTermStructure):
             base_date=base_date,
             frequency=Frequency.Monthly,
             day_counter=ActualActual(ActualActualConvention.ISDA),
-            observation_lag=Period(3, TimeUnit.Months),
             reference_date=_EVAL_DATE,
             calendar=TARGET(),
         )
