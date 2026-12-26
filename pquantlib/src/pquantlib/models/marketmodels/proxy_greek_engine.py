@@ -1,6 +1,6 @@
 """ProxyGreekEngine — Fries-Joshi proxy-simulation Greek engine.
 
-# C++ parity: ql/models/marketmodels/proxygreekengine.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/proxygreekengine.cpp:30-41 (v1.44.1).
 
 Runs the original evolver plus a family of ``ConstrainedEvolver`` variants
 (each constrained on a per-step swap rate seen along the original path), then
@@ -55,10 +55,11 @@ class ProxyGreekEngine:
         initial_numeraire_value: float,
     ) -> None:
         self._original_evolver = evolver
-        self._constrained_evolvers = constrained_evolvers
-        self._diff_weights = diff_weights
-        self._start_index_of_constraint = start_index_of_constraint
-        self._end_index_of_constraint = end_index_of_constraint
+        # The vectors are passed by value. Only the evolvers themselves are shared.
+        self._constrained_evolvers = [list(row) for row in constrained_evolvers]
+        self._diff_weights = [[list(weights) for weights in row] for row in diff_weights]
+        self._start_index_of_constraint = list(start_index_of_constraint)
+        self._end_index_of_constraint = list(end_index_of_constraint)
         self._product = product.clone()
         self._initial_numeraire_value = initial_numeraire_value
         self._number_products = self._product.number_of_products()

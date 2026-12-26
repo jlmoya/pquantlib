@@ -14,25 +14,32 @@ import pytest
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
-from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor.eonia import Eonia
+from pquantlib.indexes.ibor.euribor import Euribor, Euribor6M
 from pquantlib.indexes.inflation.cpi import InterpolationType
-from pquantlib.indexes.inflation.eu_hicp import EUHICP
+from pquantlib.indexes.inflation.eu_hicp import EUHICP, YYEUHICP
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
 from pquantlib.math.interpolations.convex_monotone_interpolation import ConvexMonotone
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap.local_bootstrap import LocalBootstrap
-from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
-from pquantlib.termstructures.credit.default_probability_helpers import SpreadCdsHelper
+from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
+from pquantlib.termstructures.credit.default_probability_helpers import SpreadCdsHelper, UpfrontCdsHelper
 from pquantlib.termstructures.credit.piecewise_default_curve import PiecewiseDefaultCurve
 from pquantlib.termstructures.credit.probability_traits import HazardRate
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
-from pquantlib.termstructures.inflation.inflation_helpers import ZeroCouponInflationSwapHelper
+from pquantlib.termstructures.inflation.inflation_helpers import (
+    YearOnYearInflationSwapHelper,
+    ZeroCouponInflationSwapHelper,
+)
 from pquantlib.termstructures.inflation.piecewise_zero_inflation_curve import PiecewiseZeroInflationCurve
 from pquantlib.termstructures.multi_curve import MultiCurve
 from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
+from pquantlib.termstructures.yield_.ois_rate_helper import OISRateHelper
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
 from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.termstructures.yield_.yield_traits import Discount, ForwardRate
@@ -248,3 +255,37 @@ def test_multi_curve() -> None:
     step("fixing, all forwarded", lambda: index.add_fixing(_FIXING_DATE, 0.01, True))
     step("evaluation date, all forwarded", lambda: _set_date(_TODAY + 1))
     assert steps == _CASES["multi curve"]
+
+
+@pytest.mark.parametrize("name", ["FRA", "OIS", "spread CDS", "upfront CDS", "zero coupon", "year on year"])
+def test_rejected_helper_detaches_from_its_quote(name: str) -> None:
+    _set_date(_TODAY)
+    rate = SimpleQuote(0.02)
+    curve = FlatForward.from_rate(_TODAY, 0.02, Actual365Fixed())
+    month = Period(1, TimeUnit.Months)
+    lag = Period(3, TimeUnit.Months)
+    custom = PillarChoice.CustomDate
+    cds = (month, 0, TARGET(), Frequency.Quarterly, _FOLLOWING, DateGeneration.CDS2015, Actual360(), 0.4, curve)
+    helpers: dict[str, Callable[[], object]] = {
+        "FRA": lambda: FraRateHelper(rate, 3, ibor_index=Euribor6M(), pillar=custom, custom_pillar_date=_TODAY),
+        "OIS": lambda: OISRateHelper(
+            2, Period(5, TimeUnit.Years), rate, Eonia(), payment_calendar=TARGET(),
+            pillar=custom, custom_pillar_date=_TODAY,
+        ),
+        "spread CDS": lambda: SpreadCdsHelper(rate, *cds),
+        "upfront CDS": lambda: UpfrontCdsHelper(rate, 0.01, *cds),
+        "zero coupon": lambda: ZeroCouponInflationSwapHelper(
+            rate, lag, _END, TARGET(), _FOLLOWING, Actual360(), EUHICP(), InterpolationType.Linear, custom, _TODAY
+        ),
+        "year on year": lambda: YearOnYearInflationSwapHelper(
+            rate, lag, _END, TARGET(), _FOLLOWING, Actual360(), YYEUHICP(), InterpolationType.Linear, curve,
+            custom, _TODAY,
+        ),
+    }
+    # The exception keeps the constructor frame alive during both notifications.
+    with pytest.raises(LibraryException) as refused:
+        helpers[name]()
+    _set_date(_TODAY + 1)
+    _move(rate)()
+    assert (refused.value is not None) is _CASES[name]["refused"]
+    assert bool(rate.observers()) is _CASES[name]["retained"]

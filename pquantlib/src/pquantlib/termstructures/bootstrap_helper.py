@@ -13,12 +13,13 @@ the term-structure type. PQuantLib uses PEP 695 generics
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Generator
+from contextlib import contextmanager
 from enum import IntEnum
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.observer import KeepsObservables, Observable
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -121,7 +122,7 @@ class BootstrapHelper[TS](Observable, ABC):
             qassert.fail("not a bootstrap-helper visitor")
 
 
-class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
+class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], KeepsObservables, ABC):
     """Bootstrap helper with dates derived from the global evaluation date.
 
     # C++ parity: ql/termstructures/bootstraphelper.hpp ``class
@@ -172,15 +173,20 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
             return self._evaluation_date
         return ObservableSettings().evaluation_date_or_today()
 
-    def _initialize_dates_at_construction(self) -> None:
+    @contextmanager
+    def _detach_on_failure(self) -> Generator[None]:
+        # A traceback can retain a rejected helper. Match the destructor in
+        # QuantLib v1.44.1 ql/patterns/observable.hpp:232-235 immediately.
         try:
-            self._initialize_dates()
-        except LibraryException:
-            # A traceback can keep the failed helper alive; it must not go on
-            # to answer changes of the evaluation date.
-            self._update_dates = False
+            yield
+        except Exception:
+            self.unregister_with_all()
             raise
-        self._eval_date_at_last_init = self._today()
+
+    def _initialize_dates_at_construction(self) -> None:
+        with self._detach_on_failure():
+            self._initialize_dates()
+            self._eval_date_at_last_init = self._today()
 
     def _apply_pillar_choice(self, choice: PillarChoice) -> None:
         """Set the pillar date from the earliest, maturity and latest relevant dates."""

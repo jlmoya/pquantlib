@@ -54,17 +54,18 @@ class ForwardSwapQuote(Quote, LazyObject):
         self._spread: Quote | None = spread
         self._fwd_start: Period = fwd_start
         self._result: float = 0.0
-        swap_index.register_with(self)
-        if spread is not None:
-            spread.register_with(self)
         settings = ObservableSettings()
-        settings.register_with(self)
         self._evaluation_date: Date = settings.evaluation_date_or_today()
         self._value_date: Date
         self._start_date: Date
         self._fixing_date: Date
         self._swap: FixedVsFloatingSwap
         self._initialize_dates()
+        # A traceback can keep a rejected quote alive after date calculation fails.
+        swap_index.register_with(self)
+        if spread is not None:
+            spread.register_with(self)
+        settings.register_with(self)
 
     def _initialize_dates(self) -> None:
         calendar = self._swap_index.fixing_calendar()

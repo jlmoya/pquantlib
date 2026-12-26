@@ -80,17 +80,18 @@ class _InflationSwapHelper[TS](RelativeDateBootstrapHelper[TS], ABC):
         self._start_date: Date | None = start_date
         self._maturity: Date = maturity
         self._index_frequency: Frequency = index.frequency()
-        self._set_pillar(interpolated, pillar, custom_pillar_date)
+        with self._detach_on_failure():
+            self._set_pillar(interpolated, pillar, custom_pillar_date)
 
-        if interpolated:
-            # assuming the start day is spot
-            index_period = Period.from_frequency(index.frequency())
-            qassert.require(
-                observation_lag - index_period >= index.availability_lag(),
-                f"inconsistency between swap observation lag {observation_lag}, "
-                f"index period {index_period} and index availability "
-                f"{index.availability_lag()}: need (obsLag-index period) >= availLag",
-            )
+            if interpolated:
+                # assuming the start day is spot
+                index_period = Period.from_frequency(index.frequency())
+                qassert.require(
+                    observation_lag - index_period >= index.availability_lag(),
+                    f"inconsistency between swap observation lag {observation_lag}, "
+                    f"index period {index_period} and index availability "
+                    f"{index.availability_lag()}: need (obsLag-index period) >= availLag",
+                )
 
     def _set_pillar(
         self, interpolated: bool, pillar: PillarChoice, custom_pillar_date: Date | None
@@ -178,11 +179,12 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
         self._day_counter: DayCounter = day_counter
         self._index: ZeroInflationIndex = index
         self._observation_interpolation: InterpolationType = observation_interpolation
-        self._forecast_index: ZeroInflationIndex = index.clone(None)
+        with self._detach_on_failure():
+            self._forecast_index: ZeroInflationIndex = index.clone(None)
 
-        self._forecast_index.register_with(self)
-        self._swap: ZeroCouponInflationSwap | None = self._make_swap()
-        self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
+            self._forecast_index.register_with(self)
+            self._swap: ZeroCouponInflationSwap | None = self._make_swap()
+            self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
     def _make_swap(self) -> ZeroCouponInflationSwap:
         """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:146-164)."""
@@ -274,12 +276,13 @@ class YearOnYearInflationSwapHelper(_InflationSwapHelper[YoYInflationTermStructu
         self._index: YoYInflationIndex = index
         self._interpolation: InterpolationType = interpolation
         self._nominal_yts: YieldTermStructureProtocol = nominal_yts
-        self._forecast_index: YoYInflationIndex = index.clone(None)
+        with self._detach_on_failure():
+            self._forecast_index: YoYInflationIndex = index.clone(None)
 
-        self._forecast_index.register_with(self)
-        _register(nominal_yts, self)
-        self._swap: YearOnYearInflationSwap | None = self._make_swap()
-        self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
+            self._forecast_index.register_with(self)
+            _register(nominal_yts, self)
+            self._swap: YearOnYearInflationSwap | None = self._make_swap()
+            self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
 
     def _make_swap(self) -> YearOnYearInflationSwap:
         """# C++ parity: ``initializeDates`` (inflationhelpers.cpp:283-304)."""

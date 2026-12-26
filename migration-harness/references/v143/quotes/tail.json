@@ -58,6 +58,8 @@
   "fvq_unfixable_is_valid": true,
   "fvq_unfixable_value_raises": true,
   "fvq_index_name": "FVQtest6M Actual/360",
+  "fsq_out_of_range_refused": true,
+  "fsq_after_refusal_serial": 46197,
   "fsq_spread25bp_value_date_serial": 46190,
   "fsq_spread25bp_start_date_serial": 46282,
   "fsq_spread25bp_fixing_date_serial": 46280,

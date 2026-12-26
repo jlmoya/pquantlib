@@ -41,6 +41,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
@@ -323,3 +324,37 @@ def test_an_engine_that_priced_before_gives_the_values_of_a_new_one() -> None:
             assert calculated == value(AnalyticGJRGARCHEngine(model), days)
             seen.add(calculated)
     assert len(seen) == 6
+
+
+def test_kept_moments_use_the_previous_drift_but_current_put_discounts() -> None:
+    cases = reference_reader.load("java/processes/gjr/garch/process")["cases"]
+    case = next(c for c in cases if c["name"] == "kept_moments")
+    today = Date.from_ymd(15, Month.January, 2026)
+    ObservableSettings().evaluation_date = today
+    rate, dividend = SimpleQuote(0.05), SimpleQuote(0.02)
+    model = GJRGARCHModel(
+        GJRGARCHProcess(
+            risk_free_rate=FlatForward(today, rate, Actual365Fixed()),
+            dividend_yield=FlatForward(today, dividend, Actual365Fixed()),
+            s0=SimpleQuote(100.0),
+            v0=0.00016,
+            omega=2e-6,
+            alpha=0.024,
+            beta=0.93,
+            gamma=0.059,
+            lambda_=0.2,
+            days_per_year=365.0,
+        )
+    )
+    engine = AnalyticGJRGARCHEngine(model)
+    for (r, q, days, omega), pair in zip(case["inputs"]["steps"], case["expected"], strict=True):
+        rate.set_value(r)
+        dividend.set_value(q)
+        if omega != model.omega():
+            params = model.params()
+            params[0] = omega
+            model.set_params(params)
+        for kind, expected in zip((OptionType.Call, OptionType.Put), pair, strict=True):
+            option = VanillaOption(PlainVanillaPayoff(kind, 100.0), EuropeanExercise(today + days))
+            option.set_pricing_engine(engine)
+            tolerance.tight(option.npv(), expected)

@@ -403,6 +403,19 @@ void sectionForwardSwap() {
         "FSQtestSwap", 5 * Years, 2, EURCurrency(), TARGET(), 1 * Years, Unadjusted,
         Thirty360(Thirty360::BondBasis), ibor);
 
+    {
+        const auto spread = quote(0.0025);
+        bool refused = false;
+        try {
+            ForwardSwapQuote q(swapIndex, spread, 300 * Years);
+        } catch (const Error&) {
+            refused = true;
+        }
+        emitBool("fsq_out_of_range_refused", refused);
+        Settings::instance().evaluationDate() = kLater;
+        emitInt("fsq_after_refusal_serial", Date(Settings::instance().evaluationDate()).serialNumber());
+        Settings::instance().evaluationDate() = kToday;
+    }
     const Period fwdStart(3, Months);
     {
         ForwardSwapQuote q(swapIndex, quote(0.0025), fwdStart);

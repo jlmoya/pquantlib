@@ -289,6 +289,54 @@
    },
    "inputs": {},
    "name": "multi curve"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "FRA"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "OIS"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "spread CDS"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "upfront CDS"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "zero coupon"
+  },
+  {
+   "expected": {
+    "refused": true,
+    "retained": false
+   },
+   "inputs": {},
+   "name": "year on year"
   }
  ],
  "cpp_version": "1.44.1",

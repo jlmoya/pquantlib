@@ -45,6 +45,7 @@
 #include <ql/models/marketmodels/accountingengine.hpp>
 #include <ql/models/marketmodels/browniangenerators/mtbrowniangenerator.hpp>
 #include <ql/models/marketmodels/browniangenerators/sobolbrowniangenerator.hpp>
+#include <ql/models/marketmodels/constrainedevolver.hpp>
 #include <ql/models/marketmodels/curvestate.hpp>
 #include <ql/models/marketmodels/curvestates/lmmcurvestate.hpp>
 #include <ql/models/marketmodels/evolutiondescription.hpp>
@@ -88,11 +89,11 @@ constexpr Real kCashAmount = 1.0;     // unit cash flow at t = 1.5
 constexpr Real kCashFlowTime = 1.5;
 
 // --- stub MarketModelEvolver: one step to an LMM state on flat forwards -----
-class StubEvolver : public MarketModelEvolver {
+class StubEvolver : public ConstrainedEvolver {
   public:
-    StubEvolver()
+    explicit StubEvolver(std::vector<Rate> rates = std::vector<Rate>(3, kForward))
     : numeraires_(1, kNumeraire), state_(rateTimes4()), step_(0) {
-        state_.setOnForwardRates(std::vector<Rate>(3, kForward));
+        state_.setOnForwardRates(rates);
     }
     const std::vector<Size>& numeraires() const override { return numeraires_; }
     Real startNewPath() override { step_ = 0; return 1.0; }
@@ -100,6 +101,12 @@ class StubEvolver : public MarketModelEvolver {
     Size currentStep() const override { return step_; }
     const CurveState& currentState() const override { return state_; }
     void setInitialState(const CurveState&) override {}
+    void setConstraintType(const std::vector<Size>&, const std::vector<Size>&) override {}
+    void setThisConstraint(const std::vector<Rate>& rates, const std::valarray<bool>& active) override {
+        if (active[0])
+            constraint = rates[0];
+    }
+    Rate constraint = 0.0;
   private:
     std::vector<Size> numeraires_;
     LMMCurveState state_;
@@ -238,7 +245,28 @@ void block_proxy_greek_engine() {
     std::vector<Real> values(1);
     std::vector<std::vector<std::vector<Real> > > modified;
     engine.singlePathValues(values, modified);
-    emit("proxy_value", values[0], false);
+    emit("proxy_value", values[0]);
+
+    // Non-flat forwards distinguish the start and end of the swap.
+    auto base = ext::make_shared<StubEvolver>(std::vector<Rate>{0.02, 0.04, 0.08});
+    auto constrained = ext::make_shared<StubEvolver>();
+    std::vector<std::vector<ext::shared_ptr<ConstrainedEvolver>>> shifts{{constrained}};
+    std::vector<std::vector<std::vector<Real>>> weights{{{-2.0, 2.0}}};
+    ProxyGreekEngine proxy(base, shifts, weights, startIdx, endIdx,
+                           Clone<MarketModelMultiProduct>(product), kInitNumeraire);
+    shifts[0][0] = base;
+    shifts.clear();
+    weights[0][0][0] = 0.0;
+    weights[0].clear();
+    weights.clear();
+    startIdx[0] = 1;
+    endIdx[0] = 2;
+    SequenceStatisticsInc stats(1);
+    std::vector<std::vector<SequenceStatisticsInc>> greeks{{SequenceStatisticsInc(1)}};
+    proxy.multiplePathValues(stats, greeks, 1);
+    emit("proxy_constraint", constrained->constraint);
+    emit("proxy_base", stats.mean()[0]);
+    emit("proxy_greek", greeks[0][0].mean()[0], false);
 }
 
 }  // namespace

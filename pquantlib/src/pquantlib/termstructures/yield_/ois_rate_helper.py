@@ -17,9 +17,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.coupon_pricer import set_coupon_pricer
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
-from pquantlib.exceptions import LibraryException
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
@@ -131,14 +129,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
         self._pillar_date = custom_pillar_date
         self._swap: OvernightIndexedSwap
-        try:
-            self._initialize_dates()
-        except LibraryException:
-            # A traceback can keep the failed helper alive; it must not go on
-            # to answer changes of the evaluation date.
-            self._update_dates = False
-            raise
-        self._eval_date_at_last_init = ObservableSettings().evaluation_date_or_today()
+        self._initialize_dates_at_construction()
 
     @classmethod
     def from_dates(

@@ -2,7 +2,7 @@
 
 # C++ parity:
 # ql/models/marketmodels/products/pathwise/pathwiseproductcashrebate.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1, pathwiseproductcashrebate.cpp:35-41).
 
 A fixed-amount rebate (the pathwise analogue of ``MarketModelCashRebate``):
 at the single step every product ``p`` pays ``amounts[p][currentIndex]`` with
@@ -43,7 +43,7 @@ class MarketModelPathwiseCashRebate(MarketModelPathwiseMultiProduct):
     ) -> None:
         self._evolution = evolution
         self._payment_times = list(payment_times)
-        self._amounts = amounts
+        self._amounts = amounts.copy()
         self._number_of_products = number_of_products
         self._current_index = 0
         check_increasing_times(payment_times)
