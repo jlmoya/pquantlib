@@ -25,7 +25,7 @@
 //   ql/experimental/volatility/extendedblackvariancesurface.{hpp,cpp}
 //   ql/experimental/volatility/abcdatmvolcurve.{hpp,cpp}
 //   ql/experimental/volatility/sabrvolsurface.{hpp,cpp}
-//   @ v1.42.1 (099987f0).
+//   @ v1.44.1.
 
 #include <ql/experimental/volatility/abcdatmvolcurve.hpp>
 #include <ql/experimental/volatility/extendedblackvariancecurve.hpp>
@@ -57,39 +57,6 @@ void print_vec(const std::vector<Real>& v) {
         if (i + 1 < v.size()) std::cout << ", ";
     }
     std::cout << "]";
-}
-
-// Reference bilinear interpolation on a (times x strikes) variance grid.
-// The C++ ExtendedBlackVarianceSurface::setVariances() has an
-// out-of-bounds bug (it loops times_.size()+1 columns into a matrix with
-// only dates+1 columns and indexes the flat quote vector as
-// i*times_.size()+j-1 instead of i*nDates+(j-1)), so the class aborts on
-// construction. We therefore compute the surface reference values inline
-// using the *documented correct* variance grid + Bilinear interpolation
-// (the same z[strike_idx][time_idx] convention the Python port uses).
-// times/strikes are the FULL grids (times includes the t=0 anchor).
-Real bilinear_variance(const std::vector<Time>& times,
-                       const std::vector<Real>& strikes,
-                       const Matrix& variances,  // (nStrikes x nTimes)
-                       Time t, Real strike) {
-    // Locate the time bracket.
-    Size jx = 0;
-    while (jx + 2 < times.size() && times[jx + 1] < t) ++jx;
-    Size jx1 = std::min<Size>(jx + 1, times.size() - 1);
-    // Locate the strike bracket.
-    Size iy = 0;
-    while (iy + 2 < strikes.size() && strikes[iy + 1] < strike) ++iy;
-    Size iy1 = std::min<Size>(iy + 1, strikes.size() - 1);
-
-    Real t0 = times[jx], t1 = times[jx1];
-    Real k0 = strikes[iy], k1 = strikes[iy1];
-    Real z00 = variances[iy][jx], z01 = variances[iy][jx1];
-    Real z10 = variances[iy1][jx], z11 = variances[iy1][jx1];
-
-    Real ut = (t1 != t0) ? (t - t0) / (t1 - t0) : 0.0;
-    Real uk = (k1 != k0) ? (strike - k0) / (k1 - k0) : 0.0;
-    return (1 - ut) * (1 - uk) * z00 + ut * (1 - uk) * z01 +
-           (1 - ut) * uk * z10 + ut * uk * z11;
 }
 
 }  // namespace
@@ -177,14 +144,6 @@ int main() {
 
     // ===================================================================
     // ExtendedBlackVarianceSurface
-    //
-    // NOTE: QuantLib v1.42.1's ExtendedBlackVarianceSurface aborts on
-    // construction (out-of-bounds in setVariances()), so we cannot drive
-    // the C++ class directly. We compute the reference values with the
-    // *documented correct* variance grid (variance[i][j] = t[j]*vol[i][j-1]^2,
-    // anchor column 0 = 0) + Bilinear interpolation. The Python port
-    // implements this corrected behaviour and is validated against these
-    // values. See the Python module docstring for the divergence note.
     // ===================================================================
     {
         std::vector<Date> dates = {
@@ -201,35 +160,44 @@ int main() {
 
         Size nStrikes = strikes.size();
         Size nDates = dates.size();
-        // times grid with the t=0 anchor prepended.
-        std::vector<Time> times(nDates + 1, 0.0);
-        for (Size j = 1; j <= nDates; ++j)
-            times[j] = dc.yearFraction(today, dates[j - 1]);
+        std::vector<Handle<Quote>> quotes;
+        std::vector<ext::shared_ptr<SimpleQuote>> simpleQuotes;
+        for (const auto& row : volGrid)
+            for (Volatility v : row) {
+                simpleQuotes.push_back(ext::make_shared<SimpleQuote>(v));
+                quotes.emplace_back(simpleQuotes.back());
+            }
+        using Surface = ExtendedBlackVarianceSurface;
+        Surface surface(today, cal, dates, strikes, quotes, dc, Surface::ConstantExtrapolation,
+                        Surface::ConstantExtrapolation);
+        Surface open(today, cal, dates, strikes, quotes, dc);
 
-        // variance grid (nStrikes x nDates+1), column 0 = 0.
-        Matrix variances(nStrikes, nDates + 1, 0.0);
-        for (Size i = 0; i < nStrikes; ++i)
-            for (Size j = 1; j <= nDates; ++j)
-                variances[i][j] = times[j] * volGrid[i][j - 1] * volGrid[i][j - 1];
-
-        // Pillars: vol at each (date, strike) -> reproduces the input vols.
+        std::vector<Time> times = {0.0, dc.yearFraction(today, dates[0]), dc.yearFraction(today, dates[1])};
         std::vector<Real> pillar_vols;
         std::vector<Real> pillar_variances;
         for (Size i = 0; i < nStrikes; ++i) {
             for (Size j = 0; j < nDates; ++j) {
-                Time t = times[j + 1];
-                Real var = bilinear_variance(times, strikes, variances, t, strikes[i]);
-                pillar_variances.push_back(var);
-                pillar_vols.push_back(std::sqrt(var / t));
+                pillar_variances.push_back(surface.blackVariance(times[j + 1], strikes[i], true));
+                pillar_vols.push_back(surface.blackVol(times[j + 1], strikes[i], true));
             }
         }
 
         // Interior point.
         Real interior_t = 1.5;
         Real interior_k = 95.0;
-        Real interior_var =
-            bilinear_variance(times, strikes, variances, interior_t, interior_k);
-        Real interior_vol = std::sqrt(interior_var / interior_t);
+        Real interior_var = surface.blackVariance(interior_t, interior_k, true);
+        Real interior_vol = surface.blackVol(interior_t, interior_k, true);
+
+        // Outside of the grid: strikes, then times, first with constant extrapolation in the strike.
+        std::vector<Real> outside_t = {0.3, 1.0, 1.0, 1.5, 3.0, 3.0};
+        std::vector<Real> outside_k = {103.0, 40.0, 160.0, 160.0, 95.0, 160.0};
+        std::vector<Real> outside_constant, outside_open;
+        for (Size i = 0; i < outside_t.size(); ++i) {
+            outside_constant.push_back(surface.blackVariance(outside_t[i], outside_k[i], true));
+            outside_open.push_back(open.blackVariance(outside_t[i], outside_k[i], true));
+        }
+        simpleQuotes[2]->setValue(0.205);
+        Real after_update = surface.blackVariance(interior_t, interior_k, true);
 
         // flat row vector of input vols for the Python test.
         std::vector<Real> volRowMajor;
@@ -254,7 +222,16 @@ int main() {
         std::cout << "    \"interior_t\": " << interior_t << ",\n";
         std::cout << "    \"interior_k\": " << interior_k << ",\n";
         std::cout << "    \"interior_vol\": " << interior_vol << ",\n";
-        std::cout << "    \"interior_variance\": " << interior_var << "\n";
+        std::cout << "    \"interior_variance\": " << interior_var << ",\n";
+        std::cout << "    \"outside_t\": ";
+        print_vec(outside_t);
+        std::cout << ",\n    \"outside_k\": ";
+        print_vec(outside_k);
+        std::cout << ",\n    \"outside_constant\": ";
+        print_vec(outside_constant);
+        std::cout << ",\n    \"outside_open\": ";
+        print_vec(outside_open);
+        std::cout << ",\n    \"interior_variance_after_update\": " << after_update << "\n";
         std::cout << "  },\n";
     }
 

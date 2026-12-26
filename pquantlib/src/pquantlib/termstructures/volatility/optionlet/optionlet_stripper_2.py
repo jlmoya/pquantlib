@@ -1,7 +1,7 @@
 """OptionletStripper2 — strip ATM caplet vols from a CapFloorTermVolCurve.
 
 # C++ parity: ql/termstructures/volatility/optionlet/optionletstripper2.{hpp,cpp}
-# (v1.43).
+# (v1.44.1).
 
 Extends a pre-stripped :class:`OptionletStripper1` (which gives a
 strike grid + per-fixing vols across that grid) by *augmenting* each
@@ -17,14 +17,10 @@ The Brent root-find solves, for each option-expiry j:
 Like C++, this class derives from
 :class:`~pquantlib.termstructures.volatility.optionlet.optionlet_stripper.OptionletStripper`
 and re-builds its base from stripper1's own surface / index / vol type /
-displacement / optionlet frequency (optionletstripper2.cpp:39-44), so its
+displacement / optionlet frequency / payment lag (optionletstripper2.cpp:40-46), so its
 tenor grid is independently recomputed rather than delegated. Only
 ``_perform_calculations`` — which copies stripper1's date grid and then
 augments the strike/vol rows — lives here.
-
-As in C++ the caps are always priced with ``BlackCapFloorEngine``, without the
-displacement of stripper1 on the at-the-money side. Normal volatilities are
-refused by that engine, and on shifted ones the spread also absorbs the shift.
 """
 
 from __future__ import annotations
@@ -32,11 +28,12 @@ from __future__ import annotations
 from bisect import bisect_left
 
 from pquantlib import qassert
+from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.cash_flows import CashFlows
+from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.instruments.cap_floor import CapFloor, CapFloorType
-from pquantlib.instruments.make_cap_floor import MakeCapFloor
+from pquantlib.math.closeness import close
 from pquantlib.math.solvers1d.brent import Brent
-from pquantlib.pricingengines.capfloor.black_capfloor_engine import BlackCapFloorEngine
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_curve import (
     CapFloorTermVolCurve,
@@ -54,11 +51,9 @@ from pquantlib.termstructures.volatility.optionlet.stripped_optionlet_adapter im
     StrippedOptionletAdapter,
 )
 
-# # C++ parity: optionletstripper2.hpp:75-76, optionletstripper2.cpp:127.
+# # C++ parity: optionletstripper2.hpp:71-72, optionletstripper2.cpp:152.
 _MAX_EVALUATIONS: int = 10000
 _ACCURACY: float = 1.0e-6
-_INIT_GUESS: float = 0.0001
-_MIN_SPREAD: float = -0.1
 _MAX_SPREAD: float = 0.1
 
 
@@ -72,7 +67,7 @@ class OptionletStripper2(OptionletStripper):
         atm_cap_floor_term_vol_curve: CapFloorTermVolCurve,
     ) -> None:
         # # C++ parity: OptionletStripper2::OptionletStripper2
-        # (optionletstripper2.cpp:36-55) — the base is re-built from
+        # (optionletstripper2.cpp:37-57) — the base is re-built from
         # stripper1's own inputs, with an EMPTY discount handle, so the tenor
         # walk is recomputed rather than delegated.
         super().__init__(
@@ -82,14 +77,15 @@ class OptionletStripper2(OptionletStripper):
             optionlet_stripper_1.volatility_type(),
             optionlet_stripper_1.displacement(),
             optionlet_stripper_1.optionlet_frequency(),
+            optionlet_stripper_1.payment_lag(),
         )
         self._s1: OptionletStripper1 = optionlet_stripper_1
         self._curve: CapFloorTermVolCurve = atm_cap_floor_term_vol_curve
         # # C++ parity: ``dc_(stripper1_->termVolSurface()->dayCounter())``
-        # (optionletstripper2.cpp:46).
+        # (optionletstripper2.cpp:48).
         self._dc = optionlet_stripper_1.term_vol_surface().day_counter()
 
-        # # C++ parity: optionletstripper2.cpp:53-54.
+        # # C++ parity: optionletstripper2.cpp:55-56.
         qassert.require(
             self._dc == self._curve.day_counter(),
             "different day counters provided",
@@ -108,33 +104,33 @@ class OptionletStripper2(OptionletStripper):
     # --- public diagnostics ----------------------------------------------
 
     def atm_cap_floor_strikes(self) -> list[float]:
-        """# C++ parity: optionletstripper2.cpp:143-146."""
+        """# C++ parity: optionletstripper2.cpp:217-220."""
         self.calculate()
         return list(self._atm_strikes)
 
     def atm_cap_floor_prices(self) -> list[float]:
-        """# C++ parity: optionletstripper2.cpp:148-151."""
+        """# C++ parity: optionletstripper2.cpp:222-225."""
         self.calculate()
         return list(self._atm_prices)
 
     def spreads_vol(self) -> list[float]:
-        """# C++ parity: optionletstripper2.cpp:138-141."""
+        """# C++ parity: optionletstripper2.cpp:212-215."""
         self.calculate()
         return list(self._spreads_vol)
 
     # --- internal -------------------------------------------------------
     #
     # The whole StrippedOptionletBase read interface is inherited from
-    # OptionletStripper — # C++ parity: optionletstripper.cpp:87-175. C++
+    # OptionletStripper — # C++ parity: optionletstripper.cpp:109-201. C++
     # OptionletStripper2 overrides NONE of it; the values arrive by copying
     # stripper1's grid into the base's own vectors below.
 
     def _perform_calculations(self) -> None:
         """Imply one spread per expiry and add an at-the-money column to the rows it covers.
 
-        # C++ parity: OptionletStripper2::performCalculations (optionletstripper2.cpp:58-121).
+        # C++ parity: OptionletStripper2::performCalculations (optionletstripper2.cpp:59-145).
         """
-        # # C++ parity: optionletstripper2.cpp:60-68 — copy stripper1's date
+        # # C++ parity: optionletstripper2.cpp:61-70 — copy stripper1's date
         # grid into THIS object's base vectors. Reading any of stripper1's
         # accessors forces its own calculate() first, exactly as in C++.
         self._optionlet_dates = self._s1.optionlet_fixing_dates()
@@ -146,52 +142,70 @@ class OptionletStripper2(OptionletStripper):
             self._optionlet_strikes[i] = self._s1.optionlet_strikes(i)
             self._optionlet_volatilities[i] = self._s1.optionlet_volatilities(i)
 
-        ibor_index = self.ibor_index()
         curve = self._discount_handle()
+        n_optionlets = len(self._optionlet_volatilities)
         caps: list[CapFloor] = []
+        # how many of the first optionlets each cap adjusts
+        counts: list[int] = []
         for j, (tenor, time) in enumerate(
             zip(self._curve.option_tenors(), self._curve.option_times(), strict=True)
         ):
             atm_vol = self._curve.volatility(time, 33.3333)  # dummy strike
-            cap = (
-                MakeCapFloor(CapFloorType.Cap, tenor, ibor_index)
-                .with_pricing_engine(BlackCapFloorEngine(curve, atm_vol, self._dc))
-                .build()
-            )
+            leg = self._make_cap_floor_leg(tenor)
+            if self._is_overnight_index():
+                qassert.require(
+                    len(leg) <= n_optionlets,
+                    f"ATM cap/floor for expiry {tenor} extends beyond the source optionlet surface",
+                )
+            count = min(len(leg), n_optionlets)
+            if _coupon(leg[0]).fixing_date() < self._optionlet_dates[0]:
+                # its volatility is extrapolated from the first two optionlets
+                qassert.require(
+                    n_optionlets >= 2,
+                    "cannot extrapolate an ATM cap/floor fixing before the "
+                    "first optionlet date from fewer than two optionlet nodes",
+                )
+                count = max(count, 2)
+            counts.append(count)
+            self._atm_strikes[j] = CashFlows.atm_rate(leg, curve, False, curve.reference_date())
+            cap = CapFloor.from_strikes(CapFloorType.Cap, leg, [self._atm_strikes[j]])
+            cap.set_pricing_engine(self._make_cap_floor_pricing_engine(curve, SimpleQuote(atm_vol)))
             caps.append(cap)
-            self._atm_strikes[j] = CashFlows.atm_rate(
-                cap.floating_leg(), curve, False, curve.reference_date()
-            )
             self._atm_prices[j] = cap.npv()
 
         adapter = StrippedOptionletAdapter(self._s1)
         adapter.enable_extrapolation(True)
         self._spreads_vol = [
-            self._implied_spread(cap, price, adapter)
-            for cap, price in zip(caps, self._atm_prices, strict=True)
+            self._implied_spread(j, cap, adapter) for j, cap in enumerate(caps)
         ]
 
-        for cap, atm_strike, spread in zip(
-            caps, self._atm_strikes, self._spreads_vol, strict=True
+        for count, atm_strike, spread in zip(
+            counts, self._atm_strikes, self._spreads_vol, strict=True
         ):
-            # C++ stops at ``i <= size``, one row past the last optionlet of the cap.
-            n_rows = min(len(cap.floating_leg()) + 1, len(self._optionlet_volatilities))
-            for i in range(n_rows):
+            for i in range(count):
                 unadjusted = adapter.volatility(self._optionlet_times[i], atm_strike)
                 at = bisect_left(self._optionlet_strikes[i], atm_strike)
                 self._optionlet_strikes[i].insert(at, atm_strike)
                 self._optionlet_volatilities[i].insert(at, unadjusted + spread)
 
-    def _implied_spread(
-        self, cap: CapFloor, target: float, adapter: StrippedOptionletAdapter
-    ) -> float:
-        """Spread over the stripped volatilities at which ``cap`` is worth ``target``.
+    def _implied_spread(self, j: int, cap: CapFloor, adapter: StrippedOptionletAdapter) -> float:
+        """Spread over the stripped volatilities at which ``cap`` is worth its price at the money.
 
-        # C++ parity: optionletstripper2.cpp:123-136 and ObjectiveFunction (…2.cpp:157-188).
+        A negative spread stops where the lowest volatility of the coupons becomes zero.
+
+        # C++ parity: ``spreadsVolImplied`` (optionletstripper2.cpp:147-210).
         """
+        tenor, strike, target = self._curve.option_tenors()[j], self._atm_strikes[j], self._atm_prices[j]
+        min_base_vol = min(
+            adapter.volatility(_coupon(cf).fixing_date(), strike, True) for cf in cap.floating_leg()
+        )
+        qassert.require(
+            min_base_vol >= 0.0, f"negative optionlet volatility at ATM strike {strike:g}"
+        )
+
         spread_quote = SimpleQuote(-1.0)
         cap.set_pricing_engine(
-            BlackCapFloorEngine(
+            self._make_cap_floor_pricing_engine(
                 self._discount_handle(), SpreadedOptionletVolatility(adapter, spread_quote)
             )
         )
@@ -202,7 +216,27 @@ class OptionletStripper2(OptionletStripper):
 
         solver = Brent()
         solver.set_max_evaluations(_MAX_EVALUATIONS)
-        return solver.solve(objective, _ACCURACY, _INIT_GUESS, _MIN_SPREAD, _MAX_SPREAD)
+        value = objective(0.0)
+        if close(value, 0.0):
+            return 0.0
+        price = f"ATM cap/floor price for option expiry {tenor}"
+        if value > 0.0:
+            min_spread = -min_base_vol
+            qassert.require(
+                min_base_vol > 0.0 and objective(min_spread) <= 0.0,
+                f"{price} is below the minimum attainable price",
+            )
+            return solver.solve(objective, _ACCURACY, 0.5 * min_spread, min_spread, 0.0)
+        qassert.require(
+            objective(_MAX_SPREAD) >= 0.0,
+            f"{price} requires a volatility spread greater than {_MAX_SPREAD:g}",
+        )
+        return solver.solve(objective, _ACCURACY, 0.5 * _MAX_SPREAD, 0.0, _MAX_SPREAD)
+
+
+def _coupon(cash_flow: CashFlow) -> FloatingRateCoupon:
+    assert isinstance(cash_flow, FloatingRateCoupon)
+    return cash_flow
 
 
 __all__ = ["OptionletStripper2"]

@@ -1,4 +1,4 @@
-"""``Gaussian1dSwaptionVolatility.DateHelper`` against C++ v1.43.
+"""``Gaussian1dSwaptionVolatility.DateHelper`` against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/ts/datehelper.json``
 (probe ``migration-harness/cpp/probes/v143_ts_datehelper/probe.cpp``).
@@ -78,8 +78,8 @@ def _curve(name: str) -> FlatForward:
     return FlatForward.from_rate(_TODAY, 0.03, _DAY_COUNTERS[name])
 
 
-def test_reference_is_v143() -> None:
-    assert CPP["quantlib_version"] == "1.43"
+def test_reference_is_v1_44_1() -> None:
+    assert CPP["quantlib_version"] == "1.44.1"
 
 
 def test_eval_date_matches_the_probe() -> None:

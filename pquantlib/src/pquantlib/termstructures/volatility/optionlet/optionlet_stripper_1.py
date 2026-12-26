@@ -1,15 +1,16 @@
 """OptionletStripper1 — strip caplet vols from cap term vols.
 
 # C++ parity: ql/termstructures/volatility/optionlet/optionletstripper1.{hpp,cpp}
-# (v1.43).
+# (v1.44.1).
 
 The class consumes a ``CapFloorTermVolSurface`` + ``IborIndex`` and
 back-solves caplet-by-caplet implied vols that reproduce the cap NPVs
-at the input vols. C++ uses ``MakeCapFloor`` factories + Black/
-Bachelier engines + ``blackFormulaImpliedStdDev`` (Newton iteration).
+at the input vols, with Black or Bachelier engines and
+``blackFormulaImpliedStdDev`` (Newton iteration).
 
-All shared state — the tenor walk, the date/time/strike/vol grid and the
-whole ``StrippedOptionletBase`` read interface — lives in
+All shared state — the tenor walk, the legs and engines of the caps, the
+date/time/strike/vol grid and the whole ``StrippedOptionletBase`` read
+interface — lives in
 :class:`~pquantlib.termstructures.volatility.optionlet.optionlet_stripper.OptionletStripper`,
 exactly as in C++. This module contributes only the constructor's extra
 matrices and ``_perform_calculations``.
@@ -22,17 +23,12 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.cap_floor import CapFloorType
-from pquantlib.instruments.make_cap_floor import MakeCapFloor
+from pquantlib.instruments.cap_floor import CapFloor, CapFloorType
 from pquantlib.math.ieee import divide, sqrt
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import (
     bachelier_black_formula_implied_vol,
     black_formula_implied_std_dev,
-)
-from pquantlib.pricingengines.capfloor.black_capfloor_engine import (
-    BachelierCapFloorEngine,
-    BlackCapFloorEngine,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.capfloor.cap_floor_term_vol_surface import (
@@ -46,6 +42,7 @@ from pquantlib.time.period import Period
 from pquantlib.utilities.data_formatters import rate
 
 if TYPE_CHECKING:
+    from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
@@ -70,9 +67,10 @@ class OptionletStripper1(OptionletStripper):
         displacement: float = 0.0,
         dont_throw: bool = False,
         optionlet_frequency: Period | None = None,
+        payment_lag: int = 0,
     ) -> None:
         # # C++ parity: OptionletStripper1::OptionletStripper1
-        # (optionletstripper1.cpp:37-59). The tenor walk, the vector sizing
+        # (optionletstripper1.cpp:36-60). The tenor walk, the vector sizing
         # and the whole read interface belong to the base.
         super().__init__(
             term_vol_surface,
@@ -81,18 +79,19 @@ class OptionletStripper1(OptionletStripper):
             volatility_type,
             displacement,
             optionlet_frequency,
+            payment_lag,
         )
         self._accuracy: float = accuracy
         self._max_iter: int = max_iter
         self._dont_throw: bool = dont_throw
         # # C++ parity: ``floatingSwitchStrike_(switchStrike == Null<Rate>())``
-        # (optionletstripper1.cpp:49).
+        # (optionletstripper1.cpp:50).
         self._floating_switch_strike: bool = switch_strike is None
         self._switch_strike: float = (
             0.0 if switch_strike is None else float(switch_strike)
         )
 
-        # # C++ parity: optionletstripper1.cpp:52-58 — the matrices that are
+        # # C++ parity: optionletstripper1.cpp:53-59 — the matrices that are
         # OptionletStripper1's alone. ``optionletStDevs_`` starts at the
         # Newton first guess; the price/vol matrices start at zero.
         self._optionlet_std_devs: list[list[float]] = [
@@ -112,30 +111,17 @@ class OptionletStripper1(OptionletStripper):
 
     def _perform_calculations(self) -> None:
         # # C++ parity: OptionletStripper1::performCalculations
-        # (optionletstripper1.cpp:61-178).
-        # # C++ parity: optionletstripper1.cpp:64-65 — the fixing TIMES are
-        # measured from the term-vol surface's reference date, while the cap
-        # SCHEDULES start from Settings::evaluationDate() (via MakeCapFloor →
-        # MakeVanillaSwap). The two are distinct inputs; do not conflate them.
+        # (optionletstripper1.cpp:62-183).
+        # # C++ parity: optionletstripper1.cpp:65-66 — the fixing TIMES are
+        # measured from the term-vol surface's reference date, while the
+        # SCHEDULES of Ibor caps start from Settings::evaluationDate(). The two
+        # are distinct inputs; do not conflate them.
         ref_date = self._term_vol_surface.reference_date()
         dc: DayCounter = self._term_vol_surface.day_counter()
 
-        # First pass: build a dummy cap per tenor to extract its last
-        # coupon's fixing/payment dates + ATM rate. C++ uses a
-        # BlackCapFloorEngine with dummy vol=0.20.
-        dummy_engine = BlackCapFloorEngine(
-            self._ibor_index.forecast_term_structure() or self._discount_handle(),
-            0.20,
-            dc,
-        )
-        for i in range(self._n_option_tenors):
-            temp = (
-                MakeCapFloor(CapFloorType.Cap, self._cap_lengths[i], self._ibor_index, 0.04)
-                .with_pricing_engine(dummy_engine)
-                .build()
-            )
-            last = temp.last_floating_rate_coupon()
-            assert last is not None
+        legs = self._cap_floor_legs()
+        for i, leg in enumerate(legs):
+            last = leg[-1]
             assert isinstance(last, FloatingRateCoupon)
             self._optionlet_dates[i] = last.fixing_date()
             self._optionlet_payment_dates[i] = last.date()
@@ -143,7 +129,9 @@ class OptionletStripper1(OptionletStripper):
             self._optionlet_times[i] = dc.year_fraction(
                 ref_date, self._optionlet_dates[i]
             )
-            self._atm_optionlet_rate[i] = last.index_fixing()
+            self._atm_optionlet_rate[i] = (
+                last.adjusted_fixing() if self._is_overnight_index() else last.index_fixing()
+            )
 
         if self._floating_switch_strike:
             total = 0.0
@@ -153,24 +141,10 @@ class OptionletStripper1(OptionletStripper):
 
         discount_curve = self._discount_handle()
         # # C++ parity: ``const std::vector<Rate>& strikes =
-        # termVolSurface_->strikes();`` (optionletstripper1.cpp:99).
+        # termVolSurface_->strikes();`` (optionletstripper1.cpp:119).
         strikes = list(self._term_vol_surface.strikes())
-        vol_quote = SimpleQuote(0.20)
-        if self._volatility_type == VolatilityType.ShiftedLognormal:
-            engine = BlackCapFloorEngine(
-                discount_curve,
-                vol_quote,
-                dc,
-                self._displacement,
-            )
-        elif self._volatility_type == VolatilityType.Normal:
-            engine = BachelierCapFloorEngine(  # type: ignore[assignment]
-                discount_curve,
-                vol_quote,
-                dc,
-            )
-        else:
-            qassert.fail(f"unknown volatility type: {self._volatility_type}")
+        vol_quote = SimpleQuote()
+        engine = self._make_cap_floor_pricing_engine(discount_curve, vol_quote)
 
         for j in range(self._n_strikes):
             # # C++ parity: use out-of-the-money options — Cap above
@@ -188,14 +162,9 @@ class OptionletStripper1(OptionletStripper):
                     self._cap_lengths[i], strikes[j], True
                 )
                 vol_quote.set_value(self._cap_floor_vols[i][j])
-                capfloor = (
-                    MakeCapFloor(
-                        cap_floor_type, self._cap_lengths[i], self._ibor_index, strikes[j]
-                    )
-                    .with_pricing_engine(engine)
-                    .build()
-                )
-                self._cap_floor_prices[i][j] = capfloor.npv()
+                cap_floor = CapFloor.from_strikes(cap_floor_type, legs[i], [strikes[j]])
+                cap_floor.set_pricing_engine(engine)
+                self._cap_floor_prices[i][j] = cap_floor.npv()
                 self._optionlet_prices[i][j] = (
                     self._cap_floor_prices[i][j] - previous_price
                 )
@@ -246,30 +215,42 @@ class OptionletStripper1(OptionletStripper):
                     self._optionlet_std_devs[i][j], sqrt(self._optionlet_times[i])
                 )
 
+    def _cap_floor_legs(self) -> list[list[CashFlow]]:
+        """The coupons of each cap. Those of an overnight index are the first ones of the longest cap.
+
+        # C++ parity: ``makeCapFloor`` in ``performCalculations`` (optionletstripper1.cpp:67-86), which makes the
+        # same legs again for each strike.
+        """
+        if not self._is_overnight_index():
+            return [self._make_cap_floor_leg(length) for length in self._cap_lengths]
+        leg = self._make_cap_floor_leg(self._cap_lengths[-1])
+        qassert.require(self._n_option_tenors <= len(leg), "optionlet index out of range")
+        return [leg[: i + 1] for i in range(self._n_option_tenors)]
+
     # --- OptionletStripper1's own inspectors ----------------------------
     #
     # The whole StrippedOptionletBase read interface is inherited from
-    # OptionletStripper — # C++ parity: optionletstripper.cpp:87-175.
+    # OptionletStripper — # C++ parity: optionletstripper.cpp:109-201.
 
     def switch_strike(self) -> float:
         # # C++ parity: OptionletStripper1::switchStrike
-        # (optionletstripper1.cpp:199-203) — calculate() only when the strike
+        # (optionletstripper1.cpp:205-209) — calculate() only when the strike
         # floats, because a pinned strike is already final.
         if self._floating_switch_strike:
             self.calculate()
         return self._switch_strike
 
     def cap_floor_prices(self) -> list[list[float]]:
-        """# C++ parity: ``OptionletStripper1::capFloorPrices`` (…1.cpp:184-187)."""
+        """# C++ parity: ``OptionletStripper1::capFloorPrices`` (…1.cpp:190-193)."""
         self.calculate()
         return [list(row) for row in self._cap_floor_prices]
 
     def cap_floor_volatilities(self) -> list[list[float]]:
-        """# C++ parity: ``OptionletStripper1::capFloorVolatilities`` (…1.cpp:189-192)."""
+        """# C++ parity: ``OptionletStripper1::capFloorVolatilities`` (…1.cpp:195-198)."""
         self.calculate()
         return [list(row) for row in self._cap_floor_vols]
 
     def optionlet_prices(self) -> list[list[float]]:
-        """# C++ parity: ``OptionletStripper1::optionletPrices`` (…1.cpp:194-197)."""
+        """# C++ parity: ``OptionletStripper1::optionletPrices`` (…1.cpp:200-203)."""
         self.calculate()
         return [list(row) for row in self._optionlet_prices]

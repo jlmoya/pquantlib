@@ -55,6 +55,8 @@ _CALIBRATIONS = [name.removeprefix("calibration: ") for name in _CASES if name.s
 _TODAY = Date.from_ymd(16, Month.September, 2015)
 _END = EndCriteria(100, 10, 1e-8, 1e-8, 1e-8)
 _GRID = [[0.5, 0.6], [0.45, 0.55], [0.4, 0.65]]
+_CURVE = [[0.5], [0.7], [0.3]]
+_CURVES = [[0.5, 0.6], [0.7, 0.45], [0.3, 0.2]]
 
 
 def _years(*numbers: int) -> list[Period]:
@@ -126,9 +128,10 @@ class _Setup:
         swap_tenors: Sequence[int] = (2, 5),
         atm_calibrated: bool = False,
         mids: Sequence[float] = (),
+        swap_lengths: Sequence[int] = (1, 2, 3),
     ) -> None:
         ObservableSettings().evaluation_date = _TODAY
-        tenors, lengths = _years(*swap_tenors), _years(1, 2, 3)
+        tenors, lengths = _years(*swap_tenors), _years(*swap_lengths)
         forwarding = _curve(0.0)
         constant = ConstantSwaptionVolatility(
             business_day_convention=BusinessDayConvention.Following,
@@ -265,12 +268,31 @@ _CALIBRATE: dict[str, tuple[Callable[[], _Setup], CalibrationType, _Calibrate]] 
     "a beta per tenor and length, no mean reversion": (
         _Setup, _ON_PRICE, lambda c, m: c.compute_by_length(_END, m, _GRID, True),
     ),
-    "parametric betas, fixed mean reversion": (
+    "one tenor, free mean reversion": (
         lambda: _Setup((5,)), _ON_SPREAD,
-        lambda c, m: c.compute_parametric(_END, m, [[0.5], [0.7], [0.3]], True, 0.02),
+        lambda c, m: c.compute_by_length(_END, m, [[0.5], [0.45], [0.4]], False, 0.02),
+    ),
+    "parametric betas, fixed mean reversion": (
+        lambda: _Setup((5,)), _ON_SPREAD, lambda c, m: c.compute_parametric(_END, m, _CURVE, True, 0.02),
     ),
     "parametric betas, no mean reversion": (
-        lambda: _Setup((5,)), _ON_PRICE, lambda c, m: c.compute_parametric(_END, m, [[0.5], [0.7], [0.3]], True),
+        lambda: _Setup((5,)), _ON_PRICE, lambda c, m: c.compute_parametric(_END, m, _CURVE, True),
+    ),
+    "parametric betas, free mean reversion": (
+        lambda: _Setup((5,)), _ON_SPREAD, lambda c, m: c.compute_parametric(_END, m, _CURVE, False, 0.02),
+    ),
+    "two curves of betas, fixed mean reversion": (
+        _Setup, _ON_FORWARD, lambda c, m: c.compute_parametric(_END, m, _CURVES, True, 0.02),
+    ),
+    "two curves of betas, no mean reversion": (
+        _Setup, _ON_SPREAD, lambda c, m: c.compute_parametric(_END, m, _CURVES, True),
+    ),
+    "two curves of betas, free mean reversion": (
+        _Setup, _ON_PRICE, lambda c, m: c.compute_parametric(_END, m, _CURVES, False, 0.02),
+    ),
+    "two curves of betas, four swap lengths": (
+        lambda: _Setup(swap_lengths=(1, 2, 3, 5)), _ON_SPREAD,
+        lambda c, m: c.compute_parametric(_END, m, _CURVES, False, 0.02),
     ),
 }
 
@@ -345,9 +367,6 @@ _REFUSE: dict[str, Callable[[_Setup], object]] = {
     ),
     "columns of the parameters": lambda s: s.calibration().compute_parametric(_END, _Visits(), _halves(2, 3), True),
     "rows of the parameters": lambda s: s.calibration().compute_parametric(_END, _Visits(), _halves(2, 2), True),
-    "parametric with free mean reversion": lambda _: _Setup((5,)).calibration().compute_parametric(
-        _END, _Visits(), _halves(3, 1), False, 0.02
-    ),
 }
 
 

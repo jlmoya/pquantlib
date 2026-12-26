@@ -1,7 +1,7 @@
 """ConstantYoYOptionletVolatility — constant YoY-rate vol surface.
 
 # C++ parity: ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}
-   class ``ConstantYoYOptionletVolatility`` (v1.42.1).
+   class ``ConstantYoYOptionletVolatility`` (v1.44.1).
 
 Two C++ constructors (raw ``Volatility`` and ``Handle<Quote>``); PQuantLib
 collapses both into a single one accepting ``float | Quote``.
@@ -15,6 +15,7 @@ flat-vol pricing. ``min_strike``/``max_strike`` are passed at construction
 from __future__ import annotations
 
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.observer import observe
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.inflation.yoy_optionlet_volatility_surface import (
@@ -59,6 +60,7 @@ class ConstantYoYOptionletVolatility(YoYOptionletVolatilitySurface):
             displacement=displacement,
         )
         self._vol: Quote = vol if isinstance(vol, Quote) else SimpleQuote(float(vol))
+        observe(self, self._vol)
         self._min_strike: float = min_strike
         self._max_strike: float = max_strike
 

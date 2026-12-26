@@ -6,7 +6,7 @@
 #             ``ql/termstructures/volatility/swaption/zabrswaptionvolatilitycube.hpp``
 #             (the typedef ``XabrSwaptionVolatilityCube<SwaptionVolCubeZabrModel<>>``)
 #             and ``ql/experimental/volatility/noarbsabrswaptionvolatilitycube.hpp``.
-#             (v1.43).
+#             (v1.44.1).
 
 The C++ class is a template parameterised by an ``XabrModelTraits``
 specialisation that picks the interpolation class (``SABRInterpolation``,
@@ -35,16 +35,15 @@ What differs from C++:
 
 * ``initial_guess=None`` is accepted: each cell then starts from the default
   values of its interpolation. C++ requires the quotes.
-* C++ dereferences a null pointer when the smiles need an ATM structure with
-  pillars and it has none, and when a recalibration without end criteria of its
-  own runs out of iterations. Both raise here.
+* C++ dereferences a null pointer when a recalibration without end criteria of
+  its own runs out of iterations. It raises here.
 """
 
 from __future__ import annotations
 
 import weakref
 from bisect import bisect_left
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from enum import IntEnum
 from typing import Any, Final
 
@@ -53,7 +52,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.interpolations.backwardflat_linear_interpolation import (
     BackwardflatLinearInterpolation,
 )
@@ -68,6 +70,7 @@ from pquantlib.math.interpolations.zabr_interpolation import ZabrInterpolation
 from pquantlib.math.matrix import Matrix
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
+from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.sabr_smile_section import SabrSmileSection
@@ -601,6 +604,11 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         is_atm_calibrated: calibrate a second time on the pillars of the ATM
             structure together with those of the cube, so that the smiles return
             its volatilities. The smile sections then use this calibration.
+        single_pass_calibration: calibrate only once, on the pillars of the ATM
+            structure together with those of the cube, with spreads interpolated
+            from the quoted ones. With ``is_atm_calibrated`` too, alpha is then
+            solved for, so that the smiles return the volatilities at the money
+            to the accuracy of the solver.
         end_criteria / optimization_method / error_accept / use_max_error /
             max_guesses: passed on to the interpolation of each cell.
             ``error_accept`` is ``max_error_tolerance / 5`` by default.
@@ -634,6 +642,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         max_guesses: int = 50,
         backward_flat: bool = False,
         cutoff_strike: float = 0.0001,
+        single_pass_calibration: bool = False,
         zabr_evaluation: ZabrEvaluation = ZabrEvaluation.ShortMaturityLognormal,
     ) -> None:
         super().__init__(
@@ -659,6 +668,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         self._cutoff_strike: float = cutoff_strike
 
         self._is_atm_calibrated: bool = is_atm_calibrated
+        self._single_pass_calibration: bool = single_pass_calibration
         self._end_criteria: EndCriteria | None = end_criteria
         if max_error_tolerance is None:
             max_error_tolerance = _VEGA_WEIGHTED_TOLERANCE if vega_weighted_smile_fit else _TOLERANCE
@@ -771,7 +781,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         return 1
 
     def _perform_calculations(self) -> None:
-        """# C++ parity: ``performCalculations`` (hpp:366-399)."""
+        """# C++ parity: ``performCalculations`` (hpp:387-425)."""
         super()._perform_calculations()
         n_swap = len(self._swap_tenors)
         n_strikes = len(self._strike_spreads)
@@ -792,21 +802,24 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
                     )
         market.update_interpolators()
         self._market_vol_cube = market
-        self._sparse_parameters = self._xabr_calibration(market)
+        if not self._single_pass_calibration:
+            self._sparse_parameters = self._xabr_calibration(market)
         self._calibrate_to_the_money(market)
 
     def _calibrate_to_the_money(self, market: Cube) -> None:
         self._vol_cube_atm_calibrated = market.copy()
-        if self._is_atm_calibrated:
+        if self._single_pass_calibration or self._is_atm_calibrated:
             self._fill_volatility_cube()
             self._dense_parameters = self._xabr_calibration(self._vol_cube_atm_calibrated)
+        if self._single_pass_calibration:
+            self._sparse_parameters = self._dense_parameters
 
     # --- calibration -------------------------------------------------------
 
     def _xabr_calibration(self, market_vol_cube: Cube) -> Cube:
         """Fit one xabr slice per grid cell into a fresh parameter :class:`Cube`.
 
-        # C++ parity: ``sabrCalibration`` (hpp:411-535). The returned cube
+        # C++ parity: ``sabrCalibration`` (hpp:488-629). The returned cube
         # has ``n_params + 4`` layers: the model parameters, then forwards,
         # rms errors, max errors and the end-criteria code.
         """
@@ -819,8 +832,8 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         ]
         for j in range(len(option_times)):
             for k in range(len(swap_lengths)):
-                point = self._calibrate_cell(market_vol_cube, j, k)
-                self._check_global_calibration(market_vol_cube, j, k, point)
+                point, errors = self._calibrate_cell(market_vol_cube, j, k)
+                self._check_global_calibration(market_vol_cube, j, k, point, errors)
                 for layer, x in zip(layers, point, strict=True):
                     layer[j, k] = x
 
@@ -843,14 +856,14 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
     ) -> None:
         """Fit the cells of one swap tenor and store them in ``parameters_cube``.
 
-        # C++ parity: ``sabrCalibrationSection`` (hpp:537-644).
+        # C++ parity: ``sabrCalibrationSection`` (hpp:631-755).
         """
         swap_tenors = market_vol_cube.swap_tenors()
         qassert.require(swap_tenor in swap_tenors, "swap tenor not found")
         k = swap_tenors.index(swap_tenor)
         for j, option_time in enumerate(market_vol_cube.option_times()):
-            point = self._calibrate_cell(market_vol_cube, j, k)
-            self._check_section_calibration(market_vol_cube, j, k, point)
+            point, errors = self._calibrate_cell(market_vol_cube, j, k)
+            self._check_section_calibration(market_vol_cube, j, k, point, errors)
             parameters_cube.set_point(
                 market_vol_cube.option_dates()[j],
                 swap_tenors[k],
@@ -860,13 +873,19 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             )
             parameters_cube.update_interpolators()
 
-    def _calibrate_cell(self, market_vol_cube: Cube, j: int, k: int) -> list[float]:
-        """The parameters of a cell, its forward, both errors and the end criterion."""
+    def _calibrate_cell(
+        self, market_vol_cube: Cube, j: int, k: int
+    ) -> tuple[list[float], tuple[float, float]]:
+        """The parameters of a cell, its forward, both errors and the end criterion.
+
+        The second result are the errors of the calibration itself. They differ from the first ones if alpha
+        was changed after it, and are those that the tolerance is for.
+        """
         option_time = market_vol_cube.option_times()[j]
         swap_length = market_vol_cube.swap_lengths()[k]
-        atm_forward = self.atm_strike(
-            market_vol_cube.option_dates()[j], market_vol_cube.swap_tenors()[k]
-        )
+        option_date = market_vol_cube.option_dates()[j]
+        swap_tenor = market_vol_cube.swap_tenors()[k]
+        atm_forward = self.atm_strike(option_date, swap_tenor)
         shift = self._atm_vol.shift(option_time, swap_length)
         strikes: list[float] = []
         volatilities: list[float] = []
@@ -883,19 +902,44 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         interpolation, parameters = self._create_interpolation(
             guess, strikes, volatilities, option_time, atm_forward, shift
         )
-        return [
-            *parameters,
-            atm_forward,
-            interpolation.rms_error(),
-            interpolation.max_error(),
-            float(interpolation.end_criteria()),
-        ]
+        errors = calibration_errors = (interpolation.rms_error(), interpolation.max_error())
+        if self._single_pass_calibration and self._is_atm_calibrated:
+            atm_vol = self._atm_vol.volatility(option_date, swap_tenor, atm_forward, True)
+            alpha = self._calibrated_atm_alpha(option_time, atm_forward, atm_vol, parameters, shift)
+            parameters = (alpha, *parameters[1:])
+            smile = self._create_smile_section(option_time, atm_forward, parameters, shift)
+            errors = _smile_errors(smile, strikes, volatilities, interpolation.interpolation_weights())
+        point = [*parameters, atm_forward, *errors, float(interpolation.end_criteria())]
+        return point, calibration_errors
+
+    def _calibrated_atm_alpha(
+        self,
+        option_time: float,
+        forward: float,
+        atm_vol: float,
+        parameters: tuple[float, ...],
+        shift: float,
+    ) -> float:
+        """The alpha with which the smile has the volatility ``atm_vol`` at the money.
+
+        # C++ parity: ``calibratedAtmAlpha`` (hpp:442-463).
+        """
+
+        def atm_error(alpha: float) -> float:
+            smile = self._create_smile_section(option_time, forward, (alpha, *parameters[1:]), shift)
+            return smile.volatility(forward) - atm_vol
+
+        solver = Brent()
+        solver.set_lower_bound(QL_EPSILON)
+        guess = parameters[0]
+        return solver.solve(atm_error, 1.0e-12, guess, max(0.1 * guess, 1.0e-6))
 
     def _check_global_calibration(
-        self, market_vol_cube: Cube, j: int, k: int, point: list[float]
+        self, market_vol_cube: Cube, j: int, k: int, point: list[float], errors: tuple[float, float]
     ) -> None:
         n = self._n_params
-        rms_error, max_error, end_criteria = point[n + 1 :]
+        rms_error, max_error = errors
+        end_criteria = point[-1]
         gamma = f"\n   gamma = {point[4]:f}" if n >= 5 else ""
         cell = (
             f"option maturity = {market_vol_cube.option_dates()[j]}, \n"
@@ -917,10 +961,11 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         )
 
     def _check_section_calibration(
-        self, market_vol_cube: Cube, j: int, k: int, point: list[float]
+        self, market_vol_cube: Cube, j: int, k: int, point: list[float], errors: tuple[float, float]
     ) -> None:
         n = self._n_params
-        rms_error, max_error, end_criteria = point[n + 1 :]
+        rms_error, max_error = errors
+        end_criteria = point[-1]
         cell = (
             "section calibration failed: "
             f"option tenor {market_vol_cube.option_dates()[j]}, "
@@ -937,12 +982,12 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             f"max error {max_error:g}, error {rms_error:g}",
         )
         if self._use_max_error:
-            errors = (f": max error {max_error:g}", f", error {rms_error:g}")
+            shown = (f": max error {max_error:g}", f", error {rms_error:g}")
         else:
-            errors = (f": error {rms_error:g}", f", max error {max_error:g}")
+            shown = (f": error {rms_error:g}", f", max error {max_error:g}")
         qassert.require(
             (max_error if self._use_max_error else rms_error) < self._max_error_tolerance,
-            f"{cell}{errors[0]}{parameters}{errors[1]}",
+            f"{cell}{shown[0]}{parameters}{shown[1]}",
         )
 
     def _create_interpolation(
@@ -999,13 +1044,17 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
     def _fill_volatility_cube(self) -> None:
         """Add the pillars of the ATM structure to the volatilities of the cube.
 
-        # C++ parity: ``fillVolatilityCube`` (hpp:646-717).
+        # C++ parity: ``fillVolatilityCube`` (hpp:757-833). In a single pass the spreads come from the quotes
+        # (``marketSpreads``), otherwise from the smiles of the first calibration.
         """
         atm = self._atm_vol
         cube = self._vol_cube_atm_calibrated
         assert cube is not None
         if not isinstance(atm, SwaptionVolatilityDiscrete):
-            raise LibraryException("the at-the-money volatility structure has no pillars")
+            raise LibraryException(
+                "isAtmCalibrated requires an ATM volatility structure derived from SwaptionVolatilityDiscrete "
+                "(e.g. SwaptionVolatilityMatrix), but the provided atmVolStructure is not"
+            )
         option_times = cube.option_times()
         swap_lengths = cube.swap_lengths()
         all_option_times = sorted({*atm.option_times(), *option_times})
@@ -1013,7 +1062,8 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         all_option_dates = sorted({*atm.option_dates(), *cube.option_dates()})
         all_swap_tenors = sorted({*atm.swap_tenors(), *cube.swap_tenors()})
 
-        self._create_sparse_smiles()
+        if not self._single_pass_calibration:
+            self._create_sparse_smiles()
         for j, option_time in enumerate(all_option_times):
             for k, swap_length in enumerate(all_swap_lengths):
                 if option_time in option_times and swap_length in swap_lengths:
@@ -1029,7 +1079,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         cube.update_interpolators()
 
     def _create_sparse_smiles(self) -> None:
-        """# C++ parity: ``createSparseSmiles`` (hpp:720-736)."""
+        """# C++ parity: ``createSparseSmiles`` (hpp:836-851)."""
         # In C++ the first smile calculates a cube whose quotes have changed; the rest see the result.
         self.calculate()
         sparse = self._sparse_parameters
@@ -1040,39 +1090,51 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         ]
 
     def _spread_vol_interpolation(self, option_date: Date, swap_tenor: Period) -> list[float]:
-        """Spreads over the volatility at the money, from the four smiles around the point.
+        """Spreads over the volatility at the money, from the four corners of the cell around the point.
 
-        # C++ parity: ``spreadVolInterpolation`` (hpp:739-858). The spreads keep the
-        # moneyness, and contain the errors of the four fits at the money.
+        # C++ parity: ``spreadVolInterpolation`` (hpp:853-1012). At the corners the strikes have the same
+        # moneyness: the distance to the forward for normal volatilities, the ratio to it otherwise. The
+        # spreads of the smiles contain the errors of the four fits at the money.
         """
-        sparse = self._sparse_parameters
-        assert sparse is not None
+        single_pass = self._single_pass_calibration
+        source = self._market_vol_cube if single_pass else self._sparse_parameters
+        assert source is not None
         option_time = self.time_from_reference(option_date)
         swap_length = self.swap_length(swap_tenor)
-        i0 = max(bisect_left(sparse.option_times(), option_time) - 1, 0)
-        j0 = max(bisect_left(sparse.swap_lengths(), swap_length) - 1, 0)
-        qassert.require(
-            i0 + 1 < len(self._sparse_smiles),
-            "optionTimesPreviousIndex+1 >= sparseSmiles_.size()",
-        )
-        qassert.require(
-            j0 + 1 < len(self._sparse_smiles[0]),
-            "swapLengthsPreviousIndex+1 >= sparseSmiles_[0].size()",
-        )
-        smiles = [row[j0 : j0 + 2] for row in self._sparse_smiles[i0 : i0 + 2]]
-        dates = sparse.option_dates()[i0 : i0 + 2]
-        tenors = sparse.swap_tenors()[j0 : j0 + 2]
-        times = sparse.option_times()[i0 : i0 + 2]
-        lengths = sparse.swap_lengths()[j0 : j0 + 2]
+        i0 = max(bisect_left(source.option_times(), option_time) - 1, 0)
+        j0 = max(bisect_left(source.swap_lengths(), swap_length) - 1, 0)
+        if single_pass:
+            qassert.require(
+                i0 + 1 < len(source.option_times()),
+                f"cannot interpolate market spreads at option time {option_time:g}",
+            )
+            qassert.require(
+                j0 + 1 < len(source.swap_lengths()),
+                f"cannot interpolate market spreads at swap length {swap_length:g}",
+            )
+        else:
+            qassert.require(
+                i0 + 1 < len(self._sparse_smiles),
+                "optionTimesPreviousIndex+1 >= sparseSmiles_.size()",
+            )
+            qassert.require(
+                j0 + 1 < len(self._sparse_smiles[0]),
+                "swapLengthsPreviousIndex+1 >= sparseSmiles_[0].size()",
+            )
+        dates = source.option_dates()[i0 : i0 + 2]
+        tenors = source.swap_tenors()[j0 : j0 + 2]
+        times = source.option_times()[i0 : i0 + 2]
+        lengths = source.swap_lengths()[j0 : j0 + 2]
 
         atm_forward = self.atm_strike(option_date, swap_tenor)
         shift = self._atm_vol.shift(option_time, swap_length)
         forwards = [[self.atm_strike(d, p) for p in tenors] for d in dates]
         shifts = [[self._atm_vol.shift(t, s) for s in lengths] for t in times]
-        atm_vols = [
-            [self._atm_vol.volatility(d, p, forwards[i][j]) for j, p in enumerate(tenors)]
-            for i, d in enumerate(dates)
-        ]
+        spread_at = (
+            self._quoted_spreads(i0, j0, forwards)
+            if single_pass
+            else self._spreads_of_smiles(i0, j0, dates, tenors, forwards)
+        )
 
         result: list[float] = []
         for spread in self._strike_spreads:
@@ -1081,25 +1143,63 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             spread_vols: Matrix = np.zeros((2, 2), dtype=np.float64)
             for i in range(2):
                 for j in range(2):
-                    k = (forwards[i][j] + shifts[i][j]) / moneyness - shifts[i][j]
-                    spread_vols[i, j] = smiles[i][j].volatility(k) - atm_vols[i][j]
+                    if self._volatility_type == VolatilityType.Normal:
+                        k = forwards[i][j] + strike - atm_forward
+                    else:
+                        k = (forwards[i][j] + shifts[i][j]) / moneyness - shifts[i][j]
+                    spread_vols[i, j] = spread_at[i][j](k)
             local = Cube(dates, tenors, times, lengths, 1)
             local.set_layer(0, spread_vols)
             local.update_interpolators()
             result.append(local(option_time, swap_length)[0])
         return result
 
+    def _spreads_of_smiles(
+        self,
+        i0: int,
+        j0: int,
+        dates: Sequence[Date],
+        tenors: Sequence[Period],
+        forwards: Sequence[Sequence[float]],
+    ) -> list[list[Callable[[float], float]]]:
+        """Volatility of each smile less the one at the money, as functions of the strike."""
+
+        def corner(i: int, j: int) -> Callable[[float], float]:
+            smile = self._sparse_smiles[i0 + i][j0 + j]
+            atm_vol = self._atm_vol.volatility(dates[i], tenors[j], forwards[i][j])
+            return lambda strike: smile.volatility(strike) - atm_vol
+
+        return [[corner(i, j) for j in range(2)] for i in range(2)]
+
+    def _quoted_spreads(
+        self, i0: int, j0: int, forwards: Sequence[Sequence[float]]
+    ) -> list[list[Callable[[float], float]]]:
+        """The quoted spreads at each corner, as functions of the strike."""
+
+        def corner(i: int, j: int) -> Callable[[float], float]:
+            quotes = self._vol_spreads[(i0 + i) * len(self._swap_tenors) + j0 + j]
+            values = [q.value() for q in quotes]
+            if len(values) == 1:
+                return lambda strike: values[0]
+            line = LinearInterpolation(
+                np.array(self._strike_spreads, dtype=np.float64), np.array(values, dtype=np.float64)
+            )
+            return lambda strike: line(strike - forwards[i][j], allow_extrapolation=True)
+
+        return [[corner(i, j) for j in range(2)] for i in range(2)]
+
     # --- recalibration -----------------------------------------------------
 
     def recalibration(self, beta: float | Sequence[float], swap_tenor: Period) -> None:
         """Calibrate one swap tenor again, starting from other values of ``beta``.
 
-        # C++ parity: the first two overloads of ``recalibration`` (hpp:906-951).
+        # C++ parity: the first two overloads of ``recalibration`` (hpp:1060-1107).
 
         Args:
             beta: one value, or one for each option tenor.
             swap_tenor: a swap tenor of the cube.
         """
+        self.calculate()
         n_opt = len(self._option_tenors)
         betas = [float(beta)] * n_opt if isinstance(beta, int | float) else list(beta)
         qassert.require(
@@ -1107,21 +1207,21 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
             f"beta size ({len(betas)}) must be equal to number of option tenors ({n_opt})",
         )
         market = self._market_vol_cube
-        # Like C++, this does not calculate a cube that nobody has used yet.
-        if market is None or swap_tenor not in market.swap_tenors():
-            raise LibraryException(f"swap tenor ({swap_tenor}) not found")
+        assert market is not None
+        qassert.require(swap_tenor in market.swap_tenors(), f"swap tenor ({swap_tenor}) not found")
         guess = self._parameters_guess
         if guess is None:
             raise LibraryException("a cube without initial guess cannot take other values of beta")
-        assert self._sparse_parameters is not None
         k = market.swap_tenors().index(swap_tenor)
         for i, b in enumerate(betas):
             guess.set_element(1, i, k, b)
         guess.update_interpolators()
-        self.xabr_calibration_section(market, self._sparse_parameters, swap_tenor)
-
         self._vol_cube_atm_calibrated = market.copy()
-        if self._is_atm_calibrated:
+        if not self._single_pass_calibration:
+            assert self._sparse_parameters is not None
+            self.xabr_calibration_section(market, self._sparse_parameters, swap_tenor)
+        if self._single_pass_calibration or self._is_atm_calibrated:
+            # in a single pass these are the sparse parameters too
             assert self._dense_parameters is not None
             self._fill_volatility_cube()
             self.xabr_calibration_section(
@@ -1135,7 +1235,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         """Calibrate one swap tenor again with ``beta`` interpolated between option tenors.
 
         # C++ parity: the overload of ``recalibration`` with ``swapLengths``
-        # (hpp:953-984), which are option tenors in spite of their name.
+        # (hpp:1109-1141), which are option tenors in spite of their name.
         """
         qassert.require(
             len(beta) == len(option_tenors),
@@ -1152,7 +1252,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         )
 
     def update_after_recalibration(self) -> None:
-        """# C++ parity: ``updateAfterRecalibration`` (hpp:401-409)."""
+        """# C++ parity: ``updateAfterRecalibration`` (hpp:427-440)."""
         assert self._market_vol_cube is not None
         self._calibrate_to_the_money(self._market_vol_cube)
         self.notify_observers()
@@ -1202,7 +1302,7 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         return self.sparse_parameters().browse()
 
     def dense_xabr_parameters(self) -> Matrix:
-        """The parameters calibrated to the volatilities at the money, empty without that calibration.
+        """The parameters on the pillars of the ATM structure too, empty without such a calibration.
 
         # C++ parity: ``denseSabrParameters`` (hpp:891-894).
         """
@@ -1257,15 +1357,19 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
         """Build the smile section from a parameter cube evaluated at ``(t, s)``.
 
         # C++ parity: ``XabrSwaptionVolatilityCube::smileSection(Time, Time,
-        # const Cube&)`` (hpp:860-875).
+        # const Cube&)`` (hpp:1014-1029).
         """
         self.calculate()
         all_parameters = parameters_cube(option_time, swap_length)
-        # C++ parity: hpp:868 — the forward lives at index ``Traits::nParams``.
+        # C++ parity: hpp:1022 — the forward lives at index ``Traits::nParams``.
         forward = all_parameters[self._n_params]
-        model_params = all_parameters[: self._n_params]
         shift = self._atm_vol.shift(option_time, swap_length)
+        return self._create_smile_section(option_time, forward, all_parameters[: self._n_params], shift)
 
+    def _create_smile_section(
+        self, option_time: float, forward: float, model_params: Sequence[float], shift: float
+    ) -> SmileSection:
+        """# C++ parity: ``XabrModelTraits<Model>::createSmileSection``."""
         if self._model_kind == XabrModelKind.ZABR:
             alpha, beta, nu, rho, gamma = model_params
             qassert.require(
@@ -1304,16 +1408,34 @@ class XabrSwaptionVolatilityCube(SwaptionVolatilityCube):
     def smile_section_impl(self, option_time: float, swap_length: float) -> SmileSection:
         """The smile with the parameters interpolated at ``(option_time, swap_length)``.
 
-        # C++ parity: ``smileSectionImpl`` (hpp:877-884).
+        # C++ parity: ``smileSectionImpl`` (hpp:1031-1038).
         """
         self.calculate()
-        parameters = self._dense_parameters if self._is_atm_calibrated else self._sparse_parameters
+        dense = self._is_atm_calibrated or self._single_pass_calibration
+        parameters = self._dense_parameters if dense else self._sparse_parameters
         assert parameters is not None
         return self._smile_section_from_cube(option_time, swap_length, parameters)
 
     def recalibrate(self) -> None:
         """Calibrate every cell again, C++ ``recalculate``."""
         self.recalculate()
+
+
+def _smile_errors(
+    smile: SmileSection, strikes: Sequence[float], volatilities: Sequence[float], weights: Array
+) -> tuple[float, float]:
+    """The weighted root mean square and the largest error of a smile.
+
+    # C++ parity: ``smileErrors`` (hpp:465-486).
+    """
+    squared_error = 0.0
+    max_error = -QL_MAX_REAL
+    for strike, volatility, weight in zip(strikes, volatilities, weights, strict=True):
+        error = smile.volatility(strike) - volatility
+        squared_error += error * error * float(weight)
+        max_error = max(max_error, abs(error))
+    n = len(strikes)
+    return ieee.sqrt(n * squared_error / (1 if n == 1 else n - 1)), max_error
 
 
 __all__ = ["Cube", "PrivateObserver", "XabrModelKind", "XabrSwaptionVolatilityCube"]

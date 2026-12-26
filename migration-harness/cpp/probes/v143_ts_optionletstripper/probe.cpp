@@ -1,7 +1,7 @@
 // migration-harness/cpp/probes/v143_ts_optionletstripper/probe.cpp
 //
 // Pins the abstract intermediate `OptionletStripper`
-// (ql/termstructures/volatility/optionlet/optionletstripper.{hpp,cpp} @ v1.43).
+// (ql/termstructures/volatility/optionlet/optionletstripper.{hpp,cpp} @ v1.44.1).
 //
 // `OptionletStripper` is the layer between `StrippedOptionletBase` and the two
 // concrete strippers. It owns ALL the shared state and implements the whole
@@ -10,21 +10,21 @@
 //
 //   * the optionlet-tenor / cap-floor-length walk, driven by
 //     `optionletFrequency_ ? *optionletFrequency_ : iborIndex_->tenor()`
-//     (optionletstripper.cpp:58-73) — NOT by the term-vol surface's own
+//     (optionletstripper.cpp:68-94) — NOT by the term-vol surface's own
 //     option tenors, which only supply the upper bound;
-//   * the sizing of every mutable vector (optionletstripper.cpp:75-84);
+//   * the sizing of every mutable vector (optionletstripper.cpp:97-106);
 //   * the metadata forwards to the term-vol surface — dayCounter/calendar/
-//     settlementDays/businessDayConvention (optionletstripper.cpp:140-154);
-//   * the `ext::optional<Period>` optionletFrequency accessor
-//     (optionletstripper.cpp:173-175). `nullopt` is NOT a zero Period, so it is
+//     settlementDays/businessDayConvention (optionletstripper.cpp:162-176);
+//   * the `std::optional<Period>` optionletFrequency accessor
+//     (optionletstripper.cpp:195-197). `nullopt` is NOT a zero Period, so it is
 //     emitted as JSON `null` and pinned separately from a real Period.
 //
-// NOTE for anyone reading the reference: in v1.43 the base ctor does NOT
+// NOTE for anyone reading the reference: the base ctor does NOT
 // compute the date grid; it only sizes it. `optionletDates_` /
 // `optionletTimes_` / `optionletPaymentDates_` / `optionletAccrualPeriods_` /
 // `atmOptionletRate_` are filled by `OptionletStripper1::performCalculations`
-// (optionletstripper1.cpp:61-84) and copied wholesale from stripper1 by
-// `OptionletStripper2::performCalculations` (optionletstripper2.cpp:60-68).
+// (optionletstripper1.cpp:62-104) and copied wholesale from stripper1 by
+// `OptionletStripper2::performCalculations` (optionletstripper2.cpp:61-70).
 // Every base accessor for those calls `calculate()` first, so this probe
 // NEVER reads them before a calculation has run.
 //
@@ -127,7 +127,7 @@ void emitBaseInterface(const OptionletStripper& s, const std::string& indent) {
     std::cout << indent << "\"optionlet_maturities\": " << s.optionletMaturities() << ",\n";
     emitPeriodVector("optionlet_fixing_tenors", s.optionletFixingTenors(), indent);
 
-    // optionletstripper.cpp:173-175 — ext::optional<Period>: null vs a Period.
+    // optionletstripper.cpp:195-197 — std::optional<Period>: null vs a Period.
     std::cout << indent << "\"optionlet_frequency\": ";
     if (s.optionletFrequency())
         std::cout << "\"" << periodToString(*s.optionletFrequency()) << "\"";
@@ -135,7 +135,7 @@ void emitBaseInterface(const OptionletStripper& s, const std::string& indent) {
         std::cout << "null";
     std::cout << ",\n";
 
-    // optionletstripper.cpp:140-154 — metadata forwards.
+    // optionletstripper.cpp:162-176 — metadata forwards.
     std::cout << indent << "\"day_counter\": \"" << s.dayCounter().name() << "\",\n";
     std::cout << indent << "\"calendar\": \"" << s.calendar().name() << "\",\n";
     std::cout << indent << "\"business_day_convention\": " << int(s.businessDayConvention())
@@ -155,7 +155,7 @@ void emitBaseInterface(const OptionletStripper& s, const std::string& indent) {
     std::cout << indent << "\"volatility_type\": " << int(s.volatilityType()) << ",\n";
     std::cout << indent << "\"volatility_type_name\": \"" << s.volatilityType() << "\",\n";
 
-    // Every accessor below calls calculate() first (optionletstripper.cpp:87-137),
+    // Every accessor below calls calculate() first (optionletstripper.cpp:109-159),
     // so these are populated, never uninitialised storage.
     emitDateVector("optionlet_fixing_dates", s.optionletFixingDates(), indent);
     emitRealVector("optionlet_fixing_times", s.optionletFixingTimes(), indent);
@@ -251,7 +251,7 @@ int main() {
         std::cout << "    \"n_strikes\": " << surface->strikes().size() << ",\n";
         std::cout << "    \"switch_strike\": " << stripper.switchStrike() << ",\n";
         // The per-cap term vols the stripper reads back off the surface
-        // (optionletstripper1.cpp:128-129). capFloorLengths_[i] = (i+2)*6M for
+        // (optionletstripper1.cpp:138-139). capFloorLengths_[i] = (i+2)*6M for
         // a 6M index with no explicit optionlet frequency. Emitted so that a
         // divergence in the STRIPPED vols can be attributed to either the
         // surface's (time, strike) interpolation or the stripping itself.
@@ -339,7 +339,7 @@ int main() {
 
     // ========================================================================
     // E) Normal volatility type with displacement 0 (the only legal Normal
-    //    combination — optionletstripper.cpp:43-46 rejects a non-null
+    //    combination — optionletstripper.cpp:53-56 rejects a non-null
     //    displacement under Normal).
     // ========================================================================
     {
@@ -393,13 +393,13 @@ int main() {
     // ========================================================================
     // G) OptionletStripper2 on top of a stripper1 + an ATM term-vol curve.
     //    Its base is re-built from stripper1's own surface/index/type/
-    //    displacement/frequency (optionletstripper2.cpp:39-44), so the tenor
+    //    displacement/frequency (optionletstripper2.cpp:40-46), so the tenor
     //    grid must come out identical to a same-input stripper1, while the
     //    strike/vol rows are augmented with one ATM column per (expiry, row).
     //
     //    The surface MUST be moving-reference-date here. OptionletStripper2::
     //    performCalculations builds a `StrippedOptionletAdapter(stripper1_)`
-    //    (optionletstripper2.cpp:94) whose ctor reads `s->settlementDays()`
+    //    (optionletstripper2.cpp:119) whose ctor reads `s->settlementDays()`
     //    (strippedoptionletadapter.cpp:35-39); on a fixed-reference-date
     //    surface that QL_REQUIRE fails and OptionletStripper2 cannot be
     //    calculated AT ALL. The fixed-reference variant is pinned as a throw
@@ -469,7 +469,7 @@ int main() {
 
     // ========================================================================
     // H) Guard rails enforced by the base constructor
-    //    (optionletstripper.cpp:43-51, 64-66).
+    //    (optionletstripper.cpp:53-61, 85-87).
     // ========================================================================
     {
         Settings::instance().evaluationDate() = kEvalA;
@@ -484,7 +484,7 @@ int main() {
         auto surface = ext::make_shared<CapFloorTermVolSurface>(
             kEvalA, TARGET(), ModifiedFollowing, tenors, strikes, vols, Actual365Fixed());
 
-        // Normal + non-zero displacement -> rejected (optionletstripper.cpp:43-46).
+        // Normal + non-zero displacement -> rejected (optionletstripper.cpp:53-56).
         bool normalWithDisplacementThrows = false;
         try {
             OptionletStripper1 bad(surface, index, Null<Rate>(), 1.0e-6, 100,
@@ -495,7 +495,7 @@ int main() {
         }
 
         // OvernightIndex without an optionletFrequency -> rejected
-        // (optionletstripper.cpp:48-51).
+        // (optionletstripper.cpp:58-61).
         bool overnightWithoutFrequencyThrows = false;
         try {
             OptionletStripper1 bad(surface, onIndex);
@@ -520,7 +520,7 @@ int main() {
         }
 
         // Surface too short for even one cap-floor length
-        // (optionletstripper.cpp:64-66): a 1Y-max surface cannot host a 3M
+        // (optionletstripper.cpp:85-87): a 1Y-max surface cannot host a 3M
         // index, whose first capFloorLength is 6M... but a 1D index whose
         // first capFloorLength is 2Y under a 1Y frequency can't fit either.
         bool tooShortSurfaceThrows = false;

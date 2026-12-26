@@ -1,6 +1,6 @@
 // migration-harness/cpp/probes/v143_ts_datehelper/probe.cpp
 //
-// Reference values from C++ QuantLib v1.43 for
+// Reference values from C++ QuantLib v1.44.1 for
 //
 //   Gaussian1dSwaptionVolatility::DateHelper
 //   (ql/termstructures/volatility/swaption/gaussian1dswaptionvolatility.hpp:70-86)

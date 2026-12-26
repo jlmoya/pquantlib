@@ -1,8 +1,8 @@
 // migration-harness/cpp/probes/v143_ts_xabrcalibration/probe.cpp
 //
 // The swaption volatility cubes with SABR, no-arbitrage SABR and ZABR smiles, calibrated with free parameters: every
-// calibration argument, the cube calibrated to the at-the-money volatilities, recalibration, changes of the quotes and
-// of the evaluation date, and the errors.
+// calibration argument, the cube calibrated to the at-the-money volatilities in two passes and in one, recalibration,
+// changes of the quotes and of the evaluation date, and the errors.
 //
 // Each case carries its own settings, so that the test can build the same cube.
 //
@@ -105,6 +105,7 @@ namespace {
                 {"max_guesses", 50},
                 {"backward_flat", false},
                 {"cutoff_strike", 0.0001},
+                {"single_pass", false},
                 {"short_index", "isda 1Y"},
                 {"exogenous_discount", false}};
     }
@@ -178,7 +179,8 @@ namespace {
             shortIndex, c["vega_weighted"].get<bool>(), quotes(c["guess"], m.guesses),
             c["fixed"].get<std::vector<bool>>(), c["atm_calibrated"].get<bool>(), endCriteria,
             orNull(c["max_error_tolerance"]), method, orNull(c["error_accept"]), c["use_max_error"].get<bool>(),
-            c["max_guesses"].get<Size>(), c["backward_flat"].get<bool>(), c["cutoff_strike"].get<Real>());
+            c["max_guesses"].get<Size>(), c["backward_flat"].get<bool>(), c["cutoff_strike"].get<Real>(),
+            c["single_pass"].get<bool>());
     }
 
     template <class Cube>
@@ -187,7 +189,7 @@ namespace {
         r["market"] = table(cube.marketVolCube());
         r["atm_calibrated"] = table(cube.volCubeAtmCalibrated());
         r["sparse"] = table(cube.sparseSabrParameters());
-        if (c["atm_calibrated"].get<bool>())
+        if (c["atm_calibrated"].get<bool>() || c["single_pass"].get<bool>())
             r["dense"] = table(cube.denseSabrParameters());
         r["option_dates"] = json::array();
         for (const Date& d : cube.optionDates())
@@ -241,11 +243,11 @@ namespace {
 
     // what happens to the cube, and what it says after each step
     template <class Cube>
-    json steps(const json& c, const json& actions) {
+    json steps(const json& c, const json& actions, bool usedBefore = true) {
         Market m;
         const auto cube = build<Cube>(c, m);
         json r = json::array();
-        r.push_back({{"action", nullptr}, {"state", state(c, *cube)}});
+        r.push_back({{"action", nullptr}, {"state", usedBefore ? state(c, *cube) : json(nullptr)}});
         for (const json& a : actions) {
             const std::string what = a["what"];
             if (what == "recalibration") {
@@ -388,6 +390,53 @@ int main() {
                                     {{"what", "atm"}, {"value", 0.24}},
                                     {{"what", "guess"}, {"index", 5}, {"value", 0.65}}});
 
+    cases["recalibration_first"] = steps<Sabr>(
+        base(), {{{"what", "recalibration"}, {"beta", {0.5, 0.45}}, {"swap_tenor", "5Y"}}}, false);
+
+    const json onePass{{"single_pass", true}}, onePassAtm{{"single_pass", true}, {"atm_calibrated", true}};
+    const auto alsoWith = [&](const json& first, json changes) {
+        changes.merge_patch(first);
+        return with(changes);
+    };
+    cases["single_pass"] = steps<Sabr>(with(onePass), none);
+    cases["single_pass_atm"] = steps<Sabr>(with(onePassAtm), none);
+    cases["single_pass_atm_shifted"] = steps<Sabr>(alsoWith(onePassAtm, {{"atm", {{"shifts", shifts}}},
+                                                                         {"backward_flat", true},
+                                                                         {"vega_weighted", true},
+                                                                         {"cutoff_strike", 0.03},
+                                                                         {"max_error_tolerance", 0.02}}),
+                                                   none);
+    const json normal{{"atm", {{"volatilities", normalVols}, {"normal", true}}},
+                      {"vol_spreads", normalSpreads},
+                      {"max_error_tolerance", 0.0005},
+                      {"exogenous_discount", true},
+                      {"short_index", "ifr 2Y"}};
+    cases["single_pass_normal"] = steps<Sabr>(alsoWith(onePass, normal), none);
+    cases["single_pass_atm_normal"] = steps<Sabr>(alsoWith(onePassAtm, normal), none);
+    cases["single_pass_one_strike"] = steps<Sabr>(alsoWith(onePassAtm, {{"strike_spreads", {0.0}},
+                                                                        {"vol_spreads", {{0.01}, {0.008}, {-0.004}, {0.0}}},
+                                                                        {"fixed", {false, true, true, true}}}),
+                                                  none);
+    cases["single_pass_atm_zabr"] = steps<Zabr>(alsoWith(onePassAtm, {{"model", "zabr"},
+                                                                      {"guess", zabrGuess},
+                                                                      {"fixed", {false, true, false, false, true}},
+                                                                      {"max_guesses", 2},
+                                                                      {"max_error_tolerance", 0.02}}),
+                                                none);
+    cases["single_pass_atm_no_arbitrage"] =
+        steps<NoArb>(alsoWith(onePassAtm, {{"model", "noarb"},
+                                           {"atm_option_tenors", {"6M", "3Y"}},
+                                           {"atm_swap_tenors", {"1Y", "5Y"}},
+                                           {"atm", {{"volatilities", Table{{0.31, 0.27}, {0.262, 0.238}}}}},
+                                           {"strike_spreads", {-0.01, 0.0, 0.01}},
+                                           {"vol_spreads", threeSpreads},
+                                           {"fixed", {false, true, true, true}},
+                                           {"error_accept", 0.02},
+                                           {"max_error_tolerance", 0.05}}),
+                     none);
+    cases["recalibration_single_pass"] = steps<Sabr>(with(onePass), recalibrations);
+    cases["recalibration_single_pass_atm"] = steps<Sabr>(with(onePassAtm), recalibrations);
+
     json& failures = out["failures"];
     failures["tolerance"] = failure<Sabr>(with({{"max_error_tolerance", 0.0005}}));
     failures["default_vega_tolerance"] = failure<Sabr>(with({{"vega_weighted", true}, {"vol_spreads", rough}}));
@@ -410,9 +459,20 @@ int main() {
     failures["rows"] = failure<Sabr>(with({{"option_tenors", {"1Y", "2Y", "3Y"}}}));
     failures["columns"] = failure<Sabr>(with({{"strike_spreads", {-0.015, 0.0, 0.0075, 0.015}}}));
     failures["short_index"] = failure<Sabr>(with({{"short_index", "isda 10Y"}}));
+    failures["atm_without_pillars"] = failure<Sabr>(with({{"atm", constant}, {"atm_calibrated", true}}));
+    failures["single_pass_without_pillars"] = failure<Sabr>(alsoWith(onePass, {{"atm", constant}}));
+    failures["single_pass_tolerance"] = failure<Sabr>(alsoWith(onePassAtm, {{"max_error_tolerance", 0.0005}}));
+    failures["single_pass_max_iterations"] = failure<Sabr>(
+        alsoWith(onePassAtm, {{"end_criteria", {4, 3, 1e-8, 1e-8, 1e-8}}, {"max_guesses", 1}}));
+    failures["single_pass_above_the_options"] = failure<Sabr>(alsoWith(onePass, {{"option_tenors", {"1Y", "2Y"}}}));
+    failures["single_pass_above_the_swaps"] = failure<Sabr>(alsoWith(onePass, {{"swap_tenors", {"2Y", "3Y"}}}));
+    failures["single_pass_zabr_shift"] = failure<Zabr>(alsoWith(onePassAtm, {{"model", "zabr"},
+                                                                            {"atm", {{"shifts", shifts}}},
+                                                                            {"guess", zabrGuess},
+                                                                            {"fixed", {true, true, true, true, true}},
+                                                                            {"max_error_tolerance", 1.0}}));
 
     json& again = out["recalibration_failures"];
-    again["not_calculated"] = recalibrationFailure(base(), false, {0.5, 0.5}, 5 * Years);
     again["number_of_betas"] = recalibrationFailure(base(), true, {0.5, 0.5, 0.5}, 5 * Years);
     again["swap_tenor"] = recalibrationFailure(base(), true, {0.5, 0.5}, 3 * Years);
     again["tolerance"] =
@@ -421,6 +481,9 @@ int main() {
                                               {0.35, 0.6}, 2 * Years);
     again["max_iterations"] = recalibrationFailure(
         with({{"end_criteria", {5, 4, 1e-8, 1e-8, 1e-8}}, {"max_guesses", 1}}), true, {0.0, 0.99}, 2 * Years);
+    again["single_pass_tolerance"] = recalibrationFailure(alsoWith(onePassAtm, {{"max_error_tolerance", 0.0027}}),
+                                                          true, {0.0, 0.99}, 2 * Years);
+    again["number_of_betas_first"] = recalibrationFailure(base(), false, {0.5}, 5 * Years);
 
     // which smiles need the permission to extrapolate
     Market m;

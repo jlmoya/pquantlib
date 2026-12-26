@@ -1,20 +1,15 @@
 """Tests for ExtendedBlackVarianceCurve / ExtendedBlackVarianceSurface.
 
 # C++ parity: ql/experimental/volatility/extendedblackvariance{curve,surface}.*
-# (v1.42.1).
+# (v1.44.1).
 
 Cross-validated against the W6-B C++ probe (``cluster/w6b``):
 
 - Curve: black vol / variance at the input pillar dates reproduce the
   input vols (TIGHT); interpolated points match C++ Linear (LOOSE);
   flat-variance extrapolation beyond the last pillar (LOOSE).
-- Surface: pillar vols reproduce inputs (TIGHT); interior bilinear
-  point matches the documented-correct C++ reference (LOOSE).
-
-The C++ ``ExtendedBlackVarianceSurface`` aborts on construction (OOB bug),
-so the surface reference values were computed inline in the probe using
-the documented-correct variance grid + Bilinear interpolation — exactly
-what the Python port implements.
+- Surface: the pillars, an interior point and points outside of the grid,
+  also after a change of a quote (TIGHT).
 """
 
 from __future__ import annotations
@@ -32,6 +27,7 @@ from pquantlib.experimental.volatility.extended_black_variance_surface import (
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.testing import reference_reader, tolerance
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -132,25 +128,25 @@ def test_extended_black_variance_curve_quote_update_refreshes() -> None:
 # --- ExtendedBlackVarianceSurface --------------------------------------
 
 
-def _build_surface() -> ExtendedBlackVarianceSurface:
-    dates = [_TODAY + Period(1, TimeUnit.Years), _TODAY + Period(2, TimeUnit.Years)]
-    strikes = list(_SURFACE["strikes"])
-    # input_vols_rowmajor is [strike_i][date_j] flattened.
+def _quote_grid() -> list[list[SimpleQuote]]:
+    """A row for each strike, a column for each date."""
     flat = _SURFACE["input_vols_rowmajor"]
-    n_dates = len(dates)
-    grid = [
-        [SimpleQuote(flat[i * n_dates + j]) for j in range(n_dates)]
-        for i in range(len(strikes))
-    ]
+    return [[SimpleQuote(flat[2 * i + j]) for j in range(2)] for i in range(len(_SURFACE["strikes"]))]
+
+
+def _build_surface(
+    grid: list[list[SimpleQuote]] | None = None,
+    extrapolation: Extrapolation = Extrapolation.ConstantExtrapolation,
+) -> ExtendedBlackVarianceSurface:
     return ExtendedBlackVarianceSurface(
         reference_date=_TODAY,
         calendar=TARGET(),
-        dates=dates,
-        strikes=strikes,
-        vol_matrix=grid,
+        dates=[_TODAY + Period(1, TimeUnit.Years), _TODAY + Period(2, TimeUnit.Years)],
+        strikes=list(_SURFACE["strikes"]),
+        vol_matrix=grid if grid is not None else _quote_grid(),
         day_counter=_DC,
-        lower_extrapolation=Extrapolation.ConstantExtrapolation,
-        upper_extrapolation=Extrapolation.ConstantExtrapolation,
+        lower_extrapolation=extrapolation,
+        upper_extrapolation=extrapolation,
     )
 
 
@@ -174,16 +170,51 @@ def test_extended_black_variance_surface_pillars_reproduce_inputs() -> None:
 
 def test_extended_black_variance_surface_interior_point() -> None:
     surface = _build_surface()
-    tolerance.loose(
-        surface.black_vol_at_time(_SURFACE["interior_t"], _SURFACE["interior_k"], True),
-        _SURFACE["interior_vol"],
+    t, k = _SURFACE["interior_t"], _SURFACE["interior_k"]
+    tolerance.tight(surface.black_vol_at_time(t, k, True), _SURFACE["interior_vol"])
+    tolerance.tight(surface.black_variance_at_time(t, k, True), _SURFACE["interior_variance"])
+
+
+@pytest.mark.parametrize(
+    ("extrapolation", "key"),
+    [
+        (Extrapolation.ConstantExtrapolation, "outside_constant"),
+        (Extrapolation.InterpolatorDefaultExtrapolation, "outside_open"),
+    ],
+)
+def test_extended_black_variance_surface_outside_of_the_grid(extrapolation: Extrapolation, key: str) -> None:
+    surface = _build_surface(extrapolation=extrapolation)
+    for t, k, variance in zip(_SURFACE["outside_t"], _SURFACE["outside_k"], _SURFACE[key], strict=True):
+        tolerance.tight(surface.black_variance_at_time(t, k, True), variance)
+
+
+def test_extended_black_variance_surface_follows_its_quotes() -> None:
+    grid = _quote_grid()
+    surface = _build_surface(grid)
+    grid[1][0].set_value(0.205)
+    tolerance.tight(
+        surface.black_variance_at_time(_SURFACE["interior_t"], _SURFACE["interior_k"], True),
+        _SURFACE["interior_variance_after_update"],
     )
-    tolerance.loose(
-        surface.black_variance_at_time(
-            _SURFACE["interior_t"], _SURFACE["interior_k"], True
-        ),
-        _SURFACE["interior_variance"],
+
+
+def test_variances_at_nodes() -> None:
+    """C++ parity: ``testVariancesAtNodes`` (extendedblackvariancesurface.cpp, v1.44.1)."""
+    today = Date.from_ymd(15, Month.September, 2026)
+    dates = [today + Period(1, TimeUnit.Years), today + Period(2, TimeUnit.Years)]
+    strikes = [90.0, 100.0, 110.0]
+    surface = ExtendedBlackVarianceSurface(
+        reference_date=today,
+        calendar=NullCalendar(),
+        dates=dates,
+        strikes=strikes,
+        vol_matrix=[[SimpleQuote(0.10 + 0.10 * i + 0.01 * j) for j in range(2)] for i in range(3)],
+        day_counter=_DC,
     )
+    for i, strike in enumerate(strikes):
+        for j, date in enumerate(dates):
+            sigma = 0.10 + 0.10 * i + 0.01 * j
+            tolerance.tight(surface.black_variance(date, strike), _DC.year_fraction(today, date) * sigma * sigma)
 
 
 def test_extended_black_variance_surface_constant_strike_extrapolation() -> None:
