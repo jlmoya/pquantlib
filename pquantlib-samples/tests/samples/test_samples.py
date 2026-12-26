@@ -17,6 +17,7 @@ from typing import Protocol
 
 import pytest
 
+from pquantlib.testing import tolerance
 from pquantlib_samples import all_samples, discrete_hedging, repo, swap
 
 
@@ -85,4 +86,4 @@ def test_repo_clean_forward_matches_fincad() -> None:
     assert abs(result.clean_forward_price - 88.2408) < 1e-2
     # The bond was priced from its clean price 89.97693786, so re-reading the
     # clean price round-trips to the input.
-    assert abs(result.bond_clean_price - 89.97693786) < 1e-6
+    tolerance.tight(result.bond_clean_price, 89.97693786)
