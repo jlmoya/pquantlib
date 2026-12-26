@@ -7,10 +7,6 @@ bootstrap, so the curve is reproducible node-for-node on both sides.
 
 Every optional constructor argument gets a NON-default test asserting the whole
 bond, including the full cashflow listing, against C++.
-
-Tolerance: TIGHT. A CPI coupon's rate is ``fixed_rate * I(t-lag) / baseCPI``:
-one linear interpolation on the zero-inflation curve plus a division, with no
-solver in the path.
 """
 
 from __future__ import annotations
@@ -156,7 +152,7 @@ def _bond(market: CpiMarket, **overrides: Any) -> CPIBond:
 
 
 def _compare(bond: CPIBond, ref: dict[str, Any]) -> None:
-    compare_bond(bond, ref, tight, CPI_NOTIONAL_SAMPLES)
+    compare_bond(bond, ref, CPI_NOTIONAL_SAMPLES)
     assert int(bond.frequency()) == ref["frequency"]
     assert bond.growth_only() is ref["growth_only"]
     tight(bond.base_cpi(), ref["base_cpi"])

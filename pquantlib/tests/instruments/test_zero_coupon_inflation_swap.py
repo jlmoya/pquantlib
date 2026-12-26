@@ -18,10 +18,6 @@ Cross-validates:
 - fixed_leg_npv,
 - inflation_leg_npv,
 - total NPV (≈ 0 since fair_rate ≈ fixed_rate).
-
-LOOSE tier: the chain of zero-curve interpolation + inflation_year_fraction
-+ Act/Act ISDA arithmetic accumulates ~1e-6 rounding, especially the
-``base_fixing * (1+Z1)^t`` exponentiation. LOOSE captures.
 """
 
 from __future__ import annotations
@@ -51,7 +47,7 @@ from pquantlib.termstructures.inflation.zero_inflation_term_structure import (
     ZeroInflationTermStructure,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -163,14 +159,10 @@ def test_zciis_fair_rate_and_legs_match_cpp(
 
     # The swap is constructed at the swap's fair rate (2.5% market rate),
     # so the NPV should be near zero (probe gives ~2.77 EUR off zero).
-    loose(swap.fair_rate(), ref["fair_rate"], reason="ZCIIS fair rate")
-    loose(swap.fixed_leg_npv(), ref["fixed_leg_npv"], reason="ZCIIS fixed leg NPV")
-    loose(
-        swap.inflation_leg_npv(),
-        ref["inflation_leg_npv"],
-        reason="ZCIIS inflation leg NPV (forecast via flat zero curve)",
-    )
-    loose(swap.npv(), ref["npv"], reason="ZCIIS net NPV")
+    tight(swap.fair_rate(), ref["fair_rate"])
+    tight(swap.fixed_leg_npv(), ref["fixed_leg_npv"])
+    tight(swap.inflation_leg_npv(), ref["inflation_leg_npv"])
+    tight(swap.npv(), ref["npv"])
 
 
 def test_zciis_inspectors() -> None:

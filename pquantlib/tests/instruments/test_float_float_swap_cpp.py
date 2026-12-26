@@ -16,6 +16,7 @@ from pquantlib.instruments.swap import SwapType
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date_generation import DateGeneration
@@ -101,9 +102,9 @@ def test_payer_receiver_symmetry() -> None:
 def test_fair_spread_payer_receiver_consistency() -> None:
     v = _CommonVars()
     payer, receiver = (v.make_swap(t, 0.0, 0.002) for t in _TYPES)
-    assert abs(payer.fair_spread1() - receiver.fair_spread1()) <= _TOLERANCE
+    tolerance.tight(payer.fair_spread1(), receiver.fair_spread1())
     payer, receiver = (v.make_swap(t, 0.002, 0.0) for t in _TYPES)
-    assert abs(payer.fair_spread2() - receiver.fair_spread2()) <= _TOLERANCE
+    tolerance.tight(payer.fair_spread2(), receiver.fair_spread2())
 
 
 def test_zero_bps_fair_spread() -> None:

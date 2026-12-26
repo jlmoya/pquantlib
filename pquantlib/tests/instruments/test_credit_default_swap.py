@@ -115,8 +115,6 @@ def test_midpoint_engine_npv(
 ) -> None:
     cds, prob, disc = cds_setup
     cds.set_pricing_engine(MidPointCdsEngine(prob, 0.4, disc))
-    # TIGHT: every step is closed-form discount * survival arithmetic on
-    # identical inputs; bit-for-bit reproducibility is high.
     tolerance.tight(cds.npv(), cpp_ref["midpoint"]["npv"])
 
 
@@ -250,4 +248,4 @@ def test_cds_seller_side_flips_sign(
     cds_seller.set_pricing_engine(MidPointCdsEngine(prob, 0.4, disc))
     npv_seller = cds_seller.npv()
     # Sum should be 0 (or the accrual rebate, which has matching sign flips).
-    tolerance.loose(npv_buyer + npv_seller, 0.0)
+    tolerance.tight(npv_buyer + npv_seller, 0.0)
