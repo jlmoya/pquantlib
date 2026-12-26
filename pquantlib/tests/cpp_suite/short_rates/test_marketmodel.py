@@ -8,19 +8,20 @@ The loops of C++ over models, factors, measures and evolvers are parameters here
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.simple_day_counter import SimpleDayCounter
 from pquantlib.legacy.libormarketmodels.lm_ext_lin_exp_vol_model import LmExtLinearExponentialVolModel
 from pquantlib.math import ieee
-from pquantlib.math.array import total
+from pquantlib.math.array import inner_product, total
 from pquantlib.math.integrals.segment import SegmentIntegral
 from pquantlib.math.interpolations.abcd_calibration import AbcdCalibration
-from pquantlib.math.matrix import matrix_product
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.simplex import Simplex
 from pquantlib.math.statistics.sequence_statistics import SequenceStatisticsInc
@@ -80,9 +81,32 @@ from pquantlib.models.marketmodels.models.abcd_vol import AbcdVol
 from pquantlib.models.marketmodels.models.flat_vol import FlatVol
 from pquantlib.models.marketmodels.models.fwd_period_adapter import FwdPeriodAdapter
 from pquantlib.models.marketmodels.models.fwd_to_cot_swap_adapter import FwdToCotSwapAdapter
+from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFacade
 from pquantlib.models.marketmodels.multi_product import MarketModelMultiProduct
-from pquantlib.models.marketmodels.pathwise_accounting_engine import PathwiseAccountingEngine
-from pquantlib.models.marketmodels.pathwise_multi_product import MarketModelPathwiseMultiProduct
+from pquantlib.models.marketmodels.pathwise_accounting_engine import (
+    PathwiseAccountingEngine,
+    PathwiseVegasAccountingEngine,
+    PathwiseVegasOuterAccountingEngine,
+)
+from pquantlib.models.marketmodels.pathwise_multi_product import (
+    MarketModelPathwiseMultiProduct,
+    PathwiseCashFlow,
+)
+from pquantlib.models.marketmodels.pathwisegreeks.bump_instrument_jacobian import (
+    Cap,
+    OrthogonalizedBumpFinder,
+    Swaption,
+)
+from pquantlib.models.marketmodels.pathwisegreeks.rate_pseudo_root_jacobian import (
+    RatePseudoRootJacobian,
+    RatePseudoRootJacobianAllElements,
+    RatePseudoRootJacobianNumerical,
+)
+from pquantlib.models.marketmodels.pathwisegreeks.swaption_pseudo_jacobian import (
+    CapPseudoDerivative,
+    SwaptionPseudoDerivative,
+)
+from pquantlib.models.marketmodels.pathwisegreeks.vega_bump_cluster import VegaBumpCollection
 from pquantlib.models.marketmodels.products.call_specified_multiproduct import CallSpecifiedMultiProduct
 from pquantlib.models.marketmodels.products.exercise_adapter import ExerciseAdapter
 from pquantlib.models.marketmodels.products.multiproduct_composite import MultiProductComposite
@@ -102,10 +126,15 @@ from pquantlib.models.marketmodels.products.onestep_forwards import OneStepForwa
 from pquantlib.models.marketmodels.products.onestep_optionlets import OneStepOptionlets
 from pquantlib.models.marketmodels.products.pathwise_product_caplet import (
     MarketModelPathwiseMultiCaplet,
+    MarketModelPathwiseMultiDeflatedCap,
     MarketModelPathwiseMultiDeflatedCaplet,
 )
 from pquantlib.models.marketmodels.products.pathwise_product_inverse_floater import (
     MarketModelPathwiseInverseFloater,
+)
+from pquantlib.models.marketmodels.products.pathwise_product_swaption import (
+    MarketModelPathwiseCoterminalSwaptionsDeflated,
+    MarketModelPathwiseCoterminalSwaptionsNumericalDeflated,
 )
 from pquantlib.models.marketmodels.proxy_greek_engine import ProxyGreekEngine
 from pquantlib.models.marketmodels.swap_forward_mappings import SwapForwardMappings
@@ -113,7 +142,11 @@ from pquantlib.models.marketmodels.utilities import is_in_subset
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff, StrikedTypePayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
-from pquantlib.pricingengines.black_formula import bachelier_black_formula, black_formula
+from pquantlib.pricingengines.black_formula import (
+    bachelier_black_formula,
+    black_formula,
+    black_formula_vol_derivative,
+)
 from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
     AnalyticHestonEngine,
     ComplexLogFormula,
@@ -919,6 +952,590 @@ def test_pathwise_greeks(which: str) -> None:
                 deviation = 0.0 if abs(model_delta - delta) < 1e-10 else 100.0
             if not abs(deviation) <= limit:
                 wrong.append(f"caplet {i}, delta {j}: {delta} instead of {model_delta}, {deviation} standard errors")
+    assert not wrong, "\n".join(wrong)
+
+
+class _PathwiseVegas:
+    """The setup of ``testPathwiseVegas``."""
+
+    def __init__(self) -> None:
+        s = _Setup()
+        self.setup = s
+        self.product = MultiStepOptionlets(
+            s.rate_times, s.accruals, s.payment_times, [_call(f) for f in s.forwards]
+        )
+        self.caplets = MarketModelPathwiseMultiCaplet(s.rate_times, s.accruals, s.payment_times, s.forwards)
+        self.caplets_deflated = MarketModelPathwiseMultiDeflatedCaplet(
+            s.rate_times, s.accruals, s.payment_times, s.forwards
+        )
+        self.evolution = self.product.evolution()
+        self.rates = self.evolution.number_of_rates()
+        self.steps = self.evolution.number_of_steps()
+        self.numeraires = _make_measure(self.product, _Measure.MoneyMarket)
+
+    def model(self, factors: int) -> MarketModel:
+        return self.setup.market_model(True, self.evolution, factors, _ModelType.AbcdVol)
+
+    def rate_ranges(self) -> list[tuple[int, int]]:
+        return [(start, end) for start in range(1, self.rates - 1) for end in range(start + 1, self.rates)]
+
+    def vega_bumps(self, factors: int) -> list[list[Matrix]]:
+        """By step and bump the change of the pseudo-root."""
+        bump_size = 1e-2
+        increment = 1 + self.steps // 3
+        result: list[list[Matrix]] = []
+        for step in range(self.steps):
+            bumps: list[Matrix] = []
+            for k in range(0, self.rates, increment):
+                for f in range(min(2, factors)):  # doing all possible vegas is combinatorially explosive
+                    for m in range(self.steps):
+                        bump = np.zeros((self.rates, factors))
+                        if step == m and k >= step:
+                            bump[k, f] = bump_size
+                        bumps.append(bump)
+            result.append(bumps)
+        return result
+
+    def caplet_prices(self, strikes: list[float], variances: Sequence[float]) -> list[float]:
+        s = self.setup
+        return [
+            BlackCalculator(
+                _call(strikes[r] + _DISPLACEMENT),
+                s.forwards[r],
+                ieee.sqrt(float(variances[r])),
+                s.discounts[r + 1] * (s.rate_times[r + 1] - s.rate_times[r]),
+            ).value()
+            for r in range(self.rates)
+        ]
+
+    def analytic_vegas(self, model: MarketModel, strikes: list[float]) -> list[list[float]]:
+        """By bump the changes of the prices of the caplets."""
+        prices = self.caplet_prices(strikes, model.total_covariance(self.steps - 1).diagonal().tolist())
+        bumps = self.vega_bumps(model.number_of_factors())
+        result: list[list[float]] = []
+        for b in range(len(bumps[0])):
+            variances = [0.0] * self.rates
+            for step in range(self.steps):
+                rows = (model.pseudo_root(step) + bumps[step][b]).tolist()
+                for rate in range(step, self.rates):
+                    variances[rate] += inner_product(rows[rate], rows[rate])
+            bumped = self.caplet_prices(strikes, variances)
+            result.append([x - y for x, y in zip(bumped, prices, strict=True)])
+        return result
+
+
+_PSEUDO_ROOT_BUMP = 1e-7
+
+
+def _bumped_models(model: MarketModel) -> Iterator[tuple[int, int, int, MarketModel, MarketModel]]:
+    """Each element of the pseudo-roots with the models for which it is a bit larger and a bit smaller."""
+    pseudo_roots = [np.array(model.pseudo_root(k)) for k in range(model.number_of_steps())]
+
+    def bumped() -> MarketModel:
+        return PseudoRootFacade(
+            pseudo_roots, model.evolution().rate_times(), model.initial_rates(), model.displacements()
+        )
+
+    for step in range(model.number_of_steps()):
+        for rate in range(model.number_of_rates()):
+            for f in range(model.number_of_factors()):
+                element = (rate, f)
+                pseudo_roots[step][element] += _PSEUDO_ROOT_BUMP
+                up = bumped()
+                pseudo_roots[step][element] -= _PSEUDO_ROOT_BUMP
+                pseudo_roots[step][element] -= _PSEUDO_ROOT_BUMP
+                down = bumped()
+                pseudo_roots[step][element] += _PSEUDO_ROOT_BUMP
+                yield step, rate, f, up, down
+
+
+def _wrong_swaption_pseudo_derivatives(v: _PathwiseVegas) -> list[str]:
+    """The derivatives of the implied volatility of a swaption with respect to the pseudo-roots."""
+    model = v.model(3)
+    start, end = min(1, v.rates - 2), v.rates - 1
+    derivative = SwaptionPseudoDerivative(model, start, end)
+    wrong: list[str] = []
+    for step, rate, f, up, down in _bumped_models(model):
+        up_volatility = SwapForwardMappings.swaption_implied_volatility(up, start, end)
+        down_volatility = SwapForwardMappings.swaption_implied_volatility(down, start, end)
+        numerical = (up_volatility - down_volatility) / (2.0 * _PSEUDO_ROOT_BUMP)
+        analytic = float(derivative.volatility_derivative(step)[rate, f])
+        if not abs(numerical - analytic) <= 1e-8:
+            wrong.append(f"step {step}, rate {rate}, factor {f}: {analytic}, and numerically {numerical}")
+    return wrong
+
+
+def _wrong_cap_price_derivatives(v: _PathwiseVegas) -> list[str]:
+    """The derivatives of the prices of caps with respect to the pseudo-roots, and the implied volatilities."""
+    s = v.setup
+    model = v.model(3)
+    strike = s.mean_forward
+    taus = model.evolution().rate_taus()
+    displacements = model.displacements()
+
+    def price(k: int, std_dev: float) -> float:
+        annuity = s.discounts[k + 1] * taus[k]
+        return black_formula(OptionType.Call, strike, s.forwards[k], std_dev, annuity, displacements[k])
+
+    wrong: list[str] = []
+    last_step = v.steps - 1
+    for start, end in v.rate_ranges():
+        derivative = CapPseudoDerivative(model, strike, start, end, 0.95)
+        for step, rate, f, up, down in _bumped_models(model):
+            up_covariance, down_covariance = up.total_covariance(last_step), down.total_covariance(last_step)
+            numerical = 0.0
+            for k in range(start, end):
+                up_price = price(k, ieee.sqrt(float(up_covariance[k, k])))
+                down_price = price(k, ieee.sqrt(float(down_covariance[k, k])))
+                numerical += (up_price - down_price) / (2.0 * _PSEUDO_ROOT_BUMP)
+            analytic = float(derivative.price_derivative(step)[rate, f])
+            if not abs(numerical - analytic) <= 1e-8:
+                wrong.append(
+                    f"cap {start} to {end}, step {step}, rate {rate}, factor {f}: "
+                    f"{analytic}, and numerically {numerical}"
+                )
+
+        volatility = derivative.implied_volatility()
+        covariance = model.total_covariance(last_step)
+        constant, variable = 0.0, 0.0
+        for m in range(start, end):
+            constant += price(m, volatility * ieee.sqrt(s.rate_times[m]))
+            variable += price(m, ieee.sqrt(float(covariance[m, m])))
+        if not abs(variable - constant) <= 1e-5:
+            wrong.append(f"cap {start} to {end}: {variable}, and with the implied volatility {constant}")
+    return wrong
+
+
+def _wrong_cap_volatility_derivatives(v: _PathwiseVegas) -> list[str]:
+    """The derivatives of the implied volatilities of caps with respect to the pseudo-roots."""
+    model = v.model(3)
+    strike = v.setup.mean_forward
+    wrong: list[str] = []
+    for start, end in v.rate_ranges():
+        derivative = CapPseudoDerivative(model, strike, start, end, 0.95)
+        for step, rate, f, up, down in _bumped_models(model):
+            up_volatility = CapPseudoDerivative(up, strike, start, end, 0.95).implied_volatility()
+            down_volatility = CapPseudoDerivative(down, strike, start, end, 0.95).implied_volatility()
+            numerical = (up_volatility - down_volatility) / (2.0 * _PSEUDO_ROOT_BUMP)
+            analytic = float(derivative.volatility_derivative(step)[rate, f])
+            if not abs(numerical - analytic) <= 1e-5 * 10:
+                wrong.append(
+                    f"cap {start} to {end}, step {step}, rate {rate}, factor {f}: "
+                    f"{analytic}, and numerically {numerical}"
+                )
+    return wrong
+
+
+class _RateJacobians:
+    """The derivatives of the new rates of a step with respect to the pseudo-root, by the three classes."""
+
+    bump = 1e-6
+
+    def __init__(self, v: _PathwiseVegas, model: MarketModel) -> None:
+        factors = model.number_of_factors()
+        self.rates = v.rates
+        self.alive = v.evolution.first_alive_rate()
+        taus = v.evolution.rate_taus()
+        self.bumps: list[Matrix] = []
+        for k in range(v.rates):
+            for f in range(factors):
+                matrix = np.zeros((v.rates, factors))
+                matrix[k, f] = self.bump
+                self.bumps.append(matrix)
+        bumps_down = [-m for m in self.bumps]
+        displacements = model.displacements()
+        self.analytic: list[RatePseudoRootJacobian] = []
+        self.all_elements: list[RatePseudoRootJacobianAllElements] = []
+        self.numerical_up: list[RatePseudoRootJacobianNumerical] = []
+        self.numerical_down: list[RatePseudoRootJacobianNumerical] = []
+        for i in range(v.steps):
+            root = model.pseudo_root(i)
+            first, numeraire = self.alive[i], v.numeraires[i]
+            self.analytic.append(
+                RatePseudoRootJacobian(root, first, numeraire, taus, self.bumps, displacements)
+            )
+            self.all_elements.append(RatePseudoRootJacobianAllElements(root, first, numeraire, taus, displacements))
+            self.numerical_up.append(
+                RatePseudoRootJacobianNumerical(root, first, numeraire, taus, self.bumps, displacements)
+            )
+            self.numerical_down.append(
+                RatePseudoRootJacobianNumerical(root, first, numeraire, taus, bumps_down, displacements)
+            )
+        self.b, self.b_up, self.b_down, self.b_elements = (np.zeros((len(self.bumps), v.rates)) for _ in range(4))
+        self.elements = [np.zeros((v.rates, factors)) for _ in range(v.rates)]
+
+    def errors(
+        self,
+        step: int,
+        old_rates: list[float],
+        discounts: list[float],
+        new_rates: list[float],
+        gaussians: list[float],
+    ) -> dict[str, Matrix]:
+        """The differences of the two analytic jacobians from the numerical one."""
+        self.analytic[step].get_bumps(old_rates, discounts, new_rates, gaussians, self.b)
+        self.all_elements[step].get_bumps(old_rates, discounts, new_rates, gaussians, self.elements)
+        self.numerical_up[step].get_bumps(old_rates, discounts, new_rates, gaussians, self.b_up)
+        self.numerical_down[step].get_bumps(old_rates, discounts, new_rates, gaussians, self.b_down)
+        for i, bump in enumerate(self.bumps):
+            first = self.alive[i]
+            for j, element in enumerate(self.elements):
+                products = (bump[first:] * element[first:]).ravel().tolist()
+                self.b_elements[i, j] = total(products) if j >= first else 0.0
+        numerical = (self.b_up - self.b_down) / (2 * self.bump)
+        return {
+            "jacobian": self.b / self.bump - numerical,
+            "jacobian of all elements": self.b_elements / self.bump - numerical,
+        }
+
+
+def _wrong_rate_jacobians(v: _PathwiseVegas) -> list[str]:
+    """The derivatives of the rates of each step of some paths with respect to the pseudo-roots."""
+    model = v.model(1)
+    jacobians = _RateJacobians(v, model)
+    # How many times the bump size squared the numerical differentiation may differ by.
+    multiplier = 50
+    limit = multiplier * jacobians.bump * jacobians.bump
+    taus = v.evolution.rate_taus()
+    factory = MTBrownianGeneratorFactory(_SEED)
+    generator = factory.create(1, v.steps)
+    evolver = LogNormalFwdRateEuler(model, factory, v.numeraires)
+    product = v.product
+    number_of_cash_flows = [0] * product.number_of_products()
+    cash_flows = [
+        [product.CashFlow() for _ in range(product.max_number_of_cash_flows_per_product_per_step())]
+        for _ in range(product.number_of_products())
+    ]
+    gaussians = [0.0]
+
+    wrong: list[str] = []
+    for path in range(10):
+        evolver.start_new_path()
+        product.reset()
+        generator.next_path()
+        new_rates = list(model.initial_rates())
+        step = 0
+        done = False
+        while not done:
+            old_rates = new_rates
+            evolver.advance_step()
+            done = product.next_time_step(evolver.current_state(), number_of_cash_flows, cash_flows)
+            new_rates = list(evolver.current_state().forward_rates())
+            discounts = [1.0, *(1.0 / (1 + rate * tau) for rate, tau in zip(old_rates, taus, strict=True))]
+            generator.next_step(gaussians)
+            for name, errors in jacobians.errors(step, old_rates, discounts, new_rates, gaussians).items():
+                wrong.extend(
+                    f"{name}, path {path}, step {step}, bump {i}, rate {j}: error {errors[i, j]}"
+                    for i, j in np.argwhere(~(np.abs(errors) <= limit)).tolist()
+                )
+            step += 1
+    return wrong
+
+
+def _standard_errors(difference: float, standard_error: float) -> float:
+    """The quotient, which C++ takes only for a difference; it is infinite where the standard error is zero."""
+    if difference == 0.0:
+        return 0.0
+    return abs(difference / standard_error) if standard_error != 0.0 else math.inf
+
+
+def _wrong_caplet_vegas(v: _PathwiseVegas) -> list[str]:
+    return _wrong_simulated_vegas(v, v.caplets)
+
+
+def _wrong_deflated_caplet_vegas(v: _PathwiseVegas) -> list[str]:
+    return _wrong_simulated_vegas(v, v.caplets_deflated)
+
+
+def _wrong_simulated_vegas(v: _PathwiseVegas, product: MarketModelPathwiseMultiProduct) -> list[str]:
+    """The vegas of caplets of a simulation, and the other results against the engine without vegas."""
+    model = v.model(1)
+    bumps = v.vega_bumps(1)
+    evolver = LogNormalFwdRateEuler(model, MTBrownianGeneratorFactory(_SEED), v.numeraires)
+    initial_value = v.setup.discounts[evolver.numeraires()[0]]
+    values: list[float] = []
+    errors: list[float] = []
+    PathwiseVegasAccountingEngine(evolver, product, model, bumps, initial_value).multiple_path_values(
+        values, errors, _PATHS
+    )
+    wrong: list[str] = []
+    products = product.number_of_products()
+    entries = 1 + v.rates + len(bumps[0])
+    for b, vegas in enumerate(v.analytic_vegas(model, v.setup.forwards)):
+        for i in range(products):
+            index = i * entries + v.rates + 1 + b
+            deviation = _standard_errors(values[index] - vegas[i], errors[index])
+            if deviation > 4.5:
+                wrong.append(f"caplet {i}, bump {b}: {values[index]} instead of {vegas[i]}, {deviation} s.e.")
+
+    # The evolver goes on with the paths after those of the first engine; a copy of it in C++ starts with them.
+    evolver = LogNormalFwdRateEuler(model, MTBrownianGeneratorFactory(_SEED), v.numeraires)
+    stats = SequenceStatisticsInc(products * (v.rates + 1))
+    PathwiseAccountingEngine(evolver, product, model, initial_value).multiple_path_values(stats, _PATHS)
+    means, standard_errors = stats.mean(), stats.error_estimate()
+    for i in range(products):
+        pairs = [(i, i * entries)]
+        pairs.extend(((i + 1) * products + j, i * entries + 1 + j) for j in range(v.rates))
+        for j, (index, vegas_index) in enumerate(pairs):
+            if abs(means[index] - values[vegas_index]) > 5 * standard_errors[index]:
+                name = "price" if j == 0 else f"delta {j - 1}"
+                wrong.append(f"caplet {i}, {name}: {values[vegas_index]}, and {means[index]} without vegas")
+    return wrong
+
+
+def _wrong_cap_vegas(v: _PathwiseVegas) -> list[str]:
+    """The vegas of caps from the two engines and from Black's formula."""
+    s = v.setup
+    strike = s.forwards[0]
+    ranges = [(i + 2, i + 3) for i in range(0, v.rates - 2, 3)]
+    caps = MarketModelPathwiseMultiDeflatedCap(s.rate_times, s.accruals, s.payment_times, strike, ranges)
+    model = v.model(1)
+    bumps = v.vega_bumps(1)
+
+    def run(engine: type[PathwiseVegasAccountingEngine | PathwiseVegasOuterAccountingEngine]) -> list[list[float]]:
+        evolver = LogNormalFwdRateEuler(model, MTBrownianGeneratorFactory(_SEED), v.numeraires)
+        values: list[float] = []
+        errors: list[float] = []
+        engine(evolver, caps, model, bumps, s.discounts[evolver.numeraires()[0]]).multiple_path_values(
+            values, errors, _PATHS
+        )
+        return [values, errors]
+
+    values, errors = run(PathwiseVegasAccountingEngine)
+    outer_values, _ = run(PathwiseVegasOuterAccountingEngine)
+    wrong = [
+        f"result {i}: {x}, and {y} from the outer engine"
+        for i, (x, y) in enumerate(zip(values, outer_values, strict=True))
+        if not abs(x - y) <= 1e-8
+    ]
+    entries = 1 + v.rates + len(bumps[0])
+    for b, vegas in enumerate(v.analytic_vegas(model, [strike] * v.rates)):
+        for i, (start, end) in enumerate(ranges):
+            index = i * entries + v.rates + 1 + b
+            vega = total(vegas[start:end])
+            deviation = _standard_errors(values[index] - vega, errors[index])
+            if deviation > 4.0:
+                wrong.append(f"cap {i}, bump {b}: {values[index]} instead of {vega}, {deviation} s.e.")
+    return wrong
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "check",
+    [
+        _wrong_swaption_pseudo_derivatives,
+        _wrong_cap_price_derivatives,
+        _wrong_cap_volatility_derivatives,
+        _wrong_rate_jacobians,
+        _wrong_caplet_vegas,
+        _wrong_deflated_caplet_vegas,
+        _wrong_cap_vegas,
+    ],
+    ids=[
+        "swaption volatilities",
+        "cap prices",
+        "cap volatilities",
+        "rates",
+        "caplets",
+        "deflated caplets",
+        "caps",
+    ],
+)
+def test_pathwise_vegas(check: Callable[[_PathwiseVegas], list[str]]) -> None:
+    """The parts of the case of C++ are parameters."""
+    wrong = check(_PathwiseVegas())
+    assert not wrong, "\n".join(wrong)
+
+
+class _MarketVegas:
+    """The setup of ``testPathwiseMarketVegas``."""
+
+    def __init__(self) -> None:
+        s = _Setup()
+        self.setup = s
+        self.state = LMMCurveState(s.rate_times)
+        self.state.set_on_forward_rates(s.forwards)
+        self.swap_rates = list(self.state.coterminal_swap_rates())
+        dummy = MultiStepOptionlets(
+            s.rate_times, s.accruals, s.payment_times, [_call(rate) for rate in self.swap_rates]
+        )
+        self.evolution = dummy.evolution()
+        self.rates = self.evolution.number_of_rates()
+        self.steps = self.evolution.number_of_steps()
+        self.swaptions_deflated = MarketModelPathwiseCoterminalSwaptionsDeflated(s.rate_times, self.swap_rates)
+        self.caps = [Cap(i, i + 3, s.forwards[0]) for i in range(0, self.rates - 2, 3)]
+        self.caps_deflated = MarketModelPathwiseMultiDeflatedCap(
+            s.rate_times,
+            s.accruals,
+            s.payment_times,
+            s.forwards[0],
+            [(cap.start_index, cap.end_index) for cap in self.caps],
+        )
+        self.swaptions = [Swaption(i, self.rates) for i in range(self.rates)]
+
+    def model(self, factors: int) -> MarketModel:
+        return self.setup.market_model(True, self.evolution, factors, _ModelType.AbcdVol)
+
+    def bumps(self, model: MarketModel) -> list[list[Matrix]]:
+        """By step and instrument the changes of the pseudo-roots that move its implied volatility by one percent."""
+        # The multiplier is how much the length of a vector may grow, the tolerance the least length of a projection.
+        finder = OrthogonalizedBumpFinder(VegaBumpCollection(model, True), self.swaptions, self.caps, 50, 1e-6)
+        return finder.get_vega_bumps()
+
+    def simulated_vegas(
+        self, model: MarketModel, product: MarketModelPathwiseMultiProduct
+    ) -> tuple[list[list[float]], list[list[float]], float]:
+        """By product the vegas and their standard errors, and the initial value of the numeraire."""
+        bumps = self.bumps(model)
+        evolver = LogNormalFwdRateEuler(model, MTBrownianGeneratorFactory(_SEED), product.suggested_numeraires())
+        initial_value = self.setup.discounts[evolver.numeraires()[0]]
+        values: list[float] = []
+        errors: list[float] = []
+        PathwiseVegasAccountingEngine(evolver, product, model, bumps, initial_value).multiple_path_values(
+            values, errors, _PATHS
+        )
+        entries = 1 + self.rates + len(bumps[0])
+        rows = [slice(i * entries + self.rates + 1, (i + 1) * entries) for i in range(product.number_of_products())]
+        return [values[r] for r in rows], [errors[r] for r in rows], initial_value
+
+
+def _wrong_vegas(
+    vegas: list[list[float]], errors: list[list[float]], expected: list[float], first: int
+) -> list[str]:
+    """Each instrument has a vega only with respect to itself, whose bump has the index ``first`` more."""
+    wrong: list[str] = []
+    for i, (row, row_errors) in enumerate(zip(vegas, errors, strict=True)):
+        for j, (vega, error) in enumerate(zip(row, row_errors, strict=True)):
+            is_diagonal = j == i + first
+            model_vega = expected[i] if is_diagonal else 0.0
+            # It is silly to penalize for a tiny standard error.
+            deviation = (vega - model_vega) / (error + 1e-6)
+            if not abs(deviation) <= (4 if is_diagonal else 3.5):
+                wrong.append(f"instrument {i}, bump {j}: {vega} instead of {model_vega}, {deviation} s.e.")
+    return wrong
+
+
+def _wrong_analytic_market_vegas(m: _MarketVegas) -> list[str]:
+    """The bumps times the derivatives of the implied volatilities are one percent and zero."""
+    model = m.model(1)
+    bumps = m.bumps(model)
+    derivatives: list[SwaptionPseudoDerivative | CapPseudoDerivative] = [
+        SwaptionPseudoDerivative(model, swaption.start_index, swaption.end_index) for swaption in m.swaptions
+    ]
+    derivatives.extend(
+        CapPseudoDerivative(model, cap.strike, cap.start_index, cap.end_index, 0.95) for cap in m.caps
+    )
+    wrong: list[str] = []
+    for i, derivative in enumerate(derivatives):
+        for j in range(len(bumps[0])):
+            vega = 0.0
+            for k in range(m.steps):
+                products = bumps[k][j] * derivative.volatility_derivative(k)
+                for x in products.ravel().tolist():
+                    vega += x
+            expected = 0.01 if i == j else 0.0
+            if not abs(vega - expected) <= 1e-8:
+                wrong.append(f"instrument {i}, bump {j}: {vega} instead of {expected}")
+    return wrong
+
+
+def _wrong_numerical_swaptions(m: _MarketVegas) -> list[str]:
+    """The analytic derivatives of the cash flows of the swaptions against numerical ones, path by path."""
+    s = m.setup
+    model = m.model(1)
+    products = (
+        m.swaptions_deflated,
+        MarketModelPathwiseCoterminalSwaptionsNumericalDeflated(s.rate_times, m.swap_rates, 1e-6),
+    )
+    number = m.swaptions_deflated.number_of_products()
+    flows_of_product = m.swaptions_deflated.max_number_of_cash_flows_per_product_per_step()
+    numbers = [[0] * number for _ in products]
+    cash_flows = [
+        [
+            [PathwiseCashFlow(0, [0.0] * (m.rates + 1)) for _ in range(flows_of_product)]
+            for _ in range(number)
+        ]
+        for _ in products
+    ]
+    factory = MTBrownianGeneratorFactory(_SEED)
+    evolvers = [
+        LogNormalFwdRateEuler(model, factory, m.swaptions_deflated.suggested_numeraires()) for _ in products
+    ]
+    wrong: list[str] = []
+    for path in range(10):
+        for evolver, product in zip(evolvers, products, strict=True):
+            evolver.start_new_path()
+            product.reset()
+        done = False
+        step = 0
+        while not done:
+            both_done: list[bool] = []
+            for i, (evolver, product) in enumerate(zip(evolvers, products, strict=True)):
+                evolver.advance_step()
+                both_done.append(product.next_time_step(evolver.current_state(), numbers[i], cash_flows[i]))
+            done = both_done[0]
+            assert both_done[0] == both_done[1]
+            assert numbers[0] == numbers[1]
+            for i, count in enumerate(numbers[0]):
+                for k in range(count):
+                    amounts = zip(cash_flows[0][i][k].amount, cash_flows[1][i][k].amount, strict=True)
+                    wrong.extend(
+                        f"path {path}, step {step}, swaption {i}, amount {j}: {x}, and numerically {y}"
+                        for j, (x, y) in enumerate(amounts)
+                        if not abs(x - y) <= 1e-6
+                    )
+            step += 1
+    return wrong
+
+
+def _wrong_swaption_market_vegas(m: _MarketVegas) -> list[str]:
+    """The vegas of the swaptions with respect to themselves, to each other and to the caps."""
+    model = m.model(1)
+    vegas, errors, initial_value = m.simulated_vegas(model, m.swaptions_deflated)
+    expected: list[float] = []
+    for i, swaption in enumerate(m.swaptions):
+        volatility = SwapForwardMappings.swaption_implied_volatility(model, swaption.start_index, swaption.end_index)
+        rate = m.swap_rates[i]
+        annuity = m.state.coterminal_swap_annuity(0, i) * initial_value
+        expiry = m.setup.rate_times[i]
+        vega = black_formula_vol_derivative(rate, rate, volatility * ieee.sqrt(expiry), expiry, annuity, 0.0)
+        expected.append(vega * 0.01)  # one percent move
+    return _wrong_vegas(vegas, errors, expected, 0)
+
+
+def _wrong_cap_market_vegas(m: _MarketVegas) -> list[str]:
+    """The vegas of the caps with respect to themselves, to each other and to the swaptions."""
+    s = m.setup
+    model = m.model(2)
+    vegas, errors, initial_value = m.simulated_vegas(model, m.caps_deflated)
+    expected: list[float] = []
+    for cap in m.caps:
+        derivative = CapPseudoDerivative(model, cap.strike, cap.start_index, cap.end_index, initial_value)
+        volatility = derivative.implied_volatility()
+        vega = 0.0
+        for j in range(cap.start_index, cap.end_index):
+            annuity = m.state.discount_ratio(j + 1, 0) * initial_value * s.accruals[j]
+            expiry = s.rate_times[j]
+            std_dev = volatility * ieee.sqrt(expiry)
+            vega += black_formula_vol_derivative(cap.strike, s.forwards[j], std_dev, expiry, annuity, 0.0)
+        expected.append(vega * 0.01)  # one percent move
+    return _wrong_vegas(vegas, errors, expected, len(m.swaptions))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    "check",
+    [
+        _wrong_analytic_market_vegas,
+        _wrong_numerical_swaptions,
+        _wrong_swaption_market_vegas,
+        _wrong_cap_market_vegas,
+    ],
+    ids=["analytic", "numerical swaptions", "swaptions", "caps"],
+)
+def test_pathwise_market_vegas(check: Callable[[_MarketVegas], list[str]]) -> None:
+    """The parts of the case of C++ are parameters."""
+    wrong = check(_MarketVegas())
     assert not wrong, "\n".join(wrong)
 
 
