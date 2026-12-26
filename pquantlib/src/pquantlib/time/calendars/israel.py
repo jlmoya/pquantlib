@@ -29,9 +29,8 @@ from pquantlib.time.weekday import Weekday
 
 class IsraelMarket(IntEnum):
     #: .. deprecated:: 1.43
-    #:    C++ QuantLib removed the Settlement market from Israel::Market
-    #:    (the default is now TASE). Retained here for source compatibility and
-    #:    still behaves as TASE, but it will be removed in a future release.
+    #:    QuantLib deprecated this market in v1.43 and retains it in v1.44.1.
+    #:    It behaves like the default TASE calendar.
     #:    Use :attr:`TASE` instead.
     Settlement = 0  # generic settlement calendar (deprecated in v1.43)
     TASE = 1  # Tel-Aviv stock exchange calendar
@@ -593,8 +592,7 @@ class Israel(Calendar):
         super().__init__()
         if market is IsraelMarket.Settlement:
             warnings.warn(
-                "IsraelMarket.Settlement was removed from C++ QuantLib v1.43's "
-                "Israel::Market; use IsraelMarket.TASE instead.",
+                "QuantLib deprecated IsraelMarket.Settlement in v1.43. Use IsraelMarket.TASE instead.",
                 DeprecationWarning,
                 stacklevel=2,
             )

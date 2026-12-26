@@ -81,7 +81,7 @@ def test_telbor_observes_no_good_friday() -> None:
 
 def test_settlement_market_is_deprecated() -> None:
     """C++ v1.43 marked ``Israel::Settlement`` ``[[deprecated]]``."""
-    with pytest.deprecated_call():
+    with pytest.deprecated_call(match=r"deprecated IsraelMarket\.Settlement in v1\.43"):
         Israel(IsraelMarket.Settlement)
 
 
