@@ -29,3 +29,6 @@ class Weekday(IntEnum):
     Thu = 5
     Fri = 6
     Sat = 7
+
+    def __str__(self) -> str:
+        return self.name

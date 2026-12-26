@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable, Iterator, Sequence
+from enum import IntEnum
 from typing import Any
 
 import pytest
@@ -27,7 +28,9 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_grid import TimeGrid
+from pquantlib.time.time_series import TimeSeries
 from pquantlib.time.time_unit import TimeUnit
+from pquantlib.time.weekday import Weekday
 
 _CASES: dict[str, dict[str, Any]] = {
     c["name"]: c["expected"] for c in reference_reader.load("java/time/time/messages")["cases"]
@@ -280,6 +283,20 @@ def test_frequency_text(frequency: Frequency) -> None:
     text = _CASES[f"frequency {int(frequency)}"]["value"]
     assert str(frequency) == text
     assert f"{frequency}" == text
+
+
+@pytest.mark.parametrize(
+    ("name", "enum"), [("rules", DateGeneration), ("units", TimeUnit), ("weekdays", Weekday), ("months", Month)]
+)
+def test_enum_text(name: str, enum: type[IntEnum]) -> None:
+    assert [str(e) for e in enum] == _CASES[name]["value"]
+    assert [f"{e}" for e in enum] == _CASES[name]["value"]
+
+
+def test_empty_series() -> None:
+    series: TimeSeries[float] = TimeSeries()
+    _check("first date of an empty series", series.first_date)
+    _check("last date of an empty series", series.last_date)
 
 
 def test_joint_calendar() -> None:

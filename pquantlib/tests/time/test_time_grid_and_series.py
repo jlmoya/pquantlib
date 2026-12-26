@@ -143,9 +143,9 @@ def test_timeseries_dates_values_items_ordered() -> None:
 
 def test_timeseries_first_last_on_empty_raises() -> None:
     ts: TimeSeries[float] = TimeSeries()
-    with pytest.raises(LibraryException, match="empty time series"):
+    with pytest.raises(LibraryException, match="empty timeseries"):
         ts.first_date()
-    with pytest.raises(LibraryException, match="empty time series"):
+    with pytest.raises(LibraryException, match="empty timeseries"):
         ts.last_date()
 
 

@@ -2324,6 +2324,90 @@
   },
   {
    "expected": {
+    "value": [
+     "Backward",
+     "Forward",
+     "Zero",
+     "ThirdWednesday",
+     "ThirdWednesdayInclusive",
+     "Twentieth",
+     "TwentiethIMM",
+     "OldCDS",
+     "CDS",
+     "CDS2015"
+    ]
+   },
+   "inputs": {},
+   "name": "rules"
+  },
+  {
+   "expected": {
+    "value": [
+     "Days",
+     "Weeks",
+     "Months",
+     "Years",
+     "Hours",
+     "Minutes",
+     "Seconds",
+     "Milliseconds",
+     "Microseconds"
+    ]
+   },
+   "inputs": {},
+   "name": "units"
+  },
+  {
+   "expected": {
+    "value": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday"
+    ]
+   },
+   "inputs": {},
+   "name": "weekdays"
+  },
+  {
+   "expected": {
+    "value": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June",
+     "July",
+     "August",
+     "September",
+     "October",
+     "November",
+     "December"
+    ]
+   },
+   "inputs": {},
+   "name": "months"
+  },
+  {
+   "expected": {
+    "message": "empty timeseries"
+   },
+   "inputs": {},
+   "name": "first date of an empty series"
+  },
+  {
+   "expected": {
+    "message": "empty timeseries"
+   },
+   "inputs": {},
+   "name": "last date of an empty series"
+  },
+  {
+   "expected": {
     "value": "JoinBusinessDays(TARGET, US settlement)"
    },
    "inputs": {},
