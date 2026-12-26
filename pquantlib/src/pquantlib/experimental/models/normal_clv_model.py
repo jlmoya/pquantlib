@@ -46,8 +46,6 @@ from pquantlib.methods.finitedifferences.utilities.gbsm_rnd_calculator import (
 from pquantlib.patterns.lazy_object import LazyObject
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from pquantlib.processes.generalized_black_scholes_process import (
         GeneralizedBlackScholesProcess,
     )
@@ -80,13 +78,13 @@ class NormalCLVModel(LazyObject):
     def __init__(
         self,
         bs_process: GeneralizedBlackScholesProcess,
-        ou_process: OrnsteinUhlenbeckProcess,
+        ou_process: OrnsteinUhlenbeckProcess | None,
         maturity_dates: list[Date],
         lagrange_order: int,
         p_max: float | None = None,
         p_min: float | None = None,
     ) -> None:
-        # C++ parity: normalclvmodel.cpp:39-61.
+        # C++ parity: normalclvmodel.cpp:39-61. The distribution of the underlying needs no kernel process.
         super().__init__()
         self._x: Array = M_SQRT2 * GaussHermiteIntegration(lagrange_order).x()
         if p_max is not None:
@@ -96,7 +94,7 @@ class NormalCLVModel(LazyObject):
         else:
             self._sigma = 1.0
         self._bs_process: GeneralizedBlackScholesProcess = bs_process
-        self._ou_process: OrnsteinUhlenbeckProcess = ou_process
+        self._ou_process: OrnsteinUhlenbeckProcess | None = ou_process
         self._maturity_dates: list[Date] = list(maturity_dates)
         self._rnd_calculator: GBSMRNDCalculator = GBSMRNDCalculator(bs_process)
         self._maturity_times: list[float] = [
@@ -108,8 +106,14 @@ class NormalCLVModel(LazyObject):
                 "dates must be sorted",
             )
         bs_process.register_with(self)
-        ou_process.register_with(self)
-        self._g: Callable[[float, float], float] | None = None
+        if ou_process is not None:
+            ou_process.register_with(self)
+        self._g: MappingFunction | None = None
+
+    def _kernel(self) -> OrnsteinUhlenbeckProcess:
+        if self._ou_process is None:
+            qassert.fail("no Ornstein-Uhlenbeck process given")
+        return self._ou_process
 
     # --- distribution passthroughs --------------------------------------
 
@@ -126,9 +130,10 @@ class NormalCLVModel(LazyObject):
     def collocation_points_x(self, d: Date) -> Array:
         # C++ parity: normalclvmodel.cpp:72-81.
         t = self._bs_process.time(d)
-        x0 = self._ou_process.x0()
-        expectation = self._ou_process.expectation_1d(0.0, x0, t)
-        std_dev = self._ou_process.std_deviation_1d(0.0, x0, t)
+        kernel = self._kernel()
+        x0 = kernel.x0()
+        expectation = kernel.expectation_1d(0.0, x0, t)
+        std_dev = kernel.std_deviation_1d(0.0, x0, t)
         return expectation + std_dev * self._x
 
     def collocation_points_y(self, d: Date) -> Array:
@@ -140,7 +145,7 @@ class NormalCLVModel(LazyObject):
 
     # --- mapping function -----------------------------------------------
 
-    def g(self) -> Callable[[float, float], float]:
+    def g(self) -> MappingFunction:
         # C++ parity: normalclvmodel.cpp:95-98.
         self.calculate()
         assert self._g is not None
@@ -158,7 +163,7 @@ class NormalCLVModel(LazyObject):
             s[:, j] = self.collocation_points_y(self._maturity_dates[j])
         self._g = MappingFunction(
             sigma=self._sigma,
-            ou_process=self._ou_process,
+            ou_process=self._kernel(),
             x=self._x,
             maturity_times=self._maturity_times,
             collocation_y=s,
@@ -248,14 +253,22 @@ class MappingFunction:
 
     def __call__(self, t: float, x: float) -> float:
         # C++ parity: normalclvmodel.cpp:119-132.
-        data = self._data
-        for i in range(self._y.shape[0]):
-            self._y[i] = data.interpl[i](t, allow_extrapolation=True)
-        x0 = self._ou_process.x0()
-        expectation = self._ou_process.expectation_1d(0.0, x0, t)
-        std_dev = self._ou_process.std_deviation_1d(0.0, x0, t)
+        expectation, std_dev = self._prepare(t)
         r = self._sigma * (x - expectation) / std_dev
-        return data.lagrange_interpl.value_with(self._y, r)
+        return self._data.lagrange_interpl.updated_value(self._y, r)
+
+    def at_points(self, t: float, x: Array) -> Array:
+        """``g(t, x)`` for every ``x``: the same numbers as one call for each, but faster."""
+        expectation, std_dev = self._prepare(t)
+        r = self._sigma * (x - expectation) / std_dev
+        return self._data.lagrange_interpl.updated_values(self._y, r)
+
+    def _prepare(self, t: float) -> tuple[float, float]:
+        """Set the underlying at the nodes for ``t``; the result is mean and standard deviation of the kernel."""
+        for i in range(self._y.shape[0]):
+            self._y[i] = self._data.interpl[i](t, allow_extrapolation=True)
+        x0 = self._ou_process.x0()
+        return self._ou_process.expectation_1d(0.0, x0, t), self._ou_process.std_deviation_1d(0.0, x0, t)
 
 
 __all__ = ["MappingFunction", "NormalCLVModel"]

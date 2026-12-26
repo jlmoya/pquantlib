@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -99,6 +100,15 @@ def test_mapping_function_interpolated_maturity(ref: dict[str, Any]) -> None:
     tight(g(tmid, 0.05), ref["nclv_g_9m_x0"])
 
 
+def test_mapping_function_at_many_points() -> None:
+    model, bs = _model()
+    g = model.g()
+    for t in (0.1, bs.time(_d1y()), 1.3):
+        points = np.concatenate((model.collocation_points_x(_d1y()), np.linspace(-0.6, 0.7, 40)))
+        # exactly at a node the value is NaN, as in C++: the nodes go down, and the search for them expects them to go up
+        np.testing.assert_array_equal(g.at_points(t, points), [g(t, x) for x in points.tolist()])
+
+
 def test_sorted_maturity_guard() -> None:
     """Out-of-order maturities raise."""
     dc = Actual365Fixed()
@@ -115,3 +125,11 @@ def test_sorted_maturity_guard() -> None:
         NormalCLVModel(
             bs, ou, [_REF + Period(2, TimeUnit.Years), _REF + Period(1, TimeUnit.Years)], 5
         )
+
+
+def test_distribution_without_a_kernel_process(ref: dict[str, Any]) -> None:
+    _, bs = _model()
+    model = NormalCLVModel(bs, None, [], 5)
+    tight(model.cdf(_d1y(), 100.0), ref["nclv_cdf_1y_k100"])
+    with pytest.raises(LibraryException, match="no Ornstein-Uhlenbeck process given"):
+        model.collocation_points_x(_d1y())

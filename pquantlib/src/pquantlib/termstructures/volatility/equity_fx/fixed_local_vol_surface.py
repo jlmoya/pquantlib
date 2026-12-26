@@ -38,6 +38,7 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.daycounters.year_fraction_to_date import year_fraction_to_date
+from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import Linear
@@ -300,6 +301,37 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         return early_vol + (later_vol - early_vol) / (
             self._times[idx] - self._times[idx - 1]
         ) * (t - self._times[idx - 1])
+
+    def _slice_values(self, j: int, strikes: Array) -> Array:
+        """``_slice_value`` of every strike."""
+        interpolation = self._interpolations[j]
+        if interpolation is not None:
+            return interpolation.at_points(strikes, allow_extrapolation=True)
+        return np.full(strikes.shape, self._matrix[self._matrix.shape[0] // 2, j])
+
+    def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
+        t = min(self._times[-1], max(t, self._times[0]))
+        idx = bisect_left(self._times, t)
+        if close_enough(t, self._times[idx]):
+            return self._slice_values(idx, underlying_levels)
+        if self._interpolations[idx] is None:
+            return super()._local_vols_impl(t, underlying_levels, illegal)
+
+        def limited(j: int) -> Array:
+            """The levels within the strikes of slice ``j`` where the extrapolation is constant."""
+            levels = underlying_levels
+            low, high = self._strikes[j][0], self._strikes[j][-1]
+            if self._lower_extrapolation == FixedLocalVolSurface.Extrapolation.ConstantExtrapolation:
+                levels = np.where(underlying_levels < low, low, levels)
+            if self._upper_extrapolation == FixedLocalVolSurface.Extrapolation.ConstantExtrapolation:
+                levels = np.where(underlying_levels > high, high, levels)
+            return levels
+
+        early_vols = self._slice_values(idx - 1, limited(idx - 1))
+        later_vols = self._slice_values(idx, limited(idx))
+        return early_vols + (later_vols - early_vols) / (self._times[idx] - self._times[idx - 1]) * (
+            t - self._times[idx - 1]
+        )
 
     # --- helpers used by SLV calibration -----------------------------------
 

@@ -45,10 +45,12 @@ Divergences from C++:
 
 from __future__ import annotations
 
+from typing import Final
+
 import numpy as np
 import numpy.typing as npt
 
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -62,6 +64,8 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
+
+_CUMULATIVE_NORMAL: Final[CumulativeNormalDistribution] = CumulativeNormalDistribution()
 
 
 class HestonSLVProcess(StochasticProcess):
@@ -227,31 +231,43 @@ class HestonSLVProcess(StochasticProcess):
     ) -> npt.NDArray[np.float64]:
         """Quadratic-Exponential step for the variance, log-normal for the spot.
 
-        # C++ parity: hestonslvprocess.cpp:76-117, transcribed term by term.
+        # C++ parity: hestonslvprocess.cpp:76-117.
         """
-        ret = np.empty(2, dtype=np.float64)
+        with np.errstate(all="ignore"):
+            return self.evolve_paths(t0, np.reshape(x0, (2, 1)), dt, np.reshape(dw, (2, 1)))[:, 0]
 
+    def evolves_many_paths(self) -> bool:
+        return True
+
+    def evolve_paths(
+        self,
+        t0: float,
+        x0: npt.NDArray[np.float64],
+        dt: float,
+        dw: npt.NDArray[np.float64],
+    ) -> npt.NDArray[np.float64]:
+        s, v = x0
+        dw0, dw1 = dw
+        mixed_sigma = self._mixed_sigma
         ex = ieee.exp(-self._kappa * dt)
 
-        v_start = float(x0[1])
-        m = self._theta + (v_start - self._theta) * ex
-        s2 = v_start * self._mixed_sigma * self._mixed_sigma * ex / self._kappa * (
-            1.0 - ex
-        ) + self._theta * self._mixed_sigma * self._mixed_sigma / (2.0 * self._kappa) * (
-            1.0 - ex
-        ) * (1.0 - ex)
+        m = self._theta + (v - self._theta) * ex
+        s2 = v * mixed_sigma * mixed_sigma * ex / self._kappa * (1.0 - ex) + (
+            self._theta * mixed_sigma * mixed_sigma / (2.0 * self._kappa) * (1.0 - ex) * (1.0 - ex)
+        )
         psi = s2 / (m * m)
 
-        if psi < 1.5:
-            b2 = 2.0 / psi - 1.0 + ieee.sqrt(2.0 / psi * (2.0 / psi - 1.0))
-            b = ieee.sqrt(b2)
-            a = m / (1.0 + b2)
-            ret[1] = a * (b + float(dw[1])) * (b + float(dw[1]))
-        else:
+        r = 2.0 / psi
+        b2 = r - 1.0 + np.sqrt(r * (r - 1.0))
+        shifted = np.sqrt(b2) + dw1
+        new_v = m / (1.0 + b2) * shifted * shifted
+        exponential = ~(psi < 1.5)
+        if exponential.any():
+            psi = psi[exponential]
             p = (psi - 1.0) / (psi + 1.0)
-            beta = (1.0 - p) / m
-            u = CumulativeNormalDistribution()(float(dw[1]))
-            ret[1] = 0.0 if u <= p else ieee.log((1.0 - p) / (1.0 - u)) / beta
+            beta = (1.0 - p) / m[exponential]
+            u = np.array([_CUMULATIVE_NORMAL(w) for w in dw1[exponential].tolist()], dtype=np.float64)
+            new_v[exponential] = np.where(u <= p, 0.0, elementwise.log((1.0 - p) / (1.0 - u)) / beta)
 
         mu = (
             self.risk_free_rate()
@@ -261,28 +277,20 @@ class HestonSLVProcess(StochasticProcess):
             .forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.Annual)
             .rate()
         )
-
         rho1 = ieee.sqrt(1.0 - self._rho * self._rho)
 
-        l_0 = self._leverage_fct.local_vol_at_time(t0, float(x0[0]), True)
-        v_0 = 0.5 * (v_start + float(ret[1])) * l_0 * l_0
-
-        ret[0] = float(x0[0]) * ieee.exp(
+        l_0 = self._leverage_fct.local_vols_at_time(t0, s, True)
+        v_0 = 0.5 * (v + new_v) * l_0 * l_0
+        new_s = s * elementwise.exp(
             mu * dt
             - 0.5 * v_0 * dt
             + self._rho
-            / self._mixed_sigma
+            / mixed_sigma
             * l_0
-            * (
-                float(ret[1])
-                - self._kappa * self._theta * dt
-                + 0.5 * (v_start + float(ret[1])) * self._kappa * dt
-                - v_start
-            )
-            + rho1 * ieee.sqrt(v_0 * dt) * float(dw[0])
+            * (new_v - self._kappa * self._theta * dt + 0.5 * (v + new_v) * self._kappa * dt - v)
+            + rho1 * np.sqrt(v_0 * dt) * dw0
         )
-
-        return ret
+        return np.array([new_s, new_v])
 
     def time(self, date: Date) -> float:
         # C++ parity: hestonslvprocess.hpp:73 (inline) — delegates.
