@@ -20,7 +20,7 @@ import math
 import weakref
 from abc import abstractmethod
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, NamedTuple, Protocol, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, Protocol, cast
 
 import numpy as np
 
@@ -43,6 +43,7 @@ from pquantlib.math.distributions.student_t_distribution import InverseCumulativ
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
+from pquantlib.math.randomnumbers.random_number_generator import SequenceSample
 from pquantlib.math.randomnumbers.sobol_rsg import SobolRsg
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
@@ -95,17 +96,29 @@ class Root:
         )
 
 
-class _FactorSampler:
-    """Sobol-driven sampler of all the model's independent factors.
+class FactorSampler(Protocol):
+    """Draws the independent factors of a latent model: the systemic ones first, then the idiosyncratic ones.
 
-    # C++ parity: ``LatentModel<CP>::FactorSampler<USNG>``
-    # (latentmodel.hpp:403-436) at its default ``USNG = SobolRsg``: draw a
-    # ``copula.numFactors()``-dimensional Sobol point and push it through
-    # ``copula.allFactorCumulInverter``.
+    # C++ parity: ``LatentModel<copulaPolicy>::FactorSampler<USNG>`` (latentmodel.hpp:403-436), whose template argument
+    # chooses the generator.
+    """
 
-    # It takes the copula and the seed alone, where
-    # :class:`~pquantlib.experimental.math.latent_model.LatentModel.FactorSampler`
-    # and its relatives take a generator too.
+    def next_sequence(self) -> SequenceSample: ...
+
+
+type FactorSamplerFactory = Callable[[Any, int], FactorSampler]
+"""Makes the sampler for a copula and a seed.
+
+The classes that directly draw the factors of one kind of copula are
+:class:`~pquantlib.experimental.math.latent_model.LatentModel.BoxMullerFactorSampler` for the Gaussian one and
+:class:`~pquantlib.experimental.math.latent_model.LatentModel.PolarStudentTFactorSampler` for that of Student.
+"""
+
+
+class SobolFactorSampler:
+    """Sobol points through the inverse distributions of the copula; the default of the random models.
+
+    # C++ parity: ``LatentModel<copulaPolicy>::FactorSampler<SobolRsg>``.
     """
 
     __slots__ = ("_copula", "_gen")
@@ -114,11 +127,10 @@ class _FactorSampler:
         self._copula = copula
         self._gen = SobolRsg(copula.num_factors(), seed)
 
-    def next_sequence(self) -> list[float]:
-        """Next full factor draw (systemic factors first, then idiosyncratic)."""
-        return self._copula.all_factor_cumul_inverter(
-            [float(x) for x in self._gen.next_sequence()]
-        )
+    def next_sequence(self) -> SequenceSample:
+        """The next draw of all factors."""
+        factors = self._copula.all_factor_cumul_inverter(self._gen.next_sequence().tolist())
+        return SequenceSample(value=np.array(factors, dtype=np.float64), weight=1.0)
 
 
 class DefaultSimEvent(NamedTuple):
@@ -186,8 +198,10 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
         copula: CopulaPolicy,
         n_sims: int,
         seed: int,
+        factor_sampler: FactorSamplerFactory = SobolFactorSampler,
     ) -> None:
         super().__init__()
+        self._factor_sampler = factor_sampler
         self._num_factors = num_factors
         self._num_lm_vars = num_lm_vars
         self._copula = copula
@@ -210,9 +224,9 @@ class RandomLM[EventT: SimEventLike](LazyObject, DefaultLossModel):
     def _perform_calculations(self) -> None:
         """# C++ parity: randomdefaultlatentmodel.hpp:116-132."""
         self._init_dates()
-        sampler = _FactorSampler(self._copula, self._seed)
+        sampler = self._factor_sampler(self._copula, self._seed)
         for _ in range(self._n_sims):
-            self._next_sample(sampler.next_sequence())
+            self._next_sample(sampler.next_sequence().value.tolist())
 
     def n_sims(self) -> int:
         """Number of Monte-Carlo paths."""
@@ -580,7 +594,8 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
     :param recoveries: per-name recoveries; empty means all-zero, as in C++.
     :param n_sims: number of Monte-Carlo paths.
     :param accuracy: accuracy of the Brent time inversion.
-    :param seed: Sobol seed.
+    :param seed: seed of the generator.
+    :param factor_sampler: how the factors are drawn, the template argument ``USNG``.
     """
 
     def __init__(
@@ -590,9 +605,10 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         n_sims: int = 0,
         accuracy: float = 1.0e-6,
         seed: int = 2863311530,
+        factor_sampler: FactorSamplerFactory = SobolFactorSampler,
     ) -> None:
         super().__init__(
-            model.num_factors(), model.size(), model.copula(), n_sims, seed
+            model.num_factors(), model.size(), model.copula(), n_sims, seed, factor_sampler
         )
         if recoveries is None:
             # C++ parity: the second constructor overload
@@ -737,7 +753,7 @@ class RandomDefaultLatentModel:
        unconditional default probabilities as an explicit argument.
 
        The faithful port of C++ ``RandomDefaultLM<copulaPolicy, USNG>`` is
-       :class:`RandomDefaultLM`, above: Sobol-driven, ``Basket``-coupled, and
+       :class:`RandomDefaultLM`, above: ``Basket``-coupled, and
        simulating default *times* rather than a default indicator.
 
     Each draw selects:
@@ -814,9 +830,12 @@ class RandomDefaultLatentModel:
 
 __all__ = [
     "DefaultSimEvent",
+    "FactorSampler",
+    "FactorSamplerFactory",
     "RandomDefaultLM",
     "RandomDefaultLatentModel",
     "RandomLM",
     "Root",
+    "SobolFactorSampler",
     "factor_inverters",
 ]

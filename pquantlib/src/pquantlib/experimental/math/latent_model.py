@@ -46,7 +46,6 @@ credit-domain bookkeeping.
 
 from __future__ import annotations
 
-import copy
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Sequence
 from enum import IntEnum
@@ -101,8 +100,7 @@ class TCopulaLike(Protocol):
 
     # C++ parity: the ``TCopulaPolicy`` members the
     # ``FactorSampler<RandomSequenceGenerator<PolarStudentTRng<URNG> > >``
-    # specialisation touches (latentmodel.hpp:775-786). Declared structurally
-    # so this module does not have to import the (scipy-backed) policy.
+    # specialisation touches (latentmodel.hpp:775-786).
     """
 
     def num_factors(self) -> int: ...
@@ -343,9 +341,7 @@ class LatentModel(Observable):
         # latentmodel.hpp:786, where ``PolarStudentTRng`` stores its generator
         # by value). All the factors therefore consume the *same* uniform
         # stream and come out perfectly dependent — deterministic monotone
-        # functions of one another — rather than independent. This port makes
-        # the copy explicitly, because the ported ``PolarStudentTRng`` stores
-        # its uniform generator by reference.
+        # functions of one another — rather than independent.
 
         # C++ parity note: the degrees of freedom are recovered from the
         # copula's variance factors as ``2 / (1 - v^2)``; since
@@ -363,7 +359,7 @@ class LatentModel(Observable):
             self._n_factors = copula.num_factors()
             urng = MersenneTwisterUniformRng(seed)
             self._trng: list[PolarStudentTRng] = [
-                PolarStudentTRng(2.0 / (1.0 - v * v), copy.deepcopy(urng))
+                PolarStudentTRng(2.0 / (1.0 - v * v), urng)
                 for v in copula.variance_factors()
             ]
 
