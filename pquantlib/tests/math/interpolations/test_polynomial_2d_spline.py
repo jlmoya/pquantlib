@@ -120,3 +120,20 @@ def test_columns_use_live_matrix_values_and_cached_coefficients() -> None:
         with pytest.raises(LibraryException, match=_SIZE_MISMATCH):
             s(1.0, 1.5)
         tolerance.exact(fresh(1.0, 1.5), 11.5)
+
+
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [
+        ((0.0, 0.0, 1.0, 1.0), (0.0, 0.15625, 1.0)),
+        ((2.0, 2.0, -1.0, -1.0), (2.0, 1.53125, -1.0)),
+    ],
+)
+def test_monotonic_x_section_before_update(
+    row: tuple[float, ...], expected: tuple[float, ...]
+) -> None:
+    # QuantLib v1.44.1 polynomial2Dspline.hpp:66-72 filters the natural spline in x.
+    grid = np.arange(4, dtype=np.float64)
+    s = Polynomial2DSpline(grid, grid, np.tile(row, (4, 1)))
+    for x, value in zip((0.5, 1.25, 2.5), expected, strict=True):
+        tolerance.exact(s(x, 1.0), value)

@@ -11,9 +11,8 @@ a 1-D :cpp:`Parabolic` interpolation in the y direction. ``Parabolic`` is a
 
 1. samples each column's parabolic interpolation at the query ``y`` (with
    extrapolation enabled) to build a 1-D ``section`` over the x grid, then
-2. fits a **natural cubic spline** (``CubicInterpolation::Spline`` +
-   ``SecondDerivative = 0`` boundary) through ``(x, section)`` and returns
-   its value at the query ``x`` (extrapolation enabled).
+2. fits a natural cubic spline through ``(x, section)``, applies the
+   monotonicity filter and evaluates at ``x`` (extrapolation enabled).
 
 **Indexing convention** matches :class:`Interpolation2D`: ``z[y_index,
 x_index]`` — rows are y (strikes), columns are x (maturities). This is the
@@ -27,7 +26,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
-from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
+from pquantlib.math.interpolations.cubic_interpolation import MonotonicCubicNaturalSpline
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
 from pquantlib.math.matrix import Matrix
 
@@ -141,9 +140,9 @@ class Polynomial2DSplineImpl:
         return self._polynomials
 
     def value(self, x: float, y: float) -> float:
-        """Sample every column at ``y``, then natural-spline in ``x``.
+        """Sample each column at ``y`` and fit a monotonic natural spline in ``x``.
 
-        # C++ parity: ``Polynomial2DSplineImpl::value``
+        # C++ parity: QuantLib v1.44.1 ``Polynomial2DSplineImpl::value``
         # (polynomial2Dspline.hpp:57-73).
         """
         section = np.array([col(y) for col in self._polynomials], dtype=np.float64)
@@ -151,7 +150,7 @@ class Polynomial2DSplineImpl:
             section.shape[0] == self._xs.shape[0],
             "size mismatch of the interpolation data",
         )
-        spline = CubicNaturalSpline(self._xs, section)
+        spline = MonotonicCubicNaturalSpline(self._xs, section)
         return spline(x, allow_extrapolation=True)
 
 
