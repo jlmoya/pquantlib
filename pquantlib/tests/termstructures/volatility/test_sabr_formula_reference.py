@@ -7,12 +7,17 @@ Probe:     migration-harness/cpp/probes/v143_ts_sabrformula/probe.cpp
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.interpolations.sabr_formula import (
     sabr_floch_kennedy_volatility,
+    shifted_sabr_smile,
+    shifted_sabr_volatility,
     unsafe_sabr_volatility,
     unsafe_shifted_sabr_volatility,
 )
@@ -53,3 +58,31 @@ def test_unsafe_formulas_match_cpp(key: str) -> None:
 def test_floch_kennedy_formula_matches_cpp() -> None:
     for case in _REFERENCE["floch_kennedy"]:
         _same(sabr_floch_kennedy_volatility(*_arguments(case)), case["volatility"], str(case))
+
+
+def _one_strike(k: float, *rest: Any) -> list[float]:
+    return [shifted_sabr_volatility(k, *rest)]
+
+
+def _outcome(volatilities: Callable[[], list[float]]) -> list[str]:
+    """Every digit of the volatilities, or the message of the error."""
+    try:
+        return [repr(v) for v in volatilities()]
+    except LibraryException as error:
+        return [str(error)]
+
+
+@pytest.mark.parametrize("volatility_type", list(_TYPES.values()))
+@pytest.mark.parametrize("key", ["near_the_forward", "outside_the_domain"])
+def test_a_smile_has_the_volatilities_of_its_strikes(key: str, volatility_type: VolatilityType) -> None:
+    """The calibrations ask for the smile: every digit and every error must be that of a single strike."""
+    for case in _REFERENCE[key]:
+        strike, forward, t, alpha, beta, nu, rho = _arguments(case)
+        rest = (forward, t, alpha, beta, nu, rho, 0.01, volatility_type)
+        strikes = [strike, forward, 0.5 * strike + 0.01]
+        expected: list[str] = []
+        for k in strikes:
+            expected += _outcome(partial(_one_strike, k, *rest))
+        if any("not allowed" in outcome for outcome in expected):
+            expected = [next(outcome for outcome in expected if "not allowed" in outcome)]
+        assert _outcome(partial(shifted_sabr_smile, strikes, *rest)) == expected, case
