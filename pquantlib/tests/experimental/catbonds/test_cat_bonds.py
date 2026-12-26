@@ -201,7 +201,7 @@ def test_monte_carlo_cat_bond_engine(cpp_ref: dict[str, Any]) -> None:
 
 
 # ----------------------------------------------------------------------
-# BetaRisk (statistical only — RNG diverges from C++ mt19937)
+# BetaRisk (statistical only; more in test_beta_risk.py)
 # ----------------------------------------------------------------------
 
 
@@ -232,8 +232,6 @@ def test_beta_risk_simulated_severity_moments() -> None:
     mean = 20.0
     std_dev = 10.0
     br = BetaRisk(max_loss, years=1.0, mean=mean, std_dev=std_dev)
-    # Build the simulation directly with a fixed-seed generator so the
-    # severity moments are reproducible across runs.
     sim = BetaRiskSimulation(
         _TODAY,
         _TODAY + Period(1, TimeUnit.Years),
@@ -241,7 +239,6 @@ def test_beta_risk_simulated_severity_moments() -> None:
         br.intensity,
         br.alpha,
         br.beta,
-        rng=np.random.default_rng(12345),
     )
 
     severities: list[float] = []

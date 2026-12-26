@@ -185,7 +185,7 @@ class VanillaVPPOption(MultiAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, VanillaVPPOptionArguments),
-            "wrong argument type (expected VanillaVPPOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VanillaVPPOptionArguments)
         args.heat_rate = self._heat_rate

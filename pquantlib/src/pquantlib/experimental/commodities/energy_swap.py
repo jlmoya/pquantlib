@@ -50,8 +50,8 @@ class EnergySwap(EnergyCommodity):
         self._pay_currency = pay_currency
         self._receive_currency = receive_currency
         self._pricing_periods = pricing_periods
-        self._daily_positions: EnergyDailyPositions = {}
-        self._payment_cash_flows: CommodityCashFlows = {}
+        self._daily_positions: EnergyDailyPositions = EnergyDailyPositions()
+        self._payment_cash_flows: CommodityCashFlows = CommodityCashFlows()
 
     # ---- inspectors ----
 

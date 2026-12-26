@@ -24,3 +24,6 @@ class DateGeneration(IntEnum):
     OldCDS = 7
     CDS = 8
     CDS2015 = 9
+
+    def __str__(self) -> str:
+        return self.name

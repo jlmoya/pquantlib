@@ -1,0 +1,51 @@
+{
+ "cases": [
+  {
+   "expected": [
+    1.632157288710842,
+    1.632157288710842
+   ],
+   "inputs": {
+    "intervals": 16,
+    "range": 6.0,
+    "rate": 0.03
+   },
+   "name": "payer"
+  },
+  {
+   "expected": [
+    14.302773895150082,
+    14.302773895150082
+   ],
+   "inputs": {
+    "intervals": 16,
+    "range": 6.0,
+    "rate": 0.03
+   },
+   "name": "receiver"
+  },
+  {
+   "expected": [
+    0.7314218813405734,
+    1.6321553540657472
+   ],
+   "inputs": {
+    "intervals": 100,
+    "range": 5.0,
+    "rate": 0.035
+   },
+   "name": "another rate"
+  },
+  {
+   "expected": "non-constant nominals are not supported yet",
+   "inputs": {
+    "intervals": 16,
+    "range": 6.0,
+    "rate": 0.03
+   },
+   "name": "no single nominal"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/shortrate/g2_swaption"
+}

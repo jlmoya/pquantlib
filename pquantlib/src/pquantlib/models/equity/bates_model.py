@@ -154,7 +154,7 @@ class BatesModel(HestonModel):
         # All jump slots are populated — rebuild as BatesProcess.
         self._process = BatesProcess(
             risk_free_rate=self._process.risk_free_rate(),
-            dividend_yield=self._process.dividend_yield(),
+            dividend_yield=self._process.dividend_yield() if self._process.has_dividend_yield() else None,
             s0=self._process.s0(),
             v0=self.v0(),
             kappa=self.kappa(),

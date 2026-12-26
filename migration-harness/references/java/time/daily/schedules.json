@@ -1,0 +1,390 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "checksum": 100785030,
+    "irregular": 0,
+    "last but one": 53220,
+    "second": 42264,
+    "size": 7685
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 1,
+    "rule": "Backward"
+   },
+   "name": "Backward, 1 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 627325926,
+    "irregular": 0,
+    "last but one": 53221,
+    "second": 42264,
+    "size": 10960
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 1,
+    "rule": "Backward"
+   },
+   "name": "Backward, 1 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 136075253,
+    "irregular": 1,
+    "last but one": 53212,
+    "second": 42272,
+    "size": 1097
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 10,
+    "rule": "Backward"
+   },
+   "name": "Backward, 10 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 88284875,
+    "irregular": 1,
+    "last but one": 53212,
+    "second": 42272,
+    "size": 1097
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 10,
+    "rule": "Backward"
+   },
+   "name": "Backward, 10 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 100785030,
+    "irregular": 0,
+    "last but one": 53220,
+    "second": 42264,
+    "size": 7685
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 1,
+    "rule": "Forward"
+   },
+   "name": "Forward, 1 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 627325926,
+    "irregular": 0,
+    "last but one": 53221,
+    "second": 42264,
+    "size": 10960
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 1,
+    "rule": "Forward"
+   },
+   "name": "Forward, 1 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 263019801,
+    "irregular": 1,
+    "last but one": 53213,
+    "second": 42275,
+    "size": 1097
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 10,
+    "rule": "Forward"
+   },
+   "name": "Forward, 10 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 777574594,
+    "irregular": 1,
+    "last but one": 53213,
+    "second": 42273,
+    "size": 1097
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 10,
+    "rule": "Forward"
+   },
+   "name": "Forward, 10 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 635053653,
+    "irregular": 1,
+    "last but one": 53220,
+    "second": 42268,
+    "size": 7683
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 1,
+    "rule": "Twentieth"
+   },
+   "name": "Twentieth, 1 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 388584824,
+    "irregular": 1,
+    "last but one": 53221,
+    "second": 42267,
+    "size": 10957
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 1,
+    "rule": "Twentieth"
+   },
+   "name": "Twentieth, 1 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 472699789,
+    "irregular": 1,
+    "last but one": 53217,
+    "second": 42268,
+    "size": 1098
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 10,
+    "rule": "Twentieth"
+   },
+   "name": "Twentieth, 10 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 896978485,
+    "irregular": 1,
+    "last but one": 53217,
+    "second": 42267,
+    "size": 1098
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 10,
+    "rule": "Twentieth"
+   },
+   "name": "Twentieth, 10 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 364578318,
+    "irregular": 0,
+    "last but one": 53220,
+    "second": 42268,
+    "size": 7683
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 1,
+    "rule": "CDS2015"
+   },
+   "name": "CDS2015, 1 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 118999274,
+    "irregular": 0,
+    "last but one": 53221,
+    "second": 42267,
+    "size": 10957
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 1,
+    "rule": "CDS2015"
+   },
+   "name": "CDS2015, 1 days, unadjusted"
+  },
+  {
+   "expected": {
+    "checksum": 81277426,
+    "irregular": 0,
+    "last but one": 53217,
+    "second": 42268,
+    "size": 1098
+   },
+   "inputs": {
+    "adjusted": true,
+    "days": 10,
+    "rule": "CDS2015"
+   },
+   "name": "CDS2015, 10 days, adjusted"
+  },
+  {
+   "expected": {
+    "checksum": 426685834,
+    "irregular": 0,
+    "last but one": 53217,
+    "second": 42267,
+    "size": 1098
+   },
+   "inputs": {
+    "adjusted": false,
+    "days": 10,
+    "rule": "CDS2015"
+   },
+   "name": "CDS2015, 10 days, unadjusted"
+  },
+  {
+   "expected": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "days": -100000,
+    "holidays": false
+   },
+   "name": "null calendar, -100000 days"
+  },
+  {
+   "expected": 42259,
+   "inputs": {
+    "days": -4,
+    "holidays": false
+   },
+   "name": "null calendar, -4 days"
+  },
+  {
+   "expected": 42260,
+   "inputs": {
+    "days": -3,
+    "holidays": false
+   },
+   "name": "null calendar, -3 days"
+  },
+  {
+   "expected": 42261,
+   "inputs": {
+    "days": -2,
+    "holidays": false
+   },
+   "name": "null calendar, -2 days"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "days": 0,
+    "holidays": false
+   },
+   "name": "null calendar, 0 days"
+  },
+  {
+   "expected": 42265,
+   "inputs": {
+    "days": 2,
+    "holidays": false
+   },
+   "name": "null calendar, 2 days"
+  },
+  {
+   "expected": 42266,
+   "inputs": {
+    "days": 3,
+    "holidays": false
+   },
+   "name": "null calendar, 3 days"
+  },
+  {
+   "expected": 42267,
+   "inputs": {
+    "days": 4,
+    "holidays": false
+   },
+   "name": "null calendar, 4 days"
+  },
+  {
+   "expected": "Date's serial number (109575) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "days": 100000,
+    "holidays": false
+   },
+   "name": "null calendar, 100000 days"
+  },
+  {
+   "expected": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "days": -100000,
+    "holidays": true
+   },
+   "name": "with holidays, -100000 days"
+  },
+  {
+   "expected": 42258,
+   "inputs": {
+    "days": -4,
+    "holidays": true
+   },
+   "name": "with holidays, -4 days"
+  },
+  {
+   "expected": 42259,
+   "inputs": {
+    "days": -3,
+    "holidays": true
+   },
+   "name": "with holidays, -3 days"
+  },
+  {
+   "expected": 42261,
+   "inputs": {
+    "days": -2,
+    "holidays": true
+   },
+   "name": "with holidays, -2 days"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "days": 0,
+    "holidays": true
+   },
+   "name": "with holidays, 0 days"
+  },
+  {
+   "expected": 42265,
+   "inputs": {
+    "days": 2,
+    "holidays": true
+   },
+   "name": "with holidays, 2 days"
+  },
+  {
+   "expected": 42267,
+   "inputs": {
+    "days": 3,
+    "holidays": true
+   },
+   "name": "with holidays, 3 days"
+  },
+  {
+   "expected": 42268,
+   "inputs": {
+    "days": 4,
+    "holidays": true
+   },
+   "name": "with holidays, 4 days"
+  },
+  {
+   "expected": "Date's serial number (109575) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "days": 100000,
+    "holidays": true
+   },
+   "name": "with holidays, 100000 days"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "time/daily/schedules"
+}

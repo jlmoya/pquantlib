@@ -26,6 +26,7 @@ indexed as ``z[y_index, x_index]`` — rows are y, columns are x.
 
 from __future__ import annotations
 
+from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation_2d import Interpolation2D
 from pquantlib.math.matrix import Matrix
@@ -52,8 +53,8 @@ class BilinearInterpolation(Interpolation2D):
         z2 = float(z[j, i + 1])
         z3 = float(z[j + 1, i])
         z4 = float(z[j + 1, i + 1])
-        t = (x - float(self._xs[i])) / float(self._xs[i + 1] - self._xs[i])
-        u = (y - float(self._ys[j])) / float(self._ys[j + 1] - self._ys[j])
+        t = ieee.divide(x - float(self._xs[i]), float(self._xs[i + 1] - self._xs[i]))
+        u = ieee.divide(y - float(self._ys[j]), float(self._ys[j + 1] - self._ys[j]))
         return (1.0 - t) * (1.0 - u) * z1 + t * (1.0 - u) * z2 + (1.0 - t) * u * z3 + t * u * z4
 
 

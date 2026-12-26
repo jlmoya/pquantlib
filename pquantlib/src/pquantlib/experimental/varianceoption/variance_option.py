@@ -98,7 +98,7 @@ class VarianceOption(Instrument):
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         qassert.require(
             isinstance(args, VarianceOptionArguments),
-            "wrong argument type (expected VarianceOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, VarianceOptionArguments)
         args.payoff = self._payoff

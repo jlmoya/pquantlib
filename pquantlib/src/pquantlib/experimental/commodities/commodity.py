@@ -8,8 +8,9 @@ tracks per-trade *secondary costs* and a list of *pricing errors* accumulated
 during pricing. Concrete commodity instruments (EnergyCommodity / EnergySwap /
 EnergyFuture, ...) land in W7-C and subclass this.
 
-The C++ ``SecondaryCosts`` (``map<string, any>``) and ``SecondaryCostAmounts``
-(``map<string, Money>``) typedefs map to plain dicts here.
+The C++ ``SecondaryCosts`` (``map<string, any>``) is a plain dict here;
+``SecondaryCostAmounts`` (``map<string, Money>``) and ``PricingErrors``
+(``vector<PricingError>``) are a dict and a list that print as in C++.
 """
 
 from __future__ import annotations
@@ -23,8 +24,22 @@ from pquantlib.instruments.instrument import Instrument
 
 # C++ parity: typedef std::map<std::string, ext::any> SecondaryCosts;
 SecondaryCosts = dict[str, Any]
-# C++ parity: typedef std::map<std::string, Money> SecondaryCostAmounts;
-SecondaryCostAmounts = dict[str, Money]
+
+
+class SecondaryCostAmounts(dict[str, Money]):
+    """The amount of each secondary cost; printed, a table in the order of the names with their total."""
+
+    def __str__(self) -> str:
+        code = ""
+        total = 0.0
+        lines = ["secondary costs"]
+        for name, money in sorted(self.items()):
+            # The code of the first amount stands behind all of them.
+            code = code or money.currency.code
+            total += money.value
+            lines.append(f"{name:<28}{money.value:12.2f} {code}")
+        lines.append(f"{'total':<28}{total:12.2f} {code}")
+        return "\n".join(lines) + "\n"
 
 
 class PricingErrorLevel(IntEnum):
@@ -61,7 +76,11 @@ class PricingError:
         return out
 
 
-PricingErrors = list[PricingError]
+class PricingErrors(list[PricingError]):
+    """The errors of a calculation; printed, one on each line."""
+
+    def __str__(self) -> str:
+        return "\n".join(["*** pricing errors", *map(str, self)]) + "\n" if self else ""
 
 
 class Commodity(Instrument):
@@ -77,8 +96,8 @@ class Commodity(Instrument):
             secondary_costs if secondary_costs is not None else {}
         )
         # ``mutable`` in C++: populated during pricing.
-        self._pricing_errors: PricingErrors = []
-        self._secondary_cost_amounts: SecondaryCostAmounts = {}
+        self._pricing_errors: PricingErrors = PricingErrors()
+        self._secondary_cost_amounts: SecondaryCostAmounts = SecondaryCostAmounts()
 
     @property
     def secondary_costs(self) -> SecondaryCosts:

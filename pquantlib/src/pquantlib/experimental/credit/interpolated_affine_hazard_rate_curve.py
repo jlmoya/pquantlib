@@ -46,6 +46,7 @@ from pquantlib.models.shortrate.onefactor.one_factor_affine_model import (
     OneFactorAffineModel,
 )
 from pquantlib.quotes.quote import Quote
+from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
 
@@ -107,13 +108,8 @@ class InterpolatedAffineHazardRateCurve(OneFactorAffineSurvivalStructure):
         # absence of a "negative hazard rate" check — unlike
         # InterpolatedHazardRateCurve, this curve deliberately permits a
         # negative deterministic component (see _MIN_HAZARD_RATE_COMP).
-        qassert.require(len(self._dates) >= 2, "not enough input dates given")
-        qassert.require(
-            len(self._data) == len(self._dates), "dates/data count mismatch"
-        )
-        ref = self._dates[0]
-        dc = self.day_counter()
-        self._times = [dc.year_fraction(ref, d) for d in self._dates]
+        check_nodes(self._dates, self._data, self._interpolator)
+        self._times = curve_times(self._dates, self._dates[0], self.day_counter())
         self._interpolation = self._interpolator(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._data, dtype=np.float64),

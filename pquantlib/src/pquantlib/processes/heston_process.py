@@ -338,7 +338,7 @@ class HestonProcess(StochasticProcess):
         self,
         *,
         risk_free_rate: YieldTermStructure,
-        dividend_yield: YieldTermStructure,
+        dividend_yield: YieldTermStructure | None,
         s0: Quote,
         v0: float,
         kappa: float,
@@ -353,7 +353,7 @@ class HestonProcess(StochasticProcess):
         # Storing the scheme enum under that name would silently replace it.
         self._disc_scheme: Discretization = discretization
         self._risk_free_rate: YieldTermStructure = risk_free_rate
-        self._dividend_yield: YieldTermStructure = dividend_yield
+        self._dividend_yield: YieldTermStructure | None = dividend_yield
         self._s0: Quote = s0
         self._v0: float = v0
         self._kappa: float = kappa
@@ -363,7 +363,8 @@ class HestonProcess(StochasticProcess):
         # C++ parity: hestonprocess.cpp:51-53 — register with all
         # observables so process notifies its own observers on change.
         risk_free_rate.register_with(self)
-        dividend_yield.register_with(self)
+        if dividend_yield is not None:
+            dividend_yield.register_with(self)
         s0.register_with(self)
 
     # --- inspectors -----------------------------------------------------
@@ -423,11 +424,18 @@ class HestonProcess(StochasticProcess):
         return self._risk_free_rate
 
     def dividend_yield(self) -> YieldTermStructure:
-        """Dividend-yield curve.
+        """Dividend-yield curve; a process without one refuses.
 
         # C++ parity: ``HestonProcess::dividendYield`` in hestonprocess.hpp:84.
         """
-        return self._dividend_yield
+        curve = self._dividend_yield
+        qassert.require(curve is not None, "empty Handle cannot be dereferenced")
+        assert curve is not None
+        return curve
+
+    def has_dividend_yield(self) -> bool:
+        """Whether the process has a dividend curve: ``!dividendYield().empty()`` in C++."""
+        return self._dividend_yield is not None
 
     # --- StochasticProcess overrides ------------------------------------
 
@@ -466,7 +474,7 @@ class HestonProcess(StochasticProcess):
         r = self._risk_free_rate.forward_rate(
             t, t, Compounding.Continuous, Frequency.Annual
         ).rate()
-        q = self._dividend_yield.forward_rate(
+        q = self.dividend_yield().forward_rate(
             t, t, Compounding.Continuous, Frequency.Annual
         ).rate()
         variance = v if self._disc_scheme == Discretization.PartialTruncation else vol * vol
@@ -692,7 +700,7 @@ class HestonProcess(StochasticProcess):
         r = self._risk_free_rate.forward_rate(
             t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
         ).rate()
-        q = self._dividend_yield.forward_rate(
+        q = self.dividend_yield().forward_rate(
             t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
         ).rate()
         return r - q
@@ -721,7 +729,7 @@ class HestonProcess(StochasticProcess):
 
         k = sigma * sigma * (1 - ieee.exp(-kappa * t)) / (4 * kappa)
         a = ieee.log(
-            self._dividend_yield.discount(t) / self._risk_free_rate.discount(t)
+            self.dividend_yield().discount(t) / self._risk_free_rate.discount(t)
         ) + rho / sigma * (v - v0 - kappa * theta * t)
 
         x0 = ieee.log(self._s0.value())

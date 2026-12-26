@@ -89,11 +89,11 @@ class DiscretizedSwap(DiscretizedAsset):
 
         qassert.require(
             len(fixed_coupon_adjustments) == n_fixed,
-            "fixed coupon adjustments size mismatch",
+            "The fixed coupon adjustments must have the same size as the number of fixed coupons.",
         )
         qassert.require(
             len(floating_coupon_adjustments) == n_float,
-            "floating coupon adjustments size mismatch",
+            "The floating coupon adjustments must have the same size as the number of floating coupons.",
         )
 
         # # C++ parity: discretizedswap.cpp:61-63 — unset counts as false.

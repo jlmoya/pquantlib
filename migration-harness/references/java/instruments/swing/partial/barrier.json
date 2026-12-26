@@ -1,0 +1,242 @@
+{
+ "cases": [
+  {
+   "expected": 8.354624881800966,
+   "inputs": {},
+   "name": "partial, start"
+  },
+  {
+   "expected": "no barrier given",
+   "inputs": {},
+   "name": "partial, no barrier"
+  },
+  {
+   "expected": "no rebate given",
+   "inputs": {},
+   "name": "partial, no rebate"
+  },
+  {
+   "expected": "no cover event date given",
+   "inputs": {},
+   "name": "partial, no cover event"
+  },
+  {
+   "expected": "cover event date equal or later than exercise date",
+   "inputs": {},
+   "name": "partial, cover event at the end"
+  },
+  {
+   "expected": "cover event date equal or later than exercise date",
+   "inputs": {},
+   "name": "partial, cover event after the end"
+  },
+  {
+   "expected": 11.140031392782163,
+   "inputs": {},
+   "name": "partial, cover event a day before the end"
+  },
+  {
+   "expected": "case not handled",
+   "inputs": {},
+   "name": "partial, negative barrier"
+  },
+  {
+   "expected": 8.354624881800966,
+   "inputs": {},
+   "name": "partial, negative rebate"
+  },
+  {
+   "expected": 8.354624881800966,
+   "inputs": {},
+   "name": "partial, rebate"
+  },
+  {
+   "expected": 9.77170972138267,
+   "inputs": {},
+   "name": "soft, two barriers"
+  },
+  {
+   "expected": "Barrier levels must be positive",
+   "inputs": {},
+   "name": "soft, low barrier of zero"
+  },
+  {
+   "expected": "Barrier levels must be positive",
+   "inputs": {},
+   "name": "soft, negative high barrier"
+  },
+  {
+   "expected": "Upper barrier must be greater than or equal to lower barrier",
+   "inputs": {},
+   "name": "soft, barriers the other way round"
+  },
+  {
+   "expected": 19.00417840603545,
+   "inputs": {},
+   "name": "swing, one to two"
+  },
+  {
+   "expected": "minExerciseRights <= maxExerciseRights",
+   "inputs": {},
+   "name": "swing, minimum above maximum"
+  },
+  {
+   "expected": "number of exercise rights exceeds number of exercise dates",
+   "inputs": {},
+   "name": "swing, too many rights"
+  },
+  {
+   "expected": "no payoff given",
+   "inputs": {},
+   "name": "swing, no payoff"
+  },
+  {
+   "expected": "no payoff given",
+   "inputs": {},
+   "name": "swing, other payoff"
+  },
+  {
+   "expected": 10.159751220581908,
+   "inputs": {},
+   "name": "swing, unsorted dates"
+  },
+  {
+   "expected": "no exercise date given",
+   "inputs": {},
+   "name": "swing, no dates"
+  },
+  {
+   "expected": "dates and seconds must have the same size",
+   "inputs": {},
+   "name": "swing, other number of seconds"
+  },
+  {
+   "expected": "a date can not have more than 24*3600 seconds",
+   "inputs": {},
+   "name": "swing, too many seconds"
+  },
+  {
+   "expected": "date times must be sorted",
+   "inputs": {},
+   "name": "swing, same date twice"
+  },
+  {
+   "expected": 7.4201653752003125,
+   "inputs": {},
+   "name": "swing, same date with later seconds"
+  },
+  {
+   "expected": "date times must be sorted",
+   "inputs": {},
+   "name": "swing, same date with earlier seconds"
+  },
+  {
+   "expected": "exercise dates must not contain past date",
+   "inputs": {},
+   "name": "swing, past date"
+  },
+  {
+   "expected": [
+    [
+     42263,
+     0
+    ],
+    [
+     42263,
+     28800
+    ],
+    [
+     42263,
+     57600
+    ],
+    [
+     42264,
+     0
+    ],
+    [
+     42264,
+     28800
+    ],
+    [
+     42264,
+     57600
+    ]
+   ],
+   "inputs": {},
+   "name": "range, 8 hours"
+  },
+  {
+   "expected": [
+    [
+     42263,
+     0
+    ],
+    [
+     42263,
+     25200
+    ],
+    [
+     42263,
+     50400
+    ],
+    [
+     42263,
+     75600
+    ],
+    [
+     42264,
+     14400
+    ],
+    [
+     42264,
+     39600
+    ],
+    [
+     42264,
+     64800
+    ]
+   ],
+   "inputs": {},
+   "name": "range, 7 hours"
+  },
+  {
+   "expected": [
+    [
+     42263,
+     0
+    ],
+    [
+     42264,
+     0
+    ],
+    [
+     42265,
+     0
+    ]
+   ],
+   "inputs": {},
+   "name": "range, a day"
+  },
+  {
+   "expected": "no exercise date given",
+   "inputs": {},
+   "name": "range, backwards"
+  },
+  {
+   "expected": [
+    0.2493150684931507,
+    0.49874429223744293,
+    0.7534246258244546
+   ],
+   "inputs": {},
+   "name": "times"
+  },
+  {
+   "expected": "exercise dates must not contain past date",
+   "inputs": {},
+   "name": "times with a past date"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/swing_partial_barrier"
+}

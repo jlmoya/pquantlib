@@ -1,0 +1,112 @@
+{
+ "cases": [
+  {
+   "expected": [
+    0,
+    42290
+   ],
+   "inputs": {
+    "end": 42629,
+    "years": 0.5
+   },
+   "name": "first event"
+  },
+  {
+   "expected": [
+    0,
+    42316
+   ],
+   "inputs": {
+    "end": 42629,
+    "years": 1.0
+   },
+   "name": "first event"
+  },
+  {
+   "expected": [
+    15,
+    42281
+   ],
+   "inputs": {
+    "end": 42629,
+    "years": 10.0
+   },
+   "name": "first event"
+  },
+  {
+   "expected": [
+    15,
+    42438
+   ],
+   "inputs": {
+    "end": 43359,
+    "years": 100.0
+   },
+   "name": "first event"
+  },
+  {
+   "expected": [
+    1983,
+    42378
+   ],
+   "inputs": {
+    "end": 42430,
+    "years": 500.0
+   },
+   "name": "first event"
+  },
+  {
+   "expected": [
+    3594,
+    42307
+   ],
+   "inputs": {
+    "end": 42629,
+    "years": 10000.0
+   },
+   "name": "first event"
+  },
+  {
+   "expected": "Mean 100of the loss distribution must be less than the maximum loss 100",
+   "inputs": {
+    "case": "mean of the maximum",
+    "deviation": 15.0,
+    "maximum": 100.0,
+    "mean": 100.0
+   },
+   "name": "refusal"
+  },
+  {
+   "expected": "Mean 123457of the loss distribution must be less than the maximum loss 100",
+   "inputs": {
+    "case": "mean above the maximum",
+    "deviation": 15.0,
+    "maximum": 100.0,
+    "mean": 123456.7
+   },
+   "name": "refusal"
+  },
+  {
+   "expected": null,
+   "inputs": {
+    "case": "wide",
+    "deviation": 30.0,
+    "maximum": 100.0,
+    "mean": 10.0
+   },
+   "name": "refusal"
+  },
+  {
+   "expected": "Standard deviation of 1.23457e+06 is impossible to achieve in gamma distribution with mean 10",
+   "inputs": {
+    "case": "wider",
+    "deviation": 1234567.8,
+    "maximum": 100.0,
+    "mean": 10.0
+   },
+   "name": "refusal"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/cat_risk"
+}

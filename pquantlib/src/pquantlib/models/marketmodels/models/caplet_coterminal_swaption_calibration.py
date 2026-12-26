@@ -20,6 +20,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.matrix import inverse
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
@@ -121,9 +122,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
         ]
 
         zed_matrix = SwapForwardMappings.coterminal_swap_zed_matrix(cs, displacement)
-        inverted_zed_matrix = np.linalg.inv(
-            np.asarray(zed_matrix, dtype=np.float64)
-        )
+        inverted_zed_matrix = inverse(np.asarray(zed_matrix, dtype=np.float64))
 
         # --- alpha part: warp time-bucketed variances, rescale to keep total --
         swap_time_inhomogeneous_variances = np.zeros(

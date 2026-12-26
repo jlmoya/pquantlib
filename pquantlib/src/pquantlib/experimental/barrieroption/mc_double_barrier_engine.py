@@ -27,9 +27,7 @@ from pquantlib.instruments.double_barrier_option import (
     DoubleBarrierType,
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
-    make_pseudo_random_rsg,
-)
+from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.monte_carlo_model import (
     PathGeneratorTypeProtocol,
 )
@@ -38,6 +36,7 @@ from pquantlib.methods.montecarlo.path_generator import PathGenerator
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.mc_simulation import McSimulation
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.processes.generalized_black_scholes_process import (
@@ -144,8 +143,7 @@ class MCDoubleBarrierEngine(
     # C++ parity: ``template <class RNG, class S> class MCDoubleBarrierEngine``
     # (mcdoublebarrierengine.hpp:35-86, 134-201).
 
-    The Python port fixes ``RNG = PseudoRandom`` and ``S = Statistics``,
-    matching the defaults and the only instantiation the C++ test suite uses.
+    ``rng_traits`` is the template argument ``RNG``; ``S`` is ``Statistics``.
     """
 
     def __init__(
@@ -159,6 +157,7 @@ class MCDoubleBarrierEngine(
         required_tolerance: float | None = None,
         max_samples: int | None = None,
         seed: int = 0,
+        rng_traits: RngTraits = PseudoRandom,
     ) -> None:
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
             self, DoubleBarrierOptionArguments(), OneAssetOptionResults()
@@ -196,6 +195,7 @@ class MCDoubleBarrierEngine(
         self._required_tolerance: float | None = required_tolerance
         self._brownian_bridge: bool = brownian_bridge
         self._seed: int = seed
+        self._rng_traits: RngTraits = rng_traits
         process.register_with(self)
 
     # --- engine entry point ----------------------------------------------
@@ -222,10 +222,10 @@ class MCDoubleBarrierEngine(
         )
         assert self._mc_model is not None
         self._results.value = self._mc_model.sample_accumulator().mean()
-        # PseudoRandom::allowsErrorEstimate is 1.
-        self._results.error_estimate = (
-            self._mc_model.sample_accumulator().error_estimate()
-        )
+        if self._rng_traits.allows_error_estimate:
+            self._results.error_estimate = (
+                self._mc_model.sample_accumulator().error_estimate()
+            )
 
     # --- McSimulation hooks ----------------------------------------------
 
@@ -247,11 +247,7 @@ class MCDoubleBarrierEngine(
         """# C++ parity: ``MCDoubleBarrierEngine::pathGenerator``
         # (mcdoublebarrierengine.hpp:69-76)."""
         grid = self.time_grid()
-        # Python divergence, shared with MCVanillaEngine: C++ routes seed 0
-        # through the clock-based SeedGenerator; pquantlib substitutes a
-        # deterministic 1 so results stay reproducible.
-        seed = self._seed if self._seed != 0 else 1
-        gsg = make_pseudo_random_rsg(len(grid) - 1, seed)
+        gsg = self._rng_traits.make_sequence_generator(len(grid) - 1, self._seed)
         return PathGenerator.with_time_grid(
             self._process, grid, gsg, brownian_bridge=self._brownian_bridge
         )
@@ -302,6 +298,7 @@ class MakeMCDoubleBarrierEngine:
         "_brownian_bridge",
         "_max_samples",
         "_process",
+        "_rng_traits",
         "_samples",
         "_seed",
         "_steps",
@@ -309,8 +306,11 @@ class MakeMCDoubleBarrierEngine:
         "_tolerance",
     )
 
-    def __init__(self, process: GeneralizedBlackScholesProcess) -> None:
+    def __init__(
+        self, process: GeneralizedBlackScholesProcess, rng_traits: RngTraits = PseudoRandom
+    ) -> None:
         self._process: GeneralizedBlackScholesProcess = process
+        self._rng_traits: RngTraits = rng_traits
         self._brownian_bridge: bool = False
         self._antithetic: bool = False
         self._steps: int | None = None
@@ -349,12 +349,12 @@ class MakeMCDoubleBarrierEngine:
         return self
 
     def with_absolute_tolerance(self, tolerance: float) -> MakeMCDoubleBarrierEngine:
-        """# C++ parity: ``withAbsoluteTolerance`` (mcdoublebarrierengine.hpp:246-256).
-
-        The ``RNG::allowsErrorEstimate`` QL_REQUIRE always passes here: the
-        Python port fixes ``RNG = PseudoRandom``, whose flag is 1.
-        """
+        """# C++ parity: ``withAbsoluteTolerance`` (mcdoublebarrierengine.hpp:246-256)."""
         qassert.require(self._samples is None, "number of samples already set")
+        qassert.require(
+            self._rng_traits.allows_error_estimate,
+            "chosen random generator policy does not allow an error estimate",
+        )
         self._tolerance = tolerance
         return self
 
@@ -389,6 +389,7 @@ class MakeMCDoubleBarrierEngine:
             self._tolerance,
             self._max_samples,
             self._seed,
+            self._rng_traits,
         )
 
 

@@ -71,11 +71,11 @@ class TimeSeries[T]:
         return not self._values
 
     def first_date(self) -> Date:
-        qassert.require(bool(self._values), "empty time series")
+        qassert.require(bool(self._values), "empty timeseries")
         return min(self._values.keys())
 
     def last_date(self) -> Date:
-        qassert.require(bool(self._values), "empty time series")
+        qassert.require(bool(self._values), "empty timeseries")
         return max(self._values.keys())
 
     def dates(self) -> tuple[Date, ...]:

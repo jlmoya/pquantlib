@@ -30,6 +30,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
+from pquantlib.math.matrix import inverse, matrix_product
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.barrier.analytic_barrier_engine import (
@@ -258,57 +259,54 @@ class VannaVolgaBarrierEngine(
         atm_v = atm_vol_quote.value()
 
         def greeks(strike: float) -> tuple[float, float, float]:
-            d1 = (ieee.log(forward / strike) + 0.5 * atm_v**2 * t) / (atm_v * sqrt_t)
+            d1 = ieee.divide(ieee.log(ieee.divide(forward, strike)) + 0.5 * atm_v**2 * t, atm_v * sqrt_t)
             vega = spot * norm(d1) * sqrt_t * f_disc
-            vanna = vega / spot * (1.0 - d1 / (atm_v * sqrt_t))
-            volga = vega * d1 * (d1 - atm_v * sqrt_t) / atm_v
+            vanna = ieee.divide(vega, spot) * (1.0 - ieee.divide(d1, atm_v * sqrt_t))
+            volga = ieee.divide(vega * d1 * (d1 - atm_v * sqrt_t), atm_v)
             return vega, vanna, volga
 
         vega_atm, vanna_atm, volga_atm = greeks(atm_strike)
         vega_c, vanna_c, volga_c = greeks(call25_strike)
         vega_p, vanna_p, volga_p = greeks(put25_strike)
 
-        # Finite-difference BS Greeks of the barrier. ``barrier_option.update()``
-        # forces a recompute (mirrors C++ ``recalculate()``): a bare
-        # ``set_value`` to a value equal to the current one is a no-op that
-        # would NOT invalidate the lazy cache, so we invalidate explicitly.
+        # The barrier option with moved quotes. A quote is moved from where it is, so that it keeps what the
+        # rounding of the moves before left, as in C++.
+        def shift(quote: SimpleQuote, amount: float) -> None:
+            quote.set_value(quote.value() + amount)
+
         def reprice() -> float:
             barrier_option.update()
             return barrier_option.npv()
 
-        # FD BS vega.
-        atm_vol_quote.set_value(atm_v + sigma_shift_vega)
+        # BS vega
+        shift(atm_vol_quote, sigma_shift_vega)
         vega_bar_bs = (reprice() - price_bs) / sigma_shift_vega
-        atm_vol_quote.set_value(atm_v - sigma_shift_vega)  # set back
+        shift(atm_vol_quote, -sigma_shift_vega)
 
-        # FD BS volga.
-        atm_vol_quote.set_value(atm_v + sigma_shift_volga)
+        # BS volga
+        shift(atm_vol_quote, sigma_shift_volga)
         price_bs2 = reprice()
-        atm_vol_quote.set_value(atm_v + sigma_shift_volga + sigma_shift_vega)
+        shift(atm_vol_quote, sigma_shift_vega)
         vega_bar_bs2 = (reprice() - price_bs2) / sigma_shift_vega
         volga_bar_bs = (vega_bar_bs2 - vega_bar_bs) / sigma_shift_volga
-        atm_vol_quote.set_value(atm_v)  # set back
+        atm_vol_quote.set_value(atm_vol_quote.value() - sigma_shift_volga - sigma_shift_vega)
 
-        # FD BS delta + vanna (cross-derivative).
-        x0_quote.set_value(spot + spot_shift_delta)
-        price_bs_delta1 = reprice()
-        x0_quote.set_value(spot - spot_shift_delta)
-        price_bs_delta2 = reprice()
-        x0_quote.set_value(spot)  # set back
-        delta_bar1 = (price_bs_delta1 - price_bs_delta2) / (2.0 * spot_shift_delta)
+        # BS delta and, with another volatility, BS vanna
+        def delta() -> float:
+            shift(x0_quote, spot_shift_delta)
+            price_bs_delta1 = reprice()
+            shift(x0_quote, -2.0 * spot_shift_delta)
+            price_bs_delta2 = reprice()
+            shift(x0_quote, spot_shift_delta)
+            return ieee.divide(price_bs_delta1 - price_bs_delta2, 2.0 * spot_shift_delta)
 
-        atm_vol_quote.set_value(atm_v + sigma_shift_vanna)
-        x0_quote.set_value(spot + spot_shift_delta)
-        price_bs_delta1 = reprice()
-        x0_quote.set_value(spot - spot_shift_delta)
-        price_bs_delta2 = reprice()
-        x0_quote.set_value(spot)  # set back
-        delta_bar2 = (price_bs_delta1 - price_bs_delta2) / (2.0 * spot_shift_delta)
-
+        delta_bar1 = delta()
+        shift(atm_vol_quote, sigma_shift_vanna)
+        delta_bar2 = delta()
         vanna_bar_bs = (delta_bar2 - delta_bar1) / sigma_shift_vanna
-        atm_vol_quote.set_value(atm_v - sigma_shift_vanna)  # set back
+        shift(atm_vol_quote, -sigma_shift_vanna)
+        spot = x0_quote.value()
 
-        # Solve A q = b for the hedge weights.
         a_mat = np.array(
             [
                 [vega_atm, vega_c, vega_p],
@@ -318,7 +316,7 @@ class VannaVolgaBarrierEngine(
             dtype=float,
         )
         b_vec = np.array([vega_bar_bs, vanna_bar_bs, volga_bar_bs], dtype=float)
-        q = np.linalg.solve(a_mat, b_vec)
+        q = matrix_product(inverse(a_mat), b_vec)
 
         # Survival (no-touch) probability.
         cnd = CumulativeNormalDistribution()
@@ -328,12 +326,13 @@ class VannaVolgaBarrierEngine(
             - self._foreign_ts.zero_rate(t, Compounding.Continuous).rate()
             - atm_value**2 / 2.0
         )
-        h2 = (ieee.log(barrier / spot) + mu * t) / (atm_value * sqrt_t)
-        h2_prime = (ieee.log(spot / barrier) + mu * t) / (atm_value * sqrt_t)
+        h2 = ieee.divide(ieee.log(ieee.divide(barrier, spot)) + mu * t, atm_value * sqrt_t)
+        h2_prime = ieee.divide(ieee.log(ieee.divide(spot, barrier)) + mu * t, atm_value * sqrt_t)
+        factor = ieee.power(ieee.divide(barrier, spot), ieee.divide(2.0 * mu, atm_value**2))
         if bt in (BarrierType.UpIn, BarrierType.UpOut):
-            prob_touch = cnd(h2_prime) + (barrier / spot) ** (2.0 * mu / atm_value**2) * cnd(-h2)
+            prob_touch = cnd(h2_prime) + factor * cnd(-h2)
         else:
-            prob_touch = cnd(-h2_prime) + (barrier / spot) ** (2.0 * mu / atm_value**2) * cnd(h2)
+            prob_touch = cnd(-h2_prime) + factor * cnd(h2)
         p_survival = 1.0 - prob_touch
 
         lambda_ = p_survival

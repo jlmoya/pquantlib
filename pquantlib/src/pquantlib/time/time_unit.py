@@ -20,3 +20,6 @@ class TimeUnit(IntEnum):
     Seconds = 6
     Milliseconds = 7
     Microseconds = 8
+
+    def __str__(self) -> str:
+        return self.name

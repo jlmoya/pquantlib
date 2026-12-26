@@ -43,7 +43,7 @@ from pquantlib.experimental.finitedifferences.fdm_vpp_step_condition_factory imp
 from pquantlib.experimental.finitedifferences.vanilla_vpp_option import (
     VanillaVPPOptionArguments,
 )
-from pquantlib.instruments.instrument import InstrumentResults
+from pquantlib.instruments.multi_asset_option import MultiAssetOptionResults
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import (
     FdmMesherComposite,
 )
@@ -55,7 +55,7 @@ from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
 class DynProgVPPIntrinsicValueEngine(
-    GenericEngine[VanillaVPPOptionArguments, InstrumentResults]
+    GenericEngine[VanillaVPPOptionArguments, MultiAssetOptionResults]
 ):
     """Intrinsic-value VPP engine via dynamic programming.
 
@@ -70,11 +70,7 @@ class DynProgVPPIntrinsicValueEngine(
         fuel_cost_addon: float,
         r_ts: YieldTermStructure,
     ) -> None:
-        super().__init__(VanillaVPPOptionArguments(), InstrumentResults())
-        qassert.require(
-            len(tuple(fuel_prices)) == len(tuple(power_prices)),
-            "fuel and power price arrays must have the same length",
-        )
+        super().__init__(VanillaVPPOptionArguments(), MultiAssetOptionResults())
         self._fuel_prices: list[float] = [float(p) for p in fuel_prices]
         self._power_prices: list[float] = [float(p) for p in power_prices]
         self._fuel_cost_addon: float = float(fuel_cost_addon)
@@ -100,10 +96,10 @@ class DynProgVPPIntrinsicValueEngine(
             return fuel_prices[i]
 
         # SparkSpreadPrice: t → power[i] - heat_rate * fuel[i].
-        def spark_spread_price(_iter: FdmLinearOpIterator, t: float) -> float:
+        def spark_spread_price(iterator: FdmLinearOpIterator, t: float) -> float:
             i = int(t)
             qassert.require(0 <= i < len(power_prices), "invalid time")
-            return power_prices[i] - heat_rate * fuel_prices[i]
+            return power_prices[i] - heat_rate * fuel_price(iterator, t)
 
         # Build state mesh via the factory.
         factory = FdmVPPStepConditionFactory(args)

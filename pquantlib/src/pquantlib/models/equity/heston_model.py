@@ -109,7 +109,8 @@ class HestonModel(CalibratedModel):
         # rate/dividend curves + spot quote. The model becomes a
         # dependent of any market-data change.
         process.risk_free_rate().register_with(self)
-        process.dividend_yield().register_with(self)
+        if process.has_dividend_yield():
+            process.dividend_yield().register_with(self)
         process.s0().register_with(self)
 
     # --- parameter accessors --------------------------------------------
@@ -171,7 +172,7 @@ class HestonModel(CalibratedModel):
         """
         self._process = HestonProcess(
             risk_free_rate=self._process.risk_free_rate(),
-            dividend_yield=self._process.dividend_yield(),
+            dividend_yield=self._process.dividend_yield() if self._process.has_dividend_yield() else None,
             s0=self._process.s0(),
             v0=self.v0(),
             kappa=self.kappa(),

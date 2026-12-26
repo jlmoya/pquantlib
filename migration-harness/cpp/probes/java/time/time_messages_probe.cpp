@@ -14,6 +14,7 @@
 #include <ql/time/imm.hpp>
 #include <ql/time/schedule.hpp>
 #include <ql/timegrid.hpp>
+#include <ql/timeseries.hpp>
 #include <functional>
 #include <sstream>
 #include "../common.hpp"
@@ -190,6 +191,32 @@ int main() {
     for (const Frequency f : {NoFrequency, Once, Annual, Semiannual, EveryFourthMonth, Quarterly, Bimonthly, Monthly,
                               EveryFourthWeek, Biweekly, Weekly, Daily, OtherFrequency})
         call("frequency " + std::to_string(Integer(f)), [&] { return text(f); });
+    call("rules", [&] {
+        json r = json::array();
+        for (int i = DateGeneration::Backward; i <= DateGeneration::CDS2015; ++i)
+            r.push_back(text(DateGeneration::Rule(i)));
+        return r;
+    });
+    call("units", [&] {
+        json r = json::array();
+        for (int i = Days; i <= Microseconds; ++i)
+            r.push_back(text(TimeUnit(i)));
+        return r;
+    });
+    call("weekdays", [&] {
+        json r = json::array();
+        for (int i = Sunday; i <= Saturday; ++i)
+            r.push_back(text(Weekday(i)));
+        return r;
+    });
+    call("months", [&] {
+        json r = json::array();
+        for (int i = January; i <= December; ++i)
+            r.push_back(text(Month(i)));
+        return r;
+    });
+    call("first date of an empty series", [&] { return TimeSeries<Real>().firstDate().serialNumber(); });
+    call("last date of an empty series", [&] { return TimeSeries<Real>().lastDate().serialNumber(); });
     call("joint calendar", [&] { return JointCalendar(TARGET(), UnitedStates(UnitedStates::Settlement), JoinBusinessDays).name(); });
 
     out.write();

@@ -67,10 +67,8 @@ class Type(IntEnum):
     # StationaryFunctionAccuracy, ZeroGradientNorm,
     # FunctionEpsilonTooSmall, Unknown}``.
 
-    pquantlib renames ``None`` to ``None_`` (Python keyword collision)
-    and ``FunctionEpsilonTooSmall`` to ``FunctionEpsilon`` per the
-    L1-D design spec — semantically identical, the integer values
-    match C++ exactly so ints can be compared across the boundary.
+    ``None`` is a keyword of Python and so ``None_`` here. ``FunctionEpsilon``
+    is a short name of ``FunctionEpsilonTooSmall``.
     """
 
     None_ = 0
@@ -79,8 +77,12 @@ class Type(IntEnum):
     StationaryFunctionValue = 3
     StationaryFunctionAccuracy = 4
     ZeroGradientNorm = 5
+    FunctionEpsilonTooSmall = 6
     FunctionEpsilon = 6
     Unknown = 7
+
+    def __str__(self) -> str:
+        return self.name.rstrip("_")
 
 
 @dataclass(frozen=True, slots=True)

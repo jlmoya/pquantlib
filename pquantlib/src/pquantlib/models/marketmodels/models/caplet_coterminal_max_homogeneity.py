@@ -21,6 +21,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.matrix import inverse
 from pquantlib.math.matrixutilities.basis_incomplete_ordered import (
     BasisIncompleteOrdered,
 )
@@ -311,7 +312,7 @@ class CTSMMCapletMaxHomogeneityCalibration(CTSMMCapletCalibration):
 
         # Zinverse; wj later
         zed_matrix = SwapForwardMappings.coterminal_swap_zed_matrix(cs, displacement)
-        inverted_zed_matrix = np.linalg.inv(np.asarray(zed_matrix, dtype=np.float64))
+        inverted_zed_matrix = inverse(np.asarray(zed_matrix, dtype=np.float64))
 
         new_vols: list[list[float]] = []
         these_new_vols = [0.0] * number_of_rates

@@ -24,6 +24,7 @@ from pquantlib.math.kernel_functions import GaussianKernel
 from pquantlib.math.matrix import matrix_product
 from pquantlib.math.matrixutilities.expm import expm
 from pquantlib.math.matrixutilities.factor_reduction import factor_reduction
+from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.testing.reference_reader import load
 from tests.outcomes import check, outcome
 
@@ -59,6 +60,11 @@ def test_sums_from_the_first_to_the_last() -> None:
         "norm": norm2(np.array([1.0e8, 1.0, 1.0])),
     }
     check(actual, _case("sums"), rel_tol=0.0, abs_tol=0.0)
+
+
+def test_types_of_end_criteria() -> None:
+    assert [str(t) for t in Type] == _case("types of end criteria")
+    assert [f"{t}" for t in Type] == _case("types of end criteria")
 
 
 def test_sizes() -> None:

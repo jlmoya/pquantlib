@@ -5,6 +5,7 @@
 #include <ql/version.hpp>
 #include <functional>
 #include <numeric>
+#include <sstream>
 #include <ql/math/autocovariance.hpp>
 #include <ql/math/generallinearleastsquares.hpp>
 #include <ql/math/interpolations/chebyshevinterpolation.hpp>
@@ -16,6 +17,7 @@
 #include <ql/math/matrixutilities/expm.hpp>
 #include <ql/math/matrixutilities/factorreduction.hpp>
 #include <ql/math/optimization/costfunction.hpp>
+#include <ql/math/optimization/endcriteria.hpp>
 #include <ql/math/optimization/problem.hpp>
 #include "../common.hpp"
 
@@ -74,6 +76,14 @@ int main() {
                  {"norm", Norm2(Array{1.0e8, 1.0, 1.0})}});
 
     const Matrix m23(2, 3, 1.0), m22(2, 2, 1.0);
+    json types = json::array();
+    for (int i = EndCriteria::None; i <= EndCriteria::Unknown; ++i) {
+        std::ostringstream text;
+        text << EndCriteria::Type(i);
+        types.push_back(text.str());
+    }
+    out.addCase("types of end criteria", json::object(), types);
+
     out.addCase("sizes", json::object(),
                 {{"arrays", attempt([&] { return json(DotProduct(ones, two)); })},
                  {"matrices", attempt([&] { return rows(m23 * m22); })},

@@ -38,3 +38,6 @@ class Month(IntEnum):
     Oct = 10
     Nov = 11
     Dec = 12
+
+    def __str__(self) -> str:
+        return self.name

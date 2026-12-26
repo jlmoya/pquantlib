@@ -1160,6 +1160,542 @@
   },
   {
    "expected": [
+    0.01,
+    1.0,
+    0.01,
+    0.9988632775734608,
+    0.01,
+    0.9925473801101138,
+    0.01,
+    0.9155373775861465
+   ],
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 0"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    0.01,
+    0.9988632775734608,
+    0.01,
+    0.9925473801101138,
+    0.01,
+    0.9155373775861465
+   ],
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 0, 30/360"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 1"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 1, 30/360"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    0.02,
+    0.9978649135610905,
+    0.02,
+    0.9875970293995661,
+    0.02,
+    0.88847915887519
+   ],
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42308
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 2"
+  },
+  {
+   "expected": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30/360 (Bond Basis))",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42308
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 2, 30/360"
+  },
+  {
+   "expected": "dates not sorted: December 29th, 2015 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42367
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 3"
+  },
+  {
+   "expected": "dates not sorted: December 29th, 2015 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42367
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 3, 30/360"
+  },
+  {
+   "expected": "dates not sorted: January 28th, 2016 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42397
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 4"
+  },
+  {
+   "expected": "dates not sorted: January 28th, 2016 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42397
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 4, 30/360"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 5"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 5, 30/360"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    -0.02,
+    1.0018643667891882,
+    0.03,
+    0.9948614852774235,
+    0.03,
+    0.8729165470010647
+   ],
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     -0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, backward flat, nodes 6"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    -0.02,
+    1.0018643667891882,
+    0.03,
+    0.9947554935054425,
+    0.03,
+    0.8728235471483441
+   ],
+   "inputs": {
+    "affine": "backward flat",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     -0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, backward flat, nodes 6, 30/360"
+  },
+  {
+   "expected": "not enough input dates given",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 0"
+  },
+  {
+   "expected": "not enough input dates given",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 0, 30/360"
+  },
+  {
+   "expected": "not enough input dates given",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 1"
+  },
+  {
+   "expected": "not enough input dates given",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 1, 30/360"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    0.02,
+    0.9978785830370944,
+    0.02,
+    0.9876105582186591,
+    0.02,
+    0.8884913299059348
+   ],
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42308
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 2"
+  },
+  {
+   "expected": "two passed dates (October 30th, 2015 and October 31st, 2015) correspond to the same time under this curve's day count convention (30/360 (Bond Basis))",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42308
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 2, 30/360"
+  },
+  {
+   "expected": "dates not sorted: December 29th, 2015 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42367
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 3"
+  },
+  {
+   "expected": "dates not sorted: December 29th, 2015 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42367
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 3, 30/360"
+  },
+  {
+   "expected": "dates not sorted: January 28th, 2016 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42397
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 4"
+  },
+  {
+   "expected": "dates not sorted: January 28th, 2016 passed after January 28th, 2016",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42397
+    ],
+    "rates": [
+     0.01,
+     0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 4, 30/360"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 5"
+  },
+  {
+   "expected": "dates/data count mismatch",
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     0.02
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 5, 30/360"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    -0.0021666666666666674,
+    0.9994711042625245,
+    -0.005080645161290321,
+    1.0019322386255194,
+    0.03,
+    0.8883574577372562
+   ],
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     -0.02,
+     0.03
+    ],
+    "thirty": false
+   },
+   "name": "affine curve, linear, nodes 6"
+  },
+  {
+   "expected": [
+    0.01,
+    1.0,
+    -0.0022727272727272735,
+    0.999476404502131,
+    -0.0049180327868852455,
+    1.0019275189452792,
+    0.03,
+    0.8882447300300976
+   ],
+   "inputs": {
+    "affine": "linear",
+    "dates": [
+     42307,
+     42397,
+     42707
+    ],
+    "rates": [
+     0.01,
+     -0.02,
+     0.03
+    ],
+    "thirty": true
+   },
+   "name": "affine curve, linear, nodes 6, 30/360"
+  },
+  {
+   "expected": [
     "Incoherent credit event type definition.",
     "Incoherent credit event type definition.",
     "none"

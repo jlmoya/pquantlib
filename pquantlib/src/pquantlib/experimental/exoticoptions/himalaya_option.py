@@ -77,7 +77,7 @@ class HimalayaOption(MultiAssetOption):
         super().setup_arguments(args)
         qassert.require(
             isinstance(args, HimalayaOptionArguments),
-            "wrong argument type (expected HimalayaOptionArguments)",
+            "wrong argument type",
         )
         assert isinstance(args, HimalayaOptionArguments)
         args.fixing_dates = list(self._fixing_dates)

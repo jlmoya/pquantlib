@@ -1,0 +1,96 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     "Missing Euribor6M Actual/360 fixing for September 15th, 2015",
+     "Missing EuriborSwapIsdaFixA5Y 30/360 (Bond Basis) fixing for September 15th, 2015"
+    ],
+    [
+     0.02981145856677496,
+     0.030488445068373903
+    ],
+    [
+     0.029811458566774654,
+     0.030488446826910563
+    ]
+   ],
+   "inputs": {},
+   "name": "no fixings"
+  },
+  {
+   "expected": [
+    [
+     "Missing Euribor6M Actual/360 fixing for September 15th, 2015",
+     "Missing EuriborSwapIsdaFixA5Y 30/360 (Bond Basis) fixing for September 15th, 2015"
+    ],
+    [
+     0.02981145856677496,
+     0.030488445068373903
+    ],
+    [
+     0.029811458566774654,
+     0.030488446826910563
+    ]
+   ],
+   "inputs": {},
+   "name": "no fixings, enforced after the calculation"
+  },
+  {
+   "expected": [
+    [
+     "Missing Euribor6M Actual/360 fixing for September 15th, 2015",
+     "Missing EuriborSwapIsdaFixA5Y 30/360 (Bond Basis) fixing for September 15th, 2015"
+    ],
+    [
+     "Missing Euribor6M Actual/360 fixing for September 16th, 2015",
+     "Missing EuriborSwapIsdaFixA5Y 30/360 (Bond Basis) fixing for September 16th, 2015"
+    ],
+    [
+     0.029811458566774654,
+     0.030488446826910563
+    ]
+   ],
+   "inputs": {},
+   "name": "no fixings, enforced"
+  },
+  {
+   "expected": [
+    [
+     0.04,
+     0.07
+    ],
+    [
+     0.05,
+     0.06
+    ],
+    [
+     0.029811458566774654,
+     0.030488446826910563
+    ]
+   ],
+   "inputs": {},
+   "name": "fixings, enforced"
+  },
+  {
+   "expected": [
+    [
+     0.04,
+     0.07
+    ],
+    [
+     0.02981145856677496,
+     0.030488445068373903
+    ],
+    [
+     0.029811458566774654,
+     0.030488446826910563
+    ]
+   ],
+   "inputs": {},
+   "name": "fixings"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "models/shortrate/gaussian1d_fixing"
+}

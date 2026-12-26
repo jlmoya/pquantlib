@@ -1,0 +1,108 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": "delta not provided",
+    "dividend rho": "dividend rho not provided",
+    "error estimate": "error estimate not provided",
+    "gamma": "gamma not provided",
+    "rho": "rho not provided",
+    "theta": "theta not provided",
+    "value": 3864.0,
+    "vega": "vega not provided"
+   },
+   "inputs": {
+    "fuel": 24,
+    "power": 24
+   },
+   "name": "24 fuel prices, 24 power prices"
+  },
+  {
+   "expected": {
+    "delta": "delta not provided",
+    "dividend rho": "dividend rho not provided",
+    "error estimate": "error estimate not provided",
+    "gamma": "gamma not provided",
+    "rho": "rho not provided",
+    "theta": "theta not provided",
+    "value": 3864.0,
+    "vega": "vega not provided"
+   },
+   "inputs": {
+    "fuel": 30,
+    "power": 24
+   },
+   "name": "30 fuel prices, 24 power prices"
+  },
+  {
+   "expected": {
+    "delta": "delta not provided",
+    "dividend rho": "dividend rho not provided",
+    "error estimate": "error estimate not provided",
+    "gamma": "gamma not provided",
+    "rho": "rho not provided",
+    "theta": "theta not provided",
+    "value": 2532.0,
+    "vega": "vega not provided"
+   },
+   "inputs": {
+    "fuel": 24,
+    "power": 20
+   },
+   "name": "24 fuel prices, 20 power prices"
+  },
+  {
+   "expected": {
+    "delta": "invalid time",
+    "dividend rho": "invalid time",
+    "error estimate": "invalid time",
+    "gamma": "invalid time",
+    "rho": "invalid time",
+    "theta": "invalid time",
+    "value": "invalid time",
+    "vega": "invalid time"
+   },
+   "inputs": {
+    "fuel": 20,
+    "power": 24
+   },
+   "name": "20 fuel prices, 24 power prices"
+  },
+  {
+   "expected": {
+    "delta": "delta not provided",
+    "dividend rho": "dividend rho not provided",
+    "error estimate": "error estimate not provided",
+    "gamma": "gamma not provided",
+    "rho": "rho not provided",
+    "theta": "theta not provided",
+    "value": 0.0,
+    "vega": "vega not provided"
+   },
+   "inputs": {
+    "fuel": 0,
+    "power": 0
+   },
+   "name": "0 fuel prices, 0 power prices"
+  },
+  {
+   "expected": {
+    "delta": "delta not provided",
+    "dividend rho": "dividend rho not provided",
+    "error estimate": "error estimate not provided",
+    "gamma": "gamma not provided",
+    "rho": "rho not provided",
+    "theta": "theta not provided",
+    "value": 0.0,
+    "vega": "vega not provided"
+   },
+   "inputs": {
+    "fuel": 5,
+    "power": 0
+   },
+   "name": "5 fuel prices, 0 power prices"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/finitedifferences/vpp_intrinsic"
+}
