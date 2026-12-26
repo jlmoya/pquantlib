@@ -22,6 +22,7 @@ from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtE
 from pquantlib.pricingengines.asian.continuous_arithmetic_asian_levy_engine import (
     ContinuousArithmeticAsianLevyEngine,
 )
+from pquantlib.pricingengines.bachelier_calculator import BachelierCalculator
 from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
@@ -191,3 +192,15 @@ def test_levy_arithmetic_zero_carry(vol: float) -> None:
         assert math.isnan(option.npv())
     else:
         tight(option.npv(), 4.6117027565090893)
+
+
+def test_bachelier_zero_spot(subtests: pytest.Subtests) -> None:
+    calculator = BachelierCalculator.from_type_strike(_CALL, 0.01, 0.01, 0.01)
+    with subtests.test("delta"):
+        exact(calculator.delta(0.0), math.inf)
+    with subtests.test("gamma"):
+        exact(calculator.gamma(0.0), math.inf)
+    with subtests.test("theta"):
+        assert math.isnan(calculator.theta(0.0, 1.0))
+    with subtests.test("elasticity"):
+        assert math.isnan(calculator.elasticity(0.0))

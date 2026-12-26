@@ -229,7 +229,7 @@ class BachelierCalculator:
 
     def delta(self, spot: float) -> float:
         """C++ parity: cpp:191-202 — ``deltaForward * (forward / spot)``."""
-        return self.delta_forward() * (self._forward / spot)
+        return self.delta_forward() * ieee.divide(self._forward, spot)
 
     def elasticity_forward(self) -> float:
         """C++ parity: cpp:229-240."""
@@ -268,7 +268,7 @@ class BachelierCalculator:
         """
         if self._std_dev <= QL_EPSILON:
             return 0.0
-        d_forward_ds = self._forward / spot
+        d_forward_ds = ieee.divide(self._forward, spot)
         gamma_forward = self._n_d / self._std_dev
         return self._discount * gamma_forward * d_forward_ds * d_forward_ds
 
@@ -286,7 +286,7 @@ class BachelierCalculator:
         return (
             -(
                 ieee.log(self._discount) * self.value()
-                + ieee.log(self._forward / spot) * spot * self.delta(spot)
+                + ieee.log(ieee.divide(self._forward, spot)) * spot * self.delta(spot)
                 + 0.5 * self._variance * self.gamma(spot)
             )
             / maturity
