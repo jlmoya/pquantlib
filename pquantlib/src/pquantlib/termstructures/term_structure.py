@@ -151,19 +151,14 @@ class TermStructure(Observable, Extrapolator, ABC):
 
     def check_range(self, d: Date, extrapolate: bool) -> None:
         """Raise unless ``d`` is within the curve's valid range."""
-        qassert.require(
-            d >= self.reference_date(),
-            f"date ({d}) before reference date ({self.reference_date()})",
-        )
-        qassert.require(
-            extrapolate or self.allows_extrapolation() or d <= self.max_date(),
-            f"date ({d}) is past max curve date ({self.max_date()})",
-        )
+        if d < self.reference_date():
+            qassert.fail(f"date ({d}) before reference date ({self.reference_date()})")
+        if not (extrapolate or self.allows_extrapolation() or d <= self.max_date()):
+            qassert.fail(f"date ({d}) is past max curve date ({self.max_date()})")
 
     def check_time_range(self, t: float, extrapolate: bool) -> None:
         """Raise unless ``t`` is within the curve's valid time range."""
-        qassert.require(t >= 0.0, f"negative time ({t:g}) given")
-        qassert.require(
-            extrapolate or self.allows_extrapolation() or t <= self.max_time(),
-            f"time ({t:g}) is past max curve time ({self.max_time():g})",
-        )
+        if not t >= 0.0:
+            qassert.fail(f"negative time ({t:g}) given")
+        if not (extrapolate or self.allows_extrapolation() or t <= self.max_time()):
+            qassert.fail(f"time ({t:g}) is past max curve time ({self.max_time():g})")
