@@ -20,10 +20,13 @@ match the C++ constructor; the probe uses the default form
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
+from itertools import pairwise
+
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.constants import QL_EPSILON
-from pquantlib.math.integrals.integrator import Integrator, RealFunction
+from pquantlib.math.integrals.integrator import Integrator, PreparedFunction, RealFunction
 
 # C++ parity: gausslobattointegral.cpp static class constants.
 _ALPHA: float = ieee.sqrt(2.0 / 3.0)
@@ -31,6 +34,13 @@ _BETA: float = 1.0 / ieee.sqrt(5.0)
 _X1: float = 0.94288241569547971906
 _X2: float = 0.64185334234578130578
 _X3: float = 0.23638319966214988028
+
+
+def _inner_points(a: float, b: float) -> tuple[float, float, float, float, float]:
+    """The points at which a step evaluates the function between ``a`` and ``b``."""
+    h = (b - a) / 2
+    m = (a + b) / 2
+    return m - _ALPHA * h, m - _BETA * h, m, m + _BETA * h, m + _ALPHA * h
 
 
 class GaussLobattoIntegral(Integrator):
@@ -50,10 +60,14 @@ class GaussLobattoIntegral(Integrator):
 
     def _integrate(self, f: RealFunction, a: float, b: float) -> float:
         self._set_number_of_evaluations(0)
+        prepare = f.prepare if isinstance(f, PreparedFunction) else None
+        if prepare is not None:
+            m, h = (a + b) / 2, (b - a) / 2
+            prepare([a, b, *_inner_points(a, b), *(m + s * x * h for x in (_X1, _X2, _X3) for s in (-1.0, 1.0))])
         calc_abs_tolerance = self._calculate_abs_tolerance(f, a, b)
 
         self._increase_number_of_evaluations(2)
-        return self._adaptive_gauss_lobatto_step(f, a, b, f(a), f(b), calc_abs_tolerance)
+        return self._adaptive_gauss_lobatto_step(f, a, b, f(a), f(b), calc_abs_tolerance, prepare)
 
     def _calculate_abs_tolerance(self, f: RealFunction, a: float, b: float) -> float:
         rel_tol = max(self._relative_accuracy if self._relative_accuracy is not None else 0.0, QL_EPSILON)
@@ -111,16 +125,12 @@ class GaussLobattoIntegral(Integrator):
         fa: float,
         fb: float,
         acc: float,
+        prepare: Callable[[Sequence[float]], None] | None = None,
     ) -> float:
         qassert.require(self._evaluations < self._max_evaluations, "max number of iterations reached")
 
         h = (b - a) / 2
-        m = (a + b) / 2
-
-        mll = m - _ALPHA * h
-        ml = m - _BETA * h
-        mr = m + _BETA * h
-        mrr = m + _ALPHA * h
+        mll, ml, m, mr, mrr = _inner_points(a, b)
 
         fmll = f(mll)
         fml = f(ml)
@@ -137,11 +147,14 @@ class GaussLobattoIntegral(Integrator):
         if dist == acc or mll <= a or b <= mrr:
             qassert.require(m > a and b > m, "Interval contains no more machine number")
             return integral1
+        if prepare is not None:
+            # Each of the six parts evaluates the function before it is divided or not.
+            prepare([x for part in pairwise((a, mll, ml, m, mr, mrr, b)) for x in _inner_points(*part)])
         return (
-            self._adaptive_gauss_lobatto_step(f, a, mll, fa, fmll, acc)
-            + self._adaptive_gauss_lobatto_step(f, mll, ml, fmll, fml, acc)
-            + self._adaptive_gauss_lobatto_step(f, ml, m, fml, fm, acc)
-            + self._adaptive_gauss_lobatto_step(f, m, mr, fm, fmr, acc)
-            + self._adaptive_gauss_lobatto_step(f, mr, mrr, fmr, fmrr, acc)
-            + self._adaptive_gauss_lobatto_step(f, mrr, b, fmrr, fb, acc)
+            self._adaptive_gauss_lobatto_step(f, a, mll, fa, fmll, acc, prepare)
+            + self._adaptive_gauss_lobatto_step(f, mll, ml, fmll, fml, acc, prepare)
+            + self._adaptive_gauss_lobatto_step(f, ml, m, fml, fm, acc, prepare)
+            + self._adaptive_gauss_lobatto_step(f, m, mr, fm, fmr, acc, prepare)
+            + self._adaptive_gauss_lobatto_step(f, mr, mrr, fmr, fmrr, acc, prepare)
+            + self._adaptive_gauss_lobatto_step(f, mrr, b, fmrr, fb, acc, prepare)
         )
