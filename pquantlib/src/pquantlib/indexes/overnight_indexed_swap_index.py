@@ -70,10 +70,6 @@ class OvernightIndexedSwapIndex(SwapIndex):
 
     # --- underlying swap -------------------------------------------------------
 
-    def underlying_swap(self, fixing_date: Date) -> OvernightIndexedSwap:
-        """Mirror C++ ``OvernightIndexedSwapIndex::underlyingSwap`` via ``make_ois``."""
-        return self._make_swap(fixing_date, self._averaging_method)
-
     def maturity_date(self, value_date: Date) -> Date:
         """The maturity of the vanilla swap on the overnight index.
 
@@ -84,17 +80,15 @@ class OvernightIndexedSwapIndex(SwapIndex):
         return super().underlying_swap(self.fixing_date(value_date)).maturity_date()
 
     def forecast_fixing(self, fixing_date: Date) -> float:
-        """The fair rate against a compounded leg, whatever the averaging method.
+        """Forecast from the vanilla swap, whose maturity can differ from the OIS.
 
-        ``SwapIndex::forecastFixing`` calls its own ``underlyingSwap``, which is
-        not virtual: a vanilla swap on the overnight index with a coupon a day.
-        On the single curve of this index a compounded leg is worth the same.
-
-        # C++ parity: ``SwapIndex::forecastFixing`` (swapindex.cpp:72-74).
+        QuantLib v1.44.1 swapindex.cpp:72-77 calls the non-virtual base
+        underlyingSwap even for an overnight index (swapindex.hpp:125-128).
         """
-        return self._make_swap(fixing_date, RateAveraging.Compound).fair_rate()
+        return super().underlying_swap(fixing_date).fair_rate()
 
-    def _make_swap(self, fixing_date: Date, averaging_method: RateAveraging) -> OvernightIndexedSwap:
+    def underlying_swap(self, fixing_date: Date) -> OvernightIndexedSwap:
+        """Mirror C++ ``OvernightIndexedSwapIndex::underlyingSwap`` via ``make_ois``."""
         qassert.require(fixing_date != Date(), "null fixing date")
         # Local import: instruments/ pulls in the L3 swap stack, which would
         # invert the module import order if hoisted (same reason SwapIndex
@@ -108,5 +102,5 @@ class OvernightIndexedSwapIndex(SwapIndex):
             effective_date=self.value_date(fixing_date),
             fixed_leg_day_count=self._day_counter,
             telescopic_value_dates=self._telescopic_value_dates,
-            averaging_method=averaging_method,
+            averaging_method=self._averaging_method,
         )
