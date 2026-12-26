@@ -47,16 +47,12 @@ class BoostNonCentralChiSquared:
 
     def __init__(self, df: float, ncp: float) -> None:
         if not 0.0 < df < math.inf:
-            if df == math.inf:
-                qassert.fail(_CONSTRUCTOR_ERROR + "Degrees of freedom argument is inf, but must be > 0 !")
-            qassert.fail("degrees of freedom must be positive")
+            qassert.fail(_CONSTRUCTOR_ERROR + f"Degrees of freedom argument is {df:.17g}, but must be > 0 !")
         if not 0.0 <= ncp <= _MAX_NCP:
-            if ncp > _MAX_NCP:
-                qassert.fail(
-                    _CONSTRUCTOR_ERROR
-                    + f"Non centrality parameter is {ncp:.17g}, but must be > 0, and a countable value such that x+1 != x"
-                )
-            qassert.fail("non-centrality must not be negative")
+            qassert.fail(
+                _CONSTRUCTOR_ERROR
+                + f"Non centrality parameter is {ncp:.17g}, but must be > 0, and a countable value such that x+1 != x"
+            )
         self._k: float = df
         self._l: float = ncp
 
