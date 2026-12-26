@@ -13,6 +13,7 @@ sequence grows.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -103,4 +104,10 @@ def test_is_a_sequence_statistics(cpp: dict[str, Any]) -> None:
 def test_dimension_with_overflowing_power_of_three() -> None:
     stats = DiscrepancyStatistics(647)
     assert stats.size() == 647
+    assert stats.samples() == 0
+
+
+def test_empty_discrepancy() -> None:
+    stats = DiscrepancyStatistics(2)
+    assert math.isnan(stats.discrepancy())
     assert stats.samples() == 0

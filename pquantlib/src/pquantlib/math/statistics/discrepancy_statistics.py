@@ -103,4 +103,6 @@ class DiscrepancyStatistics(SequenceStatistics):
         # C++ parity: discrepancystatistics.cpp:24-52.
         """
         n = self.samples()
-        return ieee.sqrt(self._adiscr / (n * n) - self._bdiscr / n * self._cdiscr + self._ddiscr)
+        return ieee.sqrt(
+            ieee.divide(self._adiscr, n * n) - ieee.divide(self._bdiscr, n) * self._cdiscr + self._ddiscr
+        )
