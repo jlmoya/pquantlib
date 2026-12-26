@@ -133,6 +133,15 @@ class LinuxInventoryTest(unittest.TestCase):
                 self.assertFalse(self.report.exists())
                 self.assertFalse(self.base.exists())
 
+    def test_nonpositive_jobs_fail_before_reporting_or_writing(self) -> None:
+        for args in (("--jobs=0",), ("--jobs", "-1")):
+            with self.subTest(args=args):
+                status, output = self.invoke("--write", *args, platform="darwin")
+                self.assertEqual(status, 2, output)
+                self.assertIn("--jobs", output)
+                self.assertFalse(self.report.exists())
+                self.assertFalse(self.base.exists())
+
     def test_run_probe_never_returns_success_without_a_run(self) -> None:
         for runs in (0, -1):
             with self.subTest(runs=runs):

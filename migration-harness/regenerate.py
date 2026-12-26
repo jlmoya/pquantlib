@@ -182,6 +182,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
 
     declared = targets(args.probes)
     binaries = {p.name: p for p in args.probes.glob("*_probe") if os.access(p, os.X_OK)}
