@@ -208,11 +208,9 @@ def test_match_helper_residuals_vanish_at_the_solution(cpp: dict[str, Any]) -> N
     assert guess.size == 3
     residuals = helper.values(guess)
     assert residuals.size == 3
-    # The initial guess is (nominal 1.0, ~5y, rate 3%) which is exactly the
-    # underlying, so the residual should already be small; the LM fit only
-    # polishes it. 1e-2 is a structural assertion (right order of magnitude,
-    # right sign convention), not a cross-validated number.
-    assert float(np.max(np.abs(residuals))) < 1e-2
+    # The initial maturity of 5.008219 years interpolates between monthly
+    # tenors. C++ MatchHelper's largest residual before fitting is 0.00310771 (gamma).
+    assert float(np.max(np.abs(residuals))) < 3.2e-3
     # value() is the RMS of values() — C++ CostFunction's default.
     tolerance.tight(
         helper.value(guess),

@@ -232,7 +232,7 @@ def test_process_covariance_scales_by_dt(
     )
     param = process.covar_param()
     assert param is not None
-    assert np.allclose(process.covariance(0.9, x, 1.0), param.covariance(0.9, x))
+    assert np.array_equal(process.covariance(0.9, x, 1.0), param.covariance(0.9, x))
 
 
 def test_process_apply_is_multiplicative(
@@ -266,4 +266,4 @@ def test_process_evolve_leaves_already_fixed_forwards_untouched(
     m = process.next_index_reset(0.9)
     evolved = process.evolve(0.9, x, 0.25, dw)
     assert np.array_equal(evolved[:m], x[:m])
-    assert not np.allclose(evolved[m:], x[m:])
+    assert not np.allclose(evolved[m:], x[m:], rtol=1e-5, atol=1e-8)

@@ -669,6 +669,8 @@ def test_call_put_calibration_stores_the_put_cost_function() -> None:
         assert not np.allclose(
             stored_callput._market_npvs,  # pyright: ignore[reportPrivateUsage]
             stored_call._market_npvs,  # pyright: ignore[reportPrivateUsage]
+            rtol=1e-5,
+            atol=1e-8,
         )
 
     # ...and the call prices it produces are still the reference's.

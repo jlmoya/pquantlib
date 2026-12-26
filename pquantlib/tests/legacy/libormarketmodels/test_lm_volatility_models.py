@@ -112,7 +112,7 @@ def test_linexp_set_params_takes_effect_immediately() -> None:
         [ConstantParameter(v, PositiveConstraint()) for v in (0.9, 0.4, 0.2, 0.7)]
     )
     after = model.volatility(0.25)
-    assert not np.allclose(before, after)
+    assert not np.allclose(before, after, rtol=1e-5, atol=1e-8)
     assert [p(0.0) for p in model.params()] == [0.9, 0.4, 0.2, 0.7]
 
 

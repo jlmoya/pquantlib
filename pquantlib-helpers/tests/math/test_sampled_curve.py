@@ -30,8 +30,8 @@ class TestBoundedLogGrid:
         assert np.allclose(g, expected, rtol=0, atol=0)
 
     def test_bounded_and_centered(self) -> None:
-        assert np.allclose(bounded_grid(0.0, 4.0, 4), [0.0, 1.0, 2.0, 3.0, 4.0])
-        assert np.allclose(centered_grid(5.0, 1.0, 4), [3.0, 4.0, 5.0, 6.0, 7.0])
+        assert np.array_equal(bounded_grid(0.0, 4.0, 4), [0.0, 1.0, 2.0, 3.0, 4.0])
+        assert np.array_equal(centered_grid(5.0, 1.0, 4), [3.0, 4.0, 5.0, 6.0, 7.0])
 
 
 class TestSampledCurve:
@@ -53,18 +53,18 @@ class TestSampledCurve:
         base = SampledCurve(np.array([1.0, 2.0, 3.0], dtype=np.float64))
         shallow = base.clone()
         base.scale_grid(2.0)
-        assert np.allclose(shallow.grid(), [2.0, 4.0, 6.0])
+        assert np.array_equal(shallow.grid(), [2.0, 4.0, 6.0])
 
     def test_copy_constructor_is_deep(self) -> None:
         base = SampledCurve(np.array([1.0, 2.0, 3.0], dtype=np.float64))
         deep = SampledCurve(base)
         base.scale_grid(2.0)
-        assert np.allclose(deep.grid(), [1.0, 2.0, 3.0])
+        assert np.array_equal(deep.grid(), [1.0, 2.0, 3.0])
 
     def test_set_log_grid_unshares(self) -> None:
         base = SampledCurve(3)
         shallow = base.clone()
         base.set_log_grid(10.0, 40.0)
         # set_log_grid replaces (un-shares) base's grid; the clone keeps the old.
-        assert np.allclose(shallow.grid(), [0.0, 0.0, 0.0])
+        assert np.array_equal(shallow.grid(), [0.0, 0.0, 0.0])
         assert base.grid()[0] == 10.0

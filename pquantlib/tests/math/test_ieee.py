@@ -48,7 +48,7 @@ def test_functions_of_two_numbers(
 def test_functions_of_one_number(ours: Callable[[float], float], theirs: Callable[[float], float]) -> None:
     with np.errstate(all="ignore"):
         for x in _X:
-            np.testing.assert_allclose(ours(x), float(theirs(x)), rtol=1e-15, err_msg=str(x))
+            np.testing.assert_allclose(ours(x), float(theirs(x)), rtol=1e-15, atol=0.0, err_msg=str(x))
 
 
 def test_gamma_functions() -> None:

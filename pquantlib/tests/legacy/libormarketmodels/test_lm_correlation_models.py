@@ -164,9 +164,9 @@ def test_linexp_correlation_rank_reduced_matrix_is_not_the_analytic_formula(
             for i in range(LINEXP_SIZE)
         ]
     )
-    assert not np.allclose(model.correlation(0.0), analytic, atol=1e-6)
-    # ... but the diagonal is pinned exactly by normalizePseudoRoot
-    assert np.allclose(np.diag(model.correlation(0.0)), 1.0, atol=1e-14)
+    assert not np.allclose(model.correlation(0.0), analytic, rtol=1e-5, atol=1e-6)
+    # Normalizing the pseudo-root gives a unit diagonal up to rounding.
+    assert np.allclose(np.diag(model.correlation(0.0)), 1.0, rtol=0.0, atol=1e-14)
 
 
 def test_linexp_correlation_default_factors_is_full_rank(cpp: dict[str, Any]) -> None:

@@ -153,7 +153,7 @@ def test_boundary_set_changes_the_integral(ref: dict[str, Any]) -> None:
     clamped = FdmBatesOp(mesher, _bates_process(), _boundaries(mesher, ref), _ORDER)
     clamped.set_time(_T1, _T2)
     idx = vec_idx(mesher)
-    assert not np.allclose(plain.apply(idx), clamped.apply(idx))
+    assert not np.allclose(plain.apply(idx), clamped.apply(idx), rtol=1e-5, atol=1e-8)
 
 
 def test_integro_integrand_matches_gauss_hermite_node() -> None:

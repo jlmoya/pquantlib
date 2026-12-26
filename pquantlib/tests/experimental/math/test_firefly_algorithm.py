@@ -123,8 +123,8 @@ def test_firefly_respects_bounds() -> None:
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-2.0, 2.0), np.array([1.0, 1.0]))
     fa.minimize(problem, _ec())
-    assert bool(np.all(problem.current_value >= -2.0 - 1e-12))
-    assert bool(np.all(problem.current_value <= 2.0 + 1e-12))
+    assert bool(np.all(problem.current_value >= -2.0))
+    assert bool(np.all(problem.current_value <= 2.0))
 
 
 def test_firefly_invalid_mde_rejected() -> None:

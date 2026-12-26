@@ -454,4 +454,4 @@ def test_set_params_invalidates_the_cached_swaption_volatility_matrix(
     _assert_close(
         second.volatilities(), ref["swaption_volatilities"], "after_set.swaption_vols"
     )
-    assert not np.allclose(second.volatilities(), first.volatilities())
+    assert not np.allclose(second.volatilities(), first.volatilities(), rtol=1e-5, atol=1e-8)

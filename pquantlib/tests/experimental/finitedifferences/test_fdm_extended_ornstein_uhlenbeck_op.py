@@ -115,7 +115,7 @@ def test_ext_ou_op_apply_mixed_is_zero() -> None:
     _, op = _make_op()
     ones = np.ones(9, dtype=np.float64)
     out = op.apply_mixed(ones)
-    assert np.allclose(out, 0.0)
+    assert np.array_equal(out, np.zeros_like(ones))
 
 
 def test_ext_ou_op_apply_direction_off_axis_is_zero() -> None:
@@ -126,4 +126,4 @@ def test_ext_ou_op_apply_direction_off_axis_is_zero() -> None:
     _, op = _make_op()
     ones = np.ones(9, dtype=np.float64)
     out = op.apply_direction(1, ones)  # active dir is 0
-    assert np.allclose(out, 0.0)
+    assert np.array_equal(out, np.zeros_like(ones))

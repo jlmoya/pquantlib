@@ -264,7 +264,7 @@ def test_option_european_applies_exercise_at_on_time() -> None:
     # The initialize path runs reset (zero-fill) then adjust_values
     # which triggers the European exercise at t=1.0 (the only exercise
     # date). After exercise: max(bond=1, opt=0) = 1 in every node.
-    assert np.all(opt.values >= 1.0 - 1e-12)
+    assert np.all(opt.values >= 1.0)
     # The recording lattice should have seen a partial_rollback driven
     # by the option's rollback of the underlying inside the exercise.
     kinds = [e[0] for e in lat.events]
@@ -305,7 +305,7 @@ def test_option_american_applies_in_window() -> None:
     # Initialize's reset+adjust_values has already applied exercise
     # because t=1.0 is in the window.
     # max(underlying=1, current=0) = 1 across the slice.
-    assert np.all(opt2.values >= 1.0 - 1e-12)
+    assert np.all(opt2.values >= 1.0)
 
 
 def test_option_american_outside_window_skips_exercise() -> None:

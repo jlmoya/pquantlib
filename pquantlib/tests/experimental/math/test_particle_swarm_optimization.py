@@ -151,8 +151,8 @@ def test_pso_respects_bounds() -> None:
     pso = ParticleSwarmOptimization(30, GlobalTopology(), TrivialInertia(), seed=3)
     problem = Problem(_Sphere(), BoundaryConstraint(-2.0, 2.0), np.array([1.0, 1.0]))
     pso.minimize(problem, _end_criteria())
-    assert bool(np.all(problem.current_value >= -2.0 - 1e-12))
-    assert bool(np.all(problem.current_value <= 2.0 + 1e-12))
+    assert bool(np.all(problem.current_value >= -2.0))
+    assert bool(np.all(problem.current_value <= 2.0))
 
 
 def test_pso_invalid_phi_rejected() -> None:

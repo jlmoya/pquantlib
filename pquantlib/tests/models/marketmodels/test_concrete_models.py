@@ -137,7 +137,7 @@ def test_flat_vol_pseudo_root_reconstructs_covariance() -> None:
         pr = fv.pseudo_root(k)
         reconstructed = pr @ pr.T
         cov = fv.covariance(k)
-        assert np.allclose(reconstructed, cov, atol=1e-13, rtol=1e-11)
+        assert np.allclose(reconstructed, cov, rtol=0.0, atol=1e-14)
 
 
 # --- (a) AbcdVol ------------------------------------------------------------
@@ -228,15 +228,15 @@ def test_abcd_function_c_zero_branch() -> None:
 def test_rank_reduced_sqrt_full_rank_reconstructs() -> None:
     # A symmetric positive-DEFINITE matrix (full rank, all eigenvalues > 0 so
     # the None-salvaging eigenvalue check passes); full-rank pseudo-root
-    # reconstructs it exactly.
+    # reconstructs it up to rounding.
     rng = np.random.default_rng(42)
     a = rng.standard_normal((5, 5))
     m = a @ a.T + np.eye(5)  # PD, rank 5
     b = rank_reduced_sqrt(m, 5, 1.0, SalvagingAlgorithm.NONE)
-    assert np.allclose(b @ b.T, m, atol=1e-12)
-    # diagonal pinned exactly
+    assert np.allclose(b @ b.T, m, rtol=0.0, atol=1e-14)
+    # Normalization preserves the diagonal up to rounding.
     for i in range(5):
-        assert abs(float((b @ b.T)[i, i]) - float(m[i, i])) < 1e-13
+        assert abs(float((b @ b.T)[i, i]) - float(m[i, i])) < 1e-14
 
 
 def test_rank_reduced_sqrt_spectral_clips_negatives() -> None:
@@ -248,10 +248,10 @@ def test_rank_reduced_sqrt_spectral_clips_negatives() -> None:
     b = rank_reduced_sqrt(m, 3, 1.0, SalvagingAlgorithm.SPECTRAL)
     # reconstructed has non-negative eigenvalues
     eig = np.linalg.eigvalsh(b @ b.T)
-    assert eig.min() >= -1e-12
+    assert eig.min() >= -1e-14
     # diagonal still pinned to 1.0 by normalizePseudoRoot
     for i in range(3):
-        assert abs(float((b @ b.T)[i, i]) - 1.0) < 1e-13
+        assert abs(float((b @ b.T)[i, i]) - 1.0) < 1e-14
 
 
 def test_rank_reduced_sqrt_none_rejects_negative() -> None:
@@ -334,9 +334,9 @@ def test_cot_swap_to_fwd_adapter_pseudo_root_round_trip() -> None:
         pr = back.pseudo_root(k)
         orig = fwd_model.pseudo_root(k)
         # Z^{-1} Z = I -> the forward pseudo-root is recovered element-wise.
-        assert np.allclose(pr, orig, atol=1e-11, rtol=1e-9)
+        assert np.allclose(pr, orig, rtol=0.0, atol=1e-14)
         # and the covariance is preserved (sign-independent corroboration)
-        assert np.allclose(pr @ pr.T, orig @ orig.T, atol=1e-12, rtol=1e-10)
+        assert np.allclose(pr @ pr.T, orig @ orig.T, rtol=0.0, atol=1e-14)
 
 
 def test_fwd_to_cot_swap_adapter_covariance_reconstructs() -> None:
@@ -345,7 +345,7 @@ def test_fwd_to_cot_swap_adapter_covariance_reconstructs() -> None:
     cot = FwdToCotSwapAdapter(fwd_model)
     for k in range(cot.number_of_steps()):
         pr = cot.pseudo_root(k)
-        assert np.allclose(pr @ pr.T, cot.covariance(k), atol=1e-13, rtol=1e-11)
+        assert np.allclose(pr @ pr.T, cot.covariance(k), rtol=0.0, atol=1e-14)
 
 
 # --- (b) FwdPeriodAdapter (structural; no direct C++ probe) ------------------
@@ -368,7 +368,7 @@ def test_fwd_period_adapter_coarsening() -> None:
     assert adapter.number_of_rates() == 4
     assert adapter.number_of_factors() == large.number_of_factors()
     # coarse rate times are every 2nd fine rate time starting at offset 0
-    assert np.allclose(adapter.evolution().rate_times(), [0.5, 1.5, 2.5, 3.5, 4.5])
+    assert np.array_equal(adapter.evolution().rate_times(), [0.5, 1.5, 2.5, 3.5, 4.5])
     # coarse forward rates are sensible (annual fwd over each 1y period)
     assert all(0.03 < r < 0.07 for r in adapter.initial_rates())
     # each step's pseudo-root reconstructs a covariance with ~flat-vol diagonal
@@ -404,4 +404,4 @@ def test_fwd_period_adapter_average_displacement() -> None:
     large = FlatVol([0.20] * 8, corr, ev, 8, rates, [0.01] * 8)
     adapter = FwdPeriodAdapter(large, 2, 0, [])  # empty -> C++ cumulative avg
     assert adapter.number_of_rates() == 4
-    assert np.allclose(adapter.displacements(), [0.01, 0.02, 0.03, 0.04])
+    assert np.allclose(adapter.displacements(), [0.01, 0.02, 0.03, 0.04], rtol=0.0, atol=1e-14)

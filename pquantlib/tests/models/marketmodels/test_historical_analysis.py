@@ -88,7 +88,7 @@ def test_sequence_statistics_covariance(ref: dict[str, Any]) -> None:
     tight(cov[1, 2], ref["seqstat_cov_1_2"])
     tight(cov[2, 2], ref["seqstat_cov_2_2"])
     # covariance is symmetric; diagonal equals variance.
-    assert np.allclose(cov, cov.T)
+    assert np.array_equal(cov, cov.T)
     v = stats.variance()
     for i in range(3):
         tight(cov[i, i], v[i])
@@ -103,7 +103,7 @@ def test_sequence_statistics_correlation(ref: dict[str, Any]) -> None:
     tight(corr[0, 1], ref["seqstat_corr_0_1"])
     tight(corr[0, 2], ref["seqstat_corr_0_2"])
     tight(corr[1, 2], ref["seqstat_corr_1_2"])
-    assert np.allclose(corr, corr.T)
+    assert np.array_equal(corr, corr.T)
 
 
 def test_sequence_statistics_autosize() -> None:
@@ -199,8 +199,8 @@ def test_historical_rates_analysis_pipeline() -> None:
         expected.add(
             [vals1[i] / vals1[i - 1] - 1.0, vals2[i] / vals2[i - 1] - 1.0]
         )
-    assert np.allclose(stats.covariance(), expected.covariance())
-    assert np.allclose(stats.correlation(), expected.correlation())
+    assert np.array_equal(stats.covariance(), expected.covariance())
+    assert np.array_equal(stats.correlation(), expected.correlation())
 
 
 def test_historical_rates_analysis_class() -> None:
@@ -345,7 +345,7 @@ def test_historical_forward_rates_analysis_pipeline() -> None:
     assert stats.size() == 2
     # Covariance/correlation are well-formed (symmetric, unit diagonal corr).
     cov = stats.covariance()
-    assert np.allclose(cov, cov.T)
+    assert np.array_equal(cov, cov.T)
     corr = stats.correlation()
     for i in range(2):
         tight(corr[i, i], 1.0)

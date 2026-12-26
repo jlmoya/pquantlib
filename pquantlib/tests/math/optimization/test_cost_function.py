@@ -66,6 +66,13 @@ def test_override_value_takes_precedence() -> None:
     assert cf.value(x) == 6.0
 
 
+def _check_quadratic_gradient(grad: npt.NDArray[np.float64]) -> None:
+    # With a step of 1e-8, cancellation in the C++ central difference
+    # puts each component 5.72657e-9 below the analytic derivative.
+    assert np.array_equal(grad, np.full(3, 0.33333332760676626))
+    assert np.allclose(grad, 1.0 / 3.0, rtol=0.0, atol=6e-9)
+
+
 def test_central_difference_gradient_for_quadratic() -> None:
     cf = _Quadratic()
     # f(x) = sqrt((x1^2 + x2^2 + ... + xn^2) / n)
@@ -74,8 +81,7 @@ def test_central_difference_gradient_for_quadratic() -> None:
     x = np.array([1.0, 1.0, 1.0], dtype=np.float64)
     grad = np.zeros_like(x)
     cf.gradient(grad, x)
-    expected = np.full(3, 1.0 / 3.0)
-    assert np.allclose(grad, expected, atol=1e-5)
+    _check_quadratic_gradient(grad)
 
 
 def test_finite_difference_epsilon_default() -> None:
@@ -89,7 +95,7 @@ def test_value_and_gradient_defaults_to_gradient_then_value() -> None:
     grad = np.zeros_like(x)
     f = cf.value_and_gradient(grad, x)
     assert math.isclose(f, cf.value(x), rel_tol=1e-15)
-    assert np.allclose(grad, np.full(3, 1.0 / 3.0), atol=1e-5)
+    _check_quadratic_gradient(grad)
 
 
 def test_value_and_gradient_is_overridable_as_a_single_dispatch() -> None:
@@ -199,4 +205,4 @@ def test_parameters_transformation_is_abstract() -> None:
 
     t = _Exp()
     x = np.array([0.5, 1.5], dtype=np.float64)
-    assert np.allclose(t.inverse(t.direct(x)), x)
+    assert np.array_equal(t.inverse(t.direct(x)), x)

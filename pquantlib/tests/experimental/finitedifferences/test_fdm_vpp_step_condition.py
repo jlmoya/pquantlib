@@ -175,7 +175,7 @@ def test_change_state_vanilla_cycle_basic_shape() -> None:
     out = sc.change_state(gas_price=21.0, state=state, t=0.0)
     assert out.shape == (6,)
     # All-zeros state input + no start cost change ⇒ output stays nonneg.
-    assert (out >= -1e-12).all()
+    assert (out >= 0.0).all()
 
 
 def test_change_state_no_start_limit_applies_startup_cost() -> None:
