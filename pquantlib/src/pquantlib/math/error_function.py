@@ -1,6 +1,6 @@
 """Error function (erf).
 
-# C++ parity: ql/math/errorfunction.{hpp,cpp} (v1.43), the algorithm of Sun Microsystems.
+# C++ parity: ql/math/errorfunction.{hpp,cpp} (v1.44.1), the algorithm of Sun Microsystems.
 
 ``math.erf`` is not a replacement: it may round the last digit the other way, and
 ``1 + erf(x)``, the tail of the normal distribution, magnifies that a million times
@@ -17,7 +17,6 @@ from pquantlib.math import ieee
 _ERX: Final[float] = 8.45062911510467529297e-01
 _EFX: Final[float] = 1.28379167095512586316e-01
 _EFX8: Final[float] = 1.02703333676410069053e+00
-_TINY: Final[float] = 2.220446049250313e-16  # C++ uses QL_EPSILON here
 _DBL_MIN: Final[float] = 2.2250738585072014e-308
 
 # Coefficients, named as in C++.
@@ -99,7 +98,7 @@ class ErrorFunction:
             y = p / q
             return _ERX + y if x >= 0 else -_ERX - y
         if ax >= 6:
-            return 1.0 - _TINY if x >= 0 else _TINY - 1.0
+            return 1.0 if x >= 0 else -1.0
         s = 1.0 / (ax * ax)
         if ax < 2.85714285714285:
             p = _RA0 + s * (_RA1 + s * (_RA2 + s * (_RA3 + s * (_RA4 + s * (_RA5 + s * (_RA6 + s * _RA7))))))
