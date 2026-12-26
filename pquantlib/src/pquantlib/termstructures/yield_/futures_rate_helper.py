@@ -22,6 +22,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
@@ -42,6 +43,9 @@ class FuturesType(IntEnum):
     IMM = 0
     ASX = 1
     Custom = 2
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
@@ -126,6 +130,10 @@ class FuturesRateHelper(BootstrapHelper[YieldTermStructureProtocol]):
 
     def convexity_adjustment(self) -> float:
         return self._convexity_adj.value()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FuturesRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 def _end_date(start: Date, end: Date, futures_type: FuturesType) -> Date:

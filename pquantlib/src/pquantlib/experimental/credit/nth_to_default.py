@@ -25,6 +25,7 @@ from pquantlib.event import SimpleEvent
 from pquantlib.experimental.credit.basket_protocol import BasketProtocol
 from pquantlib.instruments.credit_default_swap import ProtectionSide
 from pquantlib.instruments.instrument import Instrument, InstrumentResults
+from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.pricing_engine import (
     PricingEngineArguments,
     PricingEngineResults,
@@ -138,6 +139,8 @@ class NthToDefault(Instrument):
             day_counter=day_counter,
             payment_adjustment=BusinessDayConvention.Unadjusted,
         )
+
+        observe(self, basket)
 
         # Result cache (mirrors C++ mutable fields).
         self._premium_value: float | None = None

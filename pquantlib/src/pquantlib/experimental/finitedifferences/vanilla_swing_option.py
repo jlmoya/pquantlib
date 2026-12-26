@@ -24,7 +24,7 @@ from pquantlib import qassert
 from pquantlib.event import SimpleEvent
 from pquantlib.experimental.finitedifferences.swing_exercise import SwingExercise
 from pquantlib.instruments.one_asset_option import OneAssetOption
-from pquantlib.option import OptionArguments
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineArguments
 
@@ -52,15 +52,22 @@ class VanillaForwardPayoff(StrikedTypePayoff):
             return price - self._strike
         return self._strike - price
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(VanillaForwardPayoff, self, visitor):
+            super().accept(visitor)
 
-class VanillaSwingOptionArguments(OptionArguments):
+
+class VanillaSwingOptionArguments(PricingEngineArguments):
     """Engine arguments for :class:`VanillaSwingOption`.
 
-    # C++ parity: ``VanillaSwingOption::arguments``.
+    # C++ parity: ``VanillaSwingOption::arguments`` (vanillaswingoption.hpp:80-90),
+    # which are no option arguments: other options refuse them.
     """
 
     def __init__(self) -> None:
         super().__init__()
+        self.payoff: StrikedTypePayoff | None = None
+        self.exercise: SwingExercise | None = None
         self.min_exercise_rights: int | None = None
         self.max_exercise_rights: int | None = None
 

@@ -20,11 +20,14 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import unobserved
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.period import Period
@@ -36,7 +39,6 @@ if TYPE_CHECKING:
     from pquantlib.indexes.overnight_index import OvernightIndex
     from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
     from pquantlib.time.calendar import Calendar
-    from pquantlib.time.date import Date
 
 _ZERO_PERIOD = Period(0, TimeUnit.Days)
 _BASIS_POINT = 1.0e-4
@@ -213,6 +215,9 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         # Local import: termstructures/ should not depend on instruments/ at
         # module-load time.
         from pquantlib.instruments.make_ois import MakeOIS  # noqa: PLC0415
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         curve = self._term_structure
         # The spread is left out: it may be a quote, and change.
@@ -256,11 +261,13 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         swap = builder.build()
         if self._pricer is not None:
             set_coupon_pricer(swap.overnight_leg(), self._pricer)
+        simplify_notification_graph(swap, unregister_coupons=True)
         return swap
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (oisratehelper.cpp:128-209)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -279,9 +286,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             self._pillar_date = latest_relevant_date
         elif self._pillar_choice == PillarChoice.CustomDate:
             # The pillar date was assigned at construction.
-            pillar_date = self._pillar_date
-            qassert.require(pillar_date is not None, "a custom pillar date is needed for this pillar choice")
-            assert pillar_date is not None
+            pillar_date = self._pillar_date or Date()
             qassert.require(
                 pillar_date >= self._earliest_date,
                 f"pillar date ({pillar_date}) must be later than or equal to the instrument's "
@@ -302,7 +307,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.
@@ -324,6 +330,10 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def telescopic_value_dates(self) -> bool:
         return self._telescopic_value_dates
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OISRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["OISRateHelper"]

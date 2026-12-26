@@ -26,6 +26,7 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.coupon import Coupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -152,6 +153,10 @@ class FixedRateCoupon(Coupon):
             )
             - 1.0
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FixedRateCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class FixedRateLeg:

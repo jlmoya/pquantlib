@@ -26,6 +26,7 @@ from pquantlib.cashflows.coupon import Coupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -212,3 +213,7 @@ class FloatingRateCoupon(Coupon):
         C++ parity: ql/cashflows/floatingratecoupon.hpp:136-138.
         """
         return (self.rate() - self._spread) / self._gearing
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FloatingRateCoupon, self, visitor):
+            super().accept(visitor)

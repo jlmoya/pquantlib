@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import math
 from abc import ABC, abstractmethod
+from enum import IntEnum
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -565,7 +566,7 @@ class GFunctionWithShifts(GFunction):
         return self._calibrated_shift
 
 
-class YieldCurveModel:
+class YieldCurveModel(IntEnum):
     """Enumerated yield-curve models for ``GFunctionFactory``.
 
     C++ parity: conundrumpricer.hpp ``GFunctionFactory::YieldCurveModel``.
@@ -575,6 +576,9 @@ class YieldCurveModel:
     ExactYield = 1
     ParallelShifts = 2
     NonParallelShifts = 3
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class GFunctionFactory:
@@ -612,7 +616,7 @@ class HaganPricer(CmsCouponPricer, MeanRevertingPricer):
     def __init__(
         self,
         swaption_vol: SwaptionVolatilityStructure | None,
-        model_of_yield_curve: int,
+        model_of_yield_curve: YieldCurveModel,
         mean_reversion: Quote,
     ) -> None:
         super().__init__(swaption_vol)
@@ -904,7 +908,7 @@ class NumericHaganPricer(HaganPricer):
     def __init__(
         self,
         swaption_vol: SwaptionVolatilityStructure | None,
-        model_of_yield_curve: int,
+        model_of_yield_curve: YieldCurveModel,
         mean_reversion: Quote,
         lower_limit: float = 0.0,
         upper_limit: float = 1.0,

@@ -59,4 +59,4 @@ def test_discount_extrap(curve: InterpolatedForwardCurve, cpp_ref: dict[str, Any
 
 
 def test_forward_curve_type_alias() -> None:
-    assert ForwardCurve.__value__ is InterpolatedForwardCurve
+    assert ForwardCurve is InterpolatedForwardCurve

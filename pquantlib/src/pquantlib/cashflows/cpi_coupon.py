@@ -37,6 +37,7 @@ from pquantlib.daycounters.thirty_360 import Convention as Thirty360Convention
 from pquantlib.daycounters.thirty_360 import Thirty360
 from pquantlib.indexes.inflation.cpi import InterpolationType, lagged_fixing
 from pquantlib.indexes.inflation.inflation_index import ZeroInflationIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -219,6 +220,10 @@ class CPICoupon(InflationCoupon):
         # C++ parity: ql/cashflows/cpicoupon.hpp:263-265 (inline).
         """
         return self.rate() / self._fixed_rate
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CPICoupon, self, visitor):
+            super().accept(visitor)
 
 
 class CPICashFlow(IndexedCashFlow):

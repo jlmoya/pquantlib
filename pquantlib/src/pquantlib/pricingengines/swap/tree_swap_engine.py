@@ -1,6 +1,6 @@
 """TreeVanillaSwapEngine — numerical lattice engine for vanilla swaps.
 
-# C++ parity: ql/pricingengines/swap/treeswapengine.{hpp,cpp} (v1.43),
+# C++ parity: ql/pricingengines/swap/treeswapengine.{hpp,cpp} (v1.44.1),
 #             ``class TreeVanillaSwapEngine
 #               : public LatticeShortRateModelEngine<VanillaSwap::arguments,
 #                                                    VanillaSwap::results>``.
@@ -61,7 +61,7 @@ class TreeVanillaSwapEngine(
 
     def __init__(
         self,
-        model: ShortRateModel,
+        model: ShortRateModel | None,
         time_steps_or_grid: int | TimeGrid,
         term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:

@@ -12,11 +12,6 @@ that prices it landed in W12-A (now that the ``CmsCoupon`` / ``CmsCouponPricer``
 foundation is ported). The capped/floored + digital CMS-spread coupon variants
 (``CappedFlooredCmsSpreadCoupon`` / ``DigitalCmsSpreadCoupon``) still wait for
 W12-B's ``CappedFlooredCoupon`` / ``DigitalCoupon`` bases.
-
-# C++ parity divergence (Visitability): the C++ ``accept`` /
-# ``AcyclicVisitor`` dispatch is not ported (PQuantLib does not port the
-# coupon visitor pattern — consistent with FloatingRateCoupon, which has no
-# ``accept``).
 """
 
 from __future__ import annotations
@@ -24,6 +19,7 @@ from __future__ import annotations
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 
@@ -78,3 +74,7 @@ class CmsSpreadCoupon(FloatingRateCoupon):
 
     def swap_spread_index(self) -> SwapSpreadIndex:
         return self._swap_spread_index
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CmsSpreadCoupon, self, visitor):
+            super().accept(visitor)

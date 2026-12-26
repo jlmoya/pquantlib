@@ -26,7 +26,8 @@ from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.indexes.bma_index import BMAIndex
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -145,7 +146,8 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._earliest_date = self._calendar.advance(
             self._today(), self._settlement_days, TimeUnit.Days, BusinessDayConvention.Following
         )
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure):
+            self._swap = self._make_swap()
         d = self._calendar.adjust(self._swap.maturity_date(), BusinessDayConvention.Following)
         w = int(d.weekday())
         next_wednesday = d + (11 - w) if w >= 4 else d + (4 - w)
@@ -158,7 +160,8 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """Fair Libor fraction of the swap.
@@ -181,6 +184,10 @@ class BMASwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
 
     def ibor_index(self) -> IborIndex:
         return self._ibor_index
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BMASwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["BMASwapRateHelper"]

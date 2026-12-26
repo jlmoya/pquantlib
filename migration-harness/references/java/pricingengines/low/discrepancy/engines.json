@@ -1,0 +1,514 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "NPV": 8.048667792629942,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier down-out"
+  },
+  {
+   "expected": {
+    "NPV": 9.188787454830535,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier up-in"
+  },
+  {
+   "expected": {
+    "NPV": 8.161183971325729,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier down-out antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.189961426329182,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier up-in antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.00225797439088,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier down-out biased"
+  },
+  {
+   "expected": {
+    "NPV": 8.725936635010624,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier up-in biased"
+  },
+  {
+   "expected": {
+    "NPV": 9.024735365001613,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier down-out biased antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 8.73477600940135,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "barrier up-in biased antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 12.140673484671321,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "digital"
+  },
+  {
+   "expected": {
+    "NPV": 12.29643186980004,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "digital with bridge"
+  },
+  {
+   "expected": "chosen random generator policy does not allow an error estimate",
+   "inputs": {},
+   "name": "barrier tolerance"
+  },
+  {
+   "expected": "chosen random generator policy does not allow an error estimate",
+   "inputs": {},
+   "name": "digital tolerance"
+  },
+  {
+   "expected": {
+    "NPV": 8.828836871464244,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "european"
+  },
+  {
+   "expected": {
+    "NPV": 9.71496798719835,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.603128054740958
+   },
+   "inputs": {},
+   "name": "american"
+  },
+  {
+   "expected": {
+    "NPV": 9.58851958705101,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.603128054740958
+   },
+   "inputs": {},
+   "name": "american control"
+  },
+  {
+   "expected": {
+    "NPV": 9.389850841283852,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6177908113391984
+   },
+   "inputs": {},
+   "name": "american pseudo-random calibration"
+  },
+  {
+   "expected": {
+    "NPV": 9.174881380842654,
+    "error": 0.31839148204274526,
+    "exerciseProbability": 0.5728250244379277
+   },
+   "inputs": {},
+   "name": "american pseudo-random pricing"
+  },
+  {
+   "expected": {
+    "NPV": 9.405703888540634,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6109481915933529
+   },
+   "inputs": {},
+   "name": "bermudan"
+  },
+  {
+   "expected": {
+    "NPV": 15.525370148352634,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "basket"
+  },
+  {
+   "expected": {
+    "NPV": 15.478730703732943,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6578690127077224
+   },
+   "inputs": {},
+   "name": "american basket"
+  },
+  {
+   "expected": {
+    "NPV": 15.156320072584952,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6432062561094819
+   },
+   "inputs": {},
+   "name": "bermudan basket"
+  },
+  {
+   "expected": {
+    "NPV": 9.618578739108477,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "gjr-garch"
+  },
+  {
+   "expected": {
+    "NPV": 9.721066189672168,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "heston hull-white"
+  },
+  {
+   "expected": {
+    "NPV": 9.530799431679766,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "heston hull-white control"
+  },
+  {
+   "expected": {
+    "NPV": -6.064811349587253,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "variance swap"
+  },
+  {
+   "expected": {
+    "NPV": 0.06259296127985145,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "performance"
+  },
+  {
+   "expected": {
+    "NPV": 14.076608475174538,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback fixed"
+  },
+  {
+   "expected": {
+    "NPV": 12.240576249289527,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback floating"
+  },
+  {
+   "expected": {
+    "NPV": 12.758353598102701,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback partial fixed"
+  },
+  {
+   "expected": {
+    "NPV": 10.630262385919325,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback partial floating"
+  },
+  {
+   "expected": {
+    "NPV": 3.2078531554559846,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "double barrier out"
+  },
+  {
+   "expected": {
+    "NPV": 6.936333324555687,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "double barrier in"
+  },
+  {
+   "expected": {
+    "NPV": 7.108669356114186,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "path basket"
+  },
+  {
+   "expected": {
+    "NPV": 7.163503169501577,
+    "error": 0.41720959589160944
+   },
+   "inputs": {},
+   "name": "path basket pseudo-random"
+  },
+  {
+   "expected": {
+    "NPV": 19.88825721962211,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "american path"
+  },
+  {
+   "expected": {
+    "NPV": 19.935868886138067,
+    "error": 1.1940664787791258
+   },
+   "inputs": {},
+   "name": "american path pseudo-random"
+  },
+  {
+   "expected": {
+    "NPV": 8.828836871464256,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "european antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.345393134830438,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.5909090909090909
+   },
+   "inputs": {},
+   "name": "american antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.30432001382885,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.5909090909090909
+   },
+   "inputs": {},
+   "name": "american control antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.291748701515422,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6011730205278593
+   },
+   "inputs": {},
+   "name": "american pseudo-random calibration antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.28448558306239,
+    "error": 0.10218375879029172,
+    "exerciseProbability": 0.593841642228739
+   },
+   "inputs": {},
+   "name": "american pseudo-random pricing antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.339905970464319,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.592375366568915
+   },
+   "inputs": {},
+   "name": "bermudan antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 15.48832648592216,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "basket antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 15.37644252941603,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6656891495601173
+   },
+   "inputs": {},
+   "name": "american basket antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 15.127803905143951,
+    "error": "error estimate not provided",
+    "exerciseProbability": 0.6603128054740958
+   },
+   "inputs": {},
+   "name": "bermudan basket antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.642570153746057,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "gjr-garch antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.778220543808427,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "heston hull-white antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 9.530246446908897,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "heston hull-white control antithetic"
+  },
+  {
+   "expected": {
+    "NPV": -6.066275494994413,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "variance swap antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 0.06259296127985146,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "performance antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 14.116364855536478,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback fixed antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 12.21293893630328,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback floating antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 12.749096041376523,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback partial fixed antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 10.63156674399999,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "lookback partial floating antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 3.2355604724665636,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "double barrier out antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 6.908586956352445,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "double barrier in antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 7.0961208141059355,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "path basket antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 7.359292874369976,
+    "error": 0.21052518684002894
+   },
+   "inputs": {},
+   "name": "path basket pseudo-random antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 19.67372808413186,
+    "error": "error estimate not provided"
+   },
+   "inputs": {},
+   "name": "american path antithetic"
+  },
+  {
+   "expected": {
+    "NPV": 20.345908598327615,
+    "error": 0.6113787346406477
+   },
+   "inputs": {},
+   "name": "american path pseudo-random antithetic"
+  },
+  {
+   "expected": {
+    "american": "chosen random generator policy does not allow an error estimate",
+    "american basket": "chosen random generator policy does not allow an error estimate",
+    "american path": "chosen random generator policy does not allow an error estimate",
+    "american pseudo-random calibration": "chosen random generator policy does not allow an error estimate",
+    "american pseudo-random pricing": "no exception",
+    "basket": "chosen random generator policy does not allow an error estimate",
+    "double barrier": "chosen random generator policy does not allow an error estimate",
+    "european": "chosen random generator policy does not allow an error estimate",
+    "gjr-garch": "chosen random generator policy does not allow an error estimate",
+    "heston hull-white": "chosen random generator policy does not allow an error estimate",
+    "lookback": "chosen random generator policy does not allow an error estimate",
+    "path basket": "chosen random generator policy does not allow an error estimate",
+    "performance": "chosen random generator policy does not allow an error estimate",
+    "variance swap": "chosen random generator policy does not allow an error estimate"
+   },
+   "inputs": {},
+   "name": "refusals"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/pricingengines/low/discrepancy/engines"
+}

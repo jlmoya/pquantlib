@@ -116,19 +116,18 @@ class _InflationSwapHelper[TS](RelativeDateBootstrapHelper[TS], ABC):
             if (weight_date - start) / (end + 1 - start) <= 0.5:
                 self._pillar_date = period_start
         elif pillar == PillarChoice.CustomDate:
-            qassert.require(custom_pillar_date is not None, "custom pillar date not given")
-            assert custom_pillar_date is not None
+            pillar_date = custom_pillar_date or Date()
             qassert.require(
-                custom_pillar_date >= self._earliest_date,
-                f"pillar date ({custom_pillar_date}) must be later than or equal to "
+                pillar_date >= self._earliest_date,
+                f"pillar date ({pillar_date}) must be later than or equal to "
                 f"the instrument's earliest date ({self._earliest_date})",
             )
             qassert.require(
-                custom_pillar_date <= self._latest_date,
-                f"pillar date ({custom_pillar_date}) must be before or equal to "
+                pillar_date <= self._latest_date,
+                f"pillar date ({pillar_date}) must be before or equal to "
                 f"the instrument's latest relevant date ({self._latest_date})",
             )
-            self._pillar_date = custom_pillar_date
+            self._pillar_date = pillar_date
         else:
             qassert.fail(f"unknown Pillar::Choice({pillar})")
 

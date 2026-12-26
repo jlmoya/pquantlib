@@ -67,30 +67,18 @@ def test_date_parse_iso_matches_cpp(cpp: dict[str, Any]) -> None:
         assert d.day_of_month() == int(case["d"]), case
 
 
-def test_date_parse_iso_wrong_length_raises() -> None:
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("2024-1-1")
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("2024-01-01 ")  # 11 chars
-
-
-def test_date_parse_iso_wrong_separator_raises() -> None:
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("2024/01/01")
-
-
-def test_date_parse_iso_non_numeric_raises() -> None:
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("xxxx-xx-xx")
-
-
-def test_date_parse_iso_month_out_of_range_raises_library_exception() -> None:
-    # Month(0) and Month(13) raise stdlib ValueError; parse_iso wraps to
-    # LibraryException so callers can rely on the documented API contract.
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("2024-00-15")
-    with pytest.raises(LibraryException, match="invalid format"):
-        date_parser.parse_iso("2024-13-15")
+def test_date_parse_iso_odd_texts_match_cpp(cpp: dict[str, Any]) -> None:
+    """The constructor of a date refuses a year, a month or a day; a text without a number is no matter of the library."""
+    for case in cpp["date_parse_iso_odd"]:
+        if "message" in case:
+            with pytest.raises(LibraryException) as error:
+                date_parser.parse_iso(case["input"])
+            assert str(error.value) == case["message"], case
+        elif "invalid_argument" in case:
+            with pytest.raises(ValueError, match=r"^stoi: no conversion$"):
+                date_parser.parse_iso(case["input"])
+        else:
+            assert date_parser.parse_iso(case["input"]).serial == case["serial"], case
 
 
 # --- DateParser.parse_formatted (Python-native, no probe) -------------------

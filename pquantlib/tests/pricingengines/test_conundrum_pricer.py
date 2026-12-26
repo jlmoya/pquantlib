@@ -177,7 +177,7 @@ def _hagan_coupon(curve: FlatForward) -> tuple[CmsCoupon, ConstantSwaptionVolati
     ],
 )
 def test_analytic_hagan_coupon_rate(
-    reference_data: dict[str, Any], model: int, key: str
+    reference_data: dict[str, Any], model: YieldCurveModel, key: str
 ) -> None:
     """AnalyticHaganPricer convexity-adjusted CMS coupon rate vs C++.
 
@@ -205,7 +205,7 @@ def test_analytic_hagan_coupon_rate(
     ],
 )
 def test_numeric_hagan_coupon_rate(
-    reference_data: dict[str, Any], model: int, an_key: str, num_key: str
+    reference_data: dict[str, Any], model: YieldCurveModel, an_key: str, num_key: str
 ) -> None:
     """NumericHaganPricer coupon rate vs C++, and the Numeric-vs-Analytic gap.
 

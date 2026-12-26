@@ -17,7 +17,7 @@ from typing import Protocol
 
 import pytest
 
-from pquantlib_samples import all_samples, repo, swap
+from pquantlib_samples import all_samples, discrete_hedging, repo, swap
 
 
 class _Sample(Protocol):
@@ -37,6 +37,12 @@ def _run_sample(mod: str, capsys: pytest.CaptureFixture[str]) -> str:
     # Java originals, which all write to stdout).
     assert captured.out.strip(), f"sample {mod!r} produced no stdout"
     return captured.out
+
+
+@pytest.fixture(autouse=True)
+def _few_scenarios(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """The scenarios of the C++ example take some minutes."""
+    monkeypatch.setattr(discrete_hedging, "SCENARIOS", 500)
 
 
 @pytest.mark.parametrize("mod", all_samples.COMPLETE)

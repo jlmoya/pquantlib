@@ -1,0 +1,364 @@
+{
+ "cases": [
+  {
+   "expected": [
+    10.86254506236566,
+    0.5923967192332075
+   ],
+   "inputs": {},
+   "name": "european"
+  },
+  {
+   "expected": [
+    9.922693012039604,
+    0.5706436916648981
+   ],
+   "inputs": {},
+   "name": "european bridge"
+  },
+  {
+   "expected": [
+    12.467405063611137,
+    0.24183924872704465
+   ],
+   "inputs": {},
+   "name": "digital"
+  },
+  {
+   "expected": [
+    11.234141853832835,
+    0.8099605485048387
+   ],
+   "inputs": {},
+   "name": "barrier"
+  },
+  {
+   "expected": [
+    11.974973740148583,
+    0.8148952021867969
+   ],
+   "inputs": {},
+   "name": "barrier biased"
+  },
+  {
+   "expected": [
+    11.075854691360261,
+    0.5387944400794403,
+    0.578
+   ],
+   "inputs": {},
+   "name": "american"
+  },
+  {
+   "expected": [
+    11.128081262816842,
+    0.296553612404116,
+    0.578
+   ],
+   "inputs": {},
+   "name": "american control"
+  },
+  {
+   "expected": [
+    10.045690524567567,
+    0.4219332230415514,
+    0.69
+   ],
+   "inputs": {},
+   "name": "american digital control"
+  },
+  {
+   "expected": [
+    11.025924473827201,
+    0.5077149395102365,
+    0.586
+   ],
+   "inputs": {},
+   "name": "bermudan"
+  },
+  {
+   "expected": [
+    0.09051526999671185,
+    0.005596807586725677
+   ],
+   "inputs": {},
+   "name": "performance"
+  },
+  {
+   "expected": [
+    21.402662051266063,
+    0.0
+   ],
+   "inputs": {},
+   "name": "variance swap"
+  },
+  {
+   "expected": [
+    17.602844164621505,
+    0.8416118822195475
+   ],
+   "inputs": {},
+   "name": "lookback fixed"
+  },
+  {
+   "expected": [
+    15.20520638347715,
+    0.7453152758779206
+   ],
+   "inputs": {},
+   "name": "lookback floating"
+  },
+  {
+   "expected": [
+    16.112742090558154,
+    0.8698802456279362
+   ],
+   "inputs": {},
+   "name": "lookback partial fixed"
+  },
+  {
+   "expected": [
+    13.301734159485457,
+    0.7704526630067409
+   ],
+   "inputs": {},
+   "name": "lookback partial floating"
+  },
+  {
+   "expected": [
+    17.49309898976426,
+    1.0060433419335386
+   ],
+   "inputs": {},
+   "name": "basket"
+  },
+  {
+   "expected": "Brownian bridge not supported",
+   "inputs": {},
+   "name": "basket bridge"
+  },
+  {
+   "expected": [
+    16.376780575982323,
+    0.8762284895028243,
+    0.626
+   ],
+   "inputs": {},
+   "name": "american basket"
+  },
+  {
+   "expected": [
+    15.703378122729912,
+    0.7814669519317934,
+    0.664
+   ],
+   "inputs": {},
+   "name": "bermudan basket"
+  },
+  {
+   "expected": [
+    10.411415307780748,
+    0.5941340255111782
+   ],
+   "inputs": {},
+   "name": "gjr-garch"
+  },
+  {
+   "expected": [
+    8.911230239162133,
+    0.5875771345565363
+   ],
+   "inputs": {},
+   "name": "heston hull-white"
+  },
+  {
+   "expected": [
+    9.53070495690568,
+    0.0030233822936198283
+   ],
+   "inputs": {},
+   "name": "heston hull-white control"
+  },
+  {
+   "expected": [
+    10.779439628567465,
+    0.23791681340939555
+   ],
+   "inputs": {},
+   "name": "european antithetic"
+  },
+  {
+   "expected": [
+    10.961723154557083,
+    0.23951971853136794
+   ],
+   "inputs": {},
+   "name": "european bridge antithetic"
+  },
+  {
+   "expected": [
+    12.593960083899773,
+    0.1512170855818499
+   ],
+   "inputs": {},
+   "name": "digital antithetic"
+  },
+  {
+   "expected": [
+    10.865659955727729,
+    0.4715462070807386
+   ],
+   "inputs": {},
+   "name": "barrier antithetic"
+  },
+  {
+   "expected": [
+    11.735179808779455,
+    0.4609056556680111
+   ],
+   "inputs": {},
+   "name": "barrier biased antithetic"
+  },
+  {
+   "expected": [
+    11.038455951873226,
+    0.1613551805459767,
+    0.615
+   ],
+   "inputs": {},
+   "name": "american antithetic"
+  },
+  {
+   "expected": [
+    11.006096137283876,
+    0.2601586246045911,
+    0.615
+   ],
+   "inputs": {},
+   "name": "american control antithetic"
+  },
+  {
+   "expected": [
+    9.986107770633186,
+    0.31536509632102455,
+    0.681
+   ],
+   "inputs": {},
+   "name": "american digital control antithetic"
+  },
+  {
+   "expected": [
+    11.410917976778508,
+    0.17703307834709947,
+    0.59
+   ],
+   "inputs": {},
+   "name": "bermudan antithetic"
+  },
+  {
+   "expected": [
+    0.08802620566298662,
+    0.0033174696984525384
+   ],
+   "inputs": {},
+   "name": "performance antithetic"
+  },
+  {
+   "expected": [
+    21.402662051266063,
+    0.0
+   ],
+   "inputs": {},
+   "name": "variance swap antithetic"
+  },
+  {
+   "expected": [
+    17.893129697805986,
+    0.39244922118422404
+   ],
+   "inputs": {},
+   "name": "lookback fixed antithetic"
+  },
+  {
+   "expected": [
+    15.332103272384899,
+    0.35531172416726864
+   ],
+   "inputs": {},
+   "name": "lookback floating antithetic"
+  },
+  {
+   "expected": [
+    16.29647846658471,
+    0.40291844278687317
+   ],
+   "inputs": {},
+   "name": "lookback partial fixed antithetic"
+  },
+  {
+   "expected": [
+    13.386493400113652,
+    0.38286324464409177
+   ],
+   "inputs": {},
+   "name": "lookback partial floating antithetic"
+  },
+  {
+   "expected": [
+    17.47628439807175,
+    0.53512853750115
+   ],
+   "inputs": {},
+   "name": "basket antithetic"
+  },
+  {
+   "expected": "Brownian bridge not supported",
+   "inputs": {},
+   "name": "basket bridge antithetic"
+  },
+  {
+   "expected": [
+    17.396867540683267,
+    0.4824790942408004,
+    0.626
+   ],
+   "inputs": {},
+   "name": "american basket antithetic"
+  },
+  {
+   "expected": [
+    17.052432296349885,
+    0.43792488017172837,
+    0.656
+   ],
+   "inputs": {},
+   "name": "bermudan basket antithetic"
+  },
+  {
+   "expected": [
+    9.451268711135931,
+    0.2877077861671006
+   ],
+   "inputs": {},
+   "name": "gjr-garch antithetic"
+  },
+  {
+   "expected": [
+    9.648114748323316,
+    0.31911880953762306
+   ],
+   "inputs": {},
+   "name": "heston hull-white antithetic"
+  },
+  {
+   "expected": [
+    9.530818988693415,
+    0.0016140326196719163
+   ],
+   "inputs": {},
+   "name": "heston hull-white control antithetic"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/pricingengines/monte/carlo/engines"
+}

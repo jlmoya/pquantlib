@@ -1,0 +1,183 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "inputs": {},
+   "name": "lazy"
+  },
+  {
+   "expected": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "inputs": {},
+   "name": "registered twice"
+  },
+  {
+   "expected": [
+    0,
+    1
+   ],
+   "inputs": {},
+   "name": "leaves while deferred"
+  },
+  {
+   "expected": 1,
+   "inputs": {},
+   "name": "leaves during updates"
+  },
+  {
+   "expected": 1,
+   "inputs": {},
+   "name": "leaves during deferred updates"
+  },
+  {
+   "expected": [
+    true,
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "inputs": {},
+   "name": "equal observers"
+  },
+  {
+   "expected": [
+    1,
+    2,
+    4,
+    5,
+    7
+   ],
+   "inputs": {},
+   "name": "flat curve"
+  },
+  {
+   "expected": [
+    1,
+    2,
+    4,
+    5,
+    7
+   ],
+   "inputs": {},
+   "name": "moving flat curve"
+  },
+  {
+   "expected": [
+    1,
+    2,
+    4,
+    5,
+    7
+   ],
+   "inputs": {},
+   "name": "moving flat curve, next day"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "inputs": {},
+   "name": "implied standard deviation"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "inputs": {},
+   "name": "implied standard deviation, only asked whether it is valid"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "inputs": {},
+   "name": "implied standard deviation of futures"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "inputs": {},
+   "name": "forward swap"
+  },
+  {
+   "expected": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "inputs": {},
+   "name": "forward swap, asked for a date"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/patterns/notifications"
+}

@@ -73,4 +73,4 @@ def test_negative_discount_rejected(ref_date: Date) -> None:
 
 
 def test_discount_curve_type_alias() -> None:
-    assert DiscountCurve.__value__ is InterpolatedDiscountCurve
+    assert DiscountCurve is InterpolatedDiscountCurve

@@ -5706,6 +5706,51 @@
    "name": "error/ois: pillar too late"
   },
   {
+   "expected": "pillar date (null date) must be later than or equal to the instrument's earliest date (December 18th, 2015)",
+   "inputs": {},
+   "name": "error/fra: no pillar date"
+  },
+  {
+   "expected": "pillar date (null date) must be later than or equal to the instrument's earliest date (September 18th, 2015)",
+   "inputs": {},
+   "name": "error/swap: no pillar date"
+  },
+  {
+   "expected": "pillar date (null date) must be later than or equal to the instrument's earliest date (September 18th, 2015)",
+   "inputs": {},
+   "name": "error/ois: no pillar date"
+  },
+  {
+   "expected": "custom pillar date must be provided",
+   "inputs": {},
+   "name": "error/overnight future: no pillar date"
+  },
+  {
+   "expected": "pillar date must not be before the start date",
+   "inputs": {},
+   "name": "error/funding: no pillar date"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "error/zero inflation, flat: no pillar date"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "error/yoy inflation, flat: no pillar date"
+  },
+  {
+   "expected": "pillar date (null date) must be later than or equal to the instrument's earliest date (June 1st, 2017)",
+   "inputs": {},
+   "name": "error/zero inflation, linear: no pillar date"
+  },
+  {
+   "expected": "pillar date (null date) must be later than or equal to the instrument's earliest date (June 1st, 2017)",
+   "inputs": {},
+   "name": "error/yoy inflation, linear: no pillar date"
+  },
+  {
    "expected": "number of reset periods (3) is not a multiple of resetsPerCoupon (2)",
    "inputs": {},
    "name": "error/multiple resets: odd number"

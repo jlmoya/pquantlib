@@ -1,0 +1,1497 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "argentina_merval"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "argentina_merval"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "australia_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "australia_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "australia_asx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "australia_asx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "austria_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "austria_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "austria_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "austria_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "brazil_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "brazil_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "brazil_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "brazil_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "canada_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "canada_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "canada_tsx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "canada_tsx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "chile_sse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "chile_sse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "china_sse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "china_sse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "china_ib"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "china_ib"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "croatia_zse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "croatia_zse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "czech_republic_pse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "czech_republic_pse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "france_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "france_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "france_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "france_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "germany_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "germany_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "germany_frankfurt_stock_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "germany_frankfurt_stock_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "germany_xetra"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "germany_xetra"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "germany_eurex"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "germany_eurex"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "germany_euwax"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "germany_euwax"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "hong_kong_hkex"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "hong_kong_hkex"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "iceland_icex"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "iceland_icex"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "india_nse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "india_nse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "indonesia_bej",
+      "indonesia_jsx",
+      "indonesia_idx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "indonesia_bej"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "indonesia_bej",
+      "indonesia_jsx",
+      "indonesia_idx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "indonesia_jsx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "indonesia_bej",
+      "indonesia_jsx",
+      "indonesia_idx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "indonesia_idx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "italy_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "italy_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "italy_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "italy_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "malta_mse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "malta_mse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "mexico_bmv"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "mexico_bmv"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "montenegro_mnse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "montenegro_mnse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "new_zealand_wellington"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "new_zealand_wellington"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "new_zealand_auckland"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "new_zealand_auckland"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "north_macedonia_mse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "north_macedonia_mse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "poland_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "poland_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "poland_wse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "poland_wse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "romania_public"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "romania_public"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "romania_bvb"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "romania_bvb"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "russia_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "russia_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "russia_moex"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "russia_moex"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "saudi_arabia_tadawul"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "saudi_arabia_tadawul"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "serbia_bse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "serbia_bse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "singapore_sgx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "singapore_sgx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "slovakia_bsse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "slovakia_bsse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "slovenia_lse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "slovenia_lse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "south_korea_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "south_korea_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "south_korea_krx"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "south_korea_krx"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "taiwan_tsec"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "taiwan_tsec"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "thailand_set"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "thailand_set"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "ukraine_use"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "ukraine_use"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_kingdom_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_kingdom_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_kingdom_exchange"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_kingdom_exchange"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_kingdom_metals"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_kingdom_metals"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_settlement"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_settlement"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_nyse",
+      "joint"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_nyse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_government_bond"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_government_bond"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_nerc"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_nerc"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_libor_impact"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_libor_impact"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_federal_reserve"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_federal_reserve"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "united_states_sofr"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "united_states_sofr"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "israel_tase"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "israel_tase"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "israel_shir"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "israel_shir"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "israel_telbor"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "israel_telbor"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "malaysia_klse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "malaysia_klse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "philippines_pse"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "philippines_pse"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "botswana"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "botswana"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "denmark"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "denmark"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "finland"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "finland"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "hungary"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "hungary"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "japan"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "japan"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "norway"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "norway"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "south_africa"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "south_africa"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "sweden"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "sweden"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "switzerland"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "switzerland"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "target",
+      "joint"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "target"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "turkey"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "turkey"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "uzbekistan"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "uzbekistan"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 1,
+     "closed": [
+      "weekends_only"
+     ],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": true
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "weekends_only"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 0,
+     "closed": [],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": false
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "null"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 0,
+     "closed": [],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": false
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "bespoke"
+  },
+  {
+   "expected": {
+    "added": {
+     "added": 1,
+     "added to a new one": 0,
+     "closed": [],
+     "itself": true
+    },
+    "open after a reset": true,
+    "open again": false
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "joint"
+  },
+  {
+   "expected": {
+    "add": "no calendar implementation provided",
+    "added": "no calendar implementation provided",
+    "business day": "no calendar implementation provided",
+    "remove": "no calendar implementation provided",
+    "removed": "no calendar implementation provided"
+   },
+   "inputs": {
+    "day": 42264
+   },
+   "name": "no calendar"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/time/shared/holidays"
+}

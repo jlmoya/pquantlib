@@ -11,6 +11,7 @@ from enum import IntEnum
 
 from pquantlib.event import Event
 from pquantlib.instruments.bond import BondPrice
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 
@@ -41,6 +42,10 @@ class Callability(Event):
 
     def date(self) -> Date:
         return self._date
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(Callability, self, visitor):
+            super().accept(visitor)
 
 
 # In the C++ source ``CallabilitySchedule`` is a ``typedef

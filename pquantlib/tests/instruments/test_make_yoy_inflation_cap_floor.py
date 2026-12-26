@@ -103,7 +103,6 @@ def _yoy_curve() -> InterpolatedYoYInflationCurve:
         frequency=Frequency.Monthly,
         day_counter=Actual365Fixed(),
         calendar=TARGET(),
-        observation_lag=_LAG,
     )
 
 

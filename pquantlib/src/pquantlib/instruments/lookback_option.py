@@ -31,7 +31,7 @@ window starting at inception).
 from __future__ import annotations
 
 from pquantlib import qassert
-from pquantlib.exercise import Exercise
+from pquantlib.exercise import EuropeanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import FloatingTypePayoff, OptionType, StrikedTypePayoff, TypePayoff
@@ -168,18 +168,18 @@ class ContinuousPartialFloatingLookbackOptionArguments(ContinuousFloatingLookbac
         # constraint: >= 1 for calls, <= 1 for puts, both non-strict, so
         # lambda == 1 is admissible for either type.
         #
-        # C++ ``dynamic_pointer_cast``es the exercise to EuropeanExercise
-        # and the payoff to FloatingTypePayoff and then dereferences both
-        # WITHOUT a null check — a non-European exercise or a striked
-        # payoff is undefined behaviour there. This port reads
-        # ``last_date()`` off the generic Exercise (identical for a
-        # European one) and raises on a non-floating payoff instead of
-        # crashing.
+        # C++ casts the exercise to EuropeanExercise and the payoff to
+        # FloatingTypePayoff and uses both without a null check, so it
+        # does not survive others; here they are refused.
         """
         super().validate()
 
         exercise = self.exercise
         assert exercise is not None
+        qassert.require(
+            isinstance(exercise, EuropeanExercise),
+            "wrong exercise type (expected EuropeanExercise)",
+        )
         qassert.require(
             self.lookback_period_end <= exercise.last_date(),
             "lookback start date must be earlier than exercise date",
@@ -191,6 +191,7 @@ class ContinuousPartialFloatingLookbackOptionArguments(ContinuousFloatingLookbac
             "wrong payoff type (expected FloatingTypePayoff)",
         )
         assert isinstance(payoff, FloatingTypePayoff)
+        qassert.require(self.lambda_ is not None, "no lambda given")
         assert self.lambda_ is not None
 
         if payoff.option_type() == OptionType.Call:
@@ -221,14 +222,17 @@ class ContinuousPartialFixedLookbackOptionArguments(ContinuousFixedLookbackOptio
         """Validate the partial-time fixed arguments.
 
         # C++ parity: ``ContinuousPartialFixedLookbackOption::arguments::validate``
-        # (lookbackoption.cpp:132-140). As above, C++ dereferences an
-        # unchecked ``dynamic_pointer_cast<EuropeanExercise>``; this port
-        # reads ``last_date()`` off the generic Exercise.
+        # (lookbackoption.cpp:138-146). As above, an exercise that is not
+        # a EuropeanExercise is a null pointer in C++ and refused here.
         """
         super().validate()
 
         exercise = self.exercise
         assert exercise is not None
+        qassert.require(
+            isinstance(exercise, EuropeanExercise),
+            "wrong exercise type (expected EuropeanExercise)",
+        )
         qassert.require(
             self.lookback_period_start <= exercise.last_date(),
             "lookback start date must be earlier than exercise date",

@@ -40,6 +40,7 @@ from enum import IntEnum
 from typing import final
 
 from pquantlib import qassert
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 
 
 class OptionType(IntEnum):
@@ -74,6 +75,10 @@ class Payoff(ABC):
     def __call__(self, price: float) -> float:
         """Payoff at given underlying price."""
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(Payoff, self, visitor):
+            qassert.fail("not a payoff visitor")
+
 
 class TypePayoff(Payoff, ABC):
     """Payoff that depends on Call/Put discriminant.
@@ -88,6 +93,7 @@ class TypePayoff(Payoff, ABC):
         return self._option_type
 
     def description(self) -> str:
+        qassert.require(self._option_type in (OptionType.Call, OptionType.Put), "unknown option type")
         return f"{self.name()} {self._option_type}"
 
 
@@ -134,7 +140,13 @@ class FloatingTypePayoff(TypePayoff):
         """
         if self._option_type == OptionType.Call:
             return max(price - strike, 0.0)
-        return max(strike - price, 0.0)
+        if self._option_type == OptionType.Put:
+            return max(strike - price, 0.0)
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(FloatingTypePayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -153,7 +165,13 @@ class PercentageStrikePayoff(StrikedTypePayoff):
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
             return price * max(1.0 - self._strike, 0.0)
-        return price * max(self._strike - 1.0, 0.0)
+        if self._option_type == OptionType.Put:
+            return price * max(self._strike - 1.0, 0.0)
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(PercentageStrikePayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -169,7 +187,13 @@ class PlainVanillaPayoff(StrikedTypePayoff):
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
             return max(price - self._strike, 0.0)
-        return max(self._strike - price, 0.0)
+        if self._option_type == OptionType.Put:
+            return max(self._strike - price, 0.0)
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(PlainVanillaPayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -195,7 +219,13 @@ class CashOrNothingPayoff(StrikedTypePayoff):
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
             return self._cash_payoff if (price - self._strike) > 0.0 else 0.0
-        return self._cash_payoff if (self._strike - price) > 0.0 else 0.0
+        if self._option_type == OptionType.Put:
+            return self._cash_payoff if (self._strike - price) > 0.0 else 0.0
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CashOrNothingPayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -211,7 +241,13 @@ class AssetOrNothingPayoff(StrikedTypePayoff):
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
             return price if (price - self._strike) > 0.0 else 0.0
-        return price if (self._strike - price) > 0.0 else 0.0
+        if self._option_type == OptionType.Put:
+            return price if (self._strike - price) > 0.0 else 0.0
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(AssetOrNothingPayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -240,7 +276,13 @@ class GapPayoff(StrikedTypePayoff):
     def __call__(self, price: float) -> float:
         if self._option_type == OptionType.Call:
             return (price - self._second_strike) if (price - self._strike) >= 0.0 else 0.0
-        return (self._second_strike - price) if (self._strike - price) >= 0.0 else 0.0
+        if self._option_type == OptionType.Put:
+            return (self._second_strike - price) if (self._strike - price) >= 0.0 else 0.0
+        return qassert.fail("unknown/illegal option type")
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(GapPayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -271,6 +313,10 @@ class SuperFundPayoff(StrikedTypePayoff):
         if self._strike <= price < self._second_strike:
             return price / self._strike
         return 0.0
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(SuperFundPayoff, self, visitor):
+            super().accept(visitor)
 
 
 @final
@@ -311,6 +357,10 @@ class SuperSharePayoff(StrikedTypePayoff):
             return self._cash_payoff
         return 0.0
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(SuperSharePayoff, self, visitor):
+            super().accept(visitor)
+
 
 @final
 class NullPayoff(Payoff):
@@ -333,6 +383,10 @@ class NullPayoff(Payoff):
     def __call__(self, price: float) -> float:
         qassert.require(False, "dummy payoff given")
         return 0.0  # unreachable
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(NullPayoff, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = [

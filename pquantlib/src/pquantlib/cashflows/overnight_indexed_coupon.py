@@ -32,6 +32,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
@@ -340,6 +341,10 @@ class OvernightIndexedCoupon(FloatingRateCoupon):
         assert isinstance(pricer, CompoundingOvernightIndexedCouponPricer)
         pricer.initialize(self)
         return pricer
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OvernightIndexedCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class OvernightLeg:

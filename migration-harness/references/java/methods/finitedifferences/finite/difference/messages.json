@@ -1,0 +1,256 @@
+{
+ "cases": [
+  {
+   "expected": "invalid size (1) for tridiagonal operator (must be null or >= 2)",
+   "inputs": {},
+   "name": "tridiagonal, one row"
+  },
+  {
+   "expected": "low diagonal vector of size 3 instead of 2",
+   "inputs": {},
+   "name": "tridiagonal, low"
+  },
+  {
+   "expected": "high diagonal vector of size 1 instead of 2",
+   "inputs": {},
+   "name": "tridiagonal, high"
+  },
+  {
+   "expected": "out of range in TridiagonalSystem::setMidRow",
+   "inputs": {},
+   "name": "tridiagonal, middle row 0"
+  },
+  {
+   "expected": "out of range in TridiagonalSystem::setMidRow",
+   "inputs": {},
+   "name": "tridiagonal, middle row 2"
+  },
+  {
+   "expected": "uninitialized TridiagonalOperator",
+   "inputs": {},
+   "name": "tridiagonal, apply without rows"
+  },
+  {
+   "expected": "vector of the wrong size 4 instead of 3",
+   "inputs": {},
+   "name": "tridiagonal, apply"
+  },
+  {
+   "expected": "uninitialized TridiagonalOperator",
+   "inputs": {},
+   "name": "tridiagonal, solve without rows"
+  },
+  {
+   "expected": "rhs vector of size 2 instead of 3",
+   "inputs": {},
+   "name": "tridiagonal, solve"
+  },
+  {
+   "expected": "diagonal's first element (0) cannot be close to zero",
+   "inputs": {},
+   "name": "tridiagonal, first element"
+  },
+  {
+   "expected": "diagonal's first element (1e-30) cannot be close to zero",
+   "inputs": {},
+   "name": "tridiagonal, first element almost zero"
+  },
+  {
+   "expected": "division by zero",
+   "inputs": {},
+   "name": "tridiagonal, singular"
+  },
+  {
+   "expected": "uninitialized TridiagonalOperator",
+   "inputs": {},
+   "name": "tridiagonal, SOR without rows"
+  },
+  {
+   "expected": "rhs vector of size 2 instead of 3",
+   "inputs": {},
+   "name": "tridiagonal, SOR"
+  },
+  {
+   "expected": "tolerance (0.0001) not reached in 100000 iterations. The error still is 18",
+   "inputs": {},
+   "name": "tridiagonal, SOR, tolerance"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston, apply"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston, solve"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston forward, apply"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston forward, solve"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston Hull-White, apply"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "Heston Hull-White, solve"
+  },
+  {
+   "expected": "correlation matrix has negative eigenvalues",
+   "inputs": {},
+   "name": "Heston Hull-White, correlation"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "SABR, apply"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "SABR, solve"
+  },
+  {
+   "expected": "direction is too large",
+   "inputs": {},
+   "name": "two assets, apply"
+  },
+  {
+   "expected": "direction is too large",
+   "inputs": {},
+   "name": "two assets, solve"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "CIR, apply"
+  },
+  {
+   "expected": "direction too large",
+   "inputs": {},
+   "name": "CIR, solve"
+  },
+  {
+   "expected": "time (1.5) is past max curve time (1)",
+   "inputs": {},
+   "name": "Ornstein-Uhlenbeck, after the end of the curve"
+  },
+  {
+   "expected": "time (1.5) is past max curve time (1)",
+   "inputs": {},
+   "name": "extended Ornstein-Uhlenbeck, after the end of the curve"
+  },
+  {
+   "expected": "not implemented",
+   "inputs": {},
+   "name": "Bates, matrix"
+  },
+  {
+   "expected": "not implemented",
+   "inputs": {},
+   "name": "Bates, matrices"
+  },
+  {
+   "expected": "FdmBatesOp can only deal with Dirichlet boundary conditions.",
+   "inputs": {},
+   "name": "Bates, boundary that is not constant"
+  },
+  {
+   "expected": " ublas representation is not implemented",
+   "inputs": {},
+   "name": "matrices that nobody wrote"
+  },
+  {
+   "expected": " ublas representation is not implemented",
+   "inputs": {},
+   "name": "matrix that nobody wrote"
+  },
+  {
+   "expected": "unknown index",
+   "inputs": {},
+   "name": "square root, index"
+  },
+  {
+   "expected": "inconsistent length of r 19 vs 20",
+   "inputs": {},
+   "name": "nine points"
+  },
+  {
+   "expected": "inconsistent length of r",
+   "inputs": {},
+   "name": "three bands"
+  },
+  {
+   "expected": "inconsistent size of rhs",
+   "inputs": {},
+   "name": "three bands, solve"
+  },
+  {
+   "expected": "inconsistent size of rhs",
+   "inputs": {},
+   "name": "three bands, multiply"
+  },
+  {
+   "expected": "end must be larger than start",
+   "inputs": {},
+   "name": "mesher, end"
+  },
+  {
+   "expected": "cPoint must be between start and end",
+   "inputs": {},
+   "name": "mesher, point"
+  },
+  {
+   "expected": "density > 0 required",
+   "inputs": {},
+   "name": "mesher, density"
+  },
+  {
+   "expected": "density > 0 required",
+   "inputs": {},
+   "name": "mesher, density without point"
+  },
+  {
+   "expected": "density must be given if cPoint is given",
+   "inputs": {},
+   "name": "mesher, no density"
+  },
+  {
+   "expected": "cPoint is required in grid but not given",
+   "inputs": {},
+   "name": "mesher, no point"
+  },
+  {
+   "expected": "values on boundary size (3) does not match hypersurface size (4)",
+   "inputs": {},
+   "name": "boundary, wrong size"
+  },
+  {
+   "expected": "no boundary values defined",
+   "inputs": {},
+   "name": "boundary, no values"
+  },
+  {
+   "expected": "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); wrap with AtmSmileSection to supply one",
+   "inputs": {},
+   "name": "smile without level"
+  },
+  {
+   "expected": "Could not find an start interval with (0.000839058, 54.9885) -> (0.562881, 0.665766)",
+   "inputs": {},
+   "name": "no interval"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/methods/finitedifferences/finite/difference/messages"
+}

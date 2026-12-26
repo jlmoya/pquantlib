@@ -1,0 +1,694 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "clean": 0.05135500400129899,
+    "clean coarse": [
+     0.09143999999999997,
+     0.05110691662041243,
+     0.05135484275618391
+    ],
+    "clean later": 0.052619522379696304,
+    "clean theoretical": 0.030257300452376873,
+    "dirty": 0.05558895197447656,
+    "dirty coarse": [
+     0.05205836182757692,
+     0.05555651866084,
+     0.05558894922430606
+    ],
+    "dirty later": 0.052619522379696304,
+    "dirty theoretical": 0.030257300452376873
+   },
+   "inputs": {
+    "compounding": 0
+   },
+   "name": "yield/fixed/0"
+  },
+  {
+   "expected": {
+    "clean": 0.05136177198507982,
+    "clean coarse": [
+     0.09143999999999997,
+     0.05111384781163335,
+     0.05136161082959052
+    ],
+    "clean later": 0.05261945728127911,
+    "clean theoretical": 0.03025962737509635,
+    "dirty": 0.05559689758212087,
+    "dirty coarse": [
+     0.05206538269582814,
+     0.05556442301655334,
+     0.05559689482289325
+    ],
+    "dirty later": 0.05261945728127911,
+    "dirty theoretical": 0.03025962737509635
+   },
+   "inputs": {
+    "compounding": 1
+   },
+   "name": "yield/fixed/1"
+  },
+  {
+   "expected": {
+    "clean": 0.05071334214367347,
+    "clean coarse": [
+     0.049340597315514795,
+     0.05070875385537614,
+     0.05071334209230383
+    ],
+    "clean later": 0.05193916191750884,
+    "clean theoretical": 0.03003300048297866,
+    "dirty": 0.054838172646224245,
+    "dirty coarse": [
+     0.05137484156832859,
+     0.05480907323080161,
+     0.054838170580836405
+    ],
+    "dirty later": 0.05193916191750884,
+    "dirty theoretical": 0.03003300048297866
+   },
+   "inputs": {
+    "compounding": 2
+   },
+   "name": "yield/fixed/2"
+  },
+  {
+   "expected": {
+    "clean": 0.05135494953429221,
+    "clean coarse": [
+     0.09143999999999997,
+     0.051106861076930056,
+     0.05135478828889182
+    ],
+    "clean later": 0.05261945728127911,
+    "clean theoretical": 0.030257282130342306,
+    "dirty": 0.05558888775162618,
+    "dirty coarse": [
+     0.052058310214776596,
+     0.05555645489150319,
+     0.05558888500155178
+    ],
+    "dirty later": 0.05261945728127911,
+    "dirty theoretical": 0.030257282130342306
+   },
+   "inputs": {
+    "compounding": 3
+   },
+   "name": "yield/fixed/3"
+  },
+  {
+   "expected": {
+    "clean": 0.05136177198507982,
+    "clean coarse": [
+     0.09143999999999997,
+     0.05111384781163335,
+     0.05136161082959052
+    ],
+    "clean later": 0.05261945728127911,
+    "clean theoretical": 0.03025962737509635,
+    "dirty": 0.05559689758212087,
+    "dirty coarse": [
+     0.05206538269582814,
+     0.05556442301655334,
+     0.05559689482289325
+    ],
+    "dirty later": 0.05261945728127911,
+    "dirty theoretical": 0.03025962737509635
+   },
+   "inputs": {
+    "compounding": 4
+   },
+   "name": "yield/fixed/4"
+  },
+  {
+   "expected": {
+    "accrued": 1.7888888888888843,
+    "clean": 95.84644703766963,
+    "dirty": 97.63533592655853,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-448.353,-768.245])",
+    "negative guess": 0.05202127989044165,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.04,
+    "no price": "no amount given",
+    "previous rate": 0.04,
+    "yield": 0.05202127989044159
+   },
+   "inputs": {
+    "settlement": 0
+   },
+   "name": "settlement/fixed/0"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": 96.25077896981334,
+    "dirty": 96.25077896981334,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-414.319,-740.626])",
+    "negative guess": 0.053311659102423276,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.04,
+    "no price": "no amount given",
+    "previous rate": 0.04,
+    "yield": 0.05331165910242305
+   },
+   "inputs": {
+    "settlement": 42467
+   },
+   "name": "settlement/fixed/42467"
+  },
+  {
+   "expected": {
+    "accrued": 1.9888888888888843,
+    "clean": 99.99751475850519,
+    "dirty": 101.98640364739407,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.45,0.788] -> [49.0761,48.4929])",
+    "negative guess": 101722423.14506416,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.04,
+    "no price": "no amount given",
+    "previous rate": 0.04,
+    "yield": 101722423.14506617
+   },
+   "inputs": {
+    "settlement": 44110
+   },
+   "name": "settlement/fixed/44110"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at October 7th, 2020 (maturity being October 7th, 2020)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": 0.04,
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 44111
+   },
+   "name": "settlement/fixed/44111"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at October 8th, 2020 (maturity being October 7th, 2020)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": 0.04,
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 44112
+   },
+   "name": "settlement/fixed/44112"
+  },
+  {
+   "expected": {
+    "clean": 0.07787007176441821,
+    "clean coarse": [
+     0.0773986089613344,
+     0.07786951245525782,
+     0.07786951245525782
+    ],
+    "clean later": 0.06292546006401943,
+    "clean theoretical": 0.03025501383288038,
+    "dirty": 0.09173463950353264,
+    "dirty coarse": [
+     0.09173442302004806,
+     0.09173442302004806,
+     0.09173442302004806
+    ],
+    "dirty later": 0.06292546006401943,
+    "dirty theoretical": 0.03025501383288038
+   },
+   "inputs": {
+    "compounding": 0
+   },
+   "name": "yield/amortizing/0"
+  },
+  {
+   "expected": {
+    "clean": 0.07790989471072934,
+    "clean coarse": [
+     0.07743983027210398,
+     0.0779093371810986,
+     0.0779093371810986
+    ],
+    "clean later": 0.06292534889959812,
+    "clean theoretical": 0.030260245705526167,
+    "dirty": 0.09179225469449978,
+    "dirty coarse": [
+     0.09179194437705927,
+     0.09179194437705927,
+     0.09179194437705927
+    ],
+    "dirty later": 0.06292534889959812,
+    "dirty theoretical": 0.030260245705526167
+   },
+   "inputs": {
+    "compounding": 1
+   },
+   "name": "yield/amortizing/1"
+  },
+  {
+   "expected": {
+    "clean": 0.07643069926509574,
+    "clean coarse": [
+     0.07588428092826838,
+     0.07642999130145449,
+     0.07642999130145449
+    ],
+    "clean later": 0.061955734347640096,
+    "clean theoretical": 0.03003360953603518,
+    "dirty": 0.08974811214471706,
+    "dirty coarse": [
+     0.08974132066790824,
+     0.08974132066790824,
+     0.08974811203555169
+    ],
+    "dirty later": 0.061955734347640096,
+    "dirty theoretical": 0.03003360953603518
+   },
+   "inputs": {
+    "compounding": 2
+   },
+   "name": "yield/amortizing/2"
+  },
+  {
+   "expected": {
+    "clean": 0.07786992169657855,
+    "clean coarse": [
+     0.07739845222817028,
+     0.07786936237609149,
+     0.07786936237609149
+    ],
+    "clean later": 0.06292534889959812,
+    "clean theoretical": 0.03025499269803925,
+    "dirty": 0.09173442703107233,
+    "dirty coarse": [
+     0.09173421086135461,
+     0.09173421086135461,
+     0.09173421086135461
+    ],
+    "dirty later": 0.06292534889959812,
+    "dirty theoretical": 0.03025499269803925
+   },
+   "inputs": {
+    "compounding": 3
+   },
+   "name": "yield/amortizing/3"
+  },
+  {
+   "expected": {
+    "clean": 0.07790989471072934,
+    "clean coarse": [
+     0.07743983027210398,
+     0.0779093371810986,
+     0.0779093371810986
+    ],
+    "clean later": 0.06292534889959812,
+    "clean theoretical": 0.030260245705526167,
+    "dirty": 0.09179225469449978,
+    "dirty coarse": [
+     0.09179194437705927,
+     0.09179194437705927,
+     0.09179194437705927
+    ],
+    "dirty later": 0.06292534889959812,
+    "dirty theoretical": 0.030260245705526167
+   },
+   "inputs": {
+    "compounding": 4
+   },
+   "name": "yield/amortizing/4"
+  },
+  {
+   "expected": {
+    "accrued": 2.2361111111111054,
+    "clean": 100.11811111137055,
+    "dirty": 102.35422222248165,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-10.8292,-21.3203])",
+    "negative guess": 0.07942738263418879,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.05,
+    "no price": "no amount given",
+    "previous rate": 0.05,
+    "yield": 0.07942738263418868
+   },
+   "inputs": {
+    "settlement": 0
+   },
+   "name": "settlement/amortizing/0"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": 100.24158858315819,
+    "dirty": 100.24158858315819,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-11.5692,-21.6922])",
+    "negative guess": 0.06391524878313212,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.05,
+    "no price": "no amount given",
+    "previous rate": 0.05,
+    "yield": 0.06391524878313219
+   },
+   "inputs": {
+    "settlement": 42467
+   },
+   "name": "settlement/amortizing/42467"
+  },
+  {
+   "expected": {
+    "accrued": 2.4861111111111,
+    "clean": 100.00022588749567,
+    "dirty": 102.48633699860677,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.45,0.788] -> [1.47297,1.45538])",
+    "negative guess": 93732391.91402057,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": 0.05,
+    "no price": "no amount given",
+    "previous rate": 0.05,
+    "yield": 93732391.91402057
+   },
+   "inputs": {
+    "settlement": 44110
+   },
+   "name": "settlement/amortizing/44110"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at October 7th, 2020 (maturity being October 7th, 2020)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": 0.05,
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 44111
+   },
+   "name": "settlement/amortizing/44111"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at October 8th, 2020 (maturity being October 7th, 2020)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": 0.05,
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 44112
+   },
+   "name": "settlement/amortizing/44112"
+  },
+  {
+   "expected": {
+    "clean": 0.008168123488934356,
+    "clean coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "clean later": 0.008785932905238669,
+    "clean theoretical": 0.033787494985727626,
+    "dirty": 0.008168123488934356,
+    "dirty coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "dirty later": 0.008785932905238669,
+    "dirty theoretical": 0.033787494985727626
+   },
+   "inputs": {
+    "compounding": 0
+   },
+   "name": "yield/zero/0"
+  },
+  {
+   "expected": {
+    "clean": 0.007936258170150654,
+    "clean coarse": [
+     0.006451239483005834,
+     0.007927249007552296,
+     0.007936257837393325
+    ],
+    "clean later": 0.008537809569260268,
+    "clean theoretical": 0.03024480859457809,
+    "dirty": 0.007936258170150654,
+    "dirty coarse": [
+     0.006451239483005834,
+     0.007927249007552296,
+     0.007936257837393325
+    ],
+    "dirty later": 0.008537809569260268,
+    "dirty theoretical": 0.03024480859457809
+   },
+   "inputs": {
+    "compounding": 1
+   },
+   "name": "yield/zero/1"
+  },
+  {
+   "expected": {
+    "clean": 0.00792055365303981,
+    "clean coarse": [
+     0.006512907568417766,
+     0.007912920779299417,
+     0.00792055342780125
+    ],
+    "clean later": 0.008519637718777276,
+    "clean theoretical": 0.030018405011701766,
+    "dirty": 0.00792055365303981,
+    "dirty coarse": [
+     0.006512907568417766,
+     0.007912920779299417,
+     0.00792055342780125
+    ],
+    "dirty later": 0.008519637718777276,
+    "dirty theoretical": 0.030018405011701766
+   },
+   "inputs": {
+    "compounding": 2
+   },
+   "name": "yield/zero/2"
+  },
+  {
+   "expected": {
+    "clean": 0.008168123488934356,
+    "clean coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "clean later": 0.008785932905238669,
+    "clean theoretical": 0.033787494985727626,
+    "dirty": 0.008168123488934356,
+    "dirty coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "dirty later": 0.008785932905238669,
+    "dirty theoretical": 0.033787494985727626
+   },
+   "inputs": {
+    "compounding": 3
+   },
+   "name": "yield/zero/3"
+  },
+  {
+   "expected": {
+    "clean": 0.008168123488934356,
+    "clean coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "clean later": 0.008785932905238669,
+    "clean theoretical": 0.033787494985727626,
+    "dirty": 0.008168123488934356,
+    "dirty coarse": [
+     0.005712262904199749,
+     0.008124258805488678,
+     0.008168109495072535
+    ],
+    "dirty later": 0.008785932905238669,
+    "dirty theoretical": 0.033787494985727626
+   },
+   "inputs": {
+    "compounding": 4
+   },
+   "name": "yield/zero/4"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": 69.25970201229613,
+    "dirty": 69.25970201229613,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-72.1619,-91.591])",
+    "negative guess": 0.00795200421858649,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": "no coupon paid at cashflow date June 15th, 2023",
+    "no price": "no amount given",
+    "previous rate": 0.0,
+    "yield": 0.007952004218586224
+   },
+   "inputs": {
+    "settlement": 0
+   },
+   "name": "settlement/zero/0"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": 71.12160951683309,
+    "dirty": 71.12160951683309,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.212,0.55] -> [-69.6452,-90.6737])",
+    "negative guess": 0.00855603311732041,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": "no coupon paid at cashflow date June 15th, 2023",
+    "no price": "no amount given",
+    "previous rate": 0.0,
+    "yield": 0.008556033117320429
+   },
+   "inputs": {
+    "settlement": 42467
+   },
+   "name": "settlement/zero/42467"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": 100.98650006235154,
+    "dirty": 100.98650006235154,
+    "few evaluations": "unable to bracket root in 3 function evaluations (last bracket attempt: f[0.45,0.788] -> [5.89724,5.83933])",
+    "negative guess": 5107230984.898121,
+    "negative price": "the given cash flows cannot result in the given market price due to their sign",
+    "next rate": "no coupon paid at cashflow date June 15th, 2023",
+    "no price": "no amount given",
+    "previous rate": 0.0,
+    "yield": 5107230984.898096
+   },
+   "inputs": {
+    "settlement": 45091
+   },
+   "name": "settlement/zero/45091"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at June 15th, 2023 (maturity being June 15th, 2023)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": "no coupon paid at cashflow date June 15th, 2023",
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 45092
+   },
+   "name": "settlement/zero/45092"
+  },
+  {
+   "expected": {
+    "accrued": 0.0,
+    "clean": "non tradable at June 16th, 2023 (maturity being June 15th, 2023)",
+    "dirty": 0.0,
+    "few evaluations": 0.0,
+    "negative guess": 0.0,
+    "negative price": 0.0,
+    "next rate": 0.0,
+    "no price": 0.0,
+    "previous rate": "no coupon paid at cashflow date June 15th, 2023",
+    "yield": 0.0
+   },
+   "inputs": {
+    "settlement": 45093
+   },
+   "name": "settlement/zero/45093"
+  },
+  {
+   "expected": {
+    "flows": [
+     [
+      42449,
+      3.0000000000000027
+     ],
+     [
+      42814,
+      3.0000000000000027
+     ],
+     [
+      43179,
+      3.0000000000000027
+     ],
+     [
+      43179,
+      100.0
+     ]
+    ],
+    "maturity": 42449,
+    "notionals": [
+     100.0,
+     0.0
+    ],
+    "start": 42083
+   },
+   "inputs": {},
+   "name": "coupons in another order"
+  },
+  {
+   "expected": 2,
+   "inputs": {
+    "units": 10
+   },
+   "name": "close notionals/10"
+  },
+  {
+   "expected": 2,
+   "inputs": {
+    "units": 40
+   },
+   "name": "close notionals/40"
+  },
+  {
+   "expected": 3,
+   "inputs": {
+    "units": 50
+   },
+   "name": "close notionals/50"
+  },
+  {
+   "expected": 3,
+   "inputs": {
+    "units": 100
+   },
+   "name": "close notionals/100"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/instruments/bond/yields"
+}

@@ -22,7 +22,8 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -137,6 +138,9 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         """
         # Local import: termstructures/ should not depend on instruments/.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         # C++: withFixedLegTenor(fixedFrequency_ == Once ? tenor_ : Period(fixedFrequency_)).
         fixed_tenor = (
@@ -170,11 +174,13 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         )
         if self._coupon_pricer is not None:
             set_coupon_pricer(swap.floating_leg(), self._coupon_pricer)
+        simplify_notification_graph(swap, unregister_coupons=True)
         return swap
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``SwapRateHelper::initializeDates`` (ratehelpers.cpp:553-624)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
         last_coupon = self._swap.floating_leg()[-1]
@@ -189,7 +195,8 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.
@@ -214,3 +221,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def forward_start(self) -> Period:
         return self._fwd_start
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(SwapRateHelper, self, visitor):
+            super().accept(visitor)

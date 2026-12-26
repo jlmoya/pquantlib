@@ -23,7 +23,8 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -93,6 +94,9 @@ class MultipleResetsSwapRateHelper(
         from pquantlib.instruments.make_multiple_resets_swap import (  # noqa: PLC0415
             MakeMultipleResetsSwap,
         )
+        from pquantlib.instruments.simplify_notification_graph import (  # noqa: PLC0415
+            simplify_notification_graph,
+        )
 
         curve = self._term_structure
         builder = (
@@ -108,11 +112,14 @@ class MultipleResetsSwapRateHelper(
         discount = self._discount_curve if self._discount_curve is not None else curve
         if discount is not None:
             builder.with_discounting_term_structure(discount)
-        return builder.build()
+        swap = builder.build()
+        simplify_notification_graph(swap, unregister_coupons=True)
+        return swap
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (multipleresetsswaphelper.cpp:58-86)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -132,7 +139,8 @@ class MultipleResetsSwapRateHelper(
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """Fair fixed rate of the underlying swap.
@@ -158,6 +166,10 @@ class MultipleResetsSwapRateHelper(
 
     def spread(self) -> float:
         return self._spread
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(MultipleResetsSwapRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["MultipleResetsSwapRateHelper"]

@@ -1,13 +1,14 @@
 """What the rate helpers listen to, against C++.
 
-The curve under construction must not notify them, because the curve would then start again. Reference:
+The curve under construction must not notify them, because the curve would then start again. It does not notify their
+swaps, futures and bonds either, which keep their value until the helper is asked for its quote. Reference:
 ``migration-harness/cpp/probes/java/termstructures/yield/rate_helper_notifications_probe.cpp``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -34,10 +35,12 @@ from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.usd_libor import USDLibor
 from pquantlib.indexes.index import Index
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
+from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
 from pquantlib.termstructures.yield_.bma_swap_rate_helper import BMASwapRateHelper
+from pquantlib.termstructures.yield_.bond_helper import BondHelper, FixedRateBondHelper
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
@@ -56,11 +59,16 @@ from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
+from pquantlib.time.schedule import MakeSchedule
 from pquantlib.time.time_unit import TimeUnit
+from tests.outcomes import check
 
-_CASES: dict[str, dict[str, bool]] = {
+_REFERENCE: dict[str, dict[str, Any]] = {
     c["name"]: c["expected"] for c in load("java/termstructures/yield/rate/helper/notifications")["cases"]
 }
+_INSTRUMENT = "instrument of "
+_CASES: dict[str, dict[str, bool]] = {k: v for k, v in _REFERENCE.items() if not k.startswith(_INSTRUMENT)}
+_INSTRUMENTS = {k.removeprefix(_INSTRUMENT): v for k, v in _REFERENCE.items() if k.startswith(_INSTRUMENT)}
 _TODAY = Date.from_ymd(16, Month.September, 2015)
 _FIXING_DATE = Date.from_ymd(9, Month.September, 2015)
 _START, _END = Date.from_ymd(18, Month.September, 2015), Date.from_ymd(18, Month.September, 2020)
@@ -133,6 +141,7 @@ class _Market:
             "overnight_overnight": lambda: OvernightOvernightBasisSwapRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Eonia(self.other_forwarding.curve), estr, discount
             ),
+            "bond": self._bond,
             "ibor_ibor_stub": self._ibor_ibor_stub,
             "funding": lambda: OvernightIndexedFundingRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, _THREE_MONTHS, Actual365Fixed()
@@ -151,6 +160,12 @@ class _Market:
             ),
         }
         return helpers[name]()
+
+    def _bond(self) -> BootstrapHelper[Any]:
+        schedule = (
+            MakeSchedule().from_date(_START).to(_END).with_frequency(Frequency.Annual).with_calendar(TARGET()).build()
+        )
+        return FixedRateBondHelper(self.first, 2, 100.0, schedule, [0.03], Thirty360(Convention.BondBasis))
 
     def _ibor_ibor_stub(self) -> BootstrapHelper[Any]:
         """Only a candidate for the stubs has the forwarding curve and the new fixing."""
@@ -184,6 +199,27 @@ class _Flag:
         self.up = True
 
 
+def _move(quote: SimpleQuote) -> Callable[[], object]:
+    return lambda: quote.set_value(quote.value() * 1.01)
+
+
+def _next_day() -> None:
+    ObservableSettings().evaluation_date = _TODAY + 1
+
+
+def _changes(name: str, market: _Market) -> dict[str, Callable[[], object]]:
+    """What can happen besides a move of the curve under construction."""
+    return {
+        "quote": _move(market.first),
+        "second_quote": _move(market.second),
+        "forwarding": _move(market.forwarding.rate),
+        "other_forwarding": _move(market.other_forwarding.rate),
+        "discount": _move(market.discount.rate),
+        "fixing": lambda: _index(name).add_fixing(_FIXING_DATE, 0.02),
+        "evaluation_date": _next_day,
+    }
+
+
 @pytest.mark.parametrize("name", list(_CASES))
 def test_notifications(name: str) -> None:
     settings = ObservableSettings()
@@ -194,23 +230,11 @@ def test_notifications(name: str) -> None:
     helper.register_with(flag)
     curve, another = _Curve(), _Curve()
 
-    def move(quote: SimpleQuote) -> Callable[[], object]:
-        return lambda: quote.set_value(quote.value() * 1.01)
-
-    def next_day() -> None:
-        settings.evaluation_date = _TODAY + 1
-
     events: dict[str, Callable[[], object]] = {
         "curve": lambda: helper.set_term_structure(curve.curve),
         "another_curve": lambda: helper.set_term_structure(another.curve),
-        "curve_moves": move(another.rate),
-        "quote": move(market.first),
-        "second_quote": move(market.second),
-        "forwarding": move(market.forwarding.rate),
-        "other_forwarding": move(market.other_forwarding.rate),
-        "discount": move(market.discount.rate),
-        "fixing": lambda: _index(name).add_fixing(_FIXING_DATE, 0.02),
-        "evaluation_date": next_day,
+        "curve_moves": _move(another.rate),
+        **_changes(name, market),
     }
     notified: dict[str, bool] = {}
     for event, happens in events.items():
@@ -219,3 +243,48 @@ def test_notifications(name: str) -> None:
             happens()
             notified[event] = flag.up
     assert notified == _CASES[name]
+
+
+def _instrument_of(helper: BootstrapHelper[Any]) -> Instrument:
+    if isinstance(helper, OvernightIndexFutureRateHelper):
+        return helper.future()
+    if isinstance(helper, BondHelper):
+        return helper.bond()
+    return cast("Instrument", cast("Any", helper).swap())
+
+
+@pytest.mark.parametrize("name", list(_INSTRUMENTS))
+def test_notifications_of_the_instrument(name: str) -> None:
+    expected = _INSTRUMENTS[name]
+    ObservableSettings().evaluation_date = _TODAY
+    USDLibor(_THREE_MONTHS).add_fixing(_TODAY - 1, 0.02)  # for the swap that starts tomorrow
+    market = _Market()
+    helper = market.helper(name)
+    curve = _Curve()
+    helper.set_term_structure(curve.curve)
+    instrument = _instrument_of(helper)
+    flag = _Flag()
+    instrument.register_with(flag)
+    values: dict[str, float] = {}
+
+    def the_curve_moves() -> None:
+        values["npv"] = instrument.npv()
+        _move(curve.rate)()
+        values["npv_when_the_curve_has_moved"] = instrument.npv()
+
+    def notified(change: Callable[[], object]) -> bool:
+        """An instrument passes on what it hears only after it was calculated."""
+        helper.implied_quote()
+        instrument.npv()
+        flag.up = False
+        change()
+        return flag.up
+
+    events = {"curve_moves": notified(the_curve_moves)}
+    helper.implied_quote()
+    values["npv_after_implied_quote"] = instrument.npv()
+    events |= {
+        event: notified(change) for event, change in _changes(name, market).items() if event in expected["notified"]
+    }
+    assert events == expected["notified"]
+    check(values, expected["values"], name)

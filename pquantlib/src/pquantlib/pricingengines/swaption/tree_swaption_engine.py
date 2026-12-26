@@ -1,6 +1,6 @@
 """TreeSwaptionEngine — numerical lattice engine for swaptions.
 
-# C++ parity: ql/pricingengines/swaption/treeswaptionengine.{hpp,cpp} (v1.43).
+# C++ parity: ql/pricingengines/swaption/treeswaptionengine.{hpp,cpp} (v1.44.1).
 
 The curve of a term-structure consistent model comes before the one given to
 the engine. The swaption is set up at its last exercise date and rolled back to
@@ -38,7 +38,7 @@ class TreeSwaptionEngine(LatticeShortRateModelEngine[SwaptionArguments, Swaption
 
     def __init__(
         self,
-        model: ShortRateModel,
+        model: ShortRateModel | None,
         time_steps_or_grid: int | TimeGrid,
         term_structure: YieldTermStructureProtocol | None = None,
     ) -> None:

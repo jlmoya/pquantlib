@@ -18,6 +18,7 @@ from pquantlib.cashflows import cash_flow_vectors as cfv
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.digital_coupon import DigitalCoupon
 from pquantlib.cashflows.ibor_coupon import IborCoupon
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.position import PositionType
 from pquantlib.time.business_day_convention import BusinessDayConvention
 
@@ -62,6 +63,10 @@ class DigitalIborCoupon(DigitalCoupon):
             replication,
             naked_option,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DigitalIborCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class DigitalIborLeg:

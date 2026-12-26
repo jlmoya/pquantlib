@@ -1,0 +1,567 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.04084507414709
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "all",
+    "today": 42219
+   },
+   "name": "before/simple/all/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "all",
+    "today": 42219
+   },
+   "name": "before/simple/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.04084507414709
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42219
+   },
+   "name": "before/simple/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42219
+   },
+   "name": "before/simple/until yesterday/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.04084507414709
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42219
+   },
+   "name": "before/simple/one is missing/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42219
+   },
+   "name": "before/simple/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.03720131516872
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "all",
+    "today": 42219
+   },
+   "name": "before/compound/all/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "all",
+    "today": 42219
+   },
+   "name": "before/compound/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.03720131516872
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42219
+   },
+   "name": "before/compound/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42219
+   },
+   "name": "before/compound/until yesterday/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.03720131516872
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42219
+   },
+   "name": "before/compound/one is missing/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42219
+   },
+   "name": "before/compound/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.55376489654374
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "all",
+    "today": 42249
+   },
+   "name": "in/simple/all/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "all",
+    "today": 42249
+   },
+   "name": "in/simple/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.5297328430522
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42249
+   },
+   "name": "in/simple/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42249
+   },
+   "name": "in/simple/until yesterday/without a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42249
+   },
+   "name": "in/simple/one is missing/with a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42249
+   },
+   "name": "in/simple/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.55128436588059
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "all",
+    "today": 42249
+   },
+   "name": "in/compound/all/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "all",
+    "today": 42249
+   },
+   "name": "in/compound/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.5272014683966
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42249
+   },
+   "name": "in/compound/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42249
+   },
+   "name": "in/compound/until yesterday/without a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42249
+   },
+   "name": "in/compound/one is missing/with a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42249
+   },
+   "name": "in/compound/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.840625
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "all",
+    "today": 42262
+   },
+   "name": "last day/simple/all/with a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.840625
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "all",
+    "today": 42262
+   },
+   "name": "last day/simple/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.82065544650871
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42262
+   },
+   "name": "last day/simple/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42262
+   },
+   "name": "last day/simple/until yesterday/without a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42262
+   },
+   "name": "last day/simple/one is missing/with a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42262
+   },
+   "name": "last day/simple/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.83868192313868
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "all",
+    "today": 42262
+   },
+   "name": "last day/compound/all/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "all",
+    "today": 42262
+   },
+   "name": "last day/compound/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": false,
+    "npv": 97.81867529402379
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42262
+   },
+   "name": "last day/compound/until yesterday/with a curve"
+  },
+  {
+   "expected": "empty Handle cannot be dereferenced",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42262
+   },
+   "name": "last day/compound/until yesterday/without a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42262
+   },
+   "name": "last day/compound/one is missing/with a curve"
+  },
+  {
+   "expected": "missing rate on August 20th, 2015 for index SOFRON Actual/360",
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42262
+   },
+   "name": "last day/compound/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "all",
+    "today": 42263
+   },
+   "name": "after/simple/all/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "all",
+    "today": 42263
+   },
+   "name": "after/simple/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42263
+   },
+   "name": "after/simple/until yesterday/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42263
+   },
+   "name": "after/simple/until yesterday/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42263
+   },
+   "name": "after/simple/one is missing/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 0,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42263
+   },
+   "name": "after/simple/one is missing/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "all",
+    "today": 42263
+   },
+   "name": "after/compound/all/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "all",
+    "today": 42263
+   },
+   "name": "after/compound/all/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "until yesterday",
+    "today": 42263
+   },
+   "name": "after/compound/until yesterday/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "until yesterday",
+    "today": 42263
+   },
+   "name": "after/compound/until yesterday/without a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": true,
+    "fixings": "one is missing",
+    "today": 42263
+   },
+   "name": "after/compound/one is missing/with a curve"
+  },
+  {
+   "expected": {
+    "expired": true,
+    "npv": 0.0
+   },
+   "inputs": {
+    "averaging": 1,
+    "curve": false,
+    "fixings": "one is missing",
+    "today": 42263
+   },
+   "name": "after/compound/one is missing/without a curve"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/instruments/overnight_future"
+}

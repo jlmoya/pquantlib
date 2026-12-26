@@ -1,0 +1,226 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "business day conventions": [
+     "Following",
+     "Modified Following",
+     "Preceding",
+     "Modified Preceding",
+     "Unadjusted",
+     "Half-Month Modified Following",
+     "Nearest"
+    ],
+    "calendars": [
+     "TARGET",
+     "New York stock exchange",
+     "JoinHolidays(TARGET, New York stock exchange)",
+     "home",
+     "no calendar implementation provided"
+    ],
+    "day counters": [
+     "Actual/360",
+     "Actual/360 (inc)",
+     "30/360 (Bond Basis)",
+     "no day counter implementation provided"
+    ],
+    "frequencies": [
+     "No-Frequency",
+     "Once",
+     "Annual",
+     "Semiannual",
+     "Every-Fourth-Month",
+     "Quarterly",
+     "Bimonthly",
+     "Monthly",
+     "Every-fourth-week",
+     "Biweekly",
+     "Weekly",
+     "Daily",
+     "Unknown frequency"
+    ],
+    "months": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June",
+     "July",
+     "August",
+     "September",
+     "October",
+     "November",
+     "December"
+    ],
+    "periods": [
+     "3M",
+     "18M",
+     "-2W",
+     "9D",
+     "5Y",
+     "0D"
+    ],
+    "rules": [
+     "Backward",
+     "Forward",
+     "Zero",
+     "ThirdWednesday",
+     "ThirdWednesdayInclusive",
+     "Twentieth",
+     "TwentiethIMM",
+     "OldCDS",
+     "CDS",
+     "CDS2015"
+    ],
+    "time units": [
+     "Days",
+     "Weeks",
+     "Months",
+     "Years",
+     "Hours",
+     "Minutes",
+     "Seconds",
+     "Milliseconds",
+     "Microseconds"
+    ],
+    "weekdays": [
+     "Sunday",
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday"
+    ]
+   },
+   "inputs": {},
+   "name": "time"
+  },
+  {
+   "expected": {
+    "averages": [
+     "Arithmetic",
+     "Geometric"
+    ],
+    "barriers": [
+     "Down&In",
+     "Up&In",
+     "Down&Out",
+     "Up&Out"
+    ],
+    "caps": [
+     "Cap",
+     "Floor",
+     "Collar"
+    ],
+    "compounding": [
+     "Simple",
+     "Compounded",
+     "Continuous",
+     "SimpleThenCompounded",
+     "CompoundedThenSimple"
+    ],
+    "double barriers": [
+     "KnockIn",
+     "KnockOut",
+     "KI lo+KO up",
+     "KO lo+KI up"
+    ],
+    "durations": [
+     "Simple",
+     "Macaulay",
+     "Modified"
+    ],
+    "end criteria": [
+     "None",
+     "MaxIterations",
+     "StationaryPoint",
+     "StationaryFunctionValue",
+     "StationaryFunctionAccuracy",
+     "ZeroGradientNorm",
+     "FunctionEpsilonTooSmall",
+     "Unknown"
+    ],
+    "futures": [
+     "IMM",
+     "ASX",
+     "Custom"
+    ],
+    "inflation caps": [
+     "YoYInflationCap",
+     "YoYInflationFloor",
+     "YoYInflationCollar"
+    ],
+    "irregular settlements": [
+     "Delivery",
+     "Cash"
+    ],
+    "options": [
+     "Put",
+     "Call"
+    ],
+    "perpetual fundings": [
+     "FundingWithPreviousSpot",
+     "FundingWithCurrentSpot"
+    ],
+    "perpetual payoffs": [
+     "Linear",
+     "Inverse",
+     "Quanto"
+    ],
+    "pillars": [
+     "MaturityPillarDate",
+     "LastRelevantPillarDate",
+     "CustomPillarDate"
+    ],
+    "positions": [
+     "Long",
+     "Short"
+    ],
+    "replications": [
+     "Sub",
+     "Central",
+     "Super"
+    ],
+    "settlement methods": [
+     "PhysicalOTC",
+     "PhysicalCleared",
+     "CollateralizedCashPrice",
+     "ParYieldCurve"
+    ],
+    "settlements": [
+     "Delivery",
+     "Cash"
+    ],
+    "swaps": [
+     "Receiver",
+     "Payer"
+    ],
+    "volatility types": [
+     "ShiftedLognormal",
+     "Normal"
+    ],
+    "yield curve models": [
+     "Standard",
+     "ExactYield",
+     "ParallelShifts",
+     "NonParallelShifts"
+    ]
+   },
+   "inputs": {},
+   "name": "cash flows and instruments"
+  },
+  {
+   "expected": [
+    "index1 fixingCalendar (TARGET)must be equal to index2 fixingCalendar (New York stock exchange)",
+    "index1 fixedLegConvention (Modified Following)must be equal to index2 fixedLegConvention (Half-Month Modified Following",
+    "index1 dayCounter (Actual/360)must be equal to index2 dayCounter (30/360 (Bond Basis))"
+   ],
+   "inputs": {},
+   "name": "swap spread"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/time/printed/types"
+}

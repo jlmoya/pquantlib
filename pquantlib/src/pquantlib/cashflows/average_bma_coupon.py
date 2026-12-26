@@ -24,7 +24,6 @@ Python divergences from C++:
 
 - ``fixingDate()`` / ``indexFixing()`` / ``convexityAdjustment()`` raise
   (C++ ``QL_FAIL``) because a single fixing is undefined for this coupon.
-- ``accept(AcyclicVisitor&)`` is omitted (Visitor carve-out).
 - The ``AverageBMALeg`` builder class is replaced by ``average_bma_leg(...)``.
 - ``bmaCutoffDays`` is 0 (the C++ "to be verified" placeholder), matching C++.
 """
@@ -39,6 +38,7 @@ from pquantlib.cashflows import cash_flow_vectors as cfv
 from pquantlib.cashflows.coupon_pricer import FloatingRateCouponPricer
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.exceptions import LibraryException
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.time_unit import TimeUnit
@@ -155,6 +155,10 @@ class AverageBMACoupon(FloatingRateCoupon):
     def bma_index(self) -> BMAIndex:
         """The underlying BMA index (narrowed return type)."""
         return self._index  # type: ignore[return-value]
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(AverageBMACoupon, self, visitor):
+            super().accept(visitor)
 
 
 class AverageBMACouponPricer(FloatingRateCouponPricer):

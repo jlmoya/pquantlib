@@ -31,7 +31,6 @@ Python divergences from C++:
   ``dynamic_pointer_cast``). The C++ ``QL_FAIL("Equity index required.")``
   branch (equitycashflow.cpp:93-96) is therefore statically unreachable here,
   exactly as it is unreachable in C++ given the constructor signature.
-- ``accept(AcyclicVisitor&)`` is omitted, as everywhere else in this port.
 
 As in C++ only the plain index ratio is kept. An amount that comes from a pricer
 is worked out each time, and the flow then passes on no change to its observers.
@@ -49,6 +48,7 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.indexes.equity_index import EquityIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVolTermStructure,
@@ -161,6 +161,10 @@ class EquityCashFlow(IndexedCashFlow):
             return super().amount()
         self._pricer.initialize(self)
         return self.notional() * self._pricer.price()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(EquityCashFlow, self, visitor):
+            super().accept(visitor)
 
 
 class EquityQuantoCashFlowPricer(EquityCashFlowPricer):

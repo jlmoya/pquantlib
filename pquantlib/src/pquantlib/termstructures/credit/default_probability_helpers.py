@@ -23,6 +23,7 @@ from pquantlib.instruments.credit_default_swap import (
     cds_maturity,
 )
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import unobserved
 from pquantlib.pricingengines.credit.isda_cds_engine import (
     AccrualBias,
     ForwardsInCouponPeriod,
@@ -174,7 +175,8 @@ class CdsHelper(RelativeDateBootstrapHelper[DefaultProbabilityTermStructure]):
         # Before set_term_structure there is no curve to price with. C++ sets an
         # engine with an empty handle; here the swap goes without an engine.
         if self._term_structure is not None:
-            swap.set_pricing_engine(self._make_engine(self._term_structure))
+            with unobserved(self._term_structure):
+                swap.set_pricing_engine(self._make_engine(self._term_structure))
         self._swap = swap
         self._swap_is_stale = False
 

@@ -19,3 +19,6 @@ class Duration(IntEnum):
     Simple = 0
     Macaulay = 1
     Modified = 2
+
+    def __str__(self) -> str:
+        return self.name

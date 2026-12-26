@@ -97,10 +97,8 @@ def test_size_mismatch_rejected(small_mesher: FdmMesherComposite) -> None:
         bc.apply_after_applying(ramp(small_mesher.layout().size()))
 
 
-def test_exactly_one_boundary_function_required(small_mesher: FdmMesherComposite) -> None:
-    """Python guard replacing C++'s "which ``std::function`` is engaged?" test."""
-    with pytest.raises(LibraryException):
-        FdmTimeDepDirichletBoundary(small_mesher, 0, BoundaryConditionSide.LOWER)
+def test_not_more_than_one_boundary_function(small_mesher: FdmMesherComposite) -> None:
+    """C++ has a constructor for either kind of function."""
     with pytest.raises(LibraryException):
         FdmTimeDepDirichletBoundary(
             small_mesher,

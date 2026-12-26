@@ -69,7 +69,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
         qassert.require(
             args.exercise.type() == Exercise.Type.European,
-            "not a European option",
+            "not an European option",
         )
 
         qassert.require(

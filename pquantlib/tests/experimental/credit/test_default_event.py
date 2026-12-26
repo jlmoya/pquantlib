@@ -240,17 +240,16 @@ def test_bankruptcy_event_matches_anything() -> None:
         assert bk_ev.matches_event_type(et) is True
 
 
-def test_has_occurred_semantics() -> None:
-    usd = USDCurrency()
-    dt = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)
-    credit_date = Date.from_ymd(15, Month.January, 2024)
-    ev = DefaultEvent(credit_date, dt, usd, Seniority.SnrFor)
-    # No ref_date → False.
-    assert ev.has_occurred(None) is False
-    # Later ref_date → True.
-    assert ev.has_occurred(Date.from_ymd(20, Month.January, 2024)) is True
-    # Earlier ref_date → False.
-    assert ev.has_occurred(Date.from_ymd(10, Month.January, 2024)) is False
-    # Equal ref_date: include_ref_date controls. Default False → not include → True.
-    assert ev.has_occurred(credit_date) is True
-    assert ev.has_occurred(credit_date, include_ref_date=True) is False
+@pytest.mark.parametrize("case", reference_reader.load("java/experimental/credit/default/event")["cases"], ids=lambda c: c["name"])
+def test_has_occurred(case: dict[str, Any]) -> None:
+    day = Date.from_ymd(15, Month.January, 2024)
+    event = DefaultEvent(
+        day, DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring), USDCurrency(), Seniority.SnrFor
+    )
+    settings = ObservableSettings()
+    settings.evaluation_date = day + case["inputs"]["today"]
+    settings.include_reference_date_events = case["inputs"]["included"]
+    occurred = [
+        [event.has_occurred(ref, included) for ref in (None, day - 1, day, day + 1)] for included in (None, False, True)
+    ]
+    assert occurred == case["expected"]

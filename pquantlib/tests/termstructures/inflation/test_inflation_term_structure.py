@@ -29,8 +29,6 @@ from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
-from pquantlib.time.period import Period
-from pquantlib.time.time_unit import TimeUnit
 
 _BASE_DATE = Date.from_ymd(1, Month.January, 2020)
 _REF_DATE = Date.from_ymd(31, Month.January, 2020)
@@ -89,12 +87,11 @@ def test_inflation_ts_pin_base_date_and_frequency() -> None:
     assert ts.max_date() == _MAX_DATE
 
 
-def test_inflation_ts_observation_lag_threads_through() -> None:
-    lag = Period(3, TimeUnit.Months)
-    ts = _FlatZeroCurve(rate=0.02, observation_lag=lag)
-    assert ts.observation_lag() == lag
-    # default = None
-    assert _FlatZeroCurve(rate=0.02).observation_lag() is None
+def test_inflation_ts_has_no_observation_lag_and_no_nominal_curve() -> None:
+    """v1.44.1 has neither: the lag belongs to the coupons and the helpers, the nominal curve to those who discount."""
+    for ts in (_FlatZeroCurve(rate=0.02), _FlatYoYCurve(rate=0.018)):
+        assert not hasattr(ts, "observation_lag")
+        assert not hasattr(ts, "nominal_term_structure")
 
 
 def test_inflation_ts_base_rate_raises_when_absent() -> None:
@@ -108,11 +105,6 @@ def test_yoy_ts_carries_base_rate_through_constructor() -> None:
     ts = _FlatYoYCurve(rate=0.018)
     assert ts.has_base_rate() is True
     tight(ts.base_rate(), 0.018)
-
-
-def test_inflation_ts_nominal_term_structure_seam_is_none_by_default() -> None:
-    ts = _FlatZeroCurve(rate=0.02)
-    assert ts.nominal_term_structure() is None
 
 
 # ---- zero / yoy bucketing ---------------------------------------------

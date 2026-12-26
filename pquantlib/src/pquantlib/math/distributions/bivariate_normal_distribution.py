@@ -89,8 +89,8 @@ class BivariateCumulativeNormalDistributionDr78:
         if min_cum_norm_dist_ab < 1e-15:
             return min_cum_norm_dist_ab
 
-        a1 = a / ieee.sqrt(2.0 * (1.0 - self._rho2))
-        b1 = b / ieee.sqrt(2.0 * (1.0 - self._rho2))
+        a1 = ieee.divide(a, ieee.sqrt(2.0 * (1.0 - self._rho2)))
+        b1 = ieee.divide(b, ieee.sqrt(2.0 * (1.0 - self._rho2)))
 
         if a <= 0.0 and b <= 0 and self._rho <= 0:
             total = 0.0
@@ -116,10 +116,10 @@ class BivariateCumulativeNormalDistributionDr78:
             return cum_norm_dist_a + cum_norm_dist_b - 1.0 + self(-a, -b)
         if a * b * self._rho > 0.0:
             denom = ieee.sqrt(a * a - 2.0 * self._rho * a * b + b * b)
-            rho1 = (self._rho * a - b) * (1.0 if a > 0.0 else -1.0) / denom
+            rho1 = ieee.divide((self._rho * a - b) * (1.0 if a > 0.0 else -1.0), denom)
             biv_cum_normal_dist = BivariateCumulativeNormalDistributionDr78(rho1)
 
-            rho2 = (self._rho * b - a) * (1.0 if b > 0.0 else -1.0) / denom
+            rho2 = ieee.divide((self._rho * b - a) * (1.0 if b > 0.0 else -1.0), denom)
             cbnd2 = BivariateCumulativeNormalDistributionDr78(rho2)
 
             delta = (1.0 - (1.0 if a > 0.0 else -1.0) * (1.0 if b > 0.0 else -1.0)) / 4.0

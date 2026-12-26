@@ -261,5 +261,5 @@ def test_irregular_swaption_inspectors() -> None:
 
 
 def test_irregular_settlement_to_string() -> None:
-    assert IrregularSettlement.to_string(IrregularSettlement.Type.Physical) == "Delivery"
-    assert IrregularSettlement.to_string(IrregularSettlement.Type.Cash) == "Cash"
+    assert str(IrregularSettlement.Type.Physical) == "Delivery"
+    assert str(IrregularSettlement.Type.Cash) == "Cash"

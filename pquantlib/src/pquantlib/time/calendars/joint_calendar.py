@@ -1,6 +1,6 @@
 """JointCalendar — combine multiple calendars under JoinHolidays / JoinBusinessDays.
 
-# C++ parity: ql/time/calendars/jointcalendar.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/jointcalendar.hpp + .cpp (v1.44.1).
 
 C++ exposes the join rule as an unscoped enum ``JointCalendarRule``;
 Python uses an ``IntEnum`` for stronger typing and parity with the
@@ -32,6 +32,8 @@ class JointCalendar(Calendar):
     ``JoinBusinessDays``: a date is a business day iff it is a business day
     for ANY of the underlying calendars.
     """
+
+    _shares_holidays = False
 
     def __init__(
         self,

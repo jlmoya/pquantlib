@@ -27,3 +27,6 @@ class Compounding(IntEnum):
     Continuous = 2  # exp(r*t)
     SimpleThenCompounded = 3  # simple in the first period, compounded after
     CompoundedThenSimple = 4  # compounded, but simple in the last period
+
+    def __str__(self) -> str:
+        return self.name

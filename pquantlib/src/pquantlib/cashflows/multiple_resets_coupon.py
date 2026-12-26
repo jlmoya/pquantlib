@@ -36,8 +36,6 @@ Python divergences from C++:
   the C++ ``QL_REQUIRE(index_, "no index provided")`` is a real runtime guard
   against a null ``shared_ptr``, and this port keeps that guard.
 - An empty C++ ``Calendar`` (``exCouponCalendar_``) is spelled ``None``.
-- ``accept(AcyclicVisitor&)`` is omitted (Visitor carve-out, as elsewhere in
-  ``pquantlib.cashflows``).
 - ``MultipleResetsPricer::initialize``'s ``dynamic_pointer_cast<IborIndex>``
   guard ("IborIndex required") is unreachable here: the coupon's ``index``
   parameter is already typed ``IborIndexProtocol``.
@@ -56,6 +54,7 @@ from pquantlib.cashflows.coupon_pricer import (
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -170,6 +169,10 @@ class MultipleResetsCoupon(FloatingRateCoupon):
         # C++ parity: multipleresetscoupon.hpp:78 (inline override).
         """
         return self._fixing_dates[-1]
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(MultipleResetsCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class MultipleResetsPricer(FloatingRateCouponPricer):

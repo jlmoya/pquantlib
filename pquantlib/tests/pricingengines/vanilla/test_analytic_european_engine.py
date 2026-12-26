@@ -230,7 +230,7 @@ def test_american_exercise_rejected() -> None:
     exercise = AmericanExercise(earliest, expiry)
     opt = VanillaOption(payoff, exercise)
     opt.set_pricing_engine(AnalyticEuropeanEngine(process))
-    with pytest.raises(LibraryException, match="not a European option"):
+    with pytest.raises(LibraryException, match="not an European option"):
         opt.npv()
 
 

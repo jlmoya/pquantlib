@@ -44,6 +44,7 @@ from pquantlib.experimental.volatility.interest_rate_vol_surface import (
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.sabr_interpolated_smile_section import (
     SabrInterpolatedSmileSection,
@@ -245,6 +246,10 @@ class SabrVolSurface(InterestRateVolSurface):
             rho_is_fixed=self._is_rho_fixed,
             vega_weighted=self._vega_weighted,
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(SabrVolSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["SabrVolSurface"]

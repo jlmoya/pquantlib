@@ -33,6 +33,7 @@ DoubleStickyRatchetPayoff class above". They are dead source text, not API.
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import Payoff
 
 
@@ -124,6 +125,10 @@ class DoubleStickyRatchetPayoff(Payoff):
 
     def accrual_factor(self) -> float:
         return self._accrual_factor
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(DoubleStickyRatchetPayoff, self, visitor):
+            super().accept(visitor)
 
 
 class RatchetPayoff(DoubleStickyRatchetPayoff):

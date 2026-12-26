@@ -90,7 +90,7 @@ def test_update_notifies_observers() -> None:
         def update(self) -> None:
             counts[0] += 1
 
-    obs = _Counter()  # keep a strong reference (Observable holds via WeakSet).
+    obs = _Counter()  # keep a strong reference (an Observable holds only weak ones).
     idx.register_with(obs)
     idx.update()
     assert counts[0] == 1

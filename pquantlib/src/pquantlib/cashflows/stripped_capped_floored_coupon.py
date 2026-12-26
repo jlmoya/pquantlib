@@ -9,7 +9,7 @@ the swaplet rate is stripped out. For a collar the value is
 ``floorletRate - capletRate`` (a long floor + short cap); for a single cap or
 floor it is the long-option value (``floorletRate`` or ``capletRate``).
 
-``accept`` is not ported.
+``accept`` hands the underlying coupon to the visitor first, and then this one.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.capped_floored_coupon import CappedFlooredCoupon
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -134,6 +135,11 @@ class StrippedCappedFlooredCoupon(FloatingRateCoupon):
     def convexity_adjustment(self) -> float:
         """# C++ parity: strippedcapflooredcoupon.cpp:70-72."""
         return self._underlying.convexity_adjustment()
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        self.underlying().accept(visitor)
+        if not visit_as(StrippedCappedFlooredCoupon, self, visitor):
+            super().accept(visitor)
 
 
 def stripped_capped_floored_coupon_leg(underlying_leg: Sequence[CashFlow]) -> list[CashFlow]:

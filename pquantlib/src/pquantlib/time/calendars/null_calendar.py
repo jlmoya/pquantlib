@@ -15,6 +15,8 @@ from pquantlib.time.weekday import Weekday
 class NullCalendar(Calendar):
     """Every day is a business day. Used for theoretical-calculation tests."""
 
+    _shares_holidays = False
+
     def name(self) -> str:
         return "Null"
 
@@ -39,7 +41,7 @@ class NullCalendar(Calendar):
         if (
             unit == TimeUnit.Days
             and d != Date()
-            and not self._added_holidays
+            and not self._changes.added
             and Date.min_date().serial <= d.serial + n <= Date.max_date().serial
         ):
             return Date(d.serial + n)

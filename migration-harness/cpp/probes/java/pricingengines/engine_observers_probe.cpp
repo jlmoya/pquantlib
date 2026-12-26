@@ -10,6 +10,11 @@
 #include <ql/experimental/callablebonds/treecallablebondengine.hpp>
 #include <ql/experimental/catbonds/catrisk.hpp>
 #include <ql/experimental/catbonds/montecarlocatbondengine.hpp>
+#include <ql/experimental/credit/basket.hpp>
+#include <ql/experimental/credit/nthtodefault.hpp>
+#include <ql/experimental/finitedifferences/fdornsteinuhlenbeckvanillaengine.hpp>
+#include <ql/experimental/inflation/cpicapfloorengines.hpp>
+#include <ql/experimental/inflation/cpicapfloortermpricesurface.hpp>
 #include <ql/experimental/swaptions/haganirregularswaptionengine.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/inflation/euhicp.hpp>
@@ -23,6 +28,7 @@
 #include <ql/instruments/stock.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <ql/instruments/varianceswap.hpp>
+#include <ql/math/interpolations/bilinearinterpolation.hpp>
 #include <ql/models/shortrate/onefactormodels/gsr.hpp>
 #include <ql/models/shortrate/onefactormodels/hullwhite.hpp>
 #include <ql/models/shortrate/twofactormodels/g2.hpp>
@@ -37,6 +43,8 @@
 #include <ql/pricingengines/credit/isdacdsengine.hpp>
 #include <ql/pricingengines/credit/midpointcdsengine.hpp>
 #include <ql/pricingengines/forward/discountingfxforwardengine.hpp>
+#include <ql/pricingengines/forward/mcvarianceswapengine.hpp>
+#include <ql/pricingengines/forward/replicatingvarianceswapengine.hpp>
 #include <ql/pricingengines/futures/discountingperpetualfuturesengine.hpp>
 #include <ql/pricingengines/inflation/inflationcapfloorengines.hpp>
 #include <ql/pricingengines/swap/cvaswapengine.hpp>
@@ -53,9 +61,13 @@
 #include <ql/pricingengines/swaption/gaussian1dswaptionengine.hpp>
 #include <ql/pricingengines/swaption/jamshidianswaptionengine.hpp>
 #include <ql/pricingengines/swaption/treeswaptionengine.hpp>
+#include <ql/processes/blackscholesprocess.hpp>
+#include <ql/processes/ornsteinuhlenbeckprocess.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/credit/flathazardrate.hpp>
+#include <ql/termstructures/inflation/interpolatedzeroinflationcurve.hpp>
+#include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
 #include <ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.hpp>
 #include <ql/termstructures/volatility/optionlet/constantoptionletvol.hpp>
 #include <ql/termstructures/volatility/swaption/swaptionconstantvol.hpp>
@@ -221,6 +233,30 @@ int main() {
     engine("IsdaCdsEngine", ext::make_shared<IsdaCdsEngine>(defaults, 0.4, handle(curve)),
            {{"curve", curve}, {"defaults", hazard}});
 
+    const auto spot = quote(100.0);
+    const auto process = ext::make_shared<BlackScholesProcess>(
+        of(spot), handle(curve), Handle<BlackVolTermStructure>(ext::make_shared<BlackConstantVol>(today, cal, 0.2, dc)));
+    engine("ReplicatingVarianceSwapEngine",
+           ext::make_shared<ReplicatingVarianceSwapEngine>(process, 5.0, std::vector<Real>{100.0, 105.0},
+                                                           std::vector<Real>{95.0, 100.0}),
+           {{"process", process}, {"spot", spot}});
+    engine("MCVarianceSwapEngine", MakeMCVarianceSwapEngine<PseudoRandom>(process).withStepsPerYear(10).withSamples(10),
+           {{"process", process}, {"spot", spot}});
+    const auto reverting = ext::make_shared<OrnsteinUhlenbeckProcess>(1.0, 0.2, 3.0, 3.0);
+    engine("FdOrnsteinUhlenbeckVanillaEngine", ext::make_shared<FdOrnsteinUhlenbeckVanillaEngine>(reverting, curve),
+           {{"process", reverting}, {"curve", curve}});
+    const auto zeroInflation = ext::make_shared<ZeroInflationCurve>(
+        today, std::vector<Date>{Date(1, June, 2015), today + 5000}, std::vector<Rate>{0.02, 0.02}, Monthly, dc);
+    const auto hicp = ext::make_shared<EUHICP>(Handle<ZeroInflationTermStructure>(zeroInflation));
+    hicp->addFixing(Date(1, June, 2015), 100.0);
+    const auto prices = ext::make_shared<InterpolatedCPICapFloorTermPriceSurface<Bilinear>>(
+        1.0, 0.02, 3 * Months, cal, ModifiedFollowing, dc, hicp, CPI::Flat, handle(curve),
+        std::vector<Rate>{0.02, 0.03}, std::vector<Rate>{0.01, 0.02}, std::vector<Period>{1 * Years, 3 * Years},
+        Matrix(2, 2, 10.0), Matrix(2, 2, 10.0));
+    engine("InterpolatingCPICapFloorEngine",
+           ext::make_shared<InterpolatingCPICapFloorEngine>(Handle<CPICapFloorTermPriceSurface>(prices)),
+           {{"prices", prices}});
+
     // coupon pricers
     const auto reversion = quote(0.03);
     const Subjects pricer = {{"mean reversion", reversion}, {"volatility", swaptionVol}};
@@ -255,6 +291,17 @@ int main() {
                {{"curve", curve}, {"index", euribor}});
     instrument("FxForward",
                ext::make_shared<FxForward>(100.0, EURCurrency(), 110.0, USDCurrency(), later, true), {});
+
+    const std::vector<std::string> names = {"a", "b", "c"};
+    const auto pool = ext::make_shared<Pool>();
+    const NorthAmericaCorpDefaultKey key(EURCurrency(), SeniorSec, Period(), 1.0);
+    for (const std::string& name : names)
+        pool->add(name, Issuer({{key, defaults}}), key);
+    const auto basket = ext::make_shared<Basket>(today, names, std::vector<Real>(3, 100.0), pool);
+    const Schedule premiums = MakeSchedule().from(today + 1).to(today + 366).withTenor(3 * Months).withCalendar(cal);
+    instrument("NthToDefault",
+               ext::make_shared<NthToDefault>(basket, 2, Protection::Buyer, premiums, 0.0, 0.01, dc, 100.0, true),
+               {{"basket", basket}});
 
     // whether an instrument keeps its results, although its engine gives the swap below it another engine
     const ext::shared_ptr<VanillaSwap> swap = MakeVanillaSwap(5 * Years, euribor, 0.03, 1 * Years);

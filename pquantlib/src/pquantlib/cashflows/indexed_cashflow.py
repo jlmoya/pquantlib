@@ -19,7 +19,6 @@ Python divergences from C++:
   ``add_fixing`` / inspect ``time_series``); we don't require
   ``InflationIndexProtocol`` here because ``IndexedCashFlow`` is the
   *generic* cash flow before the CPI/YoY specialisation.
-- ``Visitor`` accept() is omitted.
 """
 
 from __future__ import annotations
@@ -28,6 +27,7 @@ from typing import TYPE_CHECKING
 
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.patterns.observer import observe
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -116,3 +116,7 @@ class IndexedCashFlow(CashFlow):
         i1 = self.index_fixing()
         growth = i1 / i0
         self._amount = self._notional * (growth - 1.0 if self._growth_only else growth)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(IndexedCashFlow, self, visitor):
+            super().accept(visitor)

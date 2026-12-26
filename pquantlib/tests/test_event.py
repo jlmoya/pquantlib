@@ -22,6 +22,7 @@ from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.event import Event
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings, SavedSettings
+from pquantlib.patterns.visitor import Visitor
 from pquantlib.testing import reference_reader
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -130,8 +131,8 @@ def test_event_accept_requires_a_visitor() -> None:
     seen: list[object] = []
 
     class Recorder:
-        def visit(self, target: object) -> None:
-            seen.append(target)
+        def visitor_of(self, visited: type) -> Visitor[object] | None:
+            return seen.append if visited is Event else None
 
     cf = SimpleCashFlow(1.0, Date.from_ymd(1, Month.March, 2025))
     cf.accept(Recorder())

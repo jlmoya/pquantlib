@@ -1,0 +1,1278 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "as it is": {
+     "after": 112.32715343316603,
+     "after a deep update": 112.32715343316603,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.32715343316603,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "one leg": {
+     "after": 112.32715343316603,
+     "after a deep update": 112.32715343316603,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "simplified": {
+     "after": 112.32715343316603,
+     "after a deep update": 112.32715343316603,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    }
+   },
+   "inputs": {},
+   "name": "swap/Euribor fixing"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 222.305196710885,
+     "after a deep update": 222.305196710885,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 222.305196710885,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "simplified": {
+     "after": 222.305196710885,
+     "after a deep update": 222.305196710885,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    }
+   },
+   "inputs": {},
+   "name": "bond/Euribor fixing"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 112.42359186323384,
+     "after a deep update": 112.42359186323384,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 4
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.42359186323384,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 6
+    },
+    "one leg": {
+     "after": 111.86743768842803,
+     "after a deep update": 112.42359186323384,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 5
+    },
+    "simplified": {
+     "after": 112.42359186323384,
+     "after a deep update": 112.42359186323384,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 6
+    }
+   },
+   "inputs": {},
+   "name": "swap/curve"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 223.3210666304288,
+     "after a deep update": 223.3210666304288,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 4
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 223.3210666304288,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 6
+    },
+    "simplified": {
+     "after": 223.3210666304288,
+     "after a deep update": 223.3210666304288,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 6
+    }
+   },
+   "inputs": {},
+   "name": "bond/curve"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 111.68019672540285,
+     "after a deep update": 111.68019672540285,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "coupons unregistered": {
+     "after": 111.68019672540285,
+     "after a deep update": 111.68019672540285,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "one leg": {
+     "after": 111.68019672540285,
+     "after a deep update": 111.68019672540285,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "simplified": {
+     "after": 111.68019672540285,
+     "after a deep update": 111.68019672540285,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    }
+   },
+   "inputs": {},
+   "name": "swap/discount"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 219.58620074567483,
+     "after a deep update": 219.58620074567483,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "coupons unregistered": {
+     "after": 219.58620074567483,
+     "after a deep update": 219.58620074567483,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "simplified": {
+     "after": 219.58620074567483,
+     "after a deep update": 219.58620074567483,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    }
+   },
+   "inputs": {},
+   "name": "bond/discount"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "observer": 1,
+     "updates": 8
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 8
+    },
+    "one leg": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 8
+    },
+    "simplified": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "observer": 1,
+     "updates": 8
+    }
+   },
+   "inputs": {},
+   "name": "swap/evaluation date"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "observer": 1,
+     "updates": 8
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 8
+    },
+    "simplified": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+     ],
+     "observer": 1,
+     "updates": 8
+    }
+   },
+   "inputs": {},
+   "name": "bond/evaluation date"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 113.61943702439291,
+     "after a deep update": 113.61943702439291,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 113.61943702439291,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "one leg": {
+     "after": 112.82761006649577,
+     "after a deep update": 113.61943702439291,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "simplified": {
+     "after": 113.61943702439291,
+     "after a deep update": 113.61943702439291,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    }
+   },
+   "inputs": {},
+   "name": "swap/inflation fixing"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 222.59656703545238,
+     "after a deep update": 222.59656703545238,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 222.59656703545238,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    },
+    "simplified": {
+     "after": 222.59656703545238,
+     "after a deep update": 222.59656703545238,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true
+     ],
+     "observer": 1,
+     "updates": 2
+    }
+   },
+   "inputs": {},
+   "name": "bond/inflation fixing"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "one leg": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "simplified": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.82761006649577,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    }
+   },
+   "inputs": {},
+   "name": "swap/pricer"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "simplified": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.80474007755527,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    }
+   },
+   "inputs": {},
+   "name": "bond/pricer"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 122.77759855627681,
+     "after a deep update": 122.77759855627681,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 122.77759855627681,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "one leg": {
+     "after": 112.82761006649577,
+     "after a deep update": 122.77759855627681,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "simplified": {
+     "after": 122.77759855627681,
+     "after a deep update": 122.77759855627681,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 1
+    }
+   },
+   "inputs": {},
+   "name": "swap/spot"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 231.7547285673363,
+     "after a deep update": 231.7547285673363,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 231.7547285673363,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 1
+    },
+    "simplified": {
+     "after": 231.7547285673363,
+     "after a deep update": 231.7547285673363,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "observer": 1,
+     "updates": 1
+    }
+   },
+   "inputs": {},
+   "name": "bond/spot"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 112.7973360951742,
+     "after a deep update": 112.7973360951742,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 112.82761006649577,
+     "after a deep update": 112.7973360951742,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "one leg": {
+     "after": 112.7973360951742,
+     "after a deep update": 112.7973360951742,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "simplified": {
+     "after": 112.7973360951742,
+     "after a deep update": 112.7973360951742,
+     "before": 112.82761006649577,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    }
+   },
+   "inputs": {},
+   "name": "swap/volatility"
+  },
+  {
+   "expected": {
+    "as it is": {
+     "after": 221.83501404887681,
+     "after a deep update": 221.83501404887681,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "coupons unregistered": {
+     "after": 221.80474007755527,
+     "after a deep update": 221.83501404887681,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    },
+    "simplified": {
+     "after": 221.83501404887681,
+     "after a deep update": 221.83501404887681,
+     "before": 221.80474007755527,
+     "calculated": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "observer": 1,
+     "updates": 3
+    }
+   },
+   "inputs": {},
+   "name": "bond/volatility"
+  },
+  {
+   "expected": {
+    "discount": {
+     "after": 0.059029804880805725,
+     "after a deep update": 0.05829370033599901,
+     "before": 0.059029804880805725,
+     "calculated": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.030455173171035122,
+     "observer": 0
+    },
+    "fixing": {
+     "after": 0.059029804880805725,
+     "after a deep update": 0.07413703287561829,
+     "before": 0.059029804880805725,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.038153189723533085,
+     "observer": 1
+    }
+   },
+   "inputs": {},
+   "name": "helper/swap"
+  },
+  {
+   "expected": {
+    "discount": {
+     "after": 0.05919167883043874,
+     "after a deep update": 0.05831286853892888,
+     "before": 0.05919167883043874,
+     "calculated": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.030038004404201825,
+     "observer": 0
+    },
+    "fixing": {
+     "after": 0.05919167883043874,
+     "after a deep update": 0.0594475706605271,
+     "before": 0.05919167883043874,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.03016785252814915,
+     "observer": 1
+    }
+   },
+   "inputs": {},
+   "name": "helper/overnight swap"
+  },
+  {
+   "expected": {
+    "discount": {
+     "after": 0.05902980488080551,
+     "after a deep update": 0.0582937003359988,
+     "before": 0.05902980488080551,
+     "calculated": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.02981238409501977,
+     "observer": 0
+    },
+    "fixing": {
+     "after": 0.05902980488080551,
+     "after a deep update": 0.06666823247515996,
+     "before": 0.05902980488080551,
+     "calculated": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "calculated before": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "implied quote": 0.033670094507917185,
+     "observer": 1
+    }
+   },
+   "inputs": {},
+   "name": "helper/swap with multiple resets"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/instruments/simplify/notification/graph"
+}

@@ -1,0 +1,582 @@
+{
+ "cases": [
+  {
+   "expected": 0.5279211639630507,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "MethodOfLines"
+   },
+   "name": "cev/MethodOfLines/0/call"
+  },
+  {
+   "expected": 0.5725164451947288,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "MethodOfLines"
+   },
+   "name": "sabr/MethodOfLines/0/call"
+  },
+  {
+   "expected": 0.9571351905235918,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "MethodOfLines"
+   },
+   "name": "cev/MethodOfLines/0/put"
+  },
+  {
+   "expected": 0.9551341811328465,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "MethodOfLines"
+   },
+   "name": "sabr/MethodOfLines/0/put"
+  },
+  {
+   "expected": 0.5677411183769971,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "MethodOfLines"
+   },
+   "name": "cev/MethodOfLines/3/call"
+  },
+  {
+   "expected": 0.5811470925162956,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "MethodOfLines"
+   },
+   "name": "sabr/MethodOfLines/3/call"
+  },
+  {
+   "expected": 1.0031650854780736,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "MethodOfLines"
+   },
+   "name": "cev/MethodOfLines/3/put"
+  },
+  {
+   "expected": 1.0031231457410794,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "MethodOfLines"
+   },
+   "name": "sabr/MethodOfLines/3/put"
+  },
+  {
+   "expected": 0.5678994826408253,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "cev/Hundsdorfer/0/call"
+  },
+  {
+   "expected": 0.5814932096350107,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "sabr/Hundsdorfer/0/call"
+  },
+  {
+   "expected": 1.0030315639714276,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "cev/Hundsdorfer/0/put"
+  },
+  {
+   "expected": 1.002930873293062,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "sabr/Hundsdorfer/0/put"
+  },
+  {
+   "expected": 0.5675936861514939,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "cev/Hundsdorfer/3/call"
+  },
+  {
+   "expected": 0.5811198903026831,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "sabr/Hundsdorfer/3/call"
+  },
+  {
+   "expected": 1.0030474132270728,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "cev/Hundsdorfer/3/put"
+  },
+  {
+   "expected": 1.002935166678614,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "Hundsdorfer"
+   },
+   "name": "sabr/Hundsdorfer/3/put"
+  },
+  {
+   "expected": 0.5678393424737364,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "CrankNicolson"
+   },
+   "name": "cev/CrankNicolson/0/call"
+  },
+  {
+   "expected": 0.5815043977153096,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "CrankNicolson"
+   },
+   "name": "sabr/CrankNicolson/0/call"
+  },
+  {
+   "expected": 1.0029116394205424,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "CrankNicolson"
+   },
+   "name": "cev/CrankNicolson/0/put"
+  },
+  {
+   "expected": 1.0026969703435196,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "CrankNicolson"
+   },
+   "name": "sabr/CrankNicolson/0/put"
+  },
+  {
+   "expected": 0.5675744987805031,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "CrankNicolson"
+   },
+   "name": "cev/CrankNicolson/3/call"
+  },
+  {
+   "expected": 0.5811262683205715,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "CrankNicolson"
+   },
+   "name": "sabr/CrankNicolson/3/call"
+  },
+  {
+   "expected": 1.0029974925308596,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "CrankNicolson"
+   },
+   "name": "cev/CrankNicolson/3/put"
+  },
+  {
+   "expected": 1.0028302221245384,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "CrankNicolson"
+   },
+   "name": "sabr/CrankNicolson/3/put"
+  },
+  {
+   "expected": 0.5679065235152884,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "Douglas"
+   },
+   "name": "cev/Douglas/0/call"
+  },
+  {
+   "expected": 0.5814436906287621,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "Douglas"
+   },
+   "name": "sabr/Douglas/0/call"
+  },
+  {
+   "expected": 1.002988091873474,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "Douglas"
+   },
+   "name": "cev/Douglas/0/put"
+  },
+  {
+   "expected": 1.0035739709227895,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "Douglas"
+   },
+   "name": "sabr/Douglas/0/put"
+  },
+  {
+   "expected": 0.5675976895435199,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "Douglas"
+   },
+   "name": "cev/Douglas/3/call"
+  },
+  {
+   "expected": 0.58112524984746,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "Douglas"
+   },
+   "name": "sabr/Douglas/3/call"
+  },
+  {
+   "expected": 1.0030250365483855,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "Douglas"
+   },
+   "name": "cev/Douglas/3/put"
+  },
+  {
+   "expected": 1.003265327509737,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "Douglas"
+   },
+   "name": "sabr/Douglas/3/put"
+  },
+  {
+   "expected": 0.5679065235152884,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "CraigSneyd"
+   },
+   "name": "cev/CraigSneyd/0/call"
+  },
+  {
+   "expected": 0.5815204499305914,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "CraigSneyd"
+   },
+   "name": "sabr/CraigSneyd/0/call"
+  },
+  {
+   "expected": 1.002988091873474,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "CraigSneyd"
+   },
+   "name": "cev/CraigSneyd/0/put"
+  },
+  {
+   "expected": 1.0027903917295324,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "CraigSneyd"
+   },
+   "name": "sabr/CraigSneyd/0/put"
+  },
+  {
+   "expected": 0.5675976895435199,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "CraigSneyd"
+   },
+   "name": "cev/CraigSneyd/3/call"
+  },
+  {
+   "expected": 0.5811253588514022,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "CraigSneyd"
+   },
+   "name": "sabr/CraigSneyd/3/call"
+  },
+  {
+   "expected": 1.0030250365483855,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "CraigSneyd"
+   },
+   "name": "cev/CraigSneyd/3/put"
+  },
+  {
+   "expected": 1.0028693441132748,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "CraigSneyd"
+   },
+   "name": "sabr/CraigSneyd/3/put"
+  },
+  {
+   "expected": 0.5679076275193347,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "cev/ModifiedCraigSneyd/0/call"
+  },
+  {
+   "expected": 0.5815285659672039,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "sabr/ModifiedCraigSneyd/0/call"
+  },
+  {
+   "expected": 1.0030065379600033,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "cev/ModifiedCraigSneyd/0/put"
+  },
+  {
+   "expected": 1.0027740123728066,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "sabr/ModifiedCraigSneyd/0/put"
+  },
+  {
+   "expected": 0.5675966816026209,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "cev/ModifiedCraigSneyd/3/call"
+  },
+  {
+   "expected": 0.5811296051672113,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "sabr/ModifiedCraigSneyd/3/call"
+  },
+  {
+   "expected": 1.0030341340723803,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "cev/ModifiedCraigSneyd/3/put"
+  },
+  {
+   "expected": 1.0028628129869872,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "ModifiedCraigSneyd"
+   },
+   "name": "sabr/ModifiedCraigSneyd/3/put"
+  },
+  {
+   "expected": 0.5662401712209535,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "cev/ImplicitEuler/0/call"
+  },
+  {
+   "expected": 0.5793891390618379,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "sabr/ImplicitEuler/0/call"
+  },
+  {
+   "expected": 1.0033094374358553,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "cev/ImplicitEuler/0/put"
+  },
+  {
+   "expected": 1.0032819503918406,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "sabr/ImplicitEuler/0/put"
+  },
+  {
+   "expected": 0.5666076905394823,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "cev/ImplicitEuler/3/call"
+  },
+  {
+   "expected": 0.5798645564138948,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "sabr/ImplicitEuler/3/call"
+  },
+  {
+   "expected": 1.0032467453832232,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "cev/ImplicitEuler/3/put"
+  },
+  {
+   "expected": 1.0031782530339366,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "ImplicitEuler"
+   },
+   "name": "sabr/ImplicitEuler/3/put"
+  },
+  {
+   "expected": 0.5679059255102921,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "TrBDF2"
+   },
+   "name": "cev/TrBDF2/0/call"
+  },
+  {
+   "expected": 0.5815188602069917,
+   "inputs": {
+    "call": true,
+    "damping": 0,
+    "scheme": "TrBDF2"
+   },
+   "name": "sabr/TrBDF2/0/call"
+  },
+  {
+   "expected": 1.0030088887595536,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "TrBDF2"
+   },
+   "name": "cev/TrBDF2/0/put"
+  },
+  {
+   "expected": 1.0028098321172823,
+   "inputs": {
+    "call": false,
+    "damping": 0,
+    "scheme": "TrBDF2"
+   },
+   "name": "sabr/TrBDF2/0/put"
+  },
+  {
+   "expected": 0.5675961753169152,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "TrBDF2"
+   },
+   "name": "cev/TrBDF2/3/call"
+  },
+  {
+   "expected": 0.5811277561581186,
+   "inputs": {
+    "call": true,
+    "damping": 3,
+    "scheme": "TrBDF2"
+   },
+   "name": "sabr/TrBDF2/3/call"
+  },
+  {
+   "expected": 1.0030348101624902,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "TrBDF2"
+   },
+   "name": "cev/TrBDF2/3/put"
+  },
+  {
+   "expected": 1.0028782003814014,
+   "inputs": {
+    "call": false,
+    "damping": 3,
+    "scheme": "TrBDF2"
+   },
+   "name": "sabr/TrBDF2/3/put"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/vanilla/fd_time_dependent_boundaries"
+}

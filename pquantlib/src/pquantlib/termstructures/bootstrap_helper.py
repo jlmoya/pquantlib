@@ -28,6 +28,7 @@ from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import Observable
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
@@ -124,6 +125,10 @@ class BootstrapHelper[TS](Observable, ABC):
     def update(self) -> None:
         self.notify_observers()
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BootstrapHelper, self, visitor):
+            qassert.fail("not a bootstrap-helper visitor")
+
 
 class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
     """Bootstrap helper with dates derived from the global evaluation date.
@@ -194,9 +199,7 @@ class RelativeDateBootstrapHelper[TS](BootstrapHelper[TS], ABC):
             self._pillar_date = self._latest_relevant_date
         elif choice == PillarChoice.CustomDate:
             # The pillar date was assigned at construction.
-            pillar, earliest, latest = self._pillar_date, self._earliest_date, self._latest_relevant_date
-            qassert.require(pillar is not None, "a custom pillar date is needed for this pillar choice")
-            assert pillar is not None
+            pillar, earliest, latest = self._pillar_date or Date(), self._earliest_date, self._latest_relevant_date
             assert earliest is not None
             assert latest is not None
             qassert.require(

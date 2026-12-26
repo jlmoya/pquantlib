@@ -13,6 +13,9 @@ import pytest
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.experimental.termstructures.overnight_indexed_funding_rate_helper import (
+    OvernightIndexedFundingRateHelper,
+)
 from pquantlib.indexes.bma_index import BMAIndex
 from pquantlib.indexes.ibor.corra import Corra
 from pquantlib.indexes.ibor.estr import Estr
@@ -21,10 +24,17 @@ from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.ibor.sonia import Sonia
 from pquantlib.indexes.ibor.usd_libor import USDLibor
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.indexes.inflation.cpi import InterpolationType
+from pquantlib.indexes.inflation.eu_hicp import EUHICP
+from pquantlib.indexes.inflation.inflation_index import YoYInflationIndex
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
+from pquantlib.termstructures.inflation.inflation_helpers import (
+    YearOnYearInflationSwapHelper,
+    ZeroCouponInflationSwapHelper,
+)
 from pquantlib.termstructures.yield_.bma_swap_rate_helper import BMASwapRateHelper
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
@@ -32,12 +42,14 @@ from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
 from pquantlib.termstructures.yield_.multiple_resets_swap_rate_helper import MultipleResetsSwapRateHelper
 from pquantlib.termstructures.yield_.ois_rate_helper import OISRateHelper
 from pquantlib.termstructures.yield_.overnight_index_future_rate_helper import OvernightIndexFutureRateHelper
+from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.joint_calendar import JointCalendar
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -126,15 +138,44 @@ def test_dates(name: str) -> None:
     assert not differences, f"{len(differences)} differences, first {differences[0]}"
 
 
-def _future(date: Date) -> OvernightIndexFutureRateHelper:
+def _future(date: Date | None) -> OvernightIndexFutureRateHelper:
     start, end = Date.from_ymd(16, Month.December, 2015), Date.from_ymd(16, Month.March, 2016)
     return OvernightIndexFutureRateHelper(
         SimpleQuote(97.0), start, end, Estr(), pillar=PillarChoice.CustomDate, custom_pillar_date=date
     )
 
 
-def _ois_pillar(date: Date) -> OISRateHelper:
+def _ois_pillar(date: Date | None) -> OISRateHelper:
     return OISRateHelper(2, _years(1), 0.03, Estr(), pillar=PillarChoice.CustomDate, custom_pillar_date=date)
+
+
+def _swap_without_pillar_date(date: Date | None) -> SwapRateHelper:
+    index = Euribor3M()
+    return SwapRateHelper(
+        0.03, _years(2), index.fixing_calendar(), Frequency.Annual, _FOLLOWING, Actual360(), index,
+        pillar=PillarChoice.CustomDate, custom_pillar_date=date,
+    )
+
+
+def _funding(date: Date | None) -> OvernightIndexedFundingRateHelper:
+    return OvernightIndexedFundingRateHelper(
+        0.003, _years(1), 2, Euribor3M().fixing_calendar(), _FOLLOWING, False, Estr(_curve()), _months(3), Actual360(),
+        pillar=PillarChoice.CustomDate, custom_pillar_date=date,
+    )
+
+
+def _zero_inflation(interpolation: InterpolationType, date: Date | None) -> ZeroCouponInflationSwapHelper:
+    return ZeroCouponInflationSwapHelper(
+        0.03, _months(3), _TODAY + _years(2), Euribor3M().fixing_calendar(), _FOLLOWING, Actual360(), EUHICP(),
+        interpolation, PillarChoice.CustomDate, date,
+    )
+
+
+def _yoy_inflation(interpolation: InterpolationType, date: Date | None) -> YearOnYearInflationSwapHelper:
+    return YearOnYearInflationSwapHelper(
+        0.03, _months(3), _TODAY + _years(2), Euribor3M().fixing_calendar(), _FOLLOWING, Actual360(),
+        YoYInflationIndex.from_underlying(EUHICP()), interpolation, _curve(), PillarChoice.CustomDate, date,
+    )
 
 
 _ON_A_CURVE_OR_NOT: dict[str, Callable[[], _Helper]] = {
@@ -151,6 +192,21 @@ _REFUSED: dict[str, Callable[[], _Helper]] = {
     "ois: pillar too early": lambda: _ois_pillar(_TODAY),
     "ois: pillar too late": lambda: _ois_pillar(_TODAY + _years(2)),
     "multiple resets: odd number": lambda: _resets(Euribor3M(), _months(9), 2),
+}
+
+
+_WITHOUT_PILLAR_DATE: dict[str, Callable[[Date | None], object]] = {
+    "fra": lambda date: FraRateHelper(
+        0.03, 3, ibor_index=Euribor3M(), pillar=PillarChoice.CustomDate, custom_pillar_date=date
+    ),
+    "swap": _swap_without_pillar_date,
+    "ois": _ois_pillar,
+    "overnight future": _future,
+    "funding": _funding,
+    "zero inflation, flat": lambda date: _zero_inflation(InterpolationType.Flat, date),
+    "yoy inflation, flat": lambda date: _yoy_inflation(InterpolationType.Flat, date),
+    "zero inflation, linear": lambda date: _zero_inflation(InterpolationType.Linear, date),
+    "yoy inflation, linear": lambda date: _yoy_inflation(InterpolationType.Linear, date),
 }
 
 
@@ -177,8 +233,17 @@ def test_what_is_refused(name: str) -> None:
     assert _error(_REFUSED[name]) == _REFERENCE["error/" + name]
 
 
+@pytest.mark.parametrize("no_date", [None, Date()], ids=["none", "null date"])
+@pytest.mark.parametrize("name", _WITHOUT_PILLAR_DATE)
+def test_a_custom_pillar_without_a_date(name: str, no_date: Date | None) -> None:
+    ObservableSettings().evaluation_date = _TODAY
+    assert _error(lambda: _WITHOUT_PILLAR_DATE[name](no_date)) == _REFERENCE[f"error/{name}: no pillar date"]
+
+
 def test_the_reference_is_complete() -> None:
-    assert len(_REFERENCE) == len(_HELPERS) + 2 * len(_ON_A_CURVE_OR_NOT) + len(_REFUSED)
+    assert len(_REFERENCE) == (
+        len(_HELPERS) + 2 * len(_ON_A_CURVE_OR_NOT) + len(_REFUSED) + len(_WITHOUT_PILLAR_DATE)
+    )
 
 
 def test_helper_dates_from_non_business_evaluation_date() -> None:

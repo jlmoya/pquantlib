@@ -23,7 +23,8 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -99,7 +100,7 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             self._pillar_date = maturity_date
         elif pillar == PillarChoice.CustomDate:
             qassert.require(
-                custom_pillar_date is not None, "custom pillar date must be provided"
+                custom_pillar_date is not None and custom_pillar_date != Date(), "custom pillar date must be provided"
             )
             assert custom_pillar_date is not None
             qassert.require(
@@ -127,17 +128,18 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             OvernightIndexFuture,
         )
 
-        self._future = OvernightIndexFuture(
-            self._index.clone(ts),
-            self._value_date,
-            self._future_maturity_date,
-            self._convexity_adjustment,
-            self._averaging_method,
-        )
+        with unobserved(ts):
+            self._future = OvernightIndexFuture(
+                self._index.clone(ts),
+                self._value_date,
+                self._future_maturity_date,
+                self._convexity_adjustment,
+                self._averaging_method,
+            )
 
     def implied_quote(self) -> float:
-        # C++ parity: ``impliedQuote`` forces a recalculation, then reads NPV.
-        self._future.update()
+        # The curve may have changed without a notification.
+        self._future.recalculate()
         return self._future.npv()
 
     # --- inspectors ------------------------------------------------------
@@ -148,6 +150,10 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
     def future(self) -> OvernightIndexFuture:
         """The underlying future."""
         return self._future
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(OvernightIndexFutureRateHelper, self, visitor):
+            super().accept(visitor)
 
 
 class SofrFutureRateHelper(OvernightIndexFutureRateHelper):

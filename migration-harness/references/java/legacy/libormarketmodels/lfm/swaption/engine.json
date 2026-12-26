@@ -1,0 +1,56 @@
+{
+ "cases": [
+  {
+   "expected": -3302.430793964656,
+   "inputs": {},
+   "name": "payer/vanilla"
+  },
+  {
+   "expected": -3286.35443705849,
+   "inputs": {},
+   "name": "payer/overnight"
+  },
+  {
+   "expected": -5177.491003427285,
+   "inputs": {},
+   "name": "payer/vanilla with spread"
+  },
+  {
+   "expected": -5160.739563179708,
+   "inputs": {},
+   "name": "payer/overnight with spread"
+  },
+  {
+   "expected": "cash settled (ParYieldCurve) swaptions not priced with Lfm engine",
+   "inputs": {},
+   "name": "payer/overnight, par yield curve"
+  },
+  {
+   "expected": 4393.901534265268,
+   "inputs": {},
+   "name": "receiver/vanilla"
+  },
+  {
+   "expected": 4376.988205807629,
+   "inputs": {},
+   "name": "receiver/overnight"
+  },
+  {
+   "expected": 2567.174094640943,
+   "inputs": {},
+   "name": "receiver/vanilla with spread"
+  },
+  {
+   "expected": 2552.424321421447,
+   "inputs": {},
+   "name": "receiver/overnight with spread"
+  },
+  {
+   "expected": "cash settled (ParYieldCurve) swaptions not priced with Lfm engine",
+   "inputs": {},
+   "name": "receiver/overnight, par yield curve"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/legacy/libormarketmodels/lfm/swaption/engine"
+}

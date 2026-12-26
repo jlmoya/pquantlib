@@ -15,7 +15,6 @@ Python divergences from C++:
   IborCoupon → IborIndexProtocol pattern from L2-D. Concrete subclasses
   (``CPICoupon``, ``YoYInflationCoupon``) further narrow at construction
   time via ``isinstance``/runtime checks.
-- ``Visitor`` accept() machinery is omitted (carve-out from L2-D).
 - The C++ ``price(handle<YieldTermStructure>)`` helper is kept on the
   abstract for parity but uses the cross-cluster
   ``YieldTermStructureProtocol`` typing.
@@ -32,6 +31,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.inflation.protocols import InflationIndexProtocol
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -187,3 +187,7 @@ class InflationCoupon(Coupon):
         # C++ parity: ql/cashflows/inflationcoupon.cpp:95-97.
         """
         return self.amount() * discounting_curve.discount(self.date())
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(InflationCoupon, self, visitor):
+            super().accept(visitor)

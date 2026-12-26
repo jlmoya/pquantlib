@@ -40,7 +40,7 @@ Consequences of the delegation, which a port must reproduce
   ``"volatility"`` additional result are therefore taken against the
   *shifted* surface, not the input one.
 * **The engine has no exercise-type check of its own.** An American exercise
-  still fails, but with the inner engine's "not a European option" message.
+  still fails, but with the inner engine's "not an European option" message.
 * ``rho`` genuinely moves the price: it enters ``mu`` linearly.
 """
 

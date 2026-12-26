@@ -1,138 +1,100 @@
-"""ReplicationError — Monte Carlo evaluation of a discrete-hedging strategy.
+"""The replication error of a discrete hedging strategy, by Monte Carlo simulation.
 
-Port of QuantLib's ``Examples/DiscreteHedging`` ``ReplicationError`` (the Java
-``util/ReplicationError.java`` was a "Work in progress" stub guarded by an
-``EXPERIMENTAL`` system property; this follows the complete C++ original).
-
-The class carries out a Monte Carlo simulation over randomly generated stock
-paths (Black-Scholes dynamics), pricing each path's discrete-hedging P&L with
-:class:`ReplicationPathPricer`, and compares the resulting standard deviation
-with Derman & Kamal's closed-form approximation.
+# C++ parity: ``class ReplicationError`` in Examples/DiscreteHedging/DiscreteHedging.cpp (v1.44.1).
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
+from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.math.statistics.general_statistics import GeneralStatistics
-from pquantlib.methods.montecarlo.gaussian_sequence_generator import (
-    make_pseudo_random_rsg,
-)
+from pquantlib.math import ieee
+from pquantlib.math.statistics.statistics import Statistics
+from pquantlib.methods.montecarlo.gaussian_sequence_generator import make_pseudo_random_rsg
 from pquantlib.methods.montecarlo.monte_carlo_model import MonteCarloModel
 from pquantlib.methods.montecarlo.path import Path
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
-from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
-    BlackConstantVol,
-)
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib_samples.util.replication_path_pricer import ReplicationPathPricer
 
 
-@dataclass(frozen=True, slots=True)
-class HedgeStats:
-    """One row of the replication-error table."""
-
-    samples: int
-    trades: int
-    pl_mean: float
-    pl_std_dev: float
-    derman_kamal: float
-    pl_skew: float
-    pl_kurt: float
-
-
 class ReplicationError:
-    """Monte-Carlo replication-error analysis (Derman & Kamal)."""
+    """The outcome of the hedging strategy over randomly generated scenarios of the future stock price.
+
+    The object prints the value of the option and the head of a table, and :meth:`compute` a row of it.
+    """
 
     def __init__(
-        self,
-        option_type: OptionType,
-        maturity: float,
-        strike: float,
-        s0: float,
-        sigma: float,
-        r: float,
+        self, option_type: OptionType, maturity: float, strike: float, s0: float, sigma: float, r: float
     ) -> None:
-        self._maturity = maturity
-        self._payoff = PlainVanillaPayoff(option_type, strike)
-        self._s0 = s0
-        self._sigma = sigma
-        self._r = r
+        self._maturity: float = maturity
+        self._payoff: PlainVanillaPayoff = PlainVanillaPayoff(option_type, strike)
+        self._s0: float = s0
+        self._sigma: float = sigma
+        self._r: float = r
 
-        r_discount = math.exp(-r * maturity)
+        r_discount = ieee.exp(-r * maturity)
         q_discount = 1.0
         forward = s0 * q_discount / r_discount
-        std_dev = math.sqrt(sigma * sigma * maturity)
-        black = BlackCalculator(self._payoff, forward, std_dev, r_discount)
-        self.option_value = black.value()
-        # store vega for Derman & Kamal's formula
-        self._vega = black.vega(maturity)
+        black = BlackCalculator(self._payoff, forward, ieee.sqrt(sigma * sigma * maturity), r_discount)
+        self._option_value: float = black.value()
+        # the formula of Derman and Kamal needs it
+        self._vega: float = black.vega(maturity)
 
-    def compute(self, n_time_steps: int, n_samples: int) -> HedgeStats:
-        if n_time_steps <= 0:
-            raise ValueError("the number of steps must be > 0")
+        print(f"Option value: {self._option_value:g}")
+        print()
+        for row in (
+            (" ", " ", "P&L", "P&L", "Derman&Kamal", "P&L", "P&L"),
+            ("samples", "trades", "mean", "std.dev.", "formula", "skewness", "kurtosis"),
+        ):
+            print(" | ".join(f"{text:>{width}}" for text, width in zip(row, (8, 8, 8, 8, 12, 8, 8), strict=True)))
+        print("-" * 78)
 
-        calendar = TARGET()
+    def option_value(self) -> float:
+        return self._option_value
+
+    def theoretical_standard_deviation(self, n_time_steps: int) -> float:
+        """The standard deviation of the profit and loss by the formula of Derman and Kamal."""
+        return ieee.sqrt(math.pi / 4 / n_time_steps) * self._vega * self._sigma
+
+    def simulate(self, n_time_steps: int, n_samples: int, seed: int = 0) -> Statistics:
+        """The profit and loss over ``n_samples`` paths; a seed of 0 is taken from the clock, as in C++."""
+        qassert.require(n_time_steps > 0, "the number of steps must be > 0")
         today = Date.todays_date()
-        ObservableSettings().evaluation_date = today
         day_count = Actual365Fixed()
-
-        state_variable = SimpleQuote(self._s0)
-        risk_free_rate = FlatForward.from_rate(today, self._r, day_count)
-        dividend_yield = FlatForward.from_rate(today, 0.0, day_count)
-        volatility = BlackConstantVol(
-            reference_date=today,
-            calendar=calendar,
-            day_counter=day_count,
-            volatility=self._sigma,
-        )
         diffusion = BlackScholesMertonProcess(
-            x0=state_variable,
-            dividend_ts=dividend_yield,
-            risk_free_ts=risk_free_rate,
-            black_vol_ts=volatility,
+            x0=SimpleQuote(self._s0),
+            dividend_ts=FlatForward.from_rate(today, 0.0, day_count),
+            risk_free_ts=FlatForward.from_rate(today, self._r, day_count),
+            black_vol_ts=BlackConstantVol(
+                reference_date=today, calendar=TARGET(), day_counter=day_count, volatility=self._sigma
+            ),
         )
-
-        # C++ seeds with 0 (SeedGenerator); pquantlib's pseudo-random RSG
-        # requires a nonzero seed, so we use a fixed 1 for reproducibility.
-        rsg = make_pseudo_random_rsg(n_time_steps, 1)
+        rsg = make_pseudo_random_rsg(n_time_steps, seed)
         path_generator = PathGenerator(diffusion, self._maturity, n_time_steps, rsg, brownian_bridge=False)
-
         path_pricer = ReplicationPathPricer(
-            self._payoff.option_type(),
-            self._payoff.strike(),
-            self._r,
-            self._maturity,
-            self._sigma,
+            self._payoff.option_type(), self._payoff.strike(), self._r, self._maturity, self._sigma
         )
-
-        stats = GeneralStatistics()
-        model: MonteCarloModel[Path] = MonteCarloModel(path_generator, path_pricer, stats, False)
+        statistics = Statistics()
+        model: MonteCarloModel[Path] = MonteCarloModel(path_generator, path_pricer, statistics, False)
         model.add_samples(n_samples)
+        return statistics
 
-        acc = model.sample_accumulator()
-        pl_mean = acc.mean()
-        pl_std_dev = acc.standard_deviation()
-        pl_skew = acc.skewness()
-        pl_kurt = acc.kurtosis()
-
-        theor_std = math.sqrt(math.pi / 4 / n_time_steps) * self._vega * self._sigma
-
-        return HedgeStats(
-            samples=n_samples,
-            trades=n_time_steps,
-            pl_mean=pl_mean,
-            pl_std_dev=pl_std_dev,
-            derman_kamal=theor_std,
-            pl_skew=pl_skew,
-            pl_kurt=pl_kurt,
+    def compute(self, n_time_steps: int, n_samples: int) -> None:
+        """Print the distribution of the profit and loss over ``n_samples`` paths."""
+        s = self.simulate(n_time_steps, n_samples)
+        print(
+            f"{n_samples:8} | {n_time_steps:8} | {s.mean():8.3f} | {s.standard_deviation():8.2f} | "
+            f"{self.theoretical_standard_deviation(n_time_steps):12.2f} | {s.skewness():8.2f} | {s.kurtosis():8.2f}"
         )
+
+
+__all__ = ["ReplicationError"]

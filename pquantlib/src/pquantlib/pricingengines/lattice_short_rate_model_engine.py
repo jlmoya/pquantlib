@@ -1,6 +1,6 @@
 """LatticeShortRateModelEngine — short-rate-model engine specialised on a lattice.
 
-# C++ parity: ql/pricingengines/latticeshortratemodelengine.hpp (v1.43),
+# C++ parity: ql/pricingengines/latticeshortratemodelengine.hpp (v1.44.1),
 #             ``template <class Arguments, class Results>
 #              class LatticeShortRateModelEngine
 #                : public GenericModelEngine<ShortRateModel, Arguments, Results>``.
@@ -59,7 +59,7 @@ class LatticeShortRateModelEngine[
         self,
         arguments: ArgsT,
         results: ResultsT,
-        model: ShortRateModel,
+        model: ShortRateModel | None,
         time_steps_or_grid: int | TimeGrid,
     ) -> None:
         super().__init__(arguments, results, model)
@@ -81,8 +81,8 @@ class LatticeShortRateModelEngine[
 
     def _build_lattice(self, grid: TimeGrid) -> TreeLattice1D:
         model = self.model()
-        qassert.require(model is not None, "no model specified")
-        assert model is not None
+        if model is None:
+            qassert.fail("empty Handle cannot be dereferenced")
         # C++ ``ShortRateModel`` declares ``virtual ext::shared_ptr<Lattice>
         # tree(const TimeGrid&) const = 0`` (model.hpp:144). The Python
         # ``pquantlib.models.model.ShortRateModel`` documents that abstract but

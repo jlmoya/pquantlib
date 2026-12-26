@@ -74,25 +74,25 @@ class ReplicatingVarianceSwapEngine(GenericEngine[VarianceSwapArguments, Varianc
 
     def __init__(
         self,
-        process: GeneralizedBlackScholesProcess,
+        process: GeneralizedBlackScholesProcess | None,
         dk: float = 5.0,
         call_strikes: Sequence[float] = (),
         put_strikes: Sequence[float] = (),
     ) -> None:
         super().__init__(VarianceSwapArguments(), VarianceSwapResults())
-        # C++ also has ``QL_REQUIRE(process_, "no process given")``; a
-        # None process cannot reach here under pyright strict.
+        qassert.require(process is not None, "no process given")
+        assert process is not None
         qassert.require(len(call_strikes) > 0 and len(put_strikes) > 0, "no strike(s) given")
         qassert.require(min(put_strikes) > 0.0, "min put strike must be positive")
         qassert.require(
             min(call_strikes) == max(put_strikes),
             "min call and max put strikes differ",
         )
+        # C++ does not observe the process (replicatingvarianceswapengine.hpp:76-92).
         self._process: GeneralizedBlackScholesProcess = process
         self._dk: float = dk
         self._call_strikes: list[float] = list(call_strikes)
         self._put_strikes: list[float] = list(put_strikes)
-        process.register_with(self)
 
     # --- helpers (mirror C++) -------------------------------------------
 

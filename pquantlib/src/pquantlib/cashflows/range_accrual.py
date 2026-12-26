@@ -33,9 +33,6 @@ Ported here:
 #   ``null_prefix`` so the upstream defect stays documented rather than
 #   accidentally "fixed" in silence.
 #
-# - ``accept(AcyclicVisitor&)`` is not ported — PQuantLib ports no coupon
-#   visitors (consistent with FloatingRateCoupon / CmsCoupon).
-#
 # - ``RangeAccrualPricer::observationTimeLags_`` is declared in C++ but never
 #   written or read; it has no Python counterpart.
 #
@@ -67,6 +64,7 @@ from pquantlib.math.distributions.cumulative_normal_distribution import (
 )
 from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.ieee import divide, exp, log, sqrt
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -205,6 +203,10 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
             * self.nominal()
             * discounting_curve.discount(self.date())
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(RangeAccrualFloatersCoupon, self, visitor):
+            super().accept(visitor)
 
 
 # =======================================================================

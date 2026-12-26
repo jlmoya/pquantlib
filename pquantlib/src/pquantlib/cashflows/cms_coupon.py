@@ -7,10 +7,6 @@ underlying index is a :class:`~pquantlib.indexes.swap_index.SwapIndex`. The
 coupon's rate is the (convexity-adjusted) par swap rate, set by a
 :class:`~pquantlib.cashflows.cms_coupon_pricer.CmsCouponPricer` (Hagan /
 conundrum replication) attached via ``set_pricer``.
-
-# C++ parity divergence (Visitability): the C++ ``accept`` / ``AcyclicVisitor``
-# dispatch is not ported (PQuantLib does not port the coupon visitor pattern —
-# consistent with FloatingRateCoupon, which has no ``accept``).
 """
 
 from __future__ import annotations
@@ -23,6 +19,7 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.swap_index import SwapIndex
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.schedule import Schedule
@@ -81,6 +78,10 @@ class CmsCoupon(FloatingRateCoupon):
 
     def swap_index(self) -> SwapIndex:
         return self._swap_index
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(CmsCoupon, self, visitor):
+            super().accept(visitor)
 
 
 class CmsLeg:

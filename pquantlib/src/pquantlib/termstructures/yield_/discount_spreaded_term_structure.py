@@ -1,7 +1,7 @@
 """DiscountSpreadedTermStructure — alias for ``InterpolatedSpreadDiscountCurve``.
 
 # C++ parity: there is no class named ``DiscountSpreadedTermStructure`` in
-# QuantLib v1.42.1. The L2-B cluster scope refers to that name; the C++
+# QuantLib v1.44.1. The L2-B cluster scope refers to that name; the C++
 # class that "wraps a base curve and multiplies discount factors by a
 # spread factor" is ``InterpolatedSpreadDiscountCurve`` (with the
 # ``SpreadDiscountCurve = InterpolatedSpreadDiscountCurve<LogLinear>``
@@ -24,5 +24,5 @@ from pquantlib.termstructures.yield_.interpolated_spread_discount_curve import (
     InterpolatedSpreadDiscountCurve,
 )
 
-type DiscountSpreadedTermStructure = InterpolatedSpreadDiscountCurve
-type SpreadDiscountCurve = InterpolatedSpreadDiscountCurve
+DiscountSpreadedTermStructure = InterpolatedSpreadDiscountCurve
+SpreadDiscountCurve = InterpolatedSpreadDiscountCurve

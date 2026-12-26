@@ -1,6 +1,6 @@
 """BespokeCalendar — user-configured weekends + holidays.
 
-# C++ parity: ql/time/calendars/bespokecalendar.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/bespokecalendar.hpp + .cpp (v1.44.1).
 
 Caller adds weekends with ``add_weekend(weekday)`` and one-off holidays
 with ``add_holiday(date)`` (inherited from Calendar). All non-weekend
@@ -15,6 +15,8 @@ from pquantlib.time.weekday import Weekday
 
 
 class BespokeCalendar(Calendar):
+    _shares_holidays = False
+
     def __init__(self, name: str = "") -> None:
         super().__init__()
         self._name: str = name

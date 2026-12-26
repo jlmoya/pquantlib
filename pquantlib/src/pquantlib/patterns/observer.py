@@ -1,9 +1,14 @@
 """Observer / Observable pattern.
 
-# C++ parity: ql/patterns/observable.hpp (v1.44.1).
+# C++ parity: ql/patterns/observable.{hpp,cpp} (v1.44.1).
 
-As in C++, an observable does not keep its observers alive, but an observer keeps alive what it watches: C++'s
-``Observable`` holds plain pointers and its ``Observer`` shared ones.
+As the set of pointers in C++, the observers of an observable are a set of
+objects: one that registers twice is told once, and two that are equal are
+still two. They are told in the order of their registration.
+
+An observable does not keep its observers alive, but an observer keeps alive
+what it watches: C++'s ``Observable`` holds plain pointers and its
+``Observer`` shared ones.
 """
 
 from __future__ import annotations
@@ -11,6 +16,8 @@ from __future__ import annotations
 import gc
 import traceback
 import weakref
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Protocol, runtime_checkable
 
 from pquantlib.exceptions import LibraryException
@@ -23,6 +30,10 @@ class Observer(Protocol):
     def update(self) -> None: ...
 
 
+type _Observers = weakref.WeakValueDictionary[int, Observer]
+"""The observers by their identity, in the order in which they came."""
+
+
 class Updates:
     """Whether notifications are sent, dropped, or kept until they are sent again.
 
@@ -32,7 +43,7 @@ class Updates:
 
     enabled: bool = True
     deferred: bool = False
-    waiting: weakref.WeakSet[Observer] = weakref.WeakSet()
+    waiting: _Observers = weakref.WeakValueDictionary()
 
     @classmethod
     def disable(cls, deferred: bool) -> None:
@@ -49,16 +60,16 @@ class Updates:
             cls.waiting.clear()
 
 
-def _update_all(observers: weakref.WeakSet[Observer]) -> None:
+def _update_all(observers: _Observers) -> None:
     """Update every observer, then report the last failure: the others must not stay in an outdated state.
 
     An observer that nothing refers to any more does not count. In C++ it is destroyed with its last owner; here it can
     wait for the garbage collector, and may then refuse a new evaluation date, such as a smile that has expired.
     """
     failures: list[tuple[weakref.ref[Observer], Exception]] = []
-    for reference in [weakref.ref(o) for o in observers]:
+    for reference in observers.valuerefs():
         observer = reference()
-        if observer is None or observer not in observers:  # unregistered by an earlier one
+        if observer is None or id(observer) not in observers:  # unregistered by an earlier one
             continue
         try:
             observer.update()
@@ -89,22 +100,43 @@ class Observable:
     """Subject that notifies registered observers on demand."""
 
     def __init__(self) -> None:
-        self._observers: weakref.WeakSet[Observer] = weakref.WeakSet()
+        self._observers: _Observers = weakref.WeakValueDictionary()
+
+    def observers(self) -> list[Observer]:
+        return list(self._observers.values())
 
     def register_with(self, observer: Observer) -> None:
-        self._observers.add(observer)
+        self._observers[id(observer)] = observer
         _watched_by(observer)[id(self)] = self
 
     def unregister_with(self, observer: Observer) -> None:
-        self._observers.discard(observer)
+        self._observers.pop(id(observer), None)
         _watched_by(observer).pop(id(self), None)
-        Updates.waiting.discard(observer)
+        Updates.waiting.pop(id(observer), None)
 
     def notify_observers(self) -> None:
         if Updates.enabled:
             _update_all(self._observers)
         elif Updates.deferred:
             Updates.waiting.update(self._observers)
+
+
+class KeepsObservables:
+    """An observer that says what it observes, and can stop observing all of it.
+
+    # C++ parity: ``Observer::observables_`` and ``unregisterWithAll`` (ql/patterns/observable.hpp, v1.44.1), which every
+    # observer of C++ has. In the port only those have them that are asked for them, which are the cash flows.
+    """
+
+    def observables(self) -> list[Observable]:
+        assert isinstance(self, Observer)
+        return list(_watched_by(self).values())
+
+    def unregister_with_all(self) -> None:
+        """Observe nothing any more; what was calculated stays until ``update`` is called."""
+        assert isinstance(self, Observer)
+        for observable in self.observables():
+            observable.unregister_with(self)
 
 
 def observe(observer: Observer, subject: object) -> None:
@@ -117,3 +149,23 @@ def stop_observing(observer: Observer, subject: object) -> None:
     """Undo :func:`observe`."""
     if isinstance(subject, Observable):
         subject.unregister_with(observer)
+
+
+@contextmanager
+def unobserved(*subjects: object) -> Generator[None]:
+    """What begins to observe one of the subjects in this block does not observe it afterwards.
+
+    An instrument on a curve that is still under construction must not hear of every step. Who built it calls its
+    ``deep_update`` or ``recalculate`` before asking for a result; until then it keeps the one that it has.
+
+    # C++ parity: ``RelinkableHandle::linkTo(h, registerAsObserver = false)`` (ql/handle.hpp:148-157, v1.44.1).
+    """
+    observables = [s for s in subjects if isinstance(s, Observable)]
+    before = [set(map(id, o.observers())) for o in observables]
+    try:
+        yield
+    finally:
+        for observable, known in zip(observables, before, strict=True):
+            for observer in observable.observers():
+                if id(observer) not in known:
+                    observable.unregister_with(observer)

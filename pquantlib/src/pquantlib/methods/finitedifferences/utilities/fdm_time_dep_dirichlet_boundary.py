@@ -54,8 +54,8 @@ class FdmTimeDepDirichletBoundary(FdmBoundaryCondition):
         values_on_boundary: Callable[[float], Array] | None = None,
     ) -> None:
         qassert.require(
-            (value_on_boundary is None) != (values_on_boundary is None),
-            "exactly one of value_on_boundary / values_on_boundary must be given",
+            value_on_boundary is None or values_on_boundary is None,
+            "only one of value_on_boundary and values_on_boundary can be given",
         )
         self._indices: tuple[int, ...] = FdmIndicesOnBoundary(
             mesher.layout(), direction, side
@@ -77,7 +77,7 @@ class FdmTimeDepDirichletBoundary(FdmBoundaryCondition):
             )
         elif self._values_on_boundary is not None:
             self._values = np.asarray(self._values_on_boundary(t), dtype=np.float64)
-        else:  # pragma: no cover — constructor guards against this
+        else:
             qassert.fail("no boundary values defined")
 
     def apply_before_applying(self, op: object) -> None:
