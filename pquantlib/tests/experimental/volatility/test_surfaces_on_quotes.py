@@ -105,7 +105,7 @@ def test_sabr_surface() -> None:
     limits = _EXPECTED["sabr surface"]
     check([surface.min_strike(), surface.max_strike()], [limits["min_strike"], limits["max_strike"]])
     check(state(), limits["first"], "first")
-    market.quotes[0][1].set_value(0.02)
+    market.quotes[0][1].set_value(0.018)
     check(state(), limits["quote"], "quote")
     check(outcome(lambda: surface.smile_section_at_date(_TODAY + 4004, True)), limits["beyond"])
     ObservableSettings().evaluation_date = _TODAY + 30

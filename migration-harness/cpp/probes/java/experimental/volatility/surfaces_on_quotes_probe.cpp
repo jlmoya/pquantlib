@@ -101,7 +101,7 @@ int main() {
         };
         json expected = {{"min_strike", surface->minStrike()}, {"max_strike", surface->maxStrike()}};
         expected["first"] = state();
-        quotes[1]->setValue(0.02);
+        quotes[1]->setValue(0.018);
         expected["quote"] = state();
         expected["beyond"] = error([&] { surface->smileSection(today + 4004, true); });
         Settings::instance().evaluationDate() = today + 30;
