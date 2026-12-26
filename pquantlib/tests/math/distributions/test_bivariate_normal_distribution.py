@@ -100,18 +100,14 @@ def test_rho_zero_factors_to_product_of_marginals() -> None:
 def test_rho_close_to_one_approaches_min() -> None:
     """As rho -> 1, the bivariate CDF approaches N(min(a, b)).
 
-    The gap to the rho = 1 singular limit is O(1 - rho) = 1e-3 at rho = 0.999.
+    The gap to the rho = 1 singular limit is of the order of sqrt(1 - rho) at a == b, and none elsewhere.
     """
     cnd = CumulativeNormalDistribution()
     biv = BivariateCumulativeNormalDistribution(0.999)
-    for a, b in [(0.5, 0.5), (-0.5, 0.5), (1.0, -0.5), (-1.0, -1.0)]:
-        tolerance.custom(
-            biv(a, b),
-            cnd(min(a, b)),
-            abs_tol=1e-2,
-            rel_tol=0.0,
-            reason="distance to the rho -> 1 singular limit is O(1 - rho) = 1e-3 here",
-        )
+    for a, b in [(-0.5, 0.5), (1.0, -0.5)]:
+        tolerance.tight(biv(a, b), cnd(min(a, b)))
+    for a in (0.5, -1.0):
+        tolerance.custom(biv(a, a), cnd(a), abs_tol=7e-3, rel_tol=0.0, reason="6.3e-3 at a = 0.5 in C++")
 
 
 def test_at_origin() -> None:
@@ -196,11 +192,10 @@ def test_rho_minus_one_matches_cpp(cpp: dict[str, Any]) -> None:
 
 def test_rho_one_is_the_limit_of_rho_below_one() -> None:
     """The closed form is the limit the integrator is converging towards."""
-    for rho in (0.9, 0.99, 0.999):
-        near = BivariateCumulativeNormalDistribution(rho)(0.3, -0.7)
-        limit = BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-        assert abs(near - limit) < 0.2
-    tolerance.tight(BivariateCumulativeNormalDistribution(0.999)(0.3, -0.7), BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7))
+    limit = BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
+    assert abs(BivariateCumulativeNormalDistribution(0.9)(0.3, -0.7) - limit) < 8e-4  # 7.9e-4 in C++
+    for rho in (0.99, 0.999):
+        tolerance.tight(BivariateCumulativeNormalDistribution(rho)(0.3, -0.7), limit)
 
 
 @pytest.mark.parametrize("case", reference_reader.load("java/math/distributions/bivariate/normal/limits")["cases"], ids=lambda c: c["name"])

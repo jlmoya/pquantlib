@@ -30,6 +30,7 @@ from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonP
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
@@ -109,7 +110,7 @@ def test_barone_adesi_whaley_values_at_non_positive_rate(r: float, q: float, spo
     calculated = _option(
         _PUT, 100.0, AmericanExercise(today, maturity), BaroneAdesiWhaleyApproximationEngine(process)
     ).npv()
-    assert abs(calculated - expected) <= 1.0e-6
+    tolerance.tight(calculated, expected)
 
 
 @pytest.mark.parametrize("spot", [70.0, 85.0, 100.0, 115.0, 130.0])
@@ -172,7 +173,7 @@ def test_barone_adesi_whaley_negative_rates() -> None:
     process = _process(today, 36.0, 0.0, -0.012, 0.20, Actual360())
     european = _option(_PUT, 40.0, EuropeanExercise(one_year), AnalyticEuropeanEngine(process)).npv()
     for engine in (BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine):
-        assert abs(_option(_PUT, 40.0, exercise, engine(process)).npv() - european) <= 1.0e-6
+        tolerance.tight(_option(_PUT, 40.0, exercise, engine(process)).npv(), european)
 
     process = _process(today, 36.0, 0.06, -0.012, 0.20, Actual360())
     call = _option(_CALL, 40.0, exercise, BaroneAdesiWhaleyApproximationEngine(process))

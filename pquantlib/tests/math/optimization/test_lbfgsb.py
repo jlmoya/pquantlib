@@ -52,13 +52,18 @@ def _full(n: int, value: float) -> npt.NDArray[np.float64]:
 # --- objectives — mirror the probe's cost functions exactly -----------------
 
 
+def _square(x: float) -> float:
+    """A product as in C++: ``x ** 2`` calls ``pow``, which rounds differently on macOS."""
+    return x * x
+
+
 class RosenbrockFunction(CostFunction):
     """Extended Rosenbrock with analytic gradient; minimum 0 at (1, ..., 1)."""
 
     def value(self, x: npt.NDArray[np.float64]) -> float:
         f = 0.0
         for i in range(x.size - 1):
-            f += 100.0 * (float(x[i + 1]) - float(x[i]) ** 2) ** 2 + (1.0 - float(x[i])) ** 2
+            f += 100.0 * _square(float(x[i + 1]) - _square(float(x[i]))) + _square(1.0 - float(x[i]))
         return f
 
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
@@ -67,10 +72,10 @@ class RosenbrockFunction(CostFunction):
     def gradient(self, grad: npt.NDArray[np.float64], x: npt.NDArray[np.float64]) -> None:
         grad[:] = 0.0
         for i in range(x.size - 1):
-            grad[i] += -400.0 * float(x[i]) * (float(x[i + 1]) - float(x[i]) ** 2) - 2.0 * (
+            grad[i] += -400.0 * float(x[i]) * (float(x[i + 1]) - _square(float(x[i]))) - 2.0 * (
                 1.0 - float(x[i])
             )
-            grad[i + 1] += 200.0 * (float(x[i + 1]) - float(x[i]) ** 2)
+            grad[i + 1] += 200.0 * (float(x[i + 1]) - _square(float(x[i])))
 
     def value_and_gradient(
         self, grad: npt.NDArray[np.float64], x: npt.NDArray[np.float64]
@@ -89,7 +94,7 @@ class WeightedQuadratic(CostFunction):
     def value(self, x: npt.NDArray[np.float64]) -> float:
         f = 0.0
         for i in range(x.size):
-            f += float(self._weight[i]) * (float(x[i]) - float(self._center[i])) ** 2
+            f += float(self._weight[i]) * _square(float(x[i]) - float(self._center[i]))
         return f
 
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
@@ -140,17 +145,17 @@ def _check_result(cpp: dict[str, Any], prefix: str, problem: Problem, ec: Type) 
     actual_x = problem.current_value
     assert actual_x.size == len(expected_x)
     for i, expected in enumerate(expected_x):
-        tolerance.loose(float(actual_x[i]), float(expected), reason=f"{prefix} x[{i}]")
+        tolerance.tight(float(actual_x[i]), float(expected), reason=f"{prefix} x[{i}]")
 
     tolerance.tight(problem.function_value, float(cpp[f"{prefix}_f"]))
     # The problem caches pgInf SQUARED, not |g|^2. The probe records both the
-    # cached value and the unsquared norm, so the relationship is checkable.
-    tolerance.tight(problem.gradient_norm_value, float(cpp[f"{prefix}_grad_norm_value"]))
-    tolerance.loose(
-        problem.gradient_norm_value,
-        float(cpp[f"{prefix}_pg_inf_norm"]) ** 2,
-        reason=f"{prefix} cached norm is the SQUARE of the projected-gradient inf norm",
-    )
+    # cached value and the unsquared norm at the last point.
+    cached = problem.gradient_norm_value
+    tolerance.custom(cached, float(cpp[f"{prefix}_grad_norm_value"]), abs_tol=0.0, rel_tol=1e-12, reason=prefix)
+    if ec != Type.StationaryFunctionValue:
+        # otherwise the cached one is of the point before the last
+        square = float(cpp[f"{prefix}_pg_inf_norm"]) ** 2
+        tolerance.custom(cached, square, abs_tol=0.0, rel_tol=1e-12, reason=f"{prefix} square")
 
     assert ec.name == cpp[f"{prefix}_ec_name"]
     assert int(ec) == cpp[f"{prefix}_ec"]

@@ -20,12 +20,9 @@ Every engine here is deterministic once the seed is fixed:
 InverseCumulativeNormal>`` and ``LowDiscrepancy`` is
 ``InverseCumulativeRsg<SobolRsg, InverseCumulativeNormal>``; neither consults
 the clock for a nonzero seed. So a correct port reproduces the C++ NPV *and*
-the C++ error estimate, and the tier is TIGHT (1e-14 abs / 1e-12 rel) rather
-than a confidence band. A band would pass with the wrong RNG, the wrong path
-construction, or the wrong antithetic pairing — which is the entire failure
-mode this file exists to catch. Measured worst case across the sweep is
-3.6e-13 relative, on the Heston/Hull-White cases where the payoff is divided by
-a stochastic numeraire.
+the C++ error estimate, and no confidence band is necessary. A band would pass
+with the wrong RNG, the wrong path construction, or the wrong antithetic
+pairing — which is the entire failure mode this file exists to catch.
 
 Each case carries its whole market description in ``inputs``, so the tests
 rebuild the setup rather than restating constants.
@@ -537,15 +534,7 @@ def test_american_lsm_internals(cpp: dict[str, Any]) -> None:
 
     for i, coefficients in enumerate(lsm.coefficients()):
         for level, value in enumerate(coefficients):
-            # The basis is nearly collinear: C++'s own coefficients move by
-            # 3.6e-12 between a build with fused multiply-add and one without.
-            tolerance.custom(
-                float(value),
-                expected[f"coeff{i}_{level}"],
-                abs_tol=0.0,
-                rel_tol=1e-11,
-                reason="nearly collinear regression",
-            )
+            tolerance.tight(float(value), expected[f"coeff{i}_{level}"])
 
     # Pricing pass on a fresh generator seeded with the *pricing* seed.
     pricing = PathGenerator.with_time_grid(
@@ -890,16 +879,7 @@ def _hhw(inputs: dict[str, Any]) -> HybridHestonHullWhiteProcess:
 
 
 def test_hhw_process_primitives(cpp: dict[str, Any]) -> None:
-    """``HybridHestonHullWhiteProcess`` itself, before any engine wraps it.
-
-    ``drift`` is checked at LOOSE rather than TIGHT for one reason, recorded
-    here rather than waved through: ``HestonProcess.drift`` computes its
-    instantaneous forward rates over a 1e-4 window instead of at a point (a
-    pre-existing divergence documented in that module), which shifts
-    ``drift[0]`` by ~1e-10 relative. ``evolve`` does *not* go through
-    ``drift`` — it uses the real step — so every priced number below is
-    unaffected and is asserted at TIGHT.
-    """
+    """``HybridHestonHullWhiteProcess`` itself, before any engine wraps it."""
     inputs, expected = (
         cpp["hhw_process_primitives"]["inputs"],
         cpp["hhw_process_primitives"]["expected"],
@@ -915,7 +895,7 @@ def test_hhw_process_primitives(cpp: dict[str, Any]) -> None:
 
     drift = process.drift(inputs["t0"], x0)
     for i in range(3):
-        tolerance.loose(float(drift[i]), expected[f"drift_{i}"])
+        tolerance.tight(float(drift[i]), expected[f"drift_{i}"])
 
     diffusion = process.diffusion(inputs["t0"], x0)
     for row, col in ((0, 0), (1, 0), (1, 1), (2, 0), (2, 1), (2, 2)):

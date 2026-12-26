@@ -26,6 +26,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing import tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -62,7 +63,7 @@ def test_far_out_of_the_money_binomial_engines() -> None:
 
     expected = _option(OptionType.Put, 500.0, tomorrow, AnalyticEuropeanEngine(process)).npv()
     calculated = _option(OptionType.Put, 500.0, tomorrow, leisen_reimer).npv()
-    assert abs(calculated - expected) <= 1.0e-6 * expected
+    tolerance.tight(calculated, expected)
 
     # the up probability of Joshi is an asymptotic series and diverges this far from the money
     joshi = BinomialVanillaEngine(process, 801, TreeBuilder.Joshi4)
@@ -101,7 +102,7 @@ def test_binomial_greeks_with_coincident_nodes() -> None:
         OptionType.Call, 20.0, maturity, BinomialVanillaEngine(process, 801, TreeBuilder.LeisenReimer)
     )
     expected = _option(OptionType.Call, 20.0, maturity, AnalyticEuropeanEngine(process)).npv()
-    assert abs(option.npv() - expected) <= 1.0e-10 * min(option.npv(), expected)
+    tolerance.tight(option.npv(), expected)
     for name in ("delta", "gamma", "theta"):
         with pytest.raises(LibraryException, match=f"{name} not provided"):
             getattr(option, name)()

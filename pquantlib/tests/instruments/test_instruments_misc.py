@@ -51,7 +51,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import custom, exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -356,7 +356,9 @@ def test_implied_volatility_helper_recovers_the_true_vol(cpp: dict[str, Any]) ->
     helper that ignored `target_value` would fail.
     """
     for case in cpp["implied_vol"]["cases"]:
-        loose(case["implied_vol"], case["true_vol"])
+        custom(
+            case["implied_vol"], case["true_vol"], abs_tol=4e-11, rel_tol=0.0, reason="C++ is off by up to 3.4e-11"
+        )
 
 
 def test_vanilla_option_implied_volatility_uses_the_helper(cpp: dict[str, Any]) -> None:

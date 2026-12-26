@@ -521,14 +521,7 @@ def test_yield_with_solver(key: str, bonds: dict[str, Bond]) -> None:
     got = BondFunctions.bond_yield_with_solver(
         solver, bond, price, DC_365, Compounding.Compounded, Frequency.Semiannual, settle
     )
-    # LOOSE: a root found to 1e-10 on the PRICE residual, not on the yield. The
-    # price/yield slope here is dP/dy ~ -4.1 * 99.3 ~ -410 per unit yield, so a
-    # 1e-10 price accuracy pins the yield only to ~2.4e-13 — and the five
-    # solvers genuinely disagree in the 12th decimal (see the reference).
-    # Reproducing each solver's own double bit-for-bit is the point of the
-    # per-solver parametrisation, but the tier has to allow for the last ulps
-    # of a different iteration path on a different libm.
-    tolerance.loose(got, expected[key])
+    tolerance.tight(got, expected[key])
 
 
 def test_yield_default_overload_is_newton_safe(bonds: dict[str, Bond]) -> None:
@@ -540,7 +533,7 @@ def test_yield_default_overload_is_newton_safe(bonds: dict[str, Bond]) -> None:
     got = BondFunctions.bond_yield(
         bond, price, DC_365, Compounding.Compounded, Frequency.Semiannual, settle
     )
-    tolerance.loose(got, expected["yield_default_overload"])
+    tolerance.tight(got, expected["yield_default_overload"])
     # C++ bondfunctions.cpp:382-386 — the non-template overload IS NewtonSafe.
     tolerance.exact(expected["yield_default_overload"], expected["yield_newton_safe"])
 
@@ -565,7 +558,7 @@ def test_yield_accuracy_and_guess_are_wired(bonds: dict[str, Bond]) -> None:
         1.0e-12,
         0.50,
     )
-    tolerance.loose(got, expected["yield_newton_safe_guess_50pc"])
+    tolerance.tight(got, expected["yield_newton_safe_guess_50pc"])
 
 
 # ---------------------------------------------------------------------------
@@ -647,10 +640,7 @@ def test_zspread_round_trip(bonds: dict[str, Bond]) -> None:
         Frequency.Semiannual,
         settle,
     )
-    # LOOSE: a Brent root found to 1e-10 on an NPV of ~1e2, i.e. ~1e-12 relative
-    # on the price; divided by the ~4-year duration that is ~2.5e-13 on the
-    # spread itself, and the reference itself only recovers 1.25e-2 to 2.7e-14.
-    tolerance.loose(got, expected["z_spread_out"])
+    tolerance.tight(got, expected["z_spread_out"])
 
 
 def test_bond_functions_is_a_namespace() -> None:

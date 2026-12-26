@@ -103,11 +103,11 @@ def test_kahale(source: str) -> None:
             tight(k.option_price(strike, 1), p["call"], reason=where)
             tight(k.option_price(strike, -1, 0.9), p["put"], reason=where)
             # The implied volatility of a tiny price is ill conditioned: when the parameters of the source change in
-            # their last bits, C++ moves it by 1.1e-12 at a price of 2e-7, 1.8e-11 at 5e-9 and 5.3e-10 further out.
+            # their last bits, C++ moves it by 2.5e-12 at a price of 1.4e-7, 1.8e-11 at 5e-9 and 5.3e-10 further out.
             price = min(p["call"], p["put"])
-            near = min(1e-8, max(1e-12, 1e-18 / price)) if price > 0.0 else 1e-8
+            near = min(6e-10, max(1e-12, 4e-19 / price)) if price > 0.0 else 6e-10
             custom(k.volatility(strike), p["vol"], abs_tol=1e-14, rel_tol=near, reason=where)
             # Differences of prices over 1e-5, and of those over 1e-4: the last bit of the forward moves them by up to
             # 3e-11 and 5e-7 in C++.
-            custom(k.digital_option_price(strike, 1, 0.9), p["digital"], abs_tol=1e-11, rel_tol=1e-12, reason=where)
-            custom(k.density(strike), p["density"], abs_tol=1e-7, rel_tol=1e-12, reason=where)
+            custom(k.digital_option_price(strike, 1, 0.9), p["digital"], abs_tol=6e-12, rel_tol=1e-12, reason=where)
+            custom(k.density(strike), p["density"], abs_tol=2e-8, rel_tol=1e-12, reason=where)

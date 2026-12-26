@@ -47,9 +47,9 @@ def test_inverse_actually_inverts_the_cdf(v143: dict[str, Any]) -> None:
         tolerance.custom(
             cdf(case["v"]),
             case["y"],
-            abs_tol=1.0e-12,
+            abs_tol=2e-13,
             rel_tol=0.0,
-            reason="the logarithms of gamma in the CDF have an error of 1e-13 for n = 200, in C++ as well",
+            reason="the logarithms of gamma in the CDF have an error of 1.2e-13 for n = 200, in C++ as well",
         )
 
 

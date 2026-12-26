@@ -86,14 +86,11 @@ def test_solve_for_matches_cpp() -> None:
         tolerance.tight(float(got), want)
 
 
-def test_sor_matches_cpp_loose() -> None:
-    # SOR is an iterative solver to a tolerance; the C++ probe used tol=1e-13,
-    # so the residual (not the values) is bounded at ~1e-13. We assert LOOSE
-    # (1e-8) — the per-element iterate agreement is well inside that.
+def test_sor_matches_cpp() -> None:
     expected = _floats("tridiag_generic", "SOR")
     result = _generic().sor(_v(), 1e-13)
     for got, want in zip(result, expected, strict=True):
-        tolerance.loose(float(got), want)
+        tolerance.tight(float(got), want)
 
 
 def test_solve_for_inverts_apply_to() -> None:

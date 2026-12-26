@@ -6,12 +6,6 @@
 Cross-validates against the ``binomial_european_call`` and
 ``american_put_binomial`` sections of
 ``migration-harness/references/cluster/l3d.json``.
-
-Tolerance: TIGHT for European tree NPV (we match C++ to ~13 digits)
-and LOOSE for convergence vs the analytic closed-form (finite-N tree
-introduces small errors). LOOSE = 1e-8 is too tight for CRR/JR/Tian
-at N=1000 (typical error ~ 1e-3), so we use a custom 1e-2 tolerance
-for the analytic-convergence checks with an inline justification.
 """
 
 from __future__ import annotations
@@ -69,32 +63,21 @@ def _build_process_and_expiry() -> tuple[GeneralizedBlackScholesProcess, Date, D
     )
 
 
-# --- European Call: NPV bit-match against C++ at N=1000 --------------------
+# --- European Call: NPV against C++ at N=1000 ------------------------------
 
 
 def test_crr_npv_matches_cpp_at_n1000(reference_data: dict[str, Any]) -> None:
-    """CRR @ N=1000 reproduces the C++ probe NPV to ~13 digits.
+    """CRR @ N=1000 reproduces the C++ probe NPV.
 
     The Python binomial engine bypasses the C++ template + lattice
-    machinery and computes backward induction directly on arrays;
-    even so, round-off differences are within LOOSE tier (1e-8).
+    machinery and computes backward induction directly on arrays.
     """
     process, _, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(payoff, exercise)
     opt.set_pricing_engine(BinomialVanillaEngine(process, 1000, TreeBuilder.CoxRossRubinstein))
-    custom(
-        opt.npv(),
-        float(reference_data["binomial_european_call"]["crr_n1000"]),
-        abs_tol=1e-8,
-        rel_tol=1e-8,
-        reason=(
-            "CRR @ N=1000 — Python direct-array backward induction vs C++ "
-            "BlackScholesLattice. Algorithmic match to ~13 digits; LOOSE "
-            "tier covers the residual round-off."
-        ),
-    )
+    tight(opt.npv(), float(reference_data["binomial_european_call"]["crr_n1000"]))
 
 
 def test_jr_npv_matches_cpp_at_n1000(reference_data: dict[str, Any]) -> None:
@@ -103,13 +86,7 @@ def test_jr_npv_matches_cpp_at_n1000(reference_data: dict[str, Any]) -> None:
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(payoff, exercise)
     opt.set_pricing_engine(BinomialVanillaEngine(process, 1000, TreeBuilder.JarrowRudd))
-    custom(
-        opt.npv(),
-        float(reference_data["binomial_european_call"]["jr_n1000"]),
-        abs_tol=1e-8,
-        rel_tol=1e-8,
-        reason="JarrowRudd @ N=1000 — same justification as CRR test.",
-    )
+    tight(opt.npv(), float(reference_data["binomial_european_call"]["jr_n1000"]))
 
 
 def test_tian_npv_matches_cpp_at_n1000(reference_data: dict[str, Any]) -> None:
@@ -118,13 +95,7 @@ def test_tian_npv_matches_cpp_at_n1000(reference_data: dict[str, Any]) -> None:
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(payoff, exercise)
     opt.set_pricing_engine(BinomialVanillaEngine(process, 1000, TreeBuilder.Tian))
-    custom(
-        opt.npv(),
-        float(reference_data["binomial_european_call"]["tian_n1000"]),
-        abs_tol=1e-8,
-        rel_tol=1e-8,
-        reason="Tian @ N=1000 — same justification as CRR test.",
-    )
+    tight(opt.npv(), float(reference_data["binomial_european_call"]["tian_n1000"]))
 
 
 def test_lr_npv_matches_cpp_at_n1001(reference_data: dict[str, Any]) -> None:
@@ -133,13 +104,7 @@ def test_lr_npv_matches_cpp_at_n1001(reference_data: dict[str, Any]) -> None:
     exercise = EuropeanExercise(expiry)
     opt = EuropeanOption(payoff, exercise)
     opt.set_pricing_engine(BinomialVanillaEngine(process, 1001, TreeBuilder.LeisenReimer))
-    custom(
-        opt.npv(),
-        float(reference_data["binomial_european_call"]["lr_n1001"]),
-        abs_tol=1e-8,
-        rel_tol=1e-8,
-        reason="LeisenReimer @ N=1001 — same justification as CRR test.",
-    )
+    tight(opt.npv(), float(reference_data["binomial_european_call"]["lr_n1001"]))
 
 
 # --- European Call: convergence to analytic formula ------------------------
@@ -170,7 +135,7 @@ def test_lr_converges_to_analytic_at_n1001(reference_data: dict[str, Any]) -> No
     )
 
 
-def test_crr_converges_to_analytic_loose(reference_data: dict[str, Any]) -> None:
+def test_crr_converges_to_analytic_at_n1000(reference_data: dict[str, Any]) -> None:
     """CRR @ N=1000 should match the analytic NPV to ~3 digits (slow O(1/N))."""
     process, _, expiry = _build_process_and_expiry()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)

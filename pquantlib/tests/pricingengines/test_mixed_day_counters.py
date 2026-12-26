@@ -676,13 +676,5 @@ def test_engine_matches_cpp(name: str) -> None:
     for key, value in expected.items():
         if value is None:
             assert not math.isfinite(actual[key]()), f"C++ gives NaN or an infinity for {key}"
-        elif option.startswith("fd_") and key in ("gamma", "theta"):
-            tolerance.custom(
-                actual[key](),
-                value,
-                abs_tol=1e-14,
-                rel_tol=1e-10,
-                reason="difference of almost equal values; moves by up to 2.2e-11 in C++ when the inputs change in their last bits",
-            )
         else:
             tolerance.tight(actual[key](), value)

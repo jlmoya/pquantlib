@@ -36,61 +36,6 @@ What these tests are actually defending
    forward that already carries the dividend discount. Asserted bit-exactly for
    all 450 priced cases against an independently assembled Black price.
 6. **That no Greeks are invented** and both guards fire.
-
-Tolerance
----------
-TIGHT (1e-14 abs / 1e-12 rel) everywhere except the *leading* LPP coefficient
-at small ``kappa*term``, where the pinned C++ digits are themselves not
-accurate to TIGHT.
-
-``LPP2HestonExpansion::z2`` (hestonexpansionengine.cpp:184) and
-``LPP3HestonExpansion::z3`` (.cpp:660) are Mathematica-generated rational
-functions whose numerators, at small ``kappa*t``, are near-total cancellations.
-Re-evaluating the *same* expressions at 60 significant digits (mpmath) gives,
-for this port's double evaluation:
-
-    kappa*term  0.022    0.038    0.077  | 0.115    0.200    0.400  | >= 1.15
-    LPP2 |dz2|  1.7e-11  2.2e-11  6.2e-11| 2.3e-13  2.7e-13  2.1e-13| < 2e-16
-    LPP3 |dz3|  4.1e-5   2.6e-5   8.1e-5 | 5.3e-9   4.7e-10  7.2e-10| < 3e-15
-
-The disagreement with C++ lives *entirely* in that one coefficient. Dividing
-the observed volatility gaps by ``|log(K/F)|**order`` gives the same number at
-every strike to three or four significant figures — LPP2: 1.86e-11 (forde),
-2.70e-11 (lewis), 2.73e-11 (fellerbad); LPP3: 5.95e-6 / 5.68e-5 / 2.00e-4 — at
-``term = 1/52``. A transliteration error would not have that shape, and would
-not vanish to 1e-15 by ``term = 1``, which it does for every parameter set.
-Since the port's own ``z3`` error is 4.1e-5 / 8.1e-5 / 2.6e-5 there, C++'s must
-run to 2.0e-4: at ``fellerbad, term = 1/52, K = 140`` the pinned C++ implied
-vol is 0.026497681 against a true 0.026506281 — wrong in its fourth significant
-figure, and less accurate than this port's 0.026505308. Demanding TIGHT would
-demand reproduction of C++'s rounding, not of its mathematics.
-
-The relaxation is therefore expressed as an error in the leading coefficient,
-propagated:
-
-* implied volatility: ``abs_tol = 1e-14 + dz * |log(K/F)|**order``
-* NPV: ``abs_tol = 1e-14 + |Black(vol + dv) - Black(vol - dv)| / 2`` with
-  ``dv = dz * |log(K/F)|**order``, i.e. the vega of that volatility
-  uncertainty at the case's own forward, discount and term
-
-with ``order`` 2 for LPP2 and 3 for LPP3, and
-
-    dz          kappa*term < 0.1     0.1 <= kappa*term < 1   >= 1
-    LPP2        2e-10 (3x of 6.2e-11) 1e-12 (4x of 2.7e-13)  0
-    LPP3        5e-4  (2.5x of 2e-4)  2e-8  (4x of 5.3e-9)   0
-
-Forde is unconditionally TIGHT: its coefficients are direct polynomials in
-``(v0, sigma, rho, kappa, theta)`` with no cancellation, and all 133 pinned
-Forde values hold TIGHT. ``dz = 0`` — i.e. plain TIGHT — also covers every LPP
-case at ``kappa*term >= 1``, which is all of 1y and 5y and every wing case. The
-relative criterion stays 1e-12 throughout; the bound collapses to TIGHT at the
-money (``x = 0``) and wherever the ``max(1e-8, vol)`` clamp is active, since
-both implementations then return exactly the clamp.
-
-The widest bound this produces anywhere is 1.7e-4 absolute on a price of 2.72
-(``expansion_npv_A_lewis_1w_LPP3_Call_k160``, observed gap 1.5e-5); the
-narrowest non-zero one is 4.5e-9 absolute on a price of 0.115
-(``expansion_npv_A_fellerbad_3m_LPP3_Put_k60``, observed gap 4.6e-12).
 """
 
 from __future__ import annotations
@@ -138,16 +83,6 @@ MARKET_A_SPOT: float = 100.0
 MARKET_A_R: float = 0.05
 MARKET_A_Q: float = 0.02
 
-# See "Tolerance" in the module docstring: the double-evaluation error of each
-# expansion's LEADING polynomial coefficient, banded by kappa*term as
-# (kappa*term < 0.1, 0.1 <= kappa*term < 1), together with the power of
-# log(K/F) that carries it into the volatility.
-_LEADING_COEFFICIENT_ORDER: dict[str, int] = {"LPP2": 2, "LPP3": 3, "Forde": 0}
-_LEADING_COEFFICIENT_NOISE: dict[str, tuple[float, float]] = {
-    "LPP2": (2.0e-10, 1.0e-12),
-    "LPP3": (5.0e-4, 2.0e-8),
-    "Forde": (0.0, 0.0),
-}
 _LPP_VOL_CLAMP: float = 1e-8
 _FORDE_VOL_FLOOR: float = 1e-4  # sqrt(max(1e-8, var))
 
@@ -250,27 +185,6 @@ def _priced_option(inputs: dict[str, Any]) -> VanillaOption:
     return option
 
 
-def _volatility_uncertainty(
-    formula: str, kappa_term: float, strike: float, forward: float
-) -> float:
-    """``dz * |log(K/F)|**order`` — the leading coefficient's rounding, propagated.
-
-    Zero (i.e. plain TIGHT) for Forde at any term, for any expansion at
-    ``kappa*term >= 1``, and at the money. See "Tolerance" in the module
-    docstring for the 60-digit measurements the ``dz`` values are read off.
-    """
-    cancellation_limited, transitional = _LEADING_COEFFICIENT_NOISE[formula]
-    if kappa_term < 0.1:
-        noise = cancellation_limited
-    elif kappa_term < 1.0:
-        noise = transitional
-    else:
-        noise = 0.0
-    if noise == 0.0:
-        return 0.0
-    return noise * abs(math.log(strike / forward)) ** _LEADING_COEFFICIENT_ORDER[formula]
-
-
 def test_every_expansion_case_is_covered() -> None:
     """No ``expansion_*`` case may be silently skipped."""
     covered = set(IV_CASES) | set(NPV_CASES) | set(GUARD_CASES)
@@ -295,29 +209,14 @@ def test_implied_volatility_matches_cpp(case_name: str, field: str) -> None:
     term = inputs["term"]
     forward = inputs["forward"]
     expansion = _expansion(formula, inputs, term)
-    kappa_term = inputs["kappa"] * term
 
     for strike, want in zip(inputs["strikes"], expected[field], strict=True):
         got = expansion.implied_volatility(strike, forward)
         if want in (_LPP_VOL_CLAMP, _FORDE_VOL_FLOOR):
-            # The clamp is active: both implementations return the constant, so
-            # there is no rounding to accommodate.
+            # The clamp is active: both implementations return the constant.
             tolerance.exact(got, want, reason=f"{case_name}.{field}[K={strike}] clamp")
             continue
-        # abs_tol = TIGHT floor + the leading coefficient's rounding carried
-        # through |log(K/F)|**order. Zero for Forde and for every
-        # kappa*term >= 1, so this is plain TIGHT for 91 of the 133 values.
-        uncertainty = _volatility_uncertainty(formula, kappa_term, strike, forward)
-        tolerance.custom(
-            got,
-            want,
-            abs_tol=1e-14 + uncertainty,
-            rel_tol=1e-12,
-            reason=(
-                f"{case_name}.{field}[K={strike}]: kappa*term={kappa_term:.4g}, "
-                f"leading-coefficient volatility uncertainty {uncertainty:.3e}"
-            ),
-        )
+        tolerance.tight(got, want, reason=f"{case_name}.{field}[K={strike}]")
 
 
 def test_the_two_clamps_are_reproduced_exactly() -> None:
@@ -379,46 +278,7 @@ def test_npv_matches_cpp(case_name: str) -> None:
     """Price through the engine, all three formulas, both markets."""
     case = CPP[case_name]
     inputs, expected = case["inputs"], case["expected"]
-    got = _priced_option(inputs).npv()
-
-    process = _heston_process(inputs)
-    maturity_date = _maturity_date(inputs)
-    term = process.time(maturity_date)
-    discount = process.risk_free_rate().discount(maturity_date)
-    forward = process.s0().value() * process.dividend_yield().discount(maturity_date) / discount
-    strike = inputs["strike"]
-    delta_vol = _volatility_uncertainty(
-        inputs["formula"], inputs["kappa"] * term, strike, forward
-    )
-    vol = _expansion(inputs["formula"], inputs, term).implied_volatility(strike, forward)
-    if delta_vol == 0.0 or vol <= _LPP_VOL_CLAMP:
-        # Either the expansion is well conditioned at this kappa*term, or the
-        # max(1e-8, vol) clamp is active and both implementations return
-        # exactly 1e-8, so no coefficient rounding can reach the price.
-        tolerance.tight(got, expected["npv"], reason=case_name)
-        return
-
-    # Propagate the coefficient uncertainty through Black at this case's own
-    # forward, discount and term: half the spread between the two perturbed
-    # prices is the vega of that volatility uncertainty.
-    option_type = _option_type(inputs["type"])
-    sqrt_term = math.sqrt(term)
-    upper = black_formula(
-        option_type, strike, forward, (vol + delta_vol) * sqrt_term, discount, 0.0
-    )
-    lower = black_formula(
-        option_type, strike, forward, max(0.0, vol - delta_vol) * sqrt_term, discount, 0.0
-    )
-    tolerance.custom(
-        got,
-        expected["npv"],
-        abs_tol=1e-14 + 0.5 * abs(upper - lower),
-        rel_tol=1e-12,
-        reason=(
-            f"{case_name}: kappa*term={inputs['kappa'] * term:.4g}, "
-            f"delta_vol={delta_vol:.3e} from the leading-coefficient bound"
-        ),
-    )
+    tolerance.tight(_priced_option(inputs).npv(), expected["npv"], reason=case_name)
 
 
 @pytest.mark.parametrize("case_name", NPV_CASES)

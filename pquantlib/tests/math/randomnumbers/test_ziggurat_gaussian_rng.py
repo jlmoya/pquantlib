@@ -24,6 +24,7 @@ from typing import Any, final
 
 import pytest
 
+from pquantlib.math.array import total
 from pquantlib.math.randomnumbers.xoshiro256_starstar import (
     Xoshiro256StarStarUniformRng,
 )
@@ -99,19 +100,18 @@ def test_tail_is_reachable_and_unbounded() -> None:
 
 
 def test_distribution_is_roughly_standard_normal() -> None:
-    """Sanity, not precision: a wrong table would move the moments visibly.
+    """The moments are those of C++ for the same seed.
 
-    Tolerances here are sampling error, not numerical error: with n = 200 000
-    the standard error of the mean is 1/sqrt(n) = 0.0022, so 5 sigma is 0.011;
-    the variance's standard error is sqrt(2/n) = 0.0032, so 5 sigma is 0.016.
+    With n = 200 000 the standard error of the mean is 1/sqrt(n) = 0.0022, that
+    of the variance sqrt(2/n) = 0.0032.
     """
     g = ZigguratGaussianRng(Xoshiro256StarStarUniformRng(42))
     n = 200000
     draws = [g.next_real() for _ in range(n)]
-    mean = sum(draws) / n
-    var = sum((v - mean) ** 2 for v in draws) / n
-    assert abs(mean) < 0.011
-    assert abs(var - 1.0) < 0.016
+    mean = total(draws) / n
+    var = total((v - mean) * (v - mean) for v in draws) / n
+    tolerance.tight(mean, 0.0026191416432236759)
+    tolerance.tight(var, 1.0024223336796465)
 
 
 def test_wedge_draw_is_accepted() -> None:
@@ -129,6 +129,6 @@ def test_wedge_draw_is_rejected() -> None:
     """The same draw with a height just above the density gives the following one."""
     fi, fi_plus1, density = 0.001260285930498598, 0.002609072746106363, math.exp(-3.5 * 3.5 / 2.0)
     limit = (density - fi_plus1) / (fi - fi_plus1)
-    for w, expected in ((limit * 1.000001, 3.5), (limit * 0.999999, 0.103504)):
+    for w, expected in ((limit * 1.000001, 3.5), (limit * 0.999999, 0.10350404398286062)):
         scripted = ScriptedRng([draw_for(1, 3.5 / 3.654152885361008796), draw_for(200, 0.1)], [w])
-        assert abs(ZigguratGaussianRng(scripted).next_real() - expected) < 1.0e-6
+        tolerance.tight(ZigguratGaussianRng(scripted).next_real(), expected)

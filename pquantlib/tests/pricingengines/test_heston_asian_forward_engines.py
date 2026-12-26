@@ -7,9 +7,6 @@ Covers:
   * AnalyticContinuousGeometricAveragePriceAsianHestonEngine (Kim-Wee).
   * AnalyticDiscreteGeometricAveragePriceAsianHestonEngine (Kim-Wee).
   * AnalyticHestonForwardEuropeanEngine (Kruse forward-start).
-
-All three are CF-integration engines — LOOSE tier (empirically machine
-precision because the Gauss-Legendre nodes match the C++ integrator).
 """
 
 from __future__ import annotations
@@ -81,7 +78,7 @@ def test_continuous_geometric_asian_heston(ref: dict[str, Any]) -> None:
     opt.set_pricing_engine(
         AnalyticContinuousGeometricAveragePriceAsianHestonEngine(proc)
     )
-    tolerance.loose(opt.npv(), ref["heston_cont_geom_asian_call"])
+    tolerance.tight(opt.npv(), ref["heston_cont_geom_asian_call"])
 
 
 def test_discrete_geometric_asian_heston(ref: dict[str, Any]) -> None:
@@ -93,7 +90,7 @@ def test_discrete_geometric_asian_heston(ref: dict[str, Any]) -> None:
     opt.set_pricing_engine(
         AnalyticDiscreteGeometricAveragePriceAsianHestonEngine(proc)
     )
-    tolerance.loose(opt.npv(), ref["heston_discr_geom_asian_call"])
+    tolerance.tight(opt.npv(), ref["heston_discr_geom_asian_call"])
 
 
 def test_heston_forward_european(ref: dict[str, Any]) -> None:
@@ -102,7 +99,7 @@ def test_heston_forward_european(ref: dict[str, Any]) -> None:
     payoff = PlainVanillaPayoff(OptionType.Call, 0.0)
     opt = ForwardVanillaOption(1.1, today + 182, payoff, exercise)
     opt.set_pricing_engine(AnalyticHestonForwardEuropeanEngine(proc))
-    tolerance.loose(opt.npv(), ref["heston_forward_call"])
+    tolerance.tight(opt.npv(), ref["heston_forward_call"])
 
 
 def test_heston_forward_put_call_consistency() -> None:

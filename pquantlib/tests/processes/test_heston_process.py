@@ -23,7 +23,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import exact, loose, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -130,16 +130,14 @@ def test_diffusion_clamps_negative_variance(process: HestonProcess) -> None:
 def test_drift_truncates_negative_variance(process: HestonProcess) -> None:
     """When V < 0 in drift, vol is 0 (FullTruncation).
 
-    Tolerance is LOOSE here because the rate component uses a finite-
-    difference forward over a 1e-4 window (the L3-D YieldTermStructure
-    workaround), which introduces ~1e-13 noise relative to the exact
-    flat-rate value. The drift_v term is exact (no rate lookup).
+    The instantaneous forward rate is a quotient of discounts 1e-4 apart, so
+    the drift of the spot is not 0.05 to the last digits, in C++ neither.
     """
     x_neg = np.array([100.0, -0.5], dtype=np.float64)
     d = process.drift(0.0, x_neg)
     # vol = 0 → drift_s = r - q - 0 = 0.05
     # drift_v = kappa*(theta - 0) = 2*0.04 = 0.08
-    loose(float(d[0]), 0.05, reason="r - q with V truncated; FD-forward noise")
+    tight(float(d[0]), 0.050000000000129566, reason="r - q with V truncated, from C++")
     tight(float(d[1]), 0.08, reason="kappa*theta with V truncated to 0")
 
 

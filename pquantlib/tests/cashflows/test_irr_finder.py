@@ -32,7 +32,7 @@ from pquantlib.exceptions import LibraryException
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.testing import reference_reader
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
@@ -248,5 +248,6 @@ def test_custom_solver_is_used() -> None:
     )
     with_default = CashFlows.irr(*args)
     with_brent = CashFlows.irr(*args, solver=Brent())
-    # Another solver stops at another point within the accuracy of 1e-10 in the yield.
-    loose(with_brent, with_default)
+    # Another solver stops at another point within the accuracy of 1e-10; this is where Brent's stops in C++.
+    tight(with_brent, 0.039999999999540237)
+    assert with_brent != with_default

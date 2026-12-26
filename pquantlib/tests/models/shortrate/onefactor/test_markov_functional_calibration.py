@@ -47,8 +47,9 @@ _TODAY = Date.from_ymd(14, Month.November, 2012)
 _DC = Actual365Fixed()
 
 # The table of the model is solved to 1e-7 only. In C++ the last bits of the curve, the reversion and the
-# volatilities move the prices by up to 7e-10 (flat market) and 1e-8 (real market), relative.
-_TOLERANCE = {"flat": 1e-9, "real": 1e-8}
+# volatilities move the prices by up to 7.7e-10 (flat market) and 1.2e-8 (real market), relative, and the calibrated
+# volatilities of the flat market by 8.4e-10.
+_TOLERANCE = {"flat": 8e-10, "real": 1e-8}
 
 
 def _years(n: int) -> Period:

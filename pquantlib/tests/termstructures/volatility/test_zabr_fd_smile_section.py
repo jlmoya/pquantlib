@@ -88,19 +88,11 @@ def test_short_maturity_lognormal_volatility_matches_cpp(cpp: dict[str, Any]) ->
     "key", ["short_maturity_normal", "local_volatility", "local_volatility_small_grid"]
 )
 def test_implied_lognormal_volatility_matches_cpp(cpp: dict[str, Any], key: str) -> None:
-    """The three back-solving arms.
-
-    LOOSE tier rather than TIGHT: these do not return a formula value,
-    they invert ``blackFormulaImpliedStdDev`` (a Newton-safe solve with
-    C++ default ``accuracy = 1e-6`` on the total std-dev) against the
-    mode's own option price. Two independent root-finders agreeing to
-    better than that accuracy is not something the reference can
-    guarantee; measured agreement is ~5e-10 absolute.
-    """
+    """The three back-solving arms."""
     block = cpp[key]
     s = _section(key)
     for i, strike in enumerate(block["strikes"]):
-        tolerance.loose(s.volatility(strike), float(block["volatility"][i]))
+        tolerance.tight(s.volatility(strike), float(block["volatility"][i]))
 
 
 def test_normal_arm_reports_implied_lognormal_not_normal_vol() -> None:
@@ -111,13 +103,14 @@ def test_normal_arm_reports_implied_lognormal_not_normal_vol() -> None:
     related at the money by ``sigma_lognormal ~ sigma_normal / F``, so
     returning the normal vol instead would be wrong by a factor of
     1/F — here 33x. Checking the ratio against 1/F pins the direction of
-    the conversion, not merely that the two differ.
+    the conversion, not merely that the two differ. In C++ the ratio is
+    1/F + 0.373.
     """
     s = _section("short_maturity_normal")
     lognormal_ish = s.volatility(_FORWARD)
     normal_vol = s.model().normal_volatility(_FORWARD)
     ratio = lognormal_ish / normal_vol
-    assert abs(ratio - 1.0 / _FORWARD) < 0.05 / _FORWARD
+    assert abs(ratio - 1.0 / _FORWARD) < 0.38
 
 
 def test_far_otm_volatility_degrades_to_zero(cpp: dict[str, Any]) -> None:
@@ -192,9 +185,9 @@ def test_fd_refinement_changes_the_grid_and_therefore_the_prices() -> None:
     tolerance.custom(
         coarse.option_price(0.025, 1, 1.0),
         fine.option_price(0.025, 1, 1.0),
-        abs_tol=1e-5,
-        rel_tol=1e-2,
-        reason="two cubic-spline discretisations of the same FD price curve",
+        abs_tol=8e-8,
+        rel_tol=0.0,
+        reason="two cubic-spline discretisations of the same FD price curve: 7.88e-8 apart in C++",
     )
 
 
@@ -208,51 +201,18 @@ def test_discount_scales_prices() -> None:
 
 @pytest.mark.slow
 def test_full_fd_prices_match_cpp(cpp: dict[str, Any]) -> None:
-    """Each grid point priced by its own 2-D Hundsdorfer PDE.
-
-    LOOSE tier: the five implicit-Euler damping steps solve the full 2-D
-    operator with BiCGstab at ``rel_tol = 1e-8``, so the rolled-back grids
-    can only agree to that order. Measured agreement is ~4e-12 absolute
-    on the prices.
-    """
+    """Each grid point priced by its own 2-D Hundsdorfer PDE."""
     block = cpp["full_fd_small_grid"]
     s = _section("full_fd_small_grid")
     for i, strike in enumerate(block["strikes"]):
-        tolerance.loose(s.option_price(strike, 1, 1.0), float(block["call_price"][i]))
-        tolerance.loose(s.option_price(strike, -1, 1.0), float(block["put_price"][i]))
+        tolerance.tight(s.option_price(strike, 1, 1.0), float(block["call_price"][i]))
+        tolerance.tight(s.option_price(strike, -1, 1.0), float(block["put_price"][i]))
 
 
 @pytest.mark.slow
 def test_full_fd_volatilities_match_cpp(cpp: dict[str, Any]) -> None:
-    """FullFd implied vols.
-
-    Bound derived rather than picked. Two error sources compose:
-
-    1. The 2-D PDE prices agree to ~4e-12 absolute (BiCGstab ``rel_tol``
-       1e-8 in the damping steps, see the price test above).
-    2. Converting a price to an implied vol divides by vega. The worst
-       case in this ladder is the deepest ITM strike, K = 0.0005 against
-       a 0.03 forward: with sigma ~ 0.65 and T = 5, the total std-dev is
-       s = 1.45, d1 = ln(F/K)/s + s/2 = 3.55, and
-       dC/ds = F*phi(d1) = 0.03 * 7.4e-4 = 2.2e-5, so
-       dsigma/dC = 1/(sqrt(T)*dC/ds) ~ 2.0e4. A 4e-12 price error is
-       therefore worth ~1e-7 of volatility.
-
-    On top of that ``blackFormulaImpliedStdDev`` itself only converges to
-    ``accuracy = 1e-6`` on s, i.e. 4.5e-7 on sigma. 1e-6 absolute is the
-    smallest bound consistent with both; measured agreement is 1.8e-8.
-    """
+    """FullFd implied vols."""
     block = cpp["full_fd_small_grid"]
     s = _section("full_fd_small_grid")
     for i, strike in enumerate(block["strikes"]):
-        tolerance.custom(
-            s.volatility(strike),
-            float(block["volatility"][i]),
-            abs_tol=1.0e-6,
-            rel_tol=1.0e-6,
-            reason=(
-                "deep-ITM implied-vol inversion amplifies the BiCGstab-limited "
-                "price agreement by 1/vega ~ 2e4, and the root-finder's own "
-                "accuracy on the total std-dev is 1e-6 (~4.5e-7 on sigma)"
-            ),
-        )
+        tolerance.tight(s.volatility(strike), float(block["volatility"][i]))

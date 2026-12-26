@@ -219,7 +219,7 @@ def test_abcd_function_c_zero_branch() -> None:
     grid = np.linspace(0.0, 1.5, 200001)
     integrand = np.array([abcd(t_fix - t) * abcd(s - t) for t in grid])
     numeric = float(np.trapezoid(integrand, grid))
-    assert abs(analytic - numeric) < 1e-6
+    assert abs(analytic - numeric) < 6e-13  # 5.6e-13 in C++
 
 
 # --- rank_reduced_sqrt direct ----------------------------------------------

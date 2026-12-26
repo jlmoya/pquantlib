@@ -56,7 +56,6 @@ def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
     ObservableSettings().evaluation_date = None
 
 
-
 _REF_PATH = (
     Path(__file__).resolve().parents[4] / "migration-harness/references/cluster/l4e.json"
 )
@@ -105,9 +104,7 @@ def test_black_cap_engine_npv_matches_probe(
     cap = Cap(leg, [0.04])
     expected = cluster_refs["black_cap_5y_4pct"]
     cap.set_pricing_engine(BlackCapFloorEngine(curve, expected["vol"]))
-    # LOOSE: per-optionlet sum of Black formulas + discount lookups
-    # accumulates float work.
-    tolerance.loose(cap.npv(), expected["npv"])
+    tolerance.tight(cap.npv(), expected["npv"])
 
 
 def test_black_cap_engine_writes_per_optionlet_results(
@@ -136,7 +133,7 @@ def test_black_floor_engine_npv_matches_probe(
     floor = Floor(leg, [0.04])
     expected = cluster_refs["black_floor_5y_4pct"]
     floor.set_pricing_engine(BlackCapFloorEngine(curve, expected["vol"]))
-    tolerance.loose(floor.npv(), expected["npv"])
+    tolerance.tight(floor.npv(), expected["npv"])
 
 
 # --- BachelierCapFloorEngine: Cap -----------------------------------------
@@ -149,4 +146,4 @@ def test_bachelier_cap_engine_npv_matches_probe(
     cap = Cap(leg, [0.04])
     expected = cluster_refs["bachelier_cap_5y_4pct"]
     cap.set_pricing_engine(BachelierCapFloorEngine(curve, expected["vol"]))
-    tolerance.loose(cap.npv(), expected["npv"])
+    tolerance.tight(cap.npv(), expected["npv"])

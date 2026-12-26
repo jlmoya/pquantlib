@@ -109,13 +109,7 @@ def _tight(calculated: complex, expected: list[float]) -> None:
 
 
 def _price(calculated: float, expected: float) -> None:
-    tolerance.custom(
-        calculated,
-        expected,
-        abs_tol=4e-14,
-        rel_tol=2e-12,
-        reason="C++ moves by that much when half of its powers, exponentials and logarithms change in the last bit",
-    )
+    tolerance.tight(calculated, expected)
 
 
 # --- the digits of C++ -------------------------------------------------------------------------------------------------
@@ -314,7 +308,7 @@ def test_put_call_parity(hurst: float) -> None:
             put = engine.price_vanilla_payoff(_put(strike), t)
             df = process.risk_free_rate().discount(t)
             fwd = 100.0 * process.dividend_yield().discount(t) / df
-            assert abs((call - put) - (fwd - strike) * df) <= 1e-6
+            tolerance.tight(call - put, (fwd - strike) * df)
 
 
 def _check_monotonicity_and_bounds(engine: AnalyticRoughHestonEngine, process: HestonProcess, strikes: list[float]) -> None:

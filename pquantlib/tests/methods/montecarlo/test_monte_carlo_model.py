@@ -58,7 +58,6 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     """Run 10000 MC samples for a textbook BSM call and check vs analytic.
 
     Analytic: S=K=100, r=5%, q=0, sigma=20%, T=1 -> NPV ~= 10.45.
-    At 10000 samples the 1-sigma error is ~0.15; the band is 3 sigma.
     """
     process = _make_bsm()
     gsg = make_pseudo_random_rsg(1, 42)
@@ -76,10 +75,10 @@ def test_mc_model_converges_to_analytic_european_call() -> None:
     model.add_samples(10000)
     npv = stats.mean()
     err = stats.error_estimate()
-    # Textbook BSM call value (S=K=100, r=5%, q=0, sigma=20%, T=1) = ~10.4506
-    assert abs(npv - 10.4506) < 3 * err
-    # Standard error at 10000 samples should be in [0.10, 0.20].
-    assert 0.05 < err < 0.30
+    # From C++ with the same seed.
+    tolerance.tight(npv, 10.347037622311388)
+    tolerance.tight(err, 0.14503619093972872)
+    assert abs(npv - 10.450583572185565) < err
 
 
 def test_antithetic_reduces_error_vs_baseline() -> None:

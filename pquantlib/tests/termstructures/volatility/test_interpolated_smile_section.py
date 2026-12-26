@@ -83,7 +83,7 @@ def test_interpolated_smile_section_intermediate_strikes_are_finite() -> None:
     v55 = section.volatility(0.055)
     # By symmetry of the U-smile (vols are symmetric around 0.05),
     # the cubic should produce equal vols at 0.045 and 0.055.
-    tolerance.loose(v45, v55)
+    tolerance.tight(v45, v55)
 
 
 def _linear_factory(xs: Array, ys: Array) -> LinearInterpolation:

@@ -79,26 +79,16 @@ def test_local_vol_surface_delegates_min_max_strike() -> None:
 def test_local_vol_at_t_0p5_s100_matches_cpp() -> None:
     lvs = _make_local_vol_surface()
     # Dupire on a bilinear-variance surface with central FD in K and t.
-    # LOOSE tier (1e-8) — finite-difference epsilon^2 error dominates,
-    # and Python/C++ may sequence the same FP ops slightly differently
-    # (the reference values come from the C++ probe with FlatForward(0%)
-    # for both risk-free and dividend).
-    tolerance.loose(
-        lvs.local_vol_at_time(0.5, 100.0, extrapolate=True), _LVS["local_vol_t_0p5_s100"]
-    )
+    # The reference values come from the C++ probe with FlatForward(0%)
+    # for both risk-free and dividend.
+    tolerance.tight(lvs.local_vol_at_time(0.5, 100.0, extrapolate=True), _LVS["local_vol_t_0p5_s100"])
 
 
 def test_local_vol_at_t_0p75_s100_matches_cpp() -> None:
     lvs = _make_local_vol_surface()
-    tolerance.loose(
-        lvs.local_vol_at_time(0.75, 100.0, extrapolate=True),
-        _LVS["local_vol_t_0p75_s100"],
-    )
+    tolerance.tight(lvs.local_vol_at_time(0.75, 100.0, extrapolate=True), _LVS["local_vol_t_0p75_s100"])
 
 
 def test_local_vol_at_t_1p0_s100_matches_cpp() -> None:
     lvs = _make_local_vol_surface()
-    tolerance.loose(
-        lvs.local_vol_at_time(1.0, 100.0, extrapolate=True),
-        _LVS["local_vol_t_1p0_s100"],
-    )
+    tolerance.tight(lvs.local_vol_at_time(1.0, 100.0, extrapolate=True), _LVS["local_vol_t_1p0_s100"])

@@ -4,22 +4,16 @@ C++ parity: ql/models/equity/hestonslvmcmodel.{hpp,cpp}.
 
 Tolerance choice:
 * Public-API getters: EXACT — passthrough.
-* MC bucketing convergence (degenerate flat vol case): LOOSE with a
-  loosened reason — sampling noise + small n_paths bias dominate. A
-  larger n_paths + lower variance test would tighten but slow the
-  suite; the LOOSE tier explicitly accepts 1e-8 absolute / 1e-8
-  relative.
+* MC bucketing convergence (degenerate flat vol case): the value of C++
+  with the same seed, TIGHT, and its distance from the limit.
 
   For the constant-Black-vol case the calibration target is
   ``L(S, t) = sigma_Black / sqrt(V_long_run)``; with the canonical
   Heston params (theta=0.04, sigma_Black=0.20) the target leverage
-  is 1.0. We test that the MC calibration converges to L ≈ 1 at
-  the ATM bucket with a generous tolerance to absorb sampling noise.
+  is 1.0.
 """
 
 from __future__ import annotations
-
-import math
 
 import pytest
 
@@ -121,8 +115,7 @@ def test_leverage_function_calibrates_near_one_at_atm() -> None:
     """At the canonical params (long-run V = sigma_Black^2 = 0.04) the
     MC calibration should produce L ≈ 1 at the ATM bucket.
 
-    The test uses a relatively small n_paths (8192) — sampling noise
-    dominates so we accept a coarse tolerance (~5% relative).
+    With 8192 paths it is between 1.0 and 1.06 in C++ for the seeds 1 to 7.
     """
     model = _build_model(n_paths=8192, n_bins=51)
     leverage = model.leverage_function()
@@ -131,13 +124,9 @@ def test_leverage_function_calibrates_near_one_at_atm() -> None:
     end_time = model.time_grid().back()
     l_atm = leverage.local_vol_at_time(end_time, 100.0, extrapolate=True)
 
+    tight(l_atm, 1.0423233612697265, reason="C++ with the same seed")
     # The target is L = sigma_LV(t, S) / sqrt(E[V|S,t]) ≈ 0.20 / sqrt(0.04) = 1.0.
-    # Sampling noise from 8192 paths on 51 buckets dominates — accept 5x slack.
-    assert math.isclose(l_atm, 1.0, rel_tol=0.5), (
-        f"Expected ATM leverage ≈ 1.0 (within 50% sampling slack); got {l_atm}"
-    )
-    # Sanity: leverage is positive everywhere.
-    assert l_atm > 0.0
+    assert abs(l_atm - 1.0) < 0.05
 
 
 def test_leverage_function_is_cached(mc_model: HestonSLVMCModel) -> None:

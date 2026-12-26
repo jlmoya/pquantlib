@@ -133,12 +133,10 @@ def test_bsm_from_loguniform_grid_matches_uniform_operator() -> None:
     # the constant-coeff log-uniform stencil must equal the uniform formula
     ref = BSMOperator(n, h, r, q, sigma)
     # interior rows only (boundary rows differ: from_grid leaves them zero too).
-    # LOOSE tier (not TIGHT): the grid is built via exp(log_nodes) and the
-    # operator internally re-applies log(), so the recovered log-spacings carry
-    # ~1e-12 relative round-trip error vs the exact uniform step `h`. The stencil
-    # *logic* is identical; only the fp round-trip differs.
+    # The operator takes the log of the exp of the nodes, so its steps are not `h`
+    # to the last bit; the off-diagonals are a difference that shows it.
     for i in range(1, n - 1):
-        tolerance.loose(float(op.diagonal()[i]), float(ref.diagonal()[i]))
+        tolerance.tight(float(op.diagonal()[i]), float(ref.diagonal()[i]))
         tolerance.loose(float(op.lower_diagonal()[i - 1]), float(ref.lower_diagonal()[i - 1]))
         tolerance.loose(float(op.upper_diagonal()[i]), float(ref.upper_diagonal()[i]))
 

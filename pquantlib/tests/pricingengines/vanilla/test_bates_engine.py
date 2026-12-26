@@ -5,30 +5,6 @@ Cross-validates against ``migration-harness/references/cluster/l6b.json``.
 C++ parity: ql/pricingengines/vanilla/batesengine.{hpp,cpp}
             @ v1.42.1 (099987f0) — Gatheral form + jump add-on, Gauss-
             Laguerre order 144.
-
-Tolerance choice:
-
-* Engine NPV vs C++ reference (jumps on): **LOOSE** (abs_tol=1e-8,
-  rel_tol=1e-8). pquantlib uses scipy.integrate.quad (QUADPACK
-  adaptive) while C++ uses Gauss-Laguerre quadrature. Both converge
-  to ~1e-8 absolute accuracy on the standard Bates regime but on
-  different node grids — diverging at the 7th-8th significant
-  figure. Same trade-off as L4-C's AnalyticHestonEngine.
-* **Zero-jump reduction** to AnalyticHestonEngine: TIGHT
-  (abs_tol=1e-14, rel_tol=1e-12). Algebraic reduction — at
-  ``lambda=0`` the C++ add-on is identically zero, so the Bates and
-  Heston engines invoke the same Fj integrand via the same scipy
-  quad call. The Python BatesEngine's add-on term at ``lambda=0``
-  evaluates to a complex ``0 + 0i`` exactly (modulo float
-  multiplication noise) and the resulting NPV is exactly the
-  AnalyticHestonEngine NPV. We compare against
-  AnalyticHestonEngine() rather than the C++ value because at
-  lambda=0 both engines should be **bit-identical** in pquantlib
-  (same engine code path).
-* **C++ probe reduction** check: LOOSE — even at lambda=1e-12 the C++
-  uses Gauss-Laguerre, so we get the standard Heston-LOOSE
-  divergence.
-* Put-call parity at jumps-on: TIGHT (algebraic identity).
 """
 
 from __future__ import annotations
@@ -53,7 +29,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
@@ -75,11 +51,6 @@ _RHO_B96 = -0.5
 _LAMBDA = 0.1
 _NU = -0.05
 _DELTA = 0.1
-
-# Near-zero jump parameters (PositiveConstraint rejects 0).
-_LAMBDA_ZERO = 1e-12
-_NU_ZERO = 0.0
-_DELTA_ZERO = 1e-12
 
 
 @pytest.fixture
@@ -159,20 +130,12 @@ def _price(
 def test_zero_jump_reduces_to_heston_atm_call() -> None:
     """BatesEngine at lambda=delta=0 equals AnalyticHestonEngine.
 
-    At lambda=0 the add_on_term is identically 0+0j; the engine
-    invokes the same Fj integrand via the same scipy quad call as
-    AnalyticHestonEngine. NPVs should agree to TIGHT (the only
-    arithmetic difference is the redundant ``0.0 + ...`` complex add
-    inside the integrand, which is bit-identical under IEEE 754).
-
-    Tighter than LOOSE because we are comparing two Python engines
-    that share the same integrand code path, not Python vs C++.
+    At lambda=0 the add_on_term is 0+0j, and the engine integrates the
+    same Fj integrand as AnalyticHestonEngine.
     """
     # BatesModel enforces PositiveConstraint on the lambda/delta
-    # ConstantParameter slots — exact 0.0 is rejected at model
-    # construction time. We use 1e-30 as a tractable proxy: at this
-    # magnitude the add_on_term evaluates to 1e-30 * (small complex)
-    # which is far below the LOOSE comparison floor.
+    # ConstantParameter slots, so an exact 0.0 is refused. With 1e-30
+    # the add_on_term is lost in the last bit of the rest.
     bates_engine, expiry = _make_bates_engine(
         lambda_=1e-30, nu=0.0, delta=1e-30
     )
@@ -187,7 +150,7 @@ def test_zero_jump_reduces_to_heston_atm_call() -> None:
 
 
 def test_zero_jump_reduces_to_heston_atm_put() -> None:
-    """ATM put under near-zero jumps matches Heston engine (TIGHT)."""
+    """ATM put under near-zero jumps matches Heston engine."""
     bates_engine, expiry = _make_bates_engine(
         lambda_=1e-30, nu=0.0, delta=1e-30
     )
@@ -200,7 +163,7 @@ def test_zero_jump_reduces_to_heston_atm_put() -> None:
 
 
 def test_zero_jump_reduces_to_heston_otm_call() -> None:
-    """OTM (K=120) call reduces to Heston (TIGHT)."""
+    """OTM (K=120) call reduces to Heston."""
     bates_engine, expiry = _make_bates_engine(
         lambda_=1e-30, nu=0.0, delta=1e-30
     )
@@ -218,45 +181,45 @@ def test_zero_jump_reduces_to_heston_otm_call() -> None:
 
 
 def test_amst_call_atm_with_jumps(cpp_refs: dict[str, Any]) -> None:
-    """ATM call vs C++ Gauss-Laguerre Bates reference (LOOSE)."""
+    """ATM call vs C++ Gauss-Laguerre Bates reference."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 100.0, OptionType.Call), e["call_atm"])
+    tight(_price(bates_engine, expiry, 100.0, OptionType.Call), e["call_atm"])
 
 
 def test_amst_put_atm_with_jumps(cpp_refs: dict[str, Any]) -> None:
-    """ATM put vs C++ Bates reference (LOOSE)."""
+    """ATM put vs C++ Bates reference."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 100.0, OptionType.Put), e["put_atm"])
+    tight(_price(bates_engine, expiry, 100.0, OptionType.Put), e["put_atm"])
 
 
 def test_amst_call_otm_low_with_jumps(cpp_refs: dict[str, Any]) -> None:
-    """Deep-ITM call (K=80) vs C++ reference (LOOSE)."""
+    """Deep-ITM call (K=80) vs C++ reference."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 80.0, OptionType.Call), e["call_otm_low"])
+    tight(_price(bates_engine, expiry, 80.0, OptionType.Call), e["call_otm_low"])
 
 
 def test_amst_call_otm_high_with_jumps(cpp_refs: dict[str, Any]) -> None:
-    """OTM call (K=120) vs C++ reference (LOOSE)."""
+    """OTM call (K=120) vs C++ reference."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 120.0, OptionType.Call), e["call_otm_high"])
+    tight(_price(bates_engine, expiry, 120.0, OptionType.Call), e["call_otm_high"])
 
 
 def test_amst_call_skew_low(cpp_refs: dict[str, Any]) -> None:
-    """K=90 call captures left-tail jump-induced skew (LOOSE)."""
+    """K=90 call captures left-tail jump-induced skew."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 90.0, OptionType.Call), e["call_skew_low"])
+    tight(_price(bates_engine, expiry, 90.0, OptionType.Call), e["call_skew_low"])
 
 
 def test_amst_call_skew_high(cpp_refs: dict[str, Any]) -> None:
-    """K=110 call captures right-tail jump skew (LOOSE)."""
+    """K=110 call captures right-tail jump skew."""
     bates_engine, expiry = _make_bates_engine()
     e = cpp_refs["bates_engine_amst"]
-    loose(_price(bates_engine, expiry, 110.0, OptionType.Call), e["call_skew_high"])
+    tight(_price(bates_engine, expiry, 110.0, OptionType.Call), e["call_skew_high"])
 
 
 # ---------------------------------------------------------------------
@@ -265,17 +228,17 @@ def test_amst_call_skew_high(cpp_refs: dict[str, Any]) -> None:
 
 
 def test_bates_1996_call_atm(cpp_refs: dict[str, Any]) -> None:
-    """ATM call under the Bates 1996 scenario vs C++ reference (LOOSE)."""
+    """ATM call under the Bates 1996 scenario vs C++ reference."""
     bates_engine, expiry = _make_bates_engine(rho=_RHO_B96)
     e = cpp_refs["bates_engine_b96"]
-    loose(_price(bates_engine, expiry, 100.0, OptionType.Call), e["call_atm"])
+    tight(_price(bates_engine, expiry, 100.0, OptionType.Call), e["call_atm"])
 
 
 def test_bates_1996_put_atm(cpp_refs: dict[str, Any]) -> None:
-    """ATM put under the Bates 1996 scenario vs C++ reference (LOOSE)."""
+    """ATM put under the Bates 1996 scenario vs C++ reference."""
     bates_engine, expiry = _make_bates_engine(rho=_RHO_B96)
     e = cpp_refs["bates_engine_b96"]
-    loose(_price(bates_engine, expiry, 100.0, OptionType.Put), e["put_atm"])
+    tight(_price(bates_engine, expiry, 100.0, OptionType.Put), e["put_atm"])
 
 
 # ---------------------------------------------------------------------
@@ -288,8 +251,7 @@ def test_put_call_parity_with_jumps() -> None:
 
     Algebraic identity that holds for the Bates dynamics (the
     martingale jump compensator was designed precisely so that the
-    discounted spot stays a martingale). Two engine integrations
-    times ~1e-10 quad noise → TIGHT.
+    discounted spot stays a martingale).
     """
     bates_engine, expiry = _make_bates_engine()
     call = _price(bates_engine, expiry, 100.0, OptionType.Call)

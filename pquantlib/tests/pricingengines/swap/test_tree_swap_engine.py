@@ -57,18 +57,6 @@ DC_365 = Actual365Fixed()
 DC_360 = Actual360()
 DC_30_360 = Thirty360(Convention.BondBasis)
 
-# LOOSE, not TIGHT: the lattice sums ~40 slices of up to ~80 nodes, each a
-# probability-weighted three-term sum times a per-node discount, on a notional
-# of 1e6 whose two legs cancel to an NPV of ~76. The cancellation alone costs
-# ~1e6/76 ~ 1.3e4 in condition number, so a different summation order in
-# NumPy vs C++ shows up around 1e-12 relative — which is exactly what the
-# measured agreement is (2.9e-12 at 40 steps, 3.8e-13 at 200).
-_TREE_REASON = (
-    "lattice rollback of a 1e6-notional swap whose legs cancel to ~76: the "
-    "~1.3e4 cancellation condition number turns double-rounding differences "
-    "into ~1e-12 relative disagreement with C++"
-)
-
 
 @pytest.fixture(autouse=True)
 def _eval_date() -> Iterator[None]:  # pyright: ignore[reportUnusedFunction]
@@ -159,9 +147,7 @@ def test_tree_swap_npv(case: str) -> None:
         assert engine.time_steps() == steps
 
     swap.set_pricing_engine(engine)
-    tolerance.custom(
-        swap.npv(), expected["npv"], abs_tol=1e-9, rel_tol=1e-11, reason=_TREE_REASON
-    )
+    tolerance.tight(swap.npv(), expected["npv"])
 
     # C++ TreeVanillaSwapEngine::calculate assigns ONLY results_.value.
     assert expected["fixed_leg_npv_throws"] is True

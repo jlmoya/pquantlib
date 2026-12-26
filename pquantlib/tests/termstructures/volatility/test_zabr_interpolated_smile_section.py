@@ -82,7 +82,7 @@ def test_round_trip_recovers_pillar_vols() -> None:
     """Synthetic input was generated from ZABR — fit should recover it."""
     sec = _fixture()
     for k, v_in in zip(_GAMMA_FREE["strikes"], _GAMMA_FREE["input_vols"], strict=True):
-        tolerance.loose(sec.volatility(k), v_in)
+        tolerance.tight(sec.volatility(k), v_in)
 
 
 def test_rms_error_below_threshold() -> None:
@@ -100,10 +100,7 @@ def test_max_error_below_threshold() -> None:
 
 
 def test_volatility_matches_zabr_smile_section_with_fitted_params() -> None:
-    """Section.volatility(K) routes through a ZabrSmileSection wrapper.
-
-    TIGHT tier — the wrapper is identical machinery.
-    """
+    """Section.volatility(K) routes through a ZabrSmileSection wrapper."""
     sec = _fixture()
     manual = ZabrSmileSection(
         forward=sec.atm_level(),
@@ -116,10 +113,7 @@ def test_volatility_matches_zabr_smile_section_with_fitted_params() -> None:
 
 
 def test_volatility_matches_zabr_formula_at_fitted_params() -> None:
-    """Section.volatility(K) matches a direct zabr_volatility call.
-
-    TIGHT tier — both call the same closed-form math.
-    """
+    """Section.volatility(K) matches a direct zabr_volatility call."""
     sec = _fixture()
     for k in (0.03, 0.045, 0.055, 0.07):
         direct = zabr_volatility(
@@ -178,7 +172,7 @@ def test_alpha_beta_nu_rho_gamma_match_underlying_interp() -> None:
     assert sec.gamma() > 0.0
 
 
-# --- C++ probe TIGHT — comparing against the C++ probe inspectors ---
+# --- comparing against the C++ probe inspectors ----------------------
 
 
 def test_fitted_inspectors_match_cpp_probe() -> None:

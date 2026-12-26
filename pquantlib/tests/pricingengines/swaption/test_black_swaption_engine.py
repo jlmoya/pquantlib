@@ -122,10 +122,7 @@ def test_black_swaption_engine_npv_matches_probe(
     swaption, curve = _five_by_ten_receiver_swaption()
     expected = cluster_refs["black_swaption_5y10y"]
     swaption.set_pricing_engine(BlackSwaptionEngine(curve, expected["vol"]))
-    # LOOSE: NPV combines schedule-driven discount lookups, par-coupon
-    # forward forecasting, and the Black formula — small idiom drift can
-    # accumulate past TIGHT. 1e-8 covers genuine bit-equivalence.
-    tolerance.loose(swaption.npv(), expected["npv"])
+    tolerance.tight(swaption.npv(), expected["npv"])
 
 
 def test_black_swaption_engine_writes_additional_results(
@@ -156,7 +153,7 @@ def test_bachelier_swaption_engine_npv_matches_probe(
     swaption, curve = _five_by_ten_receiver_swaption()
     expected = cluster_refs["bachelier_swaption_5y10y"]
     swaption.set_pricing_engine(BachelierSwaptionEngine(curve, expected["vol"]))
-    tolerance.loose(swaption.npv(), expected["npv"])
+    tolerance.tight(swaption.npv(), expected["npv"])
 
 
 def test_bachelier_swaption_engine_writes_vega(

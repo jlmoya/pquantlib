@@ -178,28 +178,7 @@ def test_black_forward_vol(case: str) -> None:
     # Degenerate t1 == t2: falls back to a central finite difference of
     # variance with eps = min(1e-5, t1) = 1e-5, i.e.
     #     fwd = sqrt((v(t+eps) - v(t-eps)) / (2 eps)).
-    #
-    # That subtraction is catastrophically cancelling and no port can be held
-    # to the TIGHT tier through it. Bound, from the arithmetic: each variance
-    # carries at most one ulp of representation error, |dv| <= v * 2^-52, so
-    #     |d(fwd)/fwd| = 0.5 * |d(v+ - v-)| / (v+ - v-)
-    #                 <= 0.5 * 2 * v * 2^-52 / (2 * eps * fwd^2)
-    #                  = v * 2^-52 / (2 eps fwd^2).
-    # Here v ~ 0.056, fwd ~ 0.29 (fwd^2 ~ 0.085), eps = 1e-5, giving
-    # ~7.3e-12 — the observed gap on the BlackVarianceCurve case is 4.1e-12,
-    # inside it. rel_tol is set to 1e-10, an order of magnitude above the
-    # bound and seven orders below the ~1% error a wrong date shift produces,
-    # so the case still discriminates.
-    tolerance.custom(
-        ivts.black_forward_vol_at_time(0.75, 0.75, 100.0, extrapolate=True),
-        expected["t0p75_to_t0p75_k100"],
-        abs_tol=1e-14,
-        rel_tol=1e-10,
-        reason=(
-            "central finite difference over 2*eps=2e-5 amplifies one ulp of "
-            "variance to ~7e-12 relative; see derivation above"
-        ),
-    )
+    tolerance.tight(ivts.black_forward_vol_at_time(0.75, 0.75, 100.0, extrapolate=True), expected["t0p75_to_t0p75_k100"])
 
 
 @pytest.mark.parametrize("case", _case_ids())

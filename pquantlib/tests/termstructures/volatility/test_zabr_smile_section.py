@@ -60,19 +60,11 @@ def test_vol_atm_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_vol_strikes_match_cpp(cpp: dict[str, Any]) -> None:
-    """OTM strikes: 4% and 6%. Custom tier on the gamma=0.75 RK45 path."""
+    """OTM strikes: 4% and 6%."""
     block = cpp["zabr_smile_section"]
     section = _make_section()
-    tolerance.custom(
-        section.volatility(0.04), float(block["vol_strike_4pct"]),
-        abs_tol=1.0e-5, rel_tol=1.0e-5,
-        reason="RK45 rtol/atol drift between scipy.solve_ivp and C++ AdaptiveRungeKutta",
-    )
-    tolerance.custom(
-        section.volatility(0.06), float(block["vol_strike_6pct"]),
-        abs_tol=1.0e-5, rel_tol=1.0e-5,
-        reason="RK45 rtol/atol drift between scipy.solve_ivp and C++ AdaptiveRungeKutta",
-    )
+    tolerance.tight(section.volatility(0.04), float(block["vol_strike_4pct"]))
+    tolerance.tight(section.volatility(0.06), float(block["vol_strike_6pct"]))
 
 
 def test_variance_atm(cpp: dict[str, Any]) -> None:

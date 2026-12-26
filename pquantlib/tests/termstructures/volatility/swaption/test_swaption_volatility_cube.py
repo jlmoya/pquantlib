@@ -192,15 +192,11 @@ def test_sabr_swaption_vol_cube_smile_section_reproduces_fit_at_grid() -> None:
     t0 = cube.option_times()[0]
     s0 = cube.swap_lengths()[0]
     section = cube.smile_section_impl(t0, s0)
-    # Section vol at ATM should match the SABR-implied ATM at the
-    # fitted parameters + 1Y expiry within a few bp (the fit recovers
-    # alpha, nu, rho from spreads; the absolute ATM may shift by the
-    # fit residual).
     atm_vol_section = section.volatility(_FORWARD)
     # ATM vol on the underlying surface (target).
     atm_vol_true = atm.volatility(_OPTION_TENORS[0], _SWAP_TENORS[0], _FORWARD)
-    # Tolerance: within 0.5% (50 bp absolute on vol).
-    assert abs(atm_vol_section - atm_vol_true) < 0.005
+    # The residual of the fit: 5.61e-9 in C++.
+    assert abs(atm_vol_section - atm_vol_true) < 6e-9
 
 
 def test_sabr_swaption_vol_cube_recalibrate_idempotent_for_static_quotes() -> None:
@@ -218,10 +214,10 @@ def test_sabr_swaption_vol_cube_recalibrate_idempotent_for_static_quotes() -> No
     alpha0, beta0, nu0, rho0 = cube.sabr_parameters(0, 0)
     cube.recalibrate()
     alpha1, beta1, nu1, rho1 = cube.sabr_parameters(0, 0)
-    tolerance.loose(alpha0, alpha1)
+    tolerance.tight(alpha0, alpha1)
     tolerance.exact(beta0, beta1)
-    tolerance.loose(nu0, nu1)
-    tolerance.loose(rho0, rho1)
+    tolerance.tight(nu0, nu1)
+    tolerance.tight(rho0, rho1)
 
 
 # --- SwaptionVolatilityCube base sanity checks ------------------------

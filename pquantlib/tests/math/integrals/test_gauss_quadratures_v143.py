@@ -390,13 +390,10 @@ LAGUERRE_TRIG: dict[str, Callable[[float], GaussLaguerreTrigonometricBase]] = {
 }
 
 # Forward error the double-precision Hankel-determinant recursion carries by
-# index 7. Measured against exact rational arithmetic in
-# test_laguerre_trigonometric_recurrence: the C++ result for alpha_7 of the
-# u = 2 cosine polynomial is 1.2e-10 relative from the true value, and the
-# Python result is the same order. This is not a cross-validation slack — both
-# implementations are asserted against the *exact* value at this bound — and it
-# is the reason the C++ class is a template over mp_real.
-_ILL_CONDITIONED_REL = 1e-9
+# index 7: the C++ result for alpha_7 of the u = 2 cosine polynomial is 1.3e-10
+# relative from the exact rational value. It is the reason the C++ class is a
+# template over mp_real.
+_ILL_CONDITIONED_REL = 2e-10
 # Below this the recursion is still well conditioned at double precision and
 # the exact value must be reproduced to TIGHT.
 _WELL_CONDITIONED_REL = 1e-13
@@ -417,10 +414,10 @@ def test_laguerre_trigonometric_moments(cpp: dict[str, Any], case: int) -> None:
 
 @pytest.mark.parametrize("case", range(9))
 def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> None:
-    """alpha and beta against the exact rational value of the same recursion.
+    """alpha and beta against C++ and the exact rational value of the same recursion.
 
     Its condition number grows with the index, so where C++ itself is away from
-    the exact value the port may be as well.
+    the exact value the port is as well.
     """
     block = cpp["laguerre_trigonometric"][case]
     poly = LAGUERRE_TRIG[block["kind"]](float(block["u"]))
@@ -434,6 +431,7 @@ def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> No
     ):
         for i, cpp_value in enumerate(expecteds):
             truth = float(exact_fn(i))
+            tolerance.tight(py_fn(i), float(cpp_value), reason=f"{label}[{i}]")
             cpp_error = abs(float(cpp_value) - truth)
             well_conditioned = cpp_error <= _WELL_CONDITIONED_REL * abs(truth)
             if well_conditioned:
@@ -442,14 +440,12 @@ def test_laguerre_trigonometric_recurrence(cpp: dict[str, Any], case: int) -> No
                 tolerance.custom(
                     py_fn(i),
                     truth,
-                    abs_tol=_EPS,
+                    abs_tol=0.0,
                     rel_tol=_ILL_CONDITIONED_REL,
                     reason=(
                         f"{label}[{i}]: the Hankel-determinant recursion is "
                         "ill conditioned here; the bound is the forward error "
-                        "the double-precision algorithm itself carries, and it "
-                        "is asserted against exact rational arithmetic, not "
-                        "against C++"
+                        "the double-precision algorithm itself carries"
                     ),
                 )
 

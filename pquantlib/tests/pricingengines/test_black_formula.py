@@ -138,8 +138,7 @@ def test_black_formula_implied_std_dev_roundtrip(cpp: dict[str, Any]) -> None:
         black_price=bi["price"],
         discount=0.95,
     )
-    # Solver target accuracy is 1e-6 (LOOSE tier).
-    tolerance.loose(implied, bi["implied"])
+    tolerance.tight(implied, bi["implied"])
 
 
 def test_black_formula_implied_std_dev_approximation_is_reasonable() -> None:
@@ -159,7 +158,7 @@ def test_black_formula_implied_std_dev_with_explicit_guess() -> None:
     implied = black_formula_implied_std_dev(
         OptionType.Call, 100.0, 100.0, price, 1.0, guess=0.15
     )
-    tolerance.loose(implied, target)
+    tolerance.tight(implied, target)
 
 
 # --- Bachelier (normal) -------------------------------------------------

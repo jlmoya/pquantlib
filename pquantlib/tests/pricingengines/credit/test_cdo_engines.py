@@ -11,8 +11,7 @@ This lets us verify the engine integration code path and check NPV
 shape / sign conventions without depending on the W3-B copula model.
 
 A separate ``test_engines_match_cpp_with_lhp_stub`` test compares the
-two engines' convergence to each other under the same stub model
-(closes the LOOSE-tier cross-engine consistency check).
+two engines' convergence to each other under the same stub model.
 """
 
 from __future__ import annotations
@@ -166,7 +165,7 @@ def test_integral_engine_npv_sign_with_stub_model() -> None:
     # Loss model has 200k @ maturity — protection should outweigh premium.
     assert npv < 0.0
     # NPV = premium - protection + upfront (upfront=0 here).
-    tolerance.loose(npv, pv_prem - pv_prot)
+    tolerance.tight(npv, pv_prem - pv_prot)
 
 
 def test_midpoint_engine_npv_sign_with_stub_model() -> None:
@@ -183,7 +182,7 @@ def test_midpoint_engine_npv_sign_with_stub_model() -> None:
     assert pv_prem > 0.0
     assert pv_prot > 0.0
     assert npv < 0.0
-    tolerance.loose(npv, pv_prem - pv_prot)
+    tolerance.tight(npv, pv_prem - pv_prot)
 
 
 def test_integral_vs_midpoint_engine_close_with_stub_model() -> None:
@@ -192,7 +191,7 @@ def test_integral_vs_midpoint_engine_close_with_stub_model() -> None:
     On a linear-in-time loss model the protection leg becomes an exact
     Riemann integral for both engines; differences come only from the
     premium-leg approximation (which integrates the survival prob
-    rather than ``1 - ETL/N``). LOOSE-tier match.
+    rather than ``1 - ETL/N``).
     """
     today = Date.from_ymd(15, Month.January, 2024)
     ObservableSettings().evaluation_date = today
@@ -232,9 +231,9 @@ def test_zero_loss_model_yields_pure_premium_npv() -> None:
     basket.set_loss_model(zero_model)
     engine = MidPointCDOEngine(discount_curve)
     cdo.set_pricing_engine(engine)
-    tolerance.loose(cdo.protection_value(), 0.0)
+    tolerance.tight(cdo.protection_value(), 0.0)
     # NPV equals premium (seller side).
-    tolerance.loose(cdo.npv(), cdo.premium_value())
+    tolerance.tight(cdo.npv(), cdo.premium_value())
 
 
 def test_buyer_seller_signs_flip() -> None:
@@ -278,7 +277,7 @@ def test_buyer_seller_signs_flip() -> None:
     basket_b.set_loss_model(model_b)
     cdo_b.set_pricing_engine(MidPointCDOEngine(discount_b))
     npv_b = cdo_b.npv()
-    tolerance.loose(npv_b, -npv_s)
+    tolerance.tight(npv_b, -npv_s)
 
 
 def test_cdo_basket_structural_fields_propagate_to_engine(

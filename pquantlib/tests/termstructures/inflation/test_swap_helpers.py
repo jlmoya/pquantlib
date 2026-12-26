@@ -203,7 +203,7 @@ def test_zero_term_structure() -> None:
     for d in grid.dates:
         t = curve.day_counter().year_fraction(base, inflation_period(d, index.frequency())[0])
         expected = index.fixing(d, False) if t <= 0 else base_fixing * (1.0 + curve.zero_rate(d)) ** t
-        assert abs(expected - index.fixing(d, True)) <= eps, d
+        tight(expected, index.fixing(d, True))
 
     january = Date.from_ymd(31, Month.January, inflation_period(base, index.frequency())[1].year())
     curve.set_seasonality(MultiplicativePriceSeasonality(january, Frequency.Monthly, _SEASONALITY))

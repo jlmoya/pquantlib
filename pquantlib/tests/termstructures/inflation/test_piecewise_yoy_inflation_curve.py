@@ -28,7 +28,7 @@ from pquantlib.termstructures.inflation.piecewise_yoy_inflation_curve import (
 )
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing.tolerance import loose
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -59,7 +59,7 @@ def _build_yyii() -> YYEUHICP:
 
 
 def test_piecewise_yoy_roundtrip_matches_input_quotes() -> None:
-    """Each helper.implied_quote() ≈ input quote (LOOSE).
+    """Each helper.implied_quote() ≈ input quote.
 
     Synthetic test (no C++ probe — see module docstring).
     """
@@ -101,11 +101,7 @@ def test_piecewise_yoy_roundtrip_matches_input_quotes() -> None:
     )
     assert len(curve.nodes()) == len(helpers) + 1  # this bootstraps it
     for h, q in zip(helpers, quotes, strict=True):
-        loose(
-            h.implied_quote(),
-            q,
-            reason="bootstrap solver tolerance — target accuracy 1e-12.",
-        )
+        tight(h.implied_quote(), q)
 
 
 def test_piecewise_yoy_curve_base_date_matches_lag_rule() -> None:

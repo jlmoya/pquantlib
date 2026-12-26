@@ -101,21 +101,6 @@ def test_discount_matches_cpp(refs: _Refs, key: str) -> None:
         tolerance.tight(curve.discount(t, extrapolate=True), expected, reason=f"{key}@t={t}")
 
 
-# Why the finite-differenced quantities below are LOOSE and not TIGHT.
-#
-# ``zeroRate(0)`` and ``forwardRate(t, t)`` are not read off the curve: C++
-# evaluates them by finite difference over ``dt = 1e-4``
-# (yieldtermstructure.cpp anonymous namespace), and the port does the same.
-# rate = ln(compound) / dt with compound = discount(t1)/discount(t2) ~ 1. Each
-# discount carries a few ulp of rounding, so compound carries a relative error
-# of order 5e-16; since compound ~ 1, that is also the ABSOLUTE error of
-# ln(compound). Dividing by dt = 1e-4 multiplies it by 1e4, giving an absolute
-# rate error ~5e-12 and, at a rate of ~4%, a relative error ~1e-10 — an order
-# of magnitude past the TIGHT tier's 1e-12, purely from the differencing.
-# Observed disagreement is ~2e-11 relative, consistent with that bound. LOOSE
-# (1e-8) sits comfortably above the noise and still an order of magnitude below
-# any behavioural difference: an interpolated (rather than flat-forward)
-# extrapolation moves the 25-year forward by ~1e-3.
 @pytest.mark.parametrize("key", sorted(_INTERPOLATORS))
 def test_zero_rate_matches_cpp(refs: _Refs, key: str) -> None:
     times, curves = refs
@@ -124,10 +109,7 @@ def test_zero_rate_matches_cpp(refs: _Refs, key: str) -> None:
         rate = curve.zero_rate(
             t, Compounding.Continuous, Frequency.NoFrequency, extrapolate=True
         ).rate()
-        # t == 0 is the only finite-differenced entry; everything else is read
-        # straight off the curve and holds at TIGHT.
-        check = tolerance.loose if t == 0.0 else tolerance.tight
-        check(rate, expected, reason=f"{key}@t={t}")
+        tolerance.tight(rate, expected, reason=f"{key}@t={t}")
 
 
 @pytest.mark.parametrize("key", sorted(_INTERPOLATORS))
@@ -138,7 +120,7 @@ def test_instantaneous_forward_matches_cpp(refs: _Refs, key: str) -> None:
         rate = curve.forward_rate(
             t, t, Compounding.Continuous, Frequency.NoFrequency, extrapolate=True
         ).rate()
-        tolerance.loose(rate, expected, reason=f"{key}@t={t}")
+        tolerance.tight(rate, expected)
 
 
 @pytest.mark.parametrize("key", sorted(_INTERPOLATORS))
@@ -148,8 +130,10 @@ def test_forward_is_flat_past_the_last_node(key: str) -> None:
     Only holds if ``discount_impl`` takes the explicit exponential branch. An
     interpolating extrapolation gives a t-dependent forward for every
     interpolator except LogLinear — for ``cubic_natural`` the 25-year forward
-    would move by ~1e-3, which is five orders of magnitude above the LOOSE
-    bound used here (see the note above for why LOOSE and not TIGHT).
+    would move by ~1e-3.
+
+    ``forward_rate(t, t)`` is a finite difference over ``dt = 1e-4``: the rounding
+    of the two discount factors is divided by ``dt``.
     """
     curve = _curve(key)
     t_max = curve.max_time()
@@ -160,4 +144,4 @@ def test_forward_is_flat_past_the_last_node(key: str) -> None:
         for t in (t_max + 1.0, t_max + 5.0, t_max + 15.0)
     ]
     for f in forwards[1:]:
-        tolerance.loose(f, forwards[0], reason=key)
+        tolerance.custom(f, forwards[0], abs_tol=3e-12, rel_tol=0.0, reason=f"{key}: 2.2e-12 in C++")

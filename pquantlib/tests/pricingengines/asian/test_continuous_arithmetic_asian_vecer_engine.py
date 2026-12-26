@@ -88,13 +88,7 @@ def test_prices_match_cpp(market: str) -> None:
     cases = [c for c in _REF["prices"] if c["market"] == market]
     assert len(cases) == 18
     for case in cases:
-        tolerance.custom(
-            _price(process, OptionType[case["type"]], case["strike"], case["start"]),
-            case["npv"],
-            abs_tol=1e-12,
-            rel_tol=1e-12,
-            reason=f"the terms are as large as the spot, 100; {case}",
-        )
+        tolerance.tight(_price(process, OptionType[case["type"]], case["strike"], case["start"]), case["npv"])
 
 
 def test_other_grids_match_cpp() -> None:

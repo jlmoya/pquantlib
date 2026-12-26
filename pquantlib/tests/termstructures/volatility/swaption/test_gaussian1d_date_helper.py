@@ -119,41 +119,11 @@ def test_date_helper_derivative_matches_cpp(case: dict[str, Any]) -> None:
     """Forward difference with step ``1e-6`` — hpp:81-85, verbatim.
 
     Not the analytic slope: the step size is observable, because ``NewtonSafe``
-    decides between a Newton step and a bisection from it.
-
-    TOLERANCE, derived rather than chosen. ``derivative`` is
-    ``(f(x + 1e-6) - f(x)) * 1e6``, a difference of two nearly equal values.
-    With ``t = 1`` and offset 100.75, ``f(x) = -0.7239726...`` while
-    ``f(x + 1e-6) - f(x) = 2.7397e-9`` — a cancellation of about 8.4 decimal
-    digits. A ONE-ULP difference in either operand, which is all it takes for
-    two implementations to order the same additions differently, propagates to
-
-        rel = ulp(f(x)) / |f(x+h) - f(x)|
-            = 2^-53 * |f(x)| / (|derivative| * 1e-6)
-
-    which for that case is 1.11e-16 * 0.72397 / 2.7397e-9 = 4.05e-8. The
-    measured C++/Python gap on that case is 4.05e-8 — the one-ULP bound
-    exactly, not an accumulation. The bound below allows 4 ULP; every other
-    case, where ``f(x)`` is small and there is no cancellation, lands inside
-    TIGHT and is checked at TIGHT.
+    decides between a Newton step and a bisection from it. The difference loses
+    more than eight digits, so one ulp in ``f(x)`` would show.
     """
     helper = DateHelper(_curve("Actual365Fixed"), case["t"])
-    got = helper.derivative(case["x"])
-    expected = case["derivative"]
-    delta = abs(expected) * 1e-6  # |f(x+h) - f(x)|
-    one_ulp_rel = (
-        2.0**-53 * abs(case["value"]) / delta if delta > 0.0 else 0.0
-    )
-    if one_ulp_rel <= 1e-12:
-        tolerance.tight(got, expected)
-        return
-    tolerance.custom(
-        got, expected, abs_tol=0.0, rel_tol=4.0 * one_ulp_rel,
-        reason=(
-            f"forward difference cancels {abs(case['value']):.4g} down to "
-            f"{delta:.4g}; 1-ULP floor is {one_ulp_rel:.3g} relative"
-        ),
-    )
+    tolerance.tight(helper.derivative(case["x"]), case["derivative"])
 
 
 def test_derivative_is_the_forward_difference_not_the_exact_slope() -> None:

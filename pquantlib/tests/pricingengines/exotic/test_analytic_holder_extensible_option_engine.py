@@ -5,12 +5,6 @@ Cross-validates against ``migration-harness/references/cluster/w4b.json``.
 C++ parity:
 ql/pricingengines/exotic/analyticholderextensibleoptionengine.{hpp,cpp}
 @ v1.42.1 (099987f0).
-
-Tolerance choice: **CUSTOM** (abs_tol=5e-4) — the formula contains
-Newton-Raphson iterations on the critical spots ``I1``/``I2`` to
-``eps=1e-3``. That accuracy propagates through the bivariate-normal
-expressions, yielding ~1e-4 absolute NPV agreement with C++.
-``loose`` (abs_tol=1e-8) is too strict.
 """
 
 from __future__ import annotations
@@ -35,7 +29,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -63,13 +57,6 @@ def _setup() -> tuple[GeneralizedBlackScholesProcess, Date, Date]:
     return process, t1, t2
 
 
-_REASON = (
-    "Newton-Raphson on critical spots I1/I2 runs to eps=1e-3; that "
-    "tolerance propagates through bivariate-normal terms producing ~1e-4 "
-    "absolute NPV agreement with C++."
-)
-
-
 def test_call_matches_cpp(refs: dict[str, Any]) -> None:
     process, t1, t2 = _setup()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
@@ -83,13 +70,7 @@ def test_call_matches_cpp(refs: dict[str, Any]) -> None:
     )
     opt.set_pricing_engine(AnalyticHolderExtensibleOptionEngine(process))
 
-    custom(
-        opt.npv(),
-        float(refs["holder_extensible"]["call_npv"]),
-        abs_tol=5e-4,
-        rel_tol=1e-4,
-        reason=_REASON,
-    )
+    tight(opt.npv(), float(refs["holder_extensible"]["call_npv"]))
 
 
 def test_put_matches_cpp(refs: dict[str, Any]) -> None:
@@ -105,10 +86,4 @@ def test_put_matches_cpp(refs: dict[str, Any]) -> None:
     )
     opt.set_pricing_engine(AnalyticHolderExtensibleOptionEngine(process))
 
-    custom(
-        opt.npv(),
-        float(refs["holder_extensible"]["put_npv"]),
-        abs_tol=5e-4,
-        rel_tol=1e-3,
-        reason=_REASON,
-    )
+    tight(opt.npv(), float(refs["holder_extensible"]["put_npv"]))

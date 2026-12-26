@@ -47,12 +47,6 @@ from pquantlib.utilities.data_formatters import iso_date
 
 from . import _v143_swaption_market as mkt
 
-_BASKET_TYPES = {
-    "Naive": CalibrationBasketType.Naive,
-    "MaturityStrikeByDeltaGamma": CalibrationBasketType.MaturityStrikeByDeltaGamma,
-}
-
-
 _FITS: list[dict[str, Any]] = reference_reader.load("v143/pe/basketfit")["cases"]
 
 
@@ -133,7 +127,7 @@ def test_naive_basket(cpp: dict[str, Any]) -> None:
     """Naive: one ATM helper per alive exercise date, out to underlyingLastDate."""
     expected = cpp["basket_naive"]["expected"]
     nonstd, engine = _build()
-    tolerance.loose(nonstd.npv(), expected["exotic_npv"])
+    tolerance.tight(nonstd.npv(), expected["exotic_npv"])
 
     basket = engine.calibration_basket(
         nonstd.exercise(), _swap_index(), _vol_structure(), CalibrationBasketType.Naive

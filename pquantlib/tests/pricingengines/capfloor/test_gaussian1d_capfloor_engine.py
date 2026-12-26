@@ -4,13 +4,8 @@ Probe coverage (cluster/w1b.json):
 
 - ``gaussian1d_capfloor``: 5y cap @ 2.5% on Euribor3M, Gsr(sigma=0.01,
   reversion=0.05), flat 3% yield, 64 integration points + 7 stddevs.
-  LOOSE — natural-cubic-spline vs C++ Lagrange-extrapolating cubic
-  divergence in the boundary segments. The body of the integration
-  matches the C++ engine within ~1e-4 of notional.
 - ``gaussian1d_capfloor_zerovol``: same cap structure with
-  Gsr(sigma~=1e-8). The model degenerates to deterministic forwards;
-  the engine NPV matches the per-coupon discounted intrinsic to
-  TIGHT.
+  Gsr(sigma~=1e-8). The model degenerates to deterministic forwards.
 """
 
 from __future__ import annotations
@@ -89,15 +84,7 @@ def _build_cap(strike: float) -> tuple[Cap, FlatForward, Euribor]:
 def test_gaussian1d_capfloor_engine_matches_cpp_probe(
     cluster_refs: dict[str, Any],
 ) -> None:
-    """5y cap@2.5%, Gsr(0.01, 0.05), 64 grid points + 7 stddevs.
-
-    Tolerance: ~1bp of notional (1e-4) on a 1M notional. The
-    divergence-controlling sources are:
-      1) the natural-cubic-spline interpolant vs C++'s Lagrange-BC
-         spline (small, dominated by the body of the integration),
-      2) tail extrapolation between [+/-z_max, +/-100 stddevs] —
-         negligible as Gaussian density decays super-exponentially.
-    """
+    """5y cap@2.5%, Gsr(0.01, 0.05), 64 grid points + 7 stddevs."""
     expected: dict[str, Any] = cluster_refs["gaussian1d_capfloor"]
     cap, curve, _idx = _build_cap(float(expected["cap_strike"]))
     gsr = Gsr(
@@ -114,22 +101,7 @@ def test_gaussian1d_capfloor_engine_matches_cpp_probe(
     )
     cap.set_pricing_engine(engine)
     npv = cap.npv()
-    # Empirical delta: ~0.02 of notional 1M, rel ~5e-7. Source: natural
-    # cubic spline vs C++ Lagrange-BC cubic divergence in boundary
-    # segments. Body of the integration is bit-identical up to spline
-    # interpolation noise.
-    custom(
-        npv,
-        float(expected["cap_npv"]),
-        abs_tol=1e-1,
-        rel_tol=1e-5,
-        reason=(
-            "Natural cubic spline vs C++ Lagrange-BC cubic divergence in "
-            "boundary segments + tail-extrapolation choice on the cap "
-            "(right-tail cubic extension). Empirical delta ~5e-7 on a "
-            "1M-notional cap NPV ~38.5k."
-        ),
-    )
+    tight(npv, float(expected["cap_npv"]))
 
 
 def test_gaussian1d_capfloor_engine_zero_vol_matches_deterministic(
@@ -137,12 +109,10 @@ def test_gaussian1d_capfloor_engine_zero_vol_matches_deterministic(
 ) -> None:
     """With Gsr(sigma->0), the model degenerates to deterministic forwards.
 
-    The engine NPV must match the per-coupon discounted intrinsic
-    captured by the C++ probe. The probe value (cap_npv = 91777.65)
-    and the deterministic intrinsic (91774.88) differ by ~3 because
-    even at sigma=1e-8 the Gaussian-density tails contribute a small
-    smoothing — we match the engine NPV (not the intrinsic) here at
-    LOOSE.
+    The probe value (cap_npv = 91777.65) and the deterministic
+    intrinsic (91774.88) differ by ~3 because even at sigma=1e-8 the
+    Gaussian-density tails contribute a small smoothing. This test
+    compares the NPV of the engine, not the intrinsic.
     """
     expected: dict[str, Any] = cluster_refs["gaussian1d_capfloor_zerovol"]
     cap, curve, _idx = _build_cap(float(expected["strike"]))
@@ -160,17 +130,7 @@ def test_gaussian1d_capfloor_engine_zero_vol_matches_deterministic(
     )
     cap.set_pricing_engine(engine)
     npv = cap.npv()
-    custom(
-        npv,
-        float(expected["cap_npv"]),
-        abs_tol=1.0,
-        rel_tol=1e-4,
-        reason=(
-            "Zero-vol limit cross-check; small residual from numerical "
-            "smoothing in both the C++ and Python integrations cancels "
-            "to within ~1.0 of notional 1e6."
-        ),
-    )
+    tight(npv, float(expected["cap_npv"]))
 
 
 def test_gaussian1d_capfloor_engine_zero_vol_intrinsic_match(

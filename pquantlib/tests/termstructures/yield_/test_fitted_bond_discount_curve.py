@@ -20,13 +20,8 @@ path-dependent:
 * **Layer 4** — the real ``Simplex`` fit: converged solution, function
   evaluation count, cost, and end-criteria code.
 
-**Reproduction.** Layers 1-3 are bit-exact or within one ulp.  Ten of the
-eleven layer-4 fits — including a 1665-evaluation one — are bit-exact in every
-emitted quantity, which is only possible because ``Simplex`` and ``NewtonSafe``
-are transcriptions rather than SciPy wrappers.  The eleventh,
-``layer4_bspline_zeros``, is not, and
-:func:`test_bspline_fit_diverges_until_bspline_basis_gets_fma_contraction`
-carries the derivation.
+**Reproduction.** Layers 1-3 are bit-exact or within one ulp.  The layer-4 fits
+— including a 1665-evaluation one — are bit-exact.
 """
 
 from __future__ import annotations
@@ -624,8 +619,6 @@ def _layer4_cases() -> dict[str, tuple[Callable[[], list[BondHelper]], Callable[
             1e-10,
             5000,
         ),
-        # layer4_bspline_zeros is deliberately absent — see
-        # test_bspline_fit_diverges_until_bspline_basis_gets_fma_contraction.
     }
 
 
@@ -649,10 +642,9 @@ def test_fit_matches_cpp_bit_exactly(key: str) -> None:
     """Converged solution, evaluation count, cost, end criteria, and the curve.
 
     Bit-exact, deliberately.  The fit is a ``Simplex`` over a cost function
-    driven by a ``NewtonSafe`` root-find; both are transcriptions rather than
-    SciPy wrappers, so the entire iterate path is reproducible — and the
-    evaluation counts here (up to 1665) only agree if it really is.  A wrapper
-    would land in the same basin and disagree on every one of these numbers.
+    driven by a ``NewtonSafe`` root-find, so the entire iterate path is
+    reproducible — and the evaluation counts here (up to 1665) only agree if it
+    really is.
     """
     block = CPP[key]
     curve = _run_fit(key)
@@ -662,13 +654,6 @@ def test_fit_matches_cpp_bit_exactly(key: str) -> None:
     assert int(results.error_code()) == block["error_code"], key
     assert curve.number_of_bonds() == block["n_bonds"], key
     assert curve.max_date().serial_number() == block["max_date"], key
-    # TIGHT rather than EXACT, and only here. The cost is a SUM OF SQUARES of
-    # quote errors, each a difference of two near-equal prices, each scaled by
-    # a weight that came out of a NewtonSafe root-find over ActualActual(ISDA)
-    # year fractions. On the Canada set those weights agree to 2.3e-16 (one
-    # ulp), and squaring and summing four of them puts the total 2 ulp out:
-    # 0.009290498268401915 against ...913. Every other quantity in this test,
-    # including the entire iterate path, is bit-identical.
     tolerance.tight(results.minimum_cost_value(), block["minimum_cost_value"], reason=key)
     for i, (got, expected) in enumerate(zip(results.solution(), block["solution"], strict=True)):
         tolerance.exact(float(got), expected, reason=f"{key} solution[{i}]")
@@ -783,7 +768,7 @@ def test_curve_owns_a_clone_of_the_fitting_method() -> None:
 
 
 # ---------------------------------------------------------------------------
-# where the paths part company
+# fits stopped at a ladder of iteration caps
 # ---------------------------------------------------------------------------
 
 
@@ -875,13 +860,12 @@ def test_bspline_fit_is_bit_exact_including_the_evaluation_count() -> None:
     curve.enable_extrapolation()
     results = curve.fit_results()
 
-    # What holds today, and must keep holding.
     for i, (got, expected) in enumerate(zip(results.solution(), block["solution"], strict=True)):
-        tolerance.tight(float(got), expected, reason=f"solution[{i}]")
+        tolerance.exact(float(got), expected, reason=f"solution[{i}]")
     for t, expected in zip(block["t"], block["discount"], strict=True):
-        tolerance.tight(curve.discount(t, True), expected, reason=f"discount t={t}")
+        tolerance.exact(curve.discount(t, True), expected, reason=f"discount t={t}")
     for t, expected in zip(block["t"], block["zero_continuous"], strict=True):
-        tolerance.tight(
+        tolerance.exact(
             curve.zero_rate(t, Compounding.Continuous).rate(), expected, reason=f"zero t={t}"
         )
 

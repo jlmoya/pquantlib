@@ -4,20 +4,6 @@ Cross-validates against ``migration-harness/references/cluster/l4c.json``.
 
 C++ parity: ql/pricingengines/vanilla/analytichestonengine.{hpp,cpp}
             @ v1.42.1 (099987f0) — Gatheral form, gauss-Laguerre order 144.
-
-Tolerance choice:
-
-* Engine NPV vs C++ reference: **LOOSE** (abs_tol=1e-8, rel_tol=1e-8).
-  pquantlib uses scipy.integrate.quad (QUADPACK adaptive) while C++
-  uses Gauss-Laguerre quadrature. Both converge to ~1e-8 absolute
-  accuracy on the standard Heston regime but on different node grids
-  — diverging at the 7th-8th significant figure. The L4-C design
-  explicitly accepts this trade-off (see analytic_heston_engine.py
-  docstring).
-* Put-Call parity: TIGHT (algebraic identity; should hold to float64
-  noise plus 2x the quad noise → still well inside tight).
-* Helper round-trip ``model_value`` vs engine NPV: tight (both go
-  through the same engine code path).
 """
 
 from __future__ import annotations
@@ -43,7 +29,7 @@ from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -99,54 +85,53 @@ def _price(model: HestonModel, expiry: Date, strike: float, option_type: OptionT
 
 
 def test_call_atm(setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]) -> None:
-    """ATM Call price vs C++ Gauss-Laguerre reference (LOOSE)."""
+    """ATM Call price vs C++ Gauss-Laguerre reference."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 100.0, OptionType.Call), e["call_atm"])
+    tight(_price(model, expiry, 100.0, OptionType.Call), e["call_atm"])
 
 
 def test_put_atm(setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]) -> None:
-    """ATM Put price vs C++ reference (LOOSE)."""
+    """ATM Put price vs C++ reference."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 100.0, OptionType.Put), e["put_atm"])
+    tight(_price(model, expiry, 100.0, OptionType.Put), e["put_atm"])
 
 
 def test_call_otm_low(setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]) -> None:
-    """Deep-ITM Call (K=80) price (LOOSE)."""
+    """Deep-ITM Call (K=80) price."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 80.0, OptionType.Call), e["call_otm_low"])
+    tight(_price(model, expiry, 80.0, OptionType.Call), e["call_otm_low"])
 
 
 def test_call_otm_high(
     setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]
 ) -> None:
-    """OTM Call (K=120) price (LOOSE)."""
+    """OTM Call (K=120) price."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 120.0, OptionType.Call), e["call_otm_high"])
+    tight(_price(model, expiry, 120.0, OptionType.Call), e["call_otm_high"])
 
 
 def test_put_otm_low(setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]) -> None:
-    """OTM Put (K=80) price (LOOSE)."""
+    """OTM Put (K=80) price."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 80.0, OptionType.Put), e["put_otm_low"])
+    tight(_price(model, expiry, 80.0, OptionType.Put), e["put_otm_low"])
 
 
 def test_put_otm_high(setup: tuple[HestonModel, Date], cpp_refs: dict[str, Any]) -> None:
-    """Deep-ITM Put (K=120) price (LOOSE)."""
+    """Deep-ITM Put (K=120) price."""
     model, expiry = setup
     e = cpp_refs["heston_engine"]
-    loose(_price(model, expiry, 120.0, OptionType.Put), e["put_otm_high"])
+    tight(_price(model, expiry, 120.0, OptionType.Put), e["put_otm_high"])
 
 
 def test_put_call_parity_atm(setup: tuple[HestonModel, Date]) -> None:
     """C - P = S*df_q - K*df_r at ATM.
 
     Algebraic identity that holds for any consistent stochastic-vol model.
-    Should match to TIGHT — two engine integrations times ~1e-10 quad noise.
     """
     model, expiry = setup
     call = _price(model, expiry, 100.0, OptionType.Call)
@@ -242,16 +227,8 @@ def test_helper_calibration_error_matches_cpp(
     helper.set_pricing_engine(engine)
 
     h = cpp_refs["heston_helper"]
-    loose(
-        helper.model_value(),
-        h["model_value"],
-        reason="engine NPV via helper; LOOSE for quad-vs-Laguerre",
-    )
-    loose(
-        helper.calibration_error(),
-        h["calibration_error"],
-        reason="(market - model)/market; LOOSE because model_value is LOOSE",
-    )
+    tight(helper.model_value(), h["model_value"])
+    tight(helper.calibration_error(), h["calibration_error"])
 
 
 def test_engine_number_of_evaluations_nonzero(
@@ -260,8 +237,7 @@ def test_engine_number_of_evaluations_nonzero(
     """The engine's evaluation counter is incremented during calculate.
 
     # C++ parity: analytichestonengine.cpp:721-723 — numberOfEvaluations()
-    # reads the accumulated count. scipy.quad provides ``neval`` in the
-    # info dict.
+    # reads the accumulated count.
     """
     model, expiry = setup
     engine = AnalyticHestonEngine(model)
