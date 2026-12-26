@@ -5,6 +5,7 @@ Reference: ``migration-harness/cpp/probes/java/pricingengines/vanilla/american_e
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -21,6 +22,7 @@ from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.pricingengines.vanilla.analytic_european_engine import AnalyticEuropeanEngine
 from pquantlib.pricingengines.vanilla.barone_adesi_whaley_engine import BaroneAdesiWhaleyApproximationEngine
+from pquantlib.pricingengines.vanilla.bjerksund_stensland_engine import BjerksundStenslandApproximationEngine
 from pquantlib.pricingengines.vanilla.ju_quadratic_engine import JuQuadraticApproximationEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -39,6 +41,7 @@ _CASES: list[dict[str, Any]] = load("java/pricingengines/vanilla/american/edge/c
 _ENGINES: dict[str, Callable[[BlackScholesMertonProcess], PricingEngine]] = {
     "baw": BaroneAdesiWhaleyApproximationEngine,
     "ju": JuQuadraticApproximationEngine,
+    "bjerksund": BjerksundStenslandApproximationEngine,
 }
 _CALL, _PUT = OptionType.Call, OptionType.Put
 _QUADRATIC = pytest.mark.parametrize("engine", ["baw", "ju"])
@@ -164,7 +167,7 @@ def test_barone_adesi_whaley_negative_rates() -> None:
     # with r <= 0 and q >= r the put takes the European shortcut, not the critical price
     process = _process(today, 36.0, 0.0, -0.012, 0.20, Actual360())
     european = _option(_PUT, 40.0, EuropeanExercise(one_year), AnalyticEuropeanEngine(process)).npv()
-    for engine in _ENGINES.values():
+    for engine in (BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine):
         assert abs(_option(_PUT, 40.0, exercise, engine(process)).npv() - european) <= 1.0e-6
 
     process = _process(today, 36.0, 0.06, -0.012, 0.20, Actual360())
@@ -175,6 +178,31 @@ def test_barone_adesi_whaley_negative_rates() -> None:
     # with r < q <= 0 early exercise is optimal, so the European shortcut must not be taken
     process = _process(today, 100.0, 0.0, -0.05, 0.03, Actual360())
     three_years = AmericanExercise(today, today + Period(3, TimeUnit.Years))
-    for engine in _ENGINES.values():
+    for engine in (BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine):
         with pytest.raises(LibraryException, match="negative interest rates"):
             _option(_CALL, 80.0, three_years, engine(process)).npv()
+
+
+@pytest.mark.parametrize("option_type", [_CALL, _PUT])
+def test_bjerksund_stensland_at_unit_beta(option_type: OptionType) -> None:
+    today = Date.from_ymd(15, Month.August, 2026)
+    ObservableSettings().evaluation_date = today
+    exercise = AmericanExercise(today, today + Period(5, TimeUnit.Years))
+
+    def option(small: float) -> VanillaOption:
+        q, r = (small, -0.005) if option_type == _CALL else (-0.005, small)
+        engine = BjerksundStenslandApproximationEngine(_process(today, 100.0, q, r, 0.20, Actual365Fixed()))
+        return _option(option_type, 100.0, exercise, engine)
+
+    at_one, bumped = option(0.0), option(1.0e-6)
+    for name in ("npv", "delta", "gamma", "rho", "dividend_rho", "vega"):
+        calculated, expected = getattr(at_one, name)(), getattr(bumped, name)()
+        assert abs(calculated - expected) <= 1.0e-3 * max(1.0, abs(expected)), name
+
+
+def test_bjerksund_stensland_at_the_kink_of_beta() -> None:
+    today = Date.from_ymd(15, Month.August, 2026)
+    ObservableSettings().evaluation_date = today
+    exercise = AmericanExercise(today, today + Period(5, TimeUnit.Years))
+    engine = BjerksundStenslandApproximationEngine(_process(today, 100.0, 0.0, -0.02, 0.20, Actual360()))
+    assert math.isfinite(_option(_CALL, 100.0, exercise, engine).npv())
