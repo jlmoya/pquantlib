@@ -273,7 +273,7 @@ def test_li_rs_input_prices_match_cpp() -> None:
 
 
 def test_li_rs_recovers_the_input_std_dev() -> None:
-    """Round trip: the inversion returns what generated the price, to ~1e-6.
+    """Round trip: the inversion returns what generated the price, to 7.9e-7.
 
     The accuracy argument is the iteration's own stopping criterion, so the
     round-trip error is bounded by it, not by float precision — C++'s own
@@ -281,7 +281,7 @@ def test_li_rs_recovers_the_input_std_dev() -> None:
     """
     li = _REF["li_rs"]
     for i in range(len(li["input_std_dev"])):
-        assert abs(li["li_rs_minus_input"][i]) < 1e-6
+        assert abs(li["li_rs_minus_input"][i]) < 8e-7
         forward, strike = li["input_forward"][i], li["input_strike"][i]
         option_type = OptionType.Put if forward > strike else OptionType.Call
         got = black_formula_implied_std_dev_li_rs(
