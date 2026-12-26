@@ -15,6 +15,7 @@ import pytest
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.models.normal_clv_model import NormalCLVModel
+from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
@@ -26,6 +27,7 @@ from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load as load_reference
 from pquantlib.testing.tolerance import tight
+from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -133,3 +135,26 @@ def test_distribution_without_a_kernel_process(ref: dict[str, Any]) -> None:
     tight(model.cdf(_d1y(), 100.0), ref["nclv_cdf_1y_k100"])
     with pytest.raises(LibraryException, match="no Ornstein-Uhlenbeck process given"):
         model.collocation_points_x(_d1y())
+
+
+def _flat_clv(p_max: float | None = None, p_min: float | None = None) -> tuple[NormalCLVModel, Date]:
+    today = Date.from_ymd(2, Month.January, 2025)
+    dates = [Date.from_ymd(2, Month.January, year) for year in (2026, 2027)]
+    dc = Actual365Fixed()
+    bs = BlackScholesMertonProcess(
+        x0=SimpleQuote(100.0),
+        dividend_ts=FlatForward(today, 0.0, dc),
+        risk_free_ts=FlatForward(today, 0.03, dc),
+        black_vol_ts=BlackConstantVol(
+            reference_date=today, calendar=NullCalendar(), day_counter=dc, volatility=0.2
+        ),
+    )
+    return NormalCLVModel(bs, OrnsteinUhlenbeckProcess(0.1, 0.2), dates, 4, p_max, p_min), dates[0]
+
+
+@pytest.mark.parametrize(("p_max", "p_min"), [(0.5, None), (None, 0.5)])
+def test_median_probability_bound(p_max: float | None, p_min: float | None) -> None:
+    model, maturity = _flat_clv(p_max, p_min)
+    # QuantLib v1.44.1 normalclvmodel.cpp:46-48,88 maps every finite node to the median.
+    for value in model.collocation_points_y(maturity):
+        tight(float(value), 101.00501670841587)
