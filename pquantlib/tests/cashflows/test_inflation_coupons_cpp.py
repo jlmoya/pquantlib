@@ -313,3 +313,16 @@ def test_refusals_match_cpp(name: str) -> None:
     with pytest.raises(LibraryException) as refused:
         _REFUSE[name](m)
     assert str(refused.value) == _CASES[f"refused: {name}"]
+
+
+@pytest.mark.parametrize("base_cpi", [100.0, None, 0.0])
+def test_cpi_coupon_rejects_missing_index_before_base_checks(base_cpi: float | None) -> None:
+    start = Date.from_ymd(19, Month.March, 2013)
+    end = Date.from_ymd(19, Month.March, 2014)
+    settings = ObservableSettings()
+    settings.evaluation_date = end
+    before = settings.observers()
+    with pytest.raises(LibraryException) as refused:
+        CPICoupon(end, 100.0, start, end, None, _LAG, _FLAT, Actual365Fixed(), 0.02, base_cpi=base_cpi)
+    assert str(refused.value) == "no index provided"
+    assert settings.observers() == before

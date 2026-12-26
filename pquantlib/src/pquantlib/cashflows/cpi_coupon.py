@@ -24,7 +24,7 @@ for swap-style).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
 from pquantlib.cashflows import cash_flow_vectors as cfv
@@ -70,7 +70,7 @@ class CPICoupon(InflationCoupon):
         nominal: float,
         accrual_start_date: Date,
         accrual_end_date: Date,
-        index: ZeroInflationIndex,
+        index: ZeroInflationIndex | None,
         observation_lag: Period,
         observation_interpolation: InterpolationType,
         day_counter: DayCounter,
@@ -81,23 +81,25 @@ class CPICoupon(InflationCoupon):
         ref_period_end: Date | None = None,
         ex_coupon_date: Date | None = None,
     ) -> None:
-        # C++ parity: ql/cashflows/cpicoupon.cpp:80-91 — the unified
-        # constructor takes both baseCPI and baseDate (either may be null,
-        # but not both). fixing_days is hard-coded to 0 by C++ at
-        # cpicoupon.cpp:81.
+        # QuantLib v1.44.1 cpicoupon.cpp:80-90 checks the index after
+        # InflationCoupon registers its observers, before either base check.
         super().__init__(
             payment_date=payment_date,
             nominal=nominal,
             accrual_start_date=accrual_start_date,
             accrual_end_date=accrual_end_date,
             fixing_days=0,
-            index=index,
+            index=cast(ZeroInflationIndex, index),
             observation_lag=observation_lag,
             day_counter=day_counter,
             ref_period_start=ref_period_start,
             ref_period_end=ref_period_end,
             ex_coupon_date=ex_coupon_date,
         )
+        if index is None:
+            # A traceback can keep the failed coupon subscribed to the evaluation date.
+            self.unregister_with_all()
+            qassert.fail("no index provided")
         qassert.require(
             base_cpi is not None or (base_date is not None and base_date != _NULL_DATE),
             "baseCPI and baseDate can not be both null, "
