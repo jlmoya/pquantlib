@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -33,6 +35,12 @@ def test_geometric_put(heston: bool, terminal: float, discount: float, expected:
     else:
         value = GeometricAPOPathPricer(OptionType.Put, 100.0, discount)(path[0])
     exact(value, expected)
+
+
+def test_arithmetic_heston_without_fixings() -> None:
+    # QuantLib v1.44.1, mc_discr_arith_av_price_heston.cpp:40-48.
+    pricer = ArithmeticAPOHestonPathPricer(OptionType.Put, 100.0, 0.95, [])
+    assert math.isnan(pricer(_path(0.0)))
 
 
 def test_geometric_heston_without_fixings() -> None:

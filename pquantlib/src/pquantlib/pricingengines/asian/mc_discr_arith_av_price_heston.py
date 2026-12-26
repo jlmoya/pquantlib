@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.exercise import EuropeanExercise
+from pquantlib.math import ieee
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.multi_path import MultiPath
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
@@ -80,7 +81,7 @@ class ArithmeticAPOHestonPathPricer(PathPricer[MultiPath]):
 
     def __call__(self, path: MultiPath) -> float:
         """# C++ parity: ``ArithmeticAPOHestonPathPricer::operator()``
-        # (mc_discr_arith_av_price_heston.cpp:35-49).
+        # (QuantLib v1.44.1, mc_discr_arith_av_price_heston.cpp:35-49).
 
         Only ``multiPath[0]`` (the spot leg) is read; the variance leg is
         ignored. Unlike the single-variate pricer, the t=0 point enters the
@@ -96,7 +97,7 @@ class ArithmeticAPOHestonPathPricer(PathPricer[MultiPath]):
         for index in self._fixing_indices:
             total += spot[index]
 
-        average_price = total / fixings
+        average_price = total / fixings if fixings else ieee.divide(total, 0.0)
         return self._discount * self._payoff(average_price)
 
 
