@@ -133,7 +133,7 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         vol = self._volatility()
         x = ieee.divide(2.0 * carry, vol * vol)
         strike = self._strike()
-        s = self._underlying() / strike
+        s = ieee.divide(self._underlying(), strike)
         ls = ieee.log(s)
         sd = self._std_deviation()
         d1 = ieee.divide(ls, sd) + 0.5 * (x + 1.0) * sd

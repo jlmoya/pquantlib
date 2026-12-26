@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.barrier_option import BarrierOption, BarrierType
+from pquantlib.instruments.lookback_option import ContinuousPartialFixedLookbackOption
 from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.models.equity.heston_model import HestonModel
@@ -18,6 +21,9 @@ from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtE
 from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
+)
+from pquantlib.pricingengines.lookback.analytic_continuous_partial_fixed_lookback_engine import (
+    AnalyticContinuousPartialFixedLookbackEngine,
 )
 from pquantlib.pricingengines.vanilla.analytic_digital_american_engine import AnalyticDigitalAmericanEngine
 from pquantlib.pricingengines.vanilla.analytic_european_vasicek_engine import AnalyticBlackVasicekEngine
@@ -126,3 +132,20 @@ def test_binary_barrier_below_barrier_strike(
     option = BarrierOption(side, 80.0, 0.0, CashOrNothingPayoff(_CALL, strike, 10.0), exercise)
     option.set_pricing_engine(AnalyticBinaryBarrierEngine(_black(rate=rate, today=today)))
     tight(option.npv(), expected)
+
+
+def test_partial_fixed_lookback_zero_strike_call() -> None:
+    option = ContinuousPartialFixedLookbackOption(
+        _TODAY + 180, PlainVanillaPayoff(_CALL, 0.0), EuropeanExercise(_END)
+    )
+    option.set_pricing_engine(AnalyticContinuousPartialFixedLookbackEngine(_black()))
+    assert math.isnan(option.npv())
+
+
+def test_partial_fixed_lookback_refuses_zero_strike_put() -> None:
+    option = ContinuousPartialFixedLookbackOption(
+        _TODAY + 180, PlainVanillaPayoff(OptionType.Put, 0.0), EuropeanExercise(_END)
+    )
+    option.set_pricing_engine(AnalyticContinuousPartialFixedLookbackEngine(_black()))
+    with pytest.raises(LibraryException, match=r"^Strike must be positive$"):
+        option.npv()
