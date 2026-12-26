@@ -1,7 +1,7 @@
 """Bivariate cumulative Student t-distribution (Dunnett & Sobel 1954).
 
 # C++ parity: ql/math/distributions/bivariatestudenttdistribution.{hpp,cpp}
-#             (v1.43).
+#             (v1.44.1).
 
 The even-``n`` and odd-``n`` cases are structurally different closed forms —
 equations (10) and (11) of the paper — not two limits of one expression, so
@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from typing import Final
 
+from pquantlib import qassert
 from pquantlib.math import ieee
 
 # C++ parity: bivariatestudenttdistribution.cpp:24 — the guard below which
@@ -168,8 +169,8 @@ class BivariateCumulativeStudentDistribution:
     """``P[X <= x, Y <= y]`` for a bivariate Student-t.
 
     # C++ parity: ``class BivariateCumulativeStudentDistribution`` —
-    # bivariatestudenttdistribution.hpp:33-45,
-    # bivariatestudenttdistribution.cpp:163-173.
+    # bivariatestudenttdistribution.hpp:38-49,
+    # bivariatestudenttdistribution.cpp:162-174.
 
     Parameters
     ----------
@@ -182,6 +183,8 @@ class BivariateCumulativeStudentDistribution:
     def __init__(self, n: int, rho: float) -> None:
         self._n: int = n
         self._rho: float = float(rho)
+        qassert.require(self._n > 0, "degrees of freedom must be positive")
+        qassert.require(-1.0 <= self._rho <= 1.0, f"rho must be in [-1, 1] ({self._rho:g} not allowed)")
 
     def __call__(self, x: float, y: float) -> float:
         return _p_n(x, y, self._n, self._rho)

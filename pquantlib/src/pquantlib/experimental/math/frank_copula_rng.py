@@ -1,6 +1,6 @@
 """FrankCopulaRng — Frank copula random-number generator.
 
-# C++ parity: ql/experimental/math/frankcopularng.hpp @ v1.42.1 (099987f0).
+# C++ parity: ql/experimental/math/frankcopularng.hpp (v1.44.1).
 
 Wraps a uniform RNG and emits 2-vectors ``[u1, u2]`` of uniforms with the
 Frank-copula dependence structure. The parameter ``theta`` must be non-zero.
@@ -32,12 +32,7 @@ class FrankCopulaRng:
         v2 = self._uniform_generator.next()
         theta = self._theta
         u1 = v1.value
-        u2 = (-1.0 / theta) * ieee.log(
-            1.0
-            + (v2.value * (1.0 - ieee.exp(-theta)))
-            / (
-                v2.value * (ieee.exp(-theta * v1.value) - 1.0)
-                - ieee.exp(-theta * v1.value)
-            )
-        )
+        e1 = ieee.exp(-theta * v1.value)
+        quotient = ieee.divide(v2.value * (1.0 - ieee.exp(-theta)), v2.value * (e1 - 1.0) - e1)
+        u2 = (-1.0 / theta) * ieee.log(1.0 + quotient)
         return VectorSample([u1, u2], v1.weight * v2.weight)

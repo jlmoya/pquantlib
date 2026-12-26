@@ -1,4 +1,4 @@
-"""Cross-validate the binomial family against the v1.43 C++ probe.
+"""Cross-validate the binomial family against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``binomial_coefficient``, ``binomial`` and ``peizer_pratt``. ``p`` includes

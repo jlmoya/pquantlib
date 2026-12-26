@@ -1,4 +1,4 @@
-"""Cross-validate the Moro and Maddock normal variants against the v1.43 probe.
+"""Cross-validate the Moro and Maddock normal variants against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``moro_inverse_cumulative_normal``, ``maddock_cumulative_normal`` and

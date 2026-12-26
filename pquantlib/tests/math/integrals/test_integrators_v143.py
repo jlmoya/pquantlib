@@ -255,20 +255,12 @@ def test_trapezoid_default_is_the_default_policy(cpp: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("case", range(10))
 def test_tanh_sinh_integral(cpp: dict[str, Any], case: int) -> None:
-    """Tanh-sinh quadrature against boost's, at TIGHT.
+    """Tanh-sinh quadrature against boost's, whose algorithm the port follows.
 
-    C++ delegates to ``boost::math::quadrature::tanh_sinh``; the Python port
-    implements the double-exponential rule directly. TIGHT is justified
-    structurally rather than by the stopping tolerance: both sides sum the same
-    node family ``t = j 2^-k`` with the same weights and the same level
-    refinement, so once both have converged the sums agree to summation
-    rounding. In practice most of these cases are bit-identical; the worst is
-    3 ulp.
-
-    The cases include the two things that break a naive DE implementation: an
-    endpoint singularity (``1/sqrt(x)``, ``log(x)`` at ``a = 0``), which needs
-    the abscissa to be built from its complement so it never lands exactly on
-    the bound, and an oscillatory integrand that forces several extra levels.
+    The cases include an endpoint singularity (``1/sqrt(x)``, ``log(x)`` at
+    ``a = 0``), which needs the node to be built from its distance to the end,
+    and an oscillatory integrand that forces several extra levels.
+    test_tanh_sinh_integral.py has infinite intervals and failures.
     """
     block = cpp["tanh_sinh"][case]
     integral = TanhSinhIntegral(float(block["rel_tolerance"]))
@@ -276,6 +268,8 @@ def test_tanh_sinh_integral(cpp: dict[str, Any], case: int) -> None:
         LOCAL_INTEGRANDS[block["integrand"]], float(block["a"]), float(block["b"])
     )
     tolerance.tight(got, float(block["value"]))
+    tolerance.tight(integral.absolute_error(), float(block["absolute_error"]))
+    assert integral.number_of_evaluations() == int(block["evaluations"])
 
 
 @pytest.mark.parametrize("case", range(10))

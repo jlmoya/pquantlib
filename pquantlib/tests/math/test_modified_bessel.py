@@ -2,11 +2,15 @@
 
 Probe source: migration-harness/cpp/probes/v143_math_modifiedbessel/probe.cpp
 Reference:    migration-harness/references/v143/math/modifiedbessel.json
+Probe source: migration-harness/cpp/probes/java/math/modified_bessel_probe.cpp
+Reference:    migration-harness/references/java/math/modified/bessel.json
 """
 
 from __future__ import annotations
 
+import cmath
 import math
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -109,3 +113,93 @@ def test_complex_argument_whose_exponential_overflows(case: dict[str, Any]) -> N
         actual = function(case["nu"], complex(*case["x"]))
         _check_far(actual.real, case[name][0], name)
         _check_far(actual.imag, case[name][1], name)
+
+
+_ORDERS: list[dict[str, Any]] = reference_reader.load("java/math/modified/bessel")["cases"]
+
+
+def _is_noise_in_cpp(nu: float, x: complex) -> bool:
+    """The orders just outside 1e-9 of an integer, where C++ divides a cancelled difference by sin(nu*pi)."""
+    distance = abs(abs(nu) - round(abs(nu)))
+    return 1.0e-9 <= distance < 1.0e-5 and abs(x) < 13.0
+
+
+def _check_orders(
+    case: dict[str, Any], rows: list[list[Any]], argument: Callable[[Any], complex], moved: list[float] | None = None
+) -> None:
+    """Each row against C++, to 1e-12 or to what C++ itself moves at a last bit of the argument."""
+    nu = case["inputs"]["nu"]
+    for (text, *expected), movement in zip(rows, moved or [0.0] * len(rows), strict=True):
+        x = argument(text)
+        for name, value in zip(("i", "k", "i_weighted", "k_weighted"), expected, strict=True):
+            function, where = _FUNCTIONS[name], f"{name} of order {nu} at {x}"
+            if isinstance(value, str) and value.startswith("error: "):
+                with pytest.raises(LibraryException) as caught:
+                    function(nu, x)
+                assert str(caught.value) == value.removeprefix("error: "), where
+            elif not (name.startswith("k") and _is_noise_in_cpp(nu, x)):
+                e = argument(value)
+                actual = function(nu, x)
+                if cmath.isfinite(e):
+                    assert abs(actual - e) <= max(1.0e-12, movement) * abs(e), f"{where}: {actual}, C++ {e}"
+                else:
+                    assert str(actual) == str(e), where
+
+
+@pytest.mark.parametrize("case", _ORDERS, ids=lambda c: c["name"])
+def test_orders_at_and_next_to_integers(case: dict[str, Any]) -> None:
+    _check_orders(case, case["expected"]["real"], float)
+    _check_orders(
+        case, case["expected"]["complex"], lambda z: complex(float(z[0]), float(z[1])), case["expected"]["moved"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("nu", "x", "expected_i", "expected_k"),
+    [
+        (0.0, 2.0, 2.279585302336067, 0.1138938727495334),
+        (1.0, 2.0, 1.590636854637329, 0.1398658818165224),
+        (2.0, 2.0, 0.6889484476987382, 0.2537597545660559),
+        (5.0, 2.0, 0.009825679323131702, 9.431049100596468),
+        (0.5, 13.0, 48951.57328321644, 7.857058697340969e-07),
+        (0.5, 14.0, 128223.8446632749, 2.785307663176792e-07),
+        (2.3, 20.0, 38035457.61215977, 6.531642087006757e-10),
+        (1.2, 30.0, 762821352844.8658, 2.183426121339329e-14),
+    ],
+)
+def test_modified_bessel_functions_regression_cases(nu: float, x: float, expected_i: float, expected_k: float) -> None:
+    """``testModifiedBesselFunctionsRegressionCases``, functions.cpp:266-318."""
+    tolerance_ = 5e4 * 2.220446049250313e-16
+    assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * expected_i
+    assert abs(modified_bessel_k(nu, x) - expected_k) <= tolerance_ * expected_k
+
+
+def test_weighted_modified_bessel_functions() -> None:
+    """``testWeightedModifiedBesselFunctions``, functions.cpp:320-396."""
+    epsilon = 2.220446049250313e-16
+    pairs = (
+        (modified_bessel_i_exponentially_weighted, modified_bessel_i),
+        (modified_bessel_k_exponentially_weighted, modified_bessel_k),
+    )
+    for i in range(21):
+        nu = -5.0 + 0.5 * i
+        x = 0.1
+        while x <= 15.0:
+            for weighted, plain in pairs:
+                expected = plain(nu, x) * math.exp(-x)
+                limit = max(epsilon, 1e3 * epsilon * abs(expected) * max(math.exp(x), 1.0))
+                assert abs(expected - weighted(nu, x)) <= limit, (nu, x)
+            x += 0.5
+        x = -5.0
+        while x <= 5.0:
+            y = -5.0
+            while y <= 5.0:
+                z = complex(x, y)
+                for weighted, plain in pairs:
+                    calculated = weighted(nu, z)
+                    expected_z = plain(nu, z) * cmath.exp(-z)
+                    limit = max(epsilon, 1e3 * epsilon * abs(calculated))
+                    # both are NaN at zero for negative integer orders
+                    assert not abs(calculated - expected_z) > limit, (nu, z)
+                y += 0.5
+            x += 0.5

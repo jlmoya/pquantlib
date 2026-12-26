@@ -1,6 +1,6 @@
 """Gauss quadratures built from an orthogonal polynomial.
 
-# C++ parity: ql/math/integrals/gaussianquadratures.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/integrals/gaussianquadratures.{hpp,cpp} (v1.44.1).
 
 Given a :class:`GaussianOrthogonalPolynomial` (anything exposing the
 three-term-recurrence ``alpha(i)`` / ``beta(i)``, the zeroth moment ``mu_0()``
@@ -10,7 +10,8 @@ Golub-Welsch algorithm:
 * the nodes are the eigenvalues of the symmetric tridiagonal Jacobi matrix
   with diagonal ``alpha(i)`` and off-diagonal ``sqrt(beta(i))``;
 * the weights are ``mu_0 * v0_i^2 / w(x_i)`` where ``v0_i`` is the first
-  component of the ``i``-th normalised eigenvector.
+  component of the ``i``-th normalised eigenvector. Where ``w(x_i)`` underflows
+  the quotient is formed in logarithms.
 
 (G.H. Golub & J.H. Welsch, "Calculation of Gauss quadrature rules",
 Math. Comput. 23 (1969), 221-230.)
@@ -51,6 +52,7 @@ descending, which is the order ``x()`` / ``weights()`` expose and the order
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -82,13 +84,13 @@ class GaussianQuadrature:
     """``n``-point Gauss quadrature for an orthogonal polynomial.
 
     # C++ parity: gaussianquadratures.hpp:48-77 (ctor at
-    # gaussianquadratures.cpp:34-61).
+    # gaussianquadratures.cpp:34-91).
     """
 
     __slots__ = ("_w", "_x")
 
     def __init__(self, n: int, orth_poly: GaussianOrthogonalPolynomial) -> None:
-        # C++ parity: gaussianquadratures.cpp:34-61 — Golub-Welsch, with the
+        # C++ parity: gaussianquadratures.cpp:34-91 — Golub-Welsch, with the
         # eigenproblem solved by TqrEigenDecomposition and NOT by LAPACK. See
         # the module docstring for why the substitution is not admissible.
         diag = np.empty(n, dtype=np.float64)
@@ -110,7 +112,7 @@ class GaussianQuadrature:
         w = np.empty(n, dtype=np.float64)
         first_row = tqr.eigenvectors()[0]
         for i in range(n):
-            w[i] = mu_0 * first_row[i] * first_row[i] / orth_poly.w(float(self._x[i]))
+            w[i] = _weight(orth_poly, mu_0, float(first_row[i]), float(self._x[i]))
         self._w: Array = w
 
     def order(self) -> int:
@@ -132,6 +134,24 @@ class GaussianQuadrature:
         for i in range(self.order() - 1, -1, -1):
             total += float(self._w[i]) * float(f(float(self._x[i])))
         return total
+
+
+def _weight(orth_poly: GaussianOrthogonalPolynomial, mu_0: float, v0: float, x: float) -> float:
+    """The weight at the node ``x``, whose eigenvector starts with ``v0``. Always finite.
+
+    # C++ parity: gaussianquadratures.cpp:59-90.
+    """
+    wx = orth_poly.w(x)
+    if wx > 0.0:
+        weight = mu_0 * v0 * v0 / wx
+        if math.isfinite(weight):
+            return weight
+    if v0 != 0.0:
+        weight = ieee.exp(ieee.log(mu_0) + 2.0 * ieee.log(abs(v0)) - orth_poly.log_w(x))
+        if math.isfinite(weight):
+            return weight
+    # v0 has underflowed: the node is so far in the tail that its share is negligible
+    return 0.0
 
 
 class MultiDimGaussianIntegration:

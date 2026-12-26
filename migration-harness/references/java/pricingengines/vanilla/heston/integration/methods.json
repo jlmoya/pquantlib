@@ -1,0 +1,201 @@
+{
+ "cases": [
+  {
+   "expected": [
+    [
+     "gauss_laguerre",
+     0,
+     10.147041515497257,
+     256
+    ],
+    [
+     "gauss_laguerre",
+     1,
+     10.147041515497264,
+     256
+    ],
+    [
+     "gauss_laguerre",
+     2,
+     10.147041515497241,
+     128
+    ],
+    [
+     "gauss_legendre",
+     0,
+     10.147041515497229,
+     256
+    ],
+    [
+     "gauss_legendre",
+     1,
+     10.147041515497229,
+     256
+    ],
+    [
+     "gauss_legendre_256",
+     2,
+     10.147055944845402,
+     256
+    ],
+    [
+     "gauss_chebyshev_512",
+     0,
+     10.147065430461609,
+     1024
+    ],
+    [
+     "gauss_chebyshev_512",
+     1,
+     10.147065430461616,
+     1024
+    ],
+    [
+     "gauss_chebyshev_512",
+     2,
+     10.147028100159815,
+     512
+    ],
+    [
+     "gauss_chebyshev_2nd_512",
+     0,
+     10.146993871853745,
+     1024
+    ],
+    [
+     "gauss_chebyshev_2nd_512",
+     1,
+     10.146993871853745,
+     1024
+    ],
+    [
+     "gauss_chebyshev_2nd_512",
+     2,
+     10.147045841610497,
+     512
+    ],
+    [
+     "discrete_simpson_512",
+     0,
+     10.147041515840463,
+     1024
+    ],
+    [
+     "discrete_simpson_64",
+     2,
+     10.147041516677435,
+     64
+    ],
+    [
+     "discrete_trapezoid_512",
+     0,
+     10.14703178506565,
+     1024
+    ],
+    [
+     "discrete_trapezoid_64",
+     2,
+     10.147041516823828,
+     64
+    ],
+    [
+     "gauss_lobatto",
+     0,
+     10.14704151549725,
+     460
+    ],
+    [
+     "gauss_lobatto",
+     2,
+     10.14704151670745,
+     290
+    ],
+    [
+     "gauss_kronrod",
+     0,
+     10.147041515497818,
+     270
+    ],
+    [
+     "gauss_kronrod",
+     2,
+     10.14704151670747,
+     75
+    ],
+    [
+     "simpson",
+     0,
+     10.147041520947795,
+     514
+    ],
+    [
+     "simpson",
+     2,
+     10.147041516707315,
+     65
+    ],
+    [
+     "trapezoid",
+     0,
+     10.147041437381525,
+     10242
+    ],
+    [
+     "trapezoid",
+     2,
+     10.147041516820225,
+     65
+    ],
+    [
+     "gauss_laguerre",
+     5,
+     10.147041515497241,
+     128
+    ],
+    [
+     "gauss_laguerre_192",
+     6,
+     10.147041515665451,
+     192
+    ],
+    [
+     "exp_sinh",
+     5,
+     10.14704151549724,
+     420
+    ],
+    [
+     "tanh_sinh",
+     5,
+     10.147041515497241,
+     296
+    ]
+   ],
+   "inputs": {},
+   "name": "all integration methods"
+  },
+  {
+   "expected": {
+    "BroadieKayaExactSchemeLaguerre": 4.874259820352621,
+    "BroadieKayaExactSchemeLobatto": 4.8738518644984925,
+    "BroadieKayaExactSchemeTrapezoidal": 4.86061575906083,
+    "NonCentralChiSquareVariance": [
+     4.838141153194678,
+     0.18926203280978182
+    ],
+    "QuadraticExponentialMartingale": [
+     5.09978432431698,
+     0.18352407773433638
+    ],
+    "analytic": 4.952114720722626,
+    "cosine": 4.952127108338104,
+    "exponential fitting": 4.952114720879781,
+    "finite differences": 4.979132605098839
+   },
+   "inputs": {},
+   "name": "Kahl-Jaeckel"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/vanilla/heston_integration_methods"
+}

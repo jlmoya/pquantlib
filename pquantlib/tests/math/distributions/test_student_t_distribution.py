@@ -1,4 +1,4 @@
-"""Cross-validate the Student-t family against the v1.43 C++ probe.
+"""Cross-validate the Student-t family against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``student`` and ``inverse_student``. Degrees of freedom run from 1 (Cauchy,
@@ -36,31 +36,20 @@ def test_cdf_matches_cpp_tight(v143: dict[str, Any]) -> None:
 
 
 def test_inverse_matches_cpp_tight(v143: dict[str, Any]) -> None:
-    """TIGHT even though the iteration only targets 1e-6.
-
-    The accuracy parameter is a *stopping* criterion, not the accuracy of the
-    answer: Newton's last step overshoots the target by orders of magnitude,
-    and both sides take the same steps from the same start. What is being
-    compared is two runs of one iteration, so the agreement is at the level of
-    the arithmetic, not of the stopping rule.
-    """
-    block = v143["inverse_student"]
-    for case in block["cases"]:
-        inv = InverseCumulativeStudent(case["n"], block["accuracy"], block["max_iterations"])
-        tolerance.tight(inv(case["y"]), case["v"], reason=f"n={case['n']}, y={case['y']}")
+    for case in v143["inverse_student"]["cases"]:
+        tolerance.tight(InverseCumulativeStudent(case["n"])(case["y"]), case["v"], reason=f"n={case['n']}, y={case['y']}")
 
 
 def test_inverse_actually_inverts_the_cdf(v143: dict[str, Any]) -> None:
     """Independent check that the pinned roots are roots."""
-    block = v143["inverse_student"]
-    for case in block["cases"]:
+    for case in v143["inverse_student"]["cases"]:
         cdf = CumulativeStudentDistribution(case["n"])
         tolerance.custom(
             cdf(case["v"]),
             case["y"],
-            abs_tol=block["accuracy"],
+            abs_tol=1.0e-12,
             rel_tol=0.0,
-            reason="the C++ iteration stops at |F(x) - y| <= accuracy, so that bounds the residual",
+            reason="the logarithms of gamma in the CDF have an error of 1e-13 for n = 200, in C++ as well",
         )
 
 
@@ -73,7 +62,7 @@ def test_non_positive_degrees_of_freedom_raise() -> None:
 
 def test_inverse_rejects_arguments_outside_the_unit_interval() -> None:
     inv = InverseCumulativeStudent(5)
-    with pytest.raises(LibraryException, match="argument out of range"):
+    with pytest.raises(LibraryException, match="undefined: must be 0 < x < 1"):
         inv(-0.1)
-    with pytest.raises(LibraryException, match="argument out of range"):
+    with pytest.raises(LibraryException, match="undefined: must be 0 < x < 1"):
         inv(1.1)

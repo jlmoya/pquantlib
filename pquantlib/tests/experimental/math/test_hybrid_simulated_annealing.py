@@ -14,6 +14,7 @@ directly for their closed-form schedules where applicable (TIGHT).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -39,7 +40,7 @@ from pquantlib.experimental.math.hybrid_simulated_annealing_functors import (
     TemperatureCauchy,
     TemperatureExponential,
 )
-from pquantlib.math.optimization.constraint import BoundaryConstraint
+from pquantlib.math.optimization.constraint import BoundaryConstraint, NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.problem import Problem
@@ -70,9 +71,13 @@ def _ec() -> EndCriteria:
 # --------------------------------------------------------------------------
 
 
-def test_hsa_gaussian_boltzmann_no_local(cpp_ref: dict[str, Any]) -> None:
-    """Pure SA (Gaussian + Boltzmann-downhill, no local opt) converges."""
-    opt = cpp_ref["optimizers"]
+def test_hsa_gaussian_boltzmann_no_local() -> None:
+    """Pure SA without a local optimizer: the temperature ends it, with the digits of C++.
+
+    Reference: migration-harness/references/java/experimental/math/annealing/functors.json
+    """
+    cases = reference_reader.load("java/experimental/math/annealing/functors")["cases"]
+    expected = next(c["expected"] for c in cases if c["name"] == "SphereUntilCold")
     hsa = HybridSimulatedAnnealing(
         SamplerGaussian(seed=5),
         ProbabilityBoltzmannDownhill(seed=6),
@@ -82,15 +87,11 @@ def test_hsa_gaussian_boltzmann_no_local(cpp_ref: dict[str, Any]) -> None:
         optimize_scheme=LocalOptimizeScheme.NoLocalOptimize,
     )
     problem = Problem(_Sphere(), BoundaryConstraint(-10.0, 10.0), np.array([3.0, -3.0]))
-    ec_type = hsa.minimize(problem, _ec())
-    assert ec_type in (Type.StationaryPoint, Type.MaxIterations)
-    tolerance.custom(
-        problem.function_value,
-        float(opt["sphere_min_value"]),
-        abs_tol=1e-3,
-        rel_tol=0.0,
-        reason="pure-SA sphere convergence (seed 5/6)",
-    )
+    assert hsa.minimize(problem, _ec()) == Type(expected["type"]) == Type.None_
+    assert problem.function_evaluation == expected["evaluations"]
+    for actual, value in zip(problem.current_value, expected["point"], strict=True):
+        tolerance.tight(float(actual), value)
+    tolerance.tight(problem.function_value, expected["value"])
 
 
 def test_hsa_with_levenberg_marquardt_local(cpp_ref: dict[str, Any]) -> None:
@@ -292,3 +293,68 @@ def test_reannealing_trivial_is_noop() -> None:
     r(steps, np.zeros(3, dtype=np.float64), 0.0, np.ones(3, dtype=np.float64))
     for j in range(3):
         tolerance.exact(float(steps[j]), float(before[j]))
+
+
+# --------------------------------------------------------------------------
+# The three ways to end, test-suite/optimizers.cpp:91-149 and 432-460
+# --------------------------------------------------------------------------
+
+
+def _stationary(new: npt.NDArray[np.float64], current: npt.NDArray[np.float64], temp: npt.NDArray[np.float64]) -> None:
+    del temp
+    new[:] = current
+
+
+def _improving(new: npt.NDArray[np.float64], current: npt.NDArray[np.float64], temp: npt.NDArray[np.float64]) -> None:
+    del temp
+    new[:] = current / 2.0
+
+
+def _staged_cooling(new: npt.NDArray[np.float64], temp: npt.NDArray[np.float64], steps: npt.NDArray[np.float64]) -> None:
+    del temp
+    new[:] = 0.0
+    if steps[0] <= 2.0:
+        new[1] = 0.5
+
+
+def _constant(new: npt.NDArray[np.float64], temp: npt.NDArray[np.float64], steps: npt.NDArray[np.float64]) -> None:
+    del steps
+    new[:] = temp
+
+
+def _run_hybrid_annealing(
+    sampler: Callable[..., None], accept: bool, temperature: Callable[..., None], iterations: int, stationary: int
+) -> tuple[Type, int]:
+    def probability(current_value: float, new_value: float, temp: npt.NDArray[np.float64]) -> bool:
+        del current_value, new_value, temp
+        return accept
+
+    problem = Problem(_Sphere(), NoConstraint(), np.array([1.0, 1.0]))
+    annealing = HybridSimulatedAnnealing(
+        sampler,
+        probability,
+        temperature,
+        ReannealingTrivial(),
+        1.0,
+        0.5,
+        0,
+        ResetScheme.NoResetScheme,
+        0,
+        None,
+        LocalOptimizeScheme.NoLocalOptimize,
+    )
+    result = annealing.minimize(problem, EndCriteria(iterations, stationary, 1e-8, 1e-8, 1e-8))
+    return result, problem.function_evaluation
+
+
+def test_hybrid_simulated_annealing_temperature_termination() -> None:
+    """All temperatures have to be below the last one, not only the first."""
+    assert _run_hybrid_annealing(_stationary, False, _staged_cooling, 100, 50) == (Type.None_, 3)
+
+
+def test_hybrid_simulated_annealing_iteration_termination() -> None:
+    assert _run_hybrid_annealing(_improving, True, _constant, 3, 2) == (Type.MaxIterations, 4)
+
+
+def test_hybrid_simulated_annealing_stationary_termination() -> None:
+    assert _run_hybrid_annealing(_stationary, False, _constant, 100, 2) == (Type.StationaryPoint, 3)

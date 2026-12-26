@@ -695,6 +695,26 @@ ALLOWLIST: dict[str, str] = {
         "nested `Gaussian1dModel::CachedSwapKeyHasher` (ql/models/shortrate/onefactormodels/"
         "gaussian1dmodel.hpp:166) — the std::hash functor CachedSwapKey needs; Python tuples "
         "are hashable without one, see CachedSwapKey",
+    "RiccatiCoefficients":
+        "private nested `AnalyticRoughHestonEngine::RiccatiCoefficients` (ql/pricingengines/vanilla/"
+        "analyticroughhestonengine.hpp:151); it is _Riccati in pricingengines/vanilla/"
+        "analytic_rough_heston_engine.py, tested against C++ through riccati_solution in "
+        "tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py::test_routes_match_cpp",
+    "PadeCoefficients":
+        "private nested `AnalyticRoughHestonEngine::PadeCoefficients` (ql/pricingengines/vanilla/"
+        "analyticroughhestonengine.hpp:164); it is _PadeCoefficients in pricingengines/vanilla/"
+        "analytic_rough_heston_engine.py, tested against C++ by the Pade rows of "
+        "tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py::test_routes_match_cpp",
+    "LiftedGrid":
+        "private nested `AnalyticRoughHestonEngine::LiftedGrid` (ql/pricingengines/vanilla/"
+        "analyticroughhestonengine.hpp:177); it is _LiftedGrid in pricingengines/vanilla/"
+        "analytic_rough_heston_engine.py, tested against C++ by the lifted rows of "
+        "tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py::test_routes_match_cpp",
+    "LiftedSolution":
+        "private nested `AnalyticRoughHestonEngine::LiftedSolution` (ql/pricingengines/vanilla/"
+        "analyticroughhestonengine.hpp:195); it is the tuple that _lifted returns in pricingengines/vanilla/"
+        "analytic_rough_heston_engine.py, tested against C++ by the lifted rows of "
+        "tests/pricingengines/vanilla/test_analytic_rough_heston_engine.py::test_routes_match_cpp",
 }
 
 

@@ -11,7 +11,8 @@ handles the orientation of integration limits (``a == b``, ``a > b``).
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Protocol
+from collections.abc import Sequence
+from typing import Protocol, runtime_checkable
 
 from pquantlib import qassert
 from pquantlib.math.constants import QL_EPSILON
@@ -21,6 +22,17 @@ class RealFunction(Protocol):
     """Structural type for an integrand: ``f(x) -> float``."""
 
     def __call__(self, x: float, /) -> float: ...
+
+
+@runtime_checkable
+class PreparedFunction(RealFunction, Protocol):
+    """An integrand that is quicker for many points at once than for one after the other.
+
+    An integrator may name the points that it is about to use. The function keeps its values for them, or ignores the call.
+    C++ has nothing like it, and the result of the integration is the same.
+    """
+
+    def prepare(self, xs: Sequence[float], /) -> None: ...
 
 
 class Integrator(ABC):

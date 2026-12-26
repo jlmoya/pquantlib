@@ -1,6 +1,6 @@
 """Binomial distribution — density, cumulative, coefficients, Peizer-Pratt.
 
-# C++ parity: ql/math/distributions/binomialdistribution.hpp (v1.43) —
+# C++ parity: ql/math/distributions/binomialdistribution.hpp (v1.44.1) —
 #             header-only; there is no .cpp.
 
 The density and the binomial coefficients go through QuantLib's own
@@ -107,7 +107,7 @@ def peizer_pratt_method2_inversion(z: float, n: int) -> float:
     """Peizer-Pratt method-2 inversion of the cumulative binomial.
 
     # C++ parity: ``PeizerPrattMethod2Inversion`` in
-    # ql/math/distributions/binomialdistribution.hpp:42-50 (v1.42.1).
+    # ql/math/distributions/binomialdistribution.hpp:136-150 (v1.44.1).
 
     Used by the Leisen-Reimer tree builder. ``n`` must be odd (the
     inversion is only valid for odd ``n``).
@@ -116,8 +116,11 @@ def peizer_pratt_method2_inversion(z: float, n: int) -> float:
     result = z / (n + 1.0 / 3.0 + 0.1 / (n + 1.0))
     result *= result
     result = ieee.exp(-result * (n + 1.0 / 6.0))
-    sign = 1.0 if z > 0 else -1.0
-    return 0.5 + sign * ieee.sqrt(0.25 * (1.0 - result))
+    root = ieee.sqrt(1.0 - result)
+    if z > 0.0:
+        return 0.5 * (1.0 + root)
+    # 0.5 * (1.0 - root), which would lose its digits as root nears 1
+    return 0.5 * result / (1.0 + root)
 
 
 __all__ = [

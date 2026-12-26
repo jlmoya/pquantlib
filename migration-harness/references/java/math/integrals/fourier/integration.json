@@ -1,0 +1,2856 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.46979865771812246,
+      128
+     ],
+     [
+      "null bound",
+      0.46979865771812246,
+      128
+     ],
+     [
+      "bound 30",
+      0.46979865771812246,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.46979865771812246,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.46979865771812246,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre",
+    "function": "decay"
+   },
+   "name": "gauss_laguerre/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217724400619668,
+      128
+     ],
+     [
+      "null bound",
+      0.8217724400619668,
+      128
+     ],
+     [
+      "bound 30",
+      0.8217724400619668,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400619668,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.8217724400619668,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre",
+    "function": "gauss"
+   },
+   "name": "gauss_laguerre/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7551871050801884,
+      128
+     ],
+     [
+      "null bound",
+      2.7551871050801884,
+      128
+     ],
+     [
+      "bound 30",
+      2.7551871050801884,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7551871050801884,
+      128
+     ],
+     [
+      "c_inf 3",
+      2.7551871050801884,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre",
+    "function": "rational"
+   },
+   "name": "gauss_laguerre/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.4697986577181198,
+      32
+     ],
+     [
+      "null bound",
+      0.4697986577181198,
+      32
+     ],
+     [
+      "bound 30",
+      0.4697986577181198,
+      32
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986577181198,
+      32
+     ],
+     [
+      "c_inf 3",
+      0.4697986577181198,
+      32
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre_32",
+    "function": "decay"
+   },
+   "name": "gauss_laguerre_32/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217728638807743,
+      32
+     ],
+     [
+      "null bound",
+      0.8217728638807743,
+      32
+     ],
+     [
+      "bound 30",
+      0.8217728638807743,
+      32
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217728638807743,
+      32
+     ],
+     [
+      "c_inf 3",
+      0.8217728638807743,
+      32
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre_32",
+    "function": "gauss"
+   },
+   "name": "gauss_laguerre_32/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7553154408658687,
+      32
+     ],
+     [
+      "null bound",
+      2.7553154408658687,
+      32
+     ],
+     [
+      "bound 30",
+      2.7553154408658687,
+      32
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7553154408658687,
+      32
+     ],
+     [
+      "c_inf 3",
+      2.7553154408658687,
+      32
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_laguerre_32",
+    "function": "rational"
+   },
+   "name": "gauss_laguerre_32/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.4698201947843387,
+      128
+     ],
+     [
+      "null bound",
+      0.4698201947843387,
+      128
+     ],
+     [
+      "bound 30",
+      0.4698201947843387,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4698201947843387,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.4712471543788369,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre",
+    "function": "decay"
+   },
+   "name": "gauss_legendre/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217724400620379,
+      128
+     ],
+     [
+      "null bound",
+      0.8217724400620379,
+      128
+     ],
+     [
+      "bound 30",
+      0.8217724400620379,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620379,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.8217964869308931,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre",
+    "function": "gauss"
+   },
+   "name": "gauss_legendre/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.759163633222308,
+      128
+     ],
+     [
+      "null bound",
+      2.759163633222308,
+      128
+     ],
+     [
+      "bound 30",
+      2.759163633222308,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.759163633222308,
+      128
+     ],
+     [
+      "c_inf 3",
+      2.723001372004079,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre",
+    "function": "rational"
+   },
+   "name": "gauss_legendre/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.46941273519631044,
+      40
+     ],
+     [
+      "null bound",
+      0.46941273519631044,
+      40
+     ],
+     [
+      "bound 30",
+      0.46941273519631044,
+      40
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.46941273519631044,
+      40
+     ],
+     [
+      "c_inf 3",
+      0.5546457119826893,
+      40
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre_40",
+    "function": "decay"
+   },
+   "name": "gauss_legendre_40/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217724400620401,
+      40
+     ],
+     [
+      "null bound",
+      0.8217724400620401,
+      40
+     ],
+     [
+      "bound 30",
+      0.8217724400620401,
+      40
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620401,
+      40
+     ],
+     [
+      "c_inf 3",
+      0.8220277340037491,
+      40
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre_40",
+    "function": "gauss"
+   },
+   "name": "gauss_legendre_40/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7675056307773787,
+      40
+     ],
+     [
+      "null bound",
+      2.7675056307773787,
+      40
+     ],
+     [
+      "bound 30",
+      2.7675056307773787,
+      40
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7675056307773787,
+      40
+     ],
+     [
+      "c_inf 3",
+      2.677109331380081,
+      40
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_legendre_40",
+    "function": "rational"
+   },
+   "name": "gauss_legendre_40/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.46967406932410505,
+      128
+     ],
+     [
+      "null bound",
+      0.46967406932410505,
+      128
+     ],
+     [
+      "bound 30",
+      0.46967406932410505,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.46967406932410505,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.42901507851521425,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev",
+    "function": "decay"
+   },
+   "name": "gauss_chebyshev/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217903682630373,
+      128
+     ],
+     [
+      "null bound",
+      0.8217903682630373,
+      128
+     ],
+     [
+      "bound 30",
+      0.8217903682630373,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217903682630373,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.8217895076551687,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev",
+    "function": "gauss"
+   },
+   "name": "gauss_chebyshev/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7542211549513596,
+      128
+     ],
+     [
+      "null bound",
+      2.7542211549513596,
+      128
+     ],
+     [
+      "bound 30",
+      2.7542211549513596,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7542211549513596,
+      128
+     ],
+     [
+      "c_inf 3",
+      2.7504027776224804,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev",
+    "function": "rational"
+   },
+   "name": "gauss_chebyshev/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.4698736169362498,
+      128
+     ],
+     [
+      "null bound",
+      0.4698736169362498,
+      128
+     ],
+     [
+      "bound 30",
+      0.4698736169362498,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4698736169362498,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.49958337055843177,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev_2nd",
+    "function": "decay"
+   },
+   "name": "gauss_chebyshev_2nd/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217371372829203,
+      128
+     ],
+     [
+      "null bound",
+      0.8217371372829203,
+      128
+     ],
+     [
+      "bound 30",
+      0.8217371372829203,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217371372829203,
+      128
+     ],
+     [
+      "c_inf 3",
+      0.8217520288801637,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev_2nd",
+    "function": "gauss"
+   },
+   "name": "gauss_chebyshev_2nd/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.761973538554716,
+      128
+     ],
+     [
+      "null bound",
+      2.761973538554716,
+      128
+     ],
+     [
+      "bound 30",
+      2.761973538554716,
+      128
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.761973538554716,
+      128
+     ],
+     [
+      "c_inf 3",
+      2.7061659530937305,
+      128
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_chebyshev_2nd",
+    "function": "rational"
+   },
+   "name": "gauss_chebyshev_2nd/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.46979865756315514,
+      290
+     ],
+     [
+      "null bound",
+      0.46979865756315514,
+      290
+     ],
+     [
+      "bound 30",
+      0.469798657159204,
+      170
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.469798657159204,
+      170
+     ],
+     [
+      "c_inf 3",
+      0.46969765387541246,
+      860
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto",
+    "function": "decay"
+   },
+   "name": "gauss_lobatto/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724402319799,
+      50
+     ],
+     [
+      "null bound",
+      0.8217724402319799,
+      50
+     ],
+     [
+      "bound 30",
+      0.8217724400618134,
+      170
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400618134,
+      170
+     ],
+     [
+      "c_inf 3",
+      0.8217724389322788,
+      230
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto",
+    "function": "gauss"
+   },
+   "name": "gauss_lobatto/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.755138646595083,
+      680
+     ],
+     [
+      "null bound",
+      2.755138646595083,
+      680
+     ],
+     [
+      "bound 30",
+      2.754445028885451,
+      230
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.754445028885451,
+      230
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      1000
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto",
+    "function": "rational"
+   },
+   "name": "gauss_lobatto/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.4697986578147097,
+      350
+     ],
+     [
+      "null bound",
+      0.4697986578147097,
+      350
+     ],
+     [
+      "bound 30",
+      0.469798657159204,
+      170
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.469798657159204,
+      170
+     ],
+     [
+      "c_inf 3",
+      0.46969765316699164,
+      740
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto_relative",
+    "function": "decay"
+   },
+   "name": "gauss_lobatto_relative/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724402319799,
+      50
+     ],
+     [
+      "null bound",
+      0.8217724402319799,
+      50
+     ],
+     [
+      "bound 30",
+      0.8217724400720606,
+      110
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400720606,
+      110
+     ],
+     [
+      "c_inf 3",
+      0.8217724389579674,
+      200
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto_relative",
+    "function": "gauss"
+   },
+   "name": "gauss_lobatto_relative/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.7551359214863305,
+      530
+     ],
+     [
+      "null bound",
+      2.7551359214863305,
+      530
+     ],
+     [
+      "bound 30",
+      2.754445029953275,
+      140
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.754445029953275,
+      140
+     ],
+     [
+      "c_inf 3",
+      2.7671008987251366,
+      740
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_lobatto_relative",
+    "function": "rational"
+   },
+   "name": "gauss_lobatto_relative/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ],
+     [
+      "null bound",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ],
+     [
+      "bound 30",
+      0.46979865716036456,
+      135
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.46979865716036456,
+      135
+     ],
+     [
+      "c_inf 3",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_kronrod",
+    "function": "decay"
+   },
+   "name": "gauss_kronrod/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724400620372,
+      105
+     ],
+     [
+      "null bound",
+      0.8217724400620372,
+      105
+     ],
+     [
+      "bound 30",
+      0.8217724400620358,
+      195
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620358,
+      195
+     ],
+     [
+      "c_inf 3",
+      0.8217724400620358,
+      885
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_kronrod",
+    "function": "gauss"
+   },
+   "name": "gauss_kronrod/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ],
+     [
+      "null bound",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ],
+     [
+      "bound 30",
+      2.7544450294214524,
+      225
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7544450294214524,
+      225
+     ],
+     [
+      "c_inf 3",
+      "error: maximum number of function evaluations exceeded",
+      975
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "gauss_kronrod",
+    "function": "rational"
+   },
+   "name": "gauss_kronrod/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "null bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30",
+      0.469798649969347,
+      1025
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.469798649969347,
+      1025
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "simpson",
+    "function": "decay"
+   },
+   "name": "simpson/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724535625521,
+      65
+     ],
+     [
+      "null bound",
+      0.8217724535625521,
+      65
+     ],
+     [
+      "bound 30",
+      0.8217724400620382,
+      513
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620382,
+      513
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "simpson",
+    "function": "gauss"
+   },
+   "name": "simpson/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "null bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30",
+      2.7544450095163278,
+      1025
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7544450095163278,
+      1025
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "simpson",
+    "function": "rational"
+   },
+   "name": "simpson/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "null bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30, scaling 2.5",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "trapezoid",
+    "function": "decay"
+   },
+   "name": "trapezoid/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217706235253323,
+      257
+     ],
+     [
+      "null bound",
+      0.8217706235253323,
+      257
+     ],
+     [
+      "bound 30",
+      0.8217724400738312,
+      129
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400738312,
+      129
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "trapezoid",
+    "function": "gauss"
+   },
+   "name": "trapezoid/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "null bound",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "bound 30, scaling 2.5",
+      "error: max number of iterations reached",
+      2049
+     ],
+     [
+      "c_inf 3",
+      "error: max number of iterations reached",
+      2049
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "trapezoid",
+    "function": "rational"
+   },
+   "name": "trapezoid/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.4693160952110712,
+      1000
+     ],
+     [
+      "null bound",
+      0.4693160952110712,
+      1000
+     ],
+     [
+      "bound 30",
+      0.4697986492220434,
+      1000
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986492220434,
+      1000
+     ],
+     [
+      "c_inf 3",
+      0.6092625221173075,
+      1000
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_simpson",
+    "function": "decay"
+   },
+   "name": "discrete_simpson/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217724400622829,
+      1000
+     ],
+     [
+      "null bound",
+      0.8217724400622829,
+      1000
+     ],
+     [
+      "bound 30",
+      0.8217724400620388,
+      1000
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620388,
+      1000
+     ],
+     [
+      "c_inf 3",
+      0.8202044192907885,
+      1000
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_simpson",
+    "function": "gauss"
+   },
+   "name": "discrete_simpson/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7721924389886397,
+      1000
+     ],
+     [
+      "null bound",
+      2.7721924389886397,
+      1000
+     ],
+     [
+      "bound 30",
+      2.7544450074180804,
+      1000
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7544450074180804,
+      1000
+     ],
+     [
+      "c_inf 3",
+      2.632605635520173,
+      1000
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_simpson",
+    "function": "rational"
+   },
+   "name": "discrete_simpson/rational"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.4711662059133219,
+      300
+     ],
+     [
+      "null bound",
+      0.4711662059133219,
+      300
+     ],
+     [
+      "bound 30",
+      0.4703861462311521,
+      300
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4703861462311521,
+      300
+     ],
+     [
+      "c_inf 3",
+      0.6598581314422152,
+      300
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_trapezoid",
+    "function": "decay"
+   },
+   "name": "discrete_trapezoid/decay"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      0.8217711084404556,
+      300
+     ],
+     [
+      "null bound",
+      0.8217711084404556,
+      300
+     ],
+     [
+      "bound 30",
+      0.8217724400620374,
+      300
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620374,
+      300
+     ],
+     [
+      "c_inf 3",
+      0.8157903784900616,
+      300
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_trapezoid",
+    "function": "gauss"
+   },
+   "name": "discrete_trapezoid/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": false,
+    "values": [
+     [
+      "no bound",
+      2.7761577667462194,
+      300
+     ],
+     [
+      "null bound",
+      2.7761577667462194,
+      300
+     ],
+     [
+      "bound 30",
+      2.7546134936635736,
+      300
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7546134936635736,
+      300
+     ],
+     [
+      "c_inf 3",
+      2.576802807563494,
+      300
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "discrete_trapezoid",
+    "function": "rational"
+   },
+   "name": "discrete_trapezoid/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.4697986577181207,
+      420
+     ],
+     [
+      "null bound",
+      0.4697986577181207,
+      420
+     ],
+     [
+      "bound 30",
+      0.4697986577181207,
+      420
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986577181201,
+      212
+     ],
+     [
+      "c_inf 3",
+      0.4697986577181207,
+      420
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh",
+    "function": "decay"
+   },
+   "name": "exp_sinh/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724400620383,
+      108
+     ],
+     [
+      "null bound",
+      0.8217724400620383,
+      108
+     ],
+     [
+      "bound 30",
+      0.8217724400620383,
+      108
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620385,
+      92
+     ],
+     [
+      "c_inf 3",
+      0.8217724400620383,
+      108
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh",
+    "function": "gauss"
+   },
+   "name": "exp_sinh/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.7551871040016427,
+      964
+     ],
+     [
+      "null bound",
+      2.7551871040016427,
+      964
+     ],
+     [
+      "bound 30",
+      2.7551871040016427,
+      964
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7551871040016405,
+      964
+     ],
+     [
+      "c_inf 3",
+      2.7551871040016427,
+      964
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh",
+    "function": "rational"
+   },
+   "name": "exp_sinh/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.4697986577173806,
+      212
+     ],
+     [
+      "null bound",
+      0.4697986577173806,
+      212
+     ],
+     [
+      "bound 30",
+      0.4697986577173806,
+      212
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986612037452,
+      108
+     ],
+     [
+      "c_inf 3",
+      0.4697986577173806,
+      212
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh_4",
+    "function": "decay"
+   },
+   "name": "exp_sinh_4/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724378460952,
+      56
+     ],
+     [
+      "null bound",
+      0.8217724378460952,
+      56
+     ],
+     [
+      "bound 30",
+      0.8217724378460952,
+      56
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400727422,
+      48
+     ],
+     [
+      "c_inf 3",
+      0.8217724378460952,
+      56
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh_4",
+    "function": "gauss"
+   },
+   "name": "exp_sinh_4/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.7552172711783873,
+      124
+     ],
+     [
+      "null bound",
+      2.7552172711783873,
+      124
+     ],
+     [
+      "bound 30",
+      2.7552172711783873,
+      124
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7551835315575737,
+      124
+     ],
+     [
+      "c_inf 3",
+      2.7552172711783873,
+      124
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "exp_sinh_4",
+    "function": "rational"
+   },
+   "name": "exp_sinh_4/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.4697986577181208,
+      298
+     ],
+     [
+      "null bound",
+      0.4697986577181208,
+      298
+     ],
+     [
+      "bound 30",
+      0.4697986577181208,
+      298
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986577181208,
+      298
+     ],
+     [
+      "c_inf 3",
+      0.4697986577181208,
+      298
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh",
+    "function": "decay"
+   },
+   "name": "tanh_sinh/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724400620383,
+      157
+     ],
+     [
+      "null bound",
+      0.8217724400620383,
+      157
+     ],
+     [
+      "bound 30",
+      0.8217724400620383,
+      157
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400620383,
+      157
+     ],
+     [
+      "c_inf 3",
+      0.8217724400620383,
+      157
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh",
+    "function": "gauss"
+   },
+   "name": "tanh_sinh/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.755187104001641,
+      623
+     ],
+     [
+      "null bound",
+      2.755187104001641,
+      623
+     ],
+     [
+      "bound 30",
+      2.755187104001641,
+      623
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.755187104001641,
+      623
+     ],
+     [
+      "c_inf 3",
+      2.755187104001641,
+      623
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh",
+    "function": "rational"
+   },
+   "name": "tanh_sinh/rational"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.4697986576005523,
+      137
+     ],
+     [
+      "null bound",
+      0.4697986576005523,
+      137
+     ],
+     [
+      "bound 30",
+      0.4697986576005523,
+      137
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.4697986576005523,
+      137
+     ],
+     [
+      "c_inf 3",
+      0.4697986576005523,
+      137
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh_4",
+    "function": "decay"
+   },
+   "name": "tanh_sinh_4/decay"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      0.8217724400669837,
+      77
+     ],
+     [
+      "null bound",
+      0.8217724400669837,
+      77
+     ],
+     [
+      "bound 30",
+      0.8217724400669837,
+      77
+     ],
+     [
+      "bound 30, scaling 2.5",
+      0.8217724400669837,
+      77
+     ],
+     [
+      "c_inf 3",
+      0.8217724400669837,
+      77
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh_4",
+    "function": "gauss"
+   },
+   "name": "tanh_sinh_4/gauss"
+  },
+  {
+   "expected": {
+    "adaptive": true,
+    "values": [
+     [
+      "no bound",
+      2.7551874589875194,
+      145
+     ],
+     [
+      "null bound",
+      2.7551874589875194,
+      145
+     ],
+     [
+      "bound 30",
+      2.7551874589875194,
+      145
+     ],
+     [
+      "bound 30, scaling 2.5",
+      2.7551874589875194,
+      145
+     ],
+     [
+      "c_inf 3",
+      2.7551874589875194,
+      145
+     ]
+    ]
+   },
+   "inputs": {
+    "algorithm": "tanh_sinh_4",
+    "function": "rational"
+   },
+   "name": "tanh_sinh_4/rational"
+  },
+  {
+   "expected": "error: maximum integraton order (192) exceeded",
+   "inputs": {},
+   "name": "too many nodes"
+  },
+  {
+   "expected": [
+    [
+     0.05,
+     1e-40,
+     0.0,
+     0.01,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     0.0,
+     1.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     0.0,
+     30.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     1e-08,
+     0.01,
+     1249520.9714667343
+    ],
+    [
+     0.05,
+     1e-40,
+     1e-08,
+     1.0,
+     126770.08585826028
+    ],
+    [
+     0.05,
+     1e-40,
+     1e-08,
+     30.0,
+     23387.099559559436
+    ],
+    [
+     0.05,
+     1e-40,
+     0.04,
+     0.01,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     0.04,
+     1.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     0.04,
+     30.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     2.0,
+     0.01,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     2.0,
+     1.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     2.0,
+     30.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     -0.04,
+     0.01,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     -0.04,
+     1.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-40,
+     -0.04,
+     30.0,
+     1693.3784564144717
+    ],
+    [
+     0.05,
+     1e-25,
+     0.0,
+     0.01,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     0.0,
+     1.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     0.0,
+     30.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     1e-08,
+     0.01,
+     936110.4483550389
+    ],
+    [
+     0.05,
+     1e-25,
+     1e-08,
+     1.0,
+     96012.90479769828
+    ],
+    [
+     0.05,
+     1e-25,
+     1e-08,
+     30.0,
+     17846.579537556798
+    ],
+    [
+     0.05,
+     1e-25,
+     0.04,
+     0.01,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     0.04,
+     1.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     0.04,
+     30.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     2.0,
+     0.01,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     2.0,
+     1.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     2.0,
+     30.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     -0.04,
+     0.01,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     -0.04,
+     1.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-25,
+     -0.04,
+     30.0,
+     1012.8814569836765
+    ],
+    [
+     0.05,
+     1e-08,
+     0.0,
+     0.01,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     0.0,
+     1.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     0.0,
+     30.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     1e-08,
+     0.01,
+     337392.32484068256
+    ],
+    [
+     0.05,
+     1e-08,
+     1e-08,
+     1.0,
+     39584.083563284585
+    ],
+    [
+     0.05,
+     1e-08,
+     1e-08,
+     30.0,
+     7933.806378287507
+    ],
+    [
+     0.05,
+     1e-08,
+     0.04,
+     0.01,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     0.04,
+     1.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     0.04,
+     30.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     2.0,
+     0.01,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     2.0,
+     1.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     2.0,
+     30.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     -0.04,
+     0.01,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     -0.04,
+     1.0,
+     257.4009176726943
+    ],
+    [
+     0.05,
+     1e-08,
+     -0.04,
+     30.0,
+     257.4009176726943
+    ],
+    [
+     0.7,
+     1e-40,
+     0.0,
+     0.01,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     0.0,
+     1.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     0.0,
+     30.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     1e-08,
+     0.01,
+     1249520.9714667343
+    ],
+    [
+     0.7,
+     1e-40,
+     1e-08,
+     1.0,
+     126770.08585826028
+    ],
+    [
+     0.7,
+     1e-40,
+     1e-08,
+     30.0,
+     23387.099559559436
+    ],
+    [
+     0.7,
+     1e-40,
+     0.04,
+     0.01,
+     654.29293347124
+    ],
+    [
+     0.7,
+     1e-40,
+     0.04,
+     1.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     0.04,
+     30.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     2.0,
+     0.01,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     2.0,
+     1.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     2.0,
+     30.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     -0.04,
+     0.01,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     -0.04,
+     1.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-40,
+     -0.04,
+     30.0,
+     124.68233505239188
+    ],
+    [
+     0.7,
+     1e-25,
+     0.0,
+     0.01,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     0.0,
+     1.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     0.0,
+     30.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     1e-08,
+     0.01,
+     936110.4483550389
+    ],
+    [
+     0.7,
+     1e-25,
+     1e-08,
+     1.0,
+     96012.90479769828
+    ],
+    [
+     0.7,
+     1e-25,
+     1e-08,
+     30.0,
+     17846.579537556798
+    ],
+    [
+     0.7,
+     1e-25,
+     0.04,
+     0.01,
+     506.64004257758705
+    ],
+    [
+     0.7,
+     1e-25,
+     0.04,
+     1.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     0.04,
+     30.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     2.0,
+     0.01,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     2.0,
+     1.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     2.0,
+     30.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     -0.04,
+     0.01,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     -0.04,
+     1.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-25,
+     -0.04,
+     30.0,
+     76.04752689448888
+    ],
+    [
+     0.7,
+     1e-08,
+     0.0,
+     0.01,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     0.0,
+     1.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     0.0,
+     30.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     1e-08,
+     0.01,
+     337392.32484068256
+    ],
+    [
+     0.7,
+     1e-08,
+     1e-08,
+     1.0,
+     39584.083563284585
+    ],
+    [
+     0.7,
+     1e-08,
+     1e-08,
+     30.0,
+     7933.806378287507
+    ],
+    [
+     0.7,
+     1e-08,
+     0.04,
+     0.01,
+     253.8118164282823
+    ],
+    [
+     0.7,
+     1e-08,
+     0.04,
+     1.0,
+     27.483710855086837
+    ],
+    [
+     0.7,
+     1e-08,
+     0.04,
+     30.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     2.0,
+     0.01,
+     38.434018496872
+    ],
+    [
+     0.7,
+     1e-08,
+     2.0,
+     1.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     2.0,
+     30.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     -0.04,
+     0.01,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     -0.04,
+     1.0,
+     21.90562471943283
+    ],
+    [
+     0.7,
+     1e-08,
+     -0.04,
+     30.0,
+     21.90562471943283
+    ],
+    [
+     12.0,
+     1e-40,
+     0.0,
+     0.01,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     0.0,
+     1.0,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     0.0,
+     30.0,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     1e-08,
+     0.01,
+     1249520.9714667343
+    ],
+    [
+     12.0,
+     1e-40,
+     1e-08,
+     1.0,
+     126770.08585826028
+    ],
+    [
+     12.0,
+     1e-40,
+     1e-08,
+     30.0,
+     23387.099559559436
+    ],
+    [
+     12.0,
+     1e-40,
+     0.04,
+     0.01,
+     654.29293347124
+    ],
+    [
+     12.0,
+     1e-40,
+     0.04,
+     1.0,
+     66.29828042985265
+    ],
+    [
+     12.0,
+     1e-40,
+     0.04,
+     30.0,
+     12.220223095996575
+    ],
+    [
+     12.0,
+     1e-40,
+     2.0,
+     0.01,
+     93.57597450832678
+    ],
+    [
+     12.0,
+     1e-40,
+     2.0,
+     1.0,
+     9.479151277157086
+    ],
+    [
+     12.0,
+     1e-40,
+     2.0,
+     30.0,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     -0.04,
+     0.01,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     -0.04,
+     1.0,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-40,
+     -0.04,
+     30.0,
+     7.507294052623395
+    ],
+    [
+     12.0,
+     1e-25,
+     0.0,
+     0.01,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     0.0,
+     1.0,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     0.0,
+     30.0,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     1e-08,
+     0.01,
+     936110.4483550389
+    ],
+    [
+     12.0,
+     1e-25,
+     1e-08,
+     1.0,
+     96012.90479769828
+    ],
+    [
+     12.0,
+     1e-25,
+     1e-08,
+     30.0,
+     17846.579537556798
+    ],
+    [
+     12.0,
+     1e-25,
+     0.04,
+     0.01,
+     506.64004257758705
+    ],
+    [
+     12.0,
+     1e-25,
+     0.04,
+     1.0,
+     51.77725196612598
+    ],
+    [
+     12.0,
+     1e-25,
+     0.04,
+     30.0,
+     9.600590495581734
+    ],
+    [
+     12.0,
+     1e-25,
+     2.0,
+     0.01,
+     72.98925610741966
+    ],
+    [
+     12.0,
+     1e-25,
+     2.0,
+     1.0,
+     7.453585189339887
+    ],
+    [
+     12.0,
+     1e-25,
+     2.0,
+     30.0,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     -0.04,
+     0.01,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     -0.04,
+     1.0,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-25,
+     -0.04,
+     30.0,
+     4.6686465101416905
+    ],
+    [
+     12.0,
+     1e-08,
+     0.0,
+     0.01,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     0.0,
+     1.0,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     0.0,
+     30.0,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     1e-08,
+     0.01,
+     337392.32484068256
+    ],
+    [
+     12.0,
+     1e-08,
+     1e-08,
+     1.0,
+     39584.083563284585
+    ],
+    [
+     12.0,
+     1e-08,
+     1e-08,
+     30.0,
+     7933.806378287507
+    ],
+    [
+     12.0,
+     1e-08,
+     0.04,
+     0.01,
+     253.8118164282823
+    ],
+    [
+     12.0,
+     1e-08,
+     0.04,
+     1.0,
+     27.483710855086837
+    ],
+    [
+     12.0,
+     1e-08,
+     0.04,
+     30.0,
+     5.2845518456538585
+    ],
+    [
+     12.0,
+     1e-08,
+     2.0,
+     0.01,
+     38.434018496872
+    ],
+    [
+     12.0,
+     1e-08,
+     2.0,
+     1.0,
+     4.123585537251487
+    ],
+    [
+     12.0,
+     1e-08,
+     2.0,
+     30.0,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     -0.04,
+     0.01,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     -0.04,
+     1.0,
+     1.501201259711471
+    ],
+    [
+     12.0,
+     1e-08,
+     -0.04,
+     30.0,
+     1.501201259711471
+    ],
+    [
+     0.7,
+     3.4028234663852886e+38,
+     0.04,
+     1.0,
+     "error: accuracy (-2.81435e-14) must be positive"
+    ]
+   ],
+   "inputs": {},
+   "name": "limits"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "math/integrals/fourier_integration"
+}

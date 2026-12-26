@@ -69,6 +69,12 @@ namespace {
         Array values(const Array& x) const override { return Array(1, value(x)); }
     };
 
+    class Sphere : public CostFunction {
+      public:
+        Real value(const Array& x) const override { return DotProduct(x, x); }
+        Array values(const Array& x) const override { return x; }
+    };
+
     template <class M>
     void optimization(ReferenceWriter& out, const std::string& name, M method) {
         Valley f;
@@ -121,6 +127,20 @@ int main() {
                                               ReannealingFiniteDifferences(2.0, 3, lower, upper), 2.0, 0.01, 10,
                                               VeryFastSimulatedReAnnealing::NoResetScheme, 25,
                                               ext::shared_ptr<OptimizationMethod>()));
+
+    // from T = 5 to 0.01 the exponential schedule takes 122 steps, so the temperature ends this search
+    Sphere sphere;
+    BoundaryConstraint box(-10.0, 10.0);
+    Problem p(sphere, box, Array{3.0, -3.0});
+    const auto type = GaussianSimulatedAnnealing(SamplerGaussian(5), ProbabilityBoltzmannDownhill(6), TemperatureExponential(5.0, 2),
+                                                 ReannealingTrivial(), 5.0, 0.01, 50, GaussianSimulatedAnnealing::ResetToBestPoint,
+                                                 150, ext::shared_ptr<OptimizationMethod>())
+                          .minimize(p, EndCriteria(2000, 500, 1e-8, 1e-8, 1e-8));
+    out.addCase("SphereUntilCold", {{"optimization", "SphereUntilCold"}},
+                {{"type", static_cast<int>(type)},
+                 {"point", {p.currentValue()[0], p.currentValue()[1]}},
+                 {"value", p.functionValue()},
+                 {"evaluations", p.functionEvaluation()}});
     out.write();
     return 0;
 }

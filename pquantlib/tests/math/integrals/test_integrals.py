@@ -11,6 +11,7 @@ Integrands:
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Any
 
 import pytest
@@ -134,3 +135,32 @@ def test_lobatto_constructor_max_first_arg() -> None:
     lob = GaussLobattoIntegral(200, 1e-10)
     assert lob.max_evaluations() == 200
     assert lob.absolute_accuracy() == 1e-10
+
+
+class _Peak:
+    """A narrow peak that records the points that the integrator has named."""
+
+    def __init__(self) -> None:
+        self.prepared: set[float] = set()
+        self.not_prepared: list[float] = []
+
+    def value(self, x: float) -> float:
+        return 1.0 / (1e-4 + (x - 0.3) * (x - 0.3))
+
+    def __call__(self, x: float) -> float:
+        if x not in self.prepared:
+            self.not_prepared.append(x)
+        return self.value(x)
+
+    def prepare(self, xs: Sequence[float], /) -> None:
+        self.prepared.update(xs)
+
+
+@pytest.mark.parametrize("use_convergence_estimate", [True, False])
+def test_lobatto_names_its_points_before_it_uses_them(use_convergence_estimate: bool) -> None:
+    peak = _Peak()
+    plain = GaussLobattoIntegral(100000, 1e-10, None, use_convergence_estimate)
+    named = GaussLobattoIntegral(100000, 1e-10, None, use_convergence_estimate)
+    tolerance.exact(named(peak, -1.0, 2.0), plain(peak.value, -1.0, 2.0))
+    assert named.number_of_evaluations() == plain.number_of_evaluations() > 500
+    assert peak.not_prepared == []

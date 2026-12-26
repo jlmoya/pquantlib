@@ -382,11 +382,9 @@ void emitStudent() {
     }
     out << "\n  ],\n";
 
-    // InverseCumulativeStudent is a bare Newton iteration started at x = 0
-    // with a fixed accuracy and a 50-step cap. Both are pinned; the sample
-    // probabilities stay where the iteration converges within the cap.
-    out << "  \"inverse_student\": {\n    \"accuracy\": 1e-6,\n"
-        << "    \"max_iterations\": 50,\n    \"cases\": [";
+    // InverseCumulativeStudent is Boost's quantile; its ends are in
+    // java/math/distributions/distribution_edges_probe.cpp.
+    out << "  \"inverse_student\": {\n    \"cases\": [";
     const std::vector<Real> ys = {0.001, 0.01, 0.05, 0.25, 0.5, 0.75, 0.95,
                                   0.99, 0.999};
     first = true;
