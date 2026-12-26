@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import cast
 
+from pquantlib import qassert
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.overnight_leg import overnight_leg
 from pquantlib.cashflows.rate_averaging import RateAveraging
@@ -28,6 +29,8 @@ from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.schedule import Schedule
 
+_MAX_ROUNDING_PRECISION = 16
+
 
 class OvernightIndexedSwap(FixedVsFloatingSwap):
     """OIS — fixed-rate leg vs overnight-rate leg.
@@ -37,7 +40,8 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
     the constructor that takes them separately; left out, the overnight leg
     shares those of the fixed leg.
 
-    ``lookback_days=None`` stands for the index's own fixing days.
+    ``lookback_days=None`` stands for the index's own fixing days, and
+    ``rounding_precision=None`` for a compounded rate that is not rounded.
     """
 
     def __init__(
@@ -57,6 +61,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         lookback_days: int | None = None,
         lockout_days: int = 0,
         apply_observation_shift: bool = False,
+        rounding_precision: int | None = None,
         *,
         overnight_nominals: list[float] | None = None,
         overnight_schedule: Schedule | None = None,
@@ -93,6 +98,12 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         self._lookback_days: int | None = lookback_days
         self._lockout_days: int = lockout_days
         self._apply_observation_shift: bool = apply_observation_shift
+        self._rounding_precision: int | None = rounding_precision
+        if rounding_precision is not None:
+            qassert.require(
+                0 <= rounding_precision <= _MAX_ROUNDING_PRECISION,
+                f"rounding precision ({rounding_precision}) must be between 0 and {_MAX_ROUNDING_PRECISION}",
+            )
 
         self._legs[1] = overnight_leg(
             ov_sched,
@@ -111,6 +122,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             lookback_days=lookback_days,
             lockout_days=lockout_days,
             apply_observation_shift=apply_observation_shift,
+            rounding_precision=rounding_precision,
         )
         for cf in self._legs[1]:
             cf.register_with(self)
@@ -121,7 +133,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
         """Fill floating-leg fields in the engine argument carrier.
 
         # C++ parity: ``OvernightIndexedSwap::setupFloatingArguments``
-        # (overnightindexedswap.cpp:172-197).
+        # (overnightindexedswap.cpp:188-213).
         """
         leg = self._legs[1]
         n = len(leg)
@@ -150,7 +162,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
     def payment_frequency(self) -> Frequency:
         """The higher of the two legs' frequencies.
 
-        # C++ parity: ``paymentFrequency()`` (overnightindexedswap.hpp:118-121).
+        # C++ parity: ``paymentFrequency()`` (overnightindexedswap.hpp:119-122).
         """
         return max(self.fixed_schedule().tenor.frequency(), self.floating_schedule().tenor.frequency())
 
@@ -187,6 +199,9 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
 
     def apply_observation_shift(self) -> bool:
         return self._apply_observation_shift
+
+    def rounding_precision(self) -> int | None:
+        return self._rounding_precision
 
     # --- results ------------------------------------------------------------
 

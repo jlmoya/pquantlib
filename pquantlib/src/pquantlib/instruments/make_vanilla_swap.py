@@ -1,6 +1,6 @@
 """MakeVanillaSwap — fluent builder for market-standard vanilla swaps.
 
-# C++ parity: ql/instruments/makevanillaswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/makevanillaswap.{hpp,cpp} (v1.44.1).
 
 The C++ class is a chained builder ending in an ``operator VanillaSwap()``
 conversion. PQuantLib ports it as a class with chained ``with_*()`` setters and
@@ -73,7 +73,7 @@ _MONTHS_PER_YEAR: int = 12
 def _default_fixed_tenor(ccy: Currency, tenor: Period) -> Period:
     """Currency-driven default fixed-leg tenor.
 
-    # C++ parity: makevanillaswap.cpp:117-134 — the currency switch inside
+    # C++ parity: makevanillaswap.cpp:124-138 — the currency switch inside
     ``MakeVanillaSwap::operator ext::shared_ptr<VanillaSwap>()``.
     """
     if ccy in (EURCurrency(), USDCurrency(), CHFCurrency(), SEKCurrency()) or (
@@ -94,7 +94,7 @@ def _default_fixed_tenor(ccy: Currency, tenor: Period) -> Period:
 def _default_fixed_day_count(ccy: Currency) -> DayCounter:
     """Currency-driven default fixed-leg day counter.
 
-    # C++ parity: makevanillaswap.cpp:150-162.
+    # C++ parity: makevanillaswap.cpp:155-170.
     """
     if ccy == USDCurrency():
         return Actual360()
@@ -114,7 +114,7 @@ def _default_fixed_day_count(ccy: Currency) -> DayCounter:
 class MakeVanillaSwap:
     """Fluent builder for :class:`~pquantlib.instruments.vanilla_swap.VanillaSwap`.
 
-    # C++ parity: ``MakeVanillaSwap`` (makevanillaswap.hpp:38-118).
+    # C++ parity: ``MakeVanillaSwap`` (makevanillaswap.hpp:39-129).
 
     Every C++ ``withXxx`` setter is present as ``with_xxx`` and returns ``self``;
     C++'s ``operator VanillaSwap()`` is :meth:`build`.
@@ -127,7 +127,7 @@ class MakeVanillaSwap:
         fixed_rate: float | None = None,
         forward_start: Period = _ZERO_PERIOD,
     ) -> None:
-        # C++ parity: makevanillaswap.cpp:39-49 — the calendars, float tenor,
+        # C++ parity: makevanillaswap.cpp:40-56 — the calendars, float tenor,
         # float conventions and float day count all default off the index.
         self._swap_tenor: Period = swap_tenor
         self._ibor_index: IborIndex = ibor_index
@@ -135,6 +135,7 @@ class MakeVanillaSwap:
         self._forward_start: Period = forward_start
 
         self._settlement_days: int | None = None
+        self._settlement_calendar: Calendar | None = None
         self._effective_date: Date | None = None
         self._termination_date: Date | None = None
         self._fixed_calendar: Calendar = ibor_index.fixing_calendar()
@@ -185,8 +186,25 @@ class MakeVanillaSwap:
         self._nominal = n
         return self
 
+    def with_fixed_rate(self, k: float | None) -> MakeVanillaSwap:
+        """``None`` stands for the fair rate."""
+        self._fixed_rate = k
+        return self
+
+    def with_forward_start(self, f: Period) -> MakeVanillaSwap:
+        self._forward_start = f
+        return self
+
     def with_settlement_days(self, settlement_days: int) -> MakeVanillaSwap:
         self._settlement_days = settlement_days
+        return self
+
+    def with_settlement_calendar(self, calendar: Calendar) -> MakeVanillaSwap:
+        """The calendar of the settlement days; without it, or with an empty one, that of the floating leg.
+
+        It is not used when the index gives the spot date.
+        """
+        self._settlement_calendar = calendar
         return self
 
     def with_effective_date(self, effective_date: Date) -> MakeVanillaSwap:
@@ -196,7 +214,7 @@ class MakeVanillaSwap:
     def with_termination_date(self, termination_date: Date) -> MakeVanillaSwap:
         """Set the end date; a non-null one clears the swap tenor.
 
-        # C++ parity: makevanillaswap.cpp:212-218.
+        # C++ parity: makevanillaswap.cpp:252-258.
         """
         if termination_date == _NULL_DATE:
             self._termination_date = None
@@ -352,7 +370,12 @@ class MakeVanillaSwap:
                 self._ibor_index.fixing_calendar().adjust(ref_date)
             )
         else:
-            spot_date = self._float_calendar.advance(ref_date, self._settlement_days, TimeUnit.Days)
+            settlement_calendar = (
+                self._float_calendar
+                if self._settlement_calendar is None or self._settlement_calendar.empty()
+                else self._settlement_calendar
+            )
+            spot_date = settlement_calendar.advance(ref_date, self._settlement_days, TimeUnit.Days)
         start_date = spot_date + self._forward_start
         if self._forward_start.length < 0:
             return self._float_calendar.adjust(start_date, BusinessDayConvention.Preceding)
@@ -363,7 +386,7 @@ class MakeVanillaSwap:
     def _end_date(self, start_date: Date) -> Date:
         """Resolve the swap's end date.
 
-        # C++ parity: makevanillaswap.cpp:93-102.
+        # C++ parity: makevanillaswap.cpp:101-109.
         """
         if self._termination_date is not None:
             return self._termination_date
@@ -384,7 +407,7 @@ class MakeVanillaSwap:
     def _effective_fixed_tenor(self, start_date: Date, end_date: Date) -> Period:
         """Fixed-leg tenor: explicit if set, else currency-driven.
 
-        # C++ parity: makevanillaswap.cpp:105-135. When ``with_termination_date``
+        # C++ parity: makevanillaswap.cpp:111-139. When ``with_termination_date``
         cleared the swap tenor, the currency switch is fed a tenor approximated
         from the actual swap length.
         """
@@ -405,7 +428,7 @@ class MakeVanillaSwap:
         """Construct the swap.
 
         # C++ parity: ``MakeVanillaSwap::operator ext::shared_ptr<VanillaSwap>()``
-        (makevanillaswap.cpp:56-195).
+        (makevanillaswap.cpp:63-209).
         """
         qassert.require(
             self._effective_date is None or self._settlement_days is None,
@@ -451,7 +474,7 @@ class MakeVanillaSwap:
         used_fixed_rate = self._fixed_rate
         if used_fixed_rate is None:
             # C++ prices a 100-nominal probe swap at a 0% fixed rate and reads
-            # its fair rate (makevanillaswap.cpp:164-184).
+            # its fair rate (makevanillaswap.cpp:172-193).
             temp = VanillaSwap(
                 self._type,
                 100.00,
@@ -514,6 +537,7 @@ def make_vanilla_swap(  # noqa: PLR0915 — one keyword per MakeVanillaSwap sett
     nominal: float = 1.0,
     swap_type: SwapType = SwapType.Payer,
     settlement_days: int | None = None,
+    settlement_calendar: Calendar | None = None,
     effective_date: Date | None = None,
     termination_date: Date | None = None,
     fixed_leg_tenor: Period | None = None,
@@ -561,6 +585,8 @@ def make_vanilla_swap(  # noqa: PLR0915 — one keyword per MakeVanillaSwap sett
     builder.with_floating_leg_spread(floating_leg_spread)
     if settlement_days is not None:
         builder.with_settlement_days(settlement_days)
+    if settlement_calendar is not None:
+        builder.with_settlement_calendar(settlement_calendar)
     if effective_date is not None:
         builder.with_effective_date(effective_date)
     if termination_date is not None:
