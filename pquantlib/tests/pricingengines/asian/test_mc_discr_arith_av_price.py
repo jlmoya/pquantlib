@@ -112,6 +112,7 @@ def test_cv_npv_close_to_nocv_npv_within_tolerance() -> None:
     process, opt_nocv = _build_textbook_arith_asian()
     nocv = MCDiscreteArithmeticAPEngine(
         process,
+        brownian_bridge=False,
         antithetic_variate=False,
         control_variate=False,
         required_samples=50000,
@@ -123,6 +124,7 @@ def test_cv_npv_close_to_nocv_npv_within_tolerance() -> None:
     process2, opt_cv = _build_textbook_arith_asian()
     cv = MCDiscreteArithmeticAPEngine(
         process2,
+        brownian_bridge=False,
         antithetic_variate=False,
         control_variate=True,
         required_samples=10000,
@@ -130,7 +132,7 @@ def test_cv_npv_close_to_nocv_npv_within_tolerance() -> None:
     )
     opt_cv.set_pricing_engine(cv)
     npv_cv = opt_cv.npv()
-    assert abs(npv_nocv - npv_cv) < 0.014  # C++: 0.01331
+    assert abs(npv_nocv - npv_cv) < 0.014  # C++, also without a Brownian bridge: 0.0133014
 
 
 def test_required_tolerance_termination_with_cv() -> None:
