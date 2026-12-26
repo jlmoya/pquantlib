@@ -48,6 +48,7 @@ from pquantlib.instruments.asian_option import (
 )
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
+from pquantlib.math.array import total
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -155,9 +156,7 @@ class AnalyticDiscreteGeometricAverageStrikeAsianEngine(
         past_weight = past_fixings / n_real
         future_weight = 1.0 - past_weight
 
-        # C++ std::accumulate with a Real(0.0) seed: a sequential left fold, so
-        # the rounding matches sum(..., 0.0) rather than math.fsum.
-        time_sum = sum(fixing_times, 0.0)
+        time_sum = total(fixing_times)
 
         ex_date = args.exercise.last_date()
         residual_time = rfdc.year_fraction(args.fixing_dates[past_fixings], ex_date)

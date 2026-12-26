@@ -46,7 +46,7 @@ from pquantlib.instruments.basket_option import (
     BasketOptionResults,
 )
 from pquantlib.math import elementwise, ieee
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, total
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
@@ -203,9 +203,9 @@ class SumExponentialsRootSolver:
             "non-positive strikes only allowed for spread options",
         )
 
-        denom = float(np.sum(attr))
+        denom = total(attr.tolist())
         if abs(denom) > 1000 * _QL_EPSILON:
-            x_init = min(10.0, max(-10.0, (self._k - float(np.sum(self._a))) / denom))
+            x_init = min(10.0, max(-10.0, (self._k - total(self._a.tolist())) / denom))
         else:
             x_init = 0.0
 
@@ -298,7 +298,7 @@ class SingleFactorBsmBasketEngine(
         # All vols zero -> the basket is deterministic; return the discounted
         # intrinsic and write NO additionalResults["d"].
         if all(close_enough(float(x), 0.0) for x in std_dev):
-            results.value = dr0 * payoff(float(np.sum(fwd_basket)))
+            results.value = dr0 * payoff(total(fwd_basket.tolist()))
             return
 
         d = -SumExponentialsRootSolver(
