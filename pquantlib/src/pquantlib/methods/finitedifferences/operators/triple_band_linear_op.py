@@ -1,7 +1,7 @@
 """TripleBandLinearOp — general triple-band linear operator on a FD grid.
 
 # C++ parity: ql/methods/finitedifferences/operators/triplebandlinearop.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 A triple-band operator stores three per-node coefficients
 (``lower``, ``diag``, ``upper``) plus per-node neighbor indices
@@ -264,8 +264,9 @@ class TripleBandLinearOp(FdmLinearOp):
         tmp: Array = np.zeros(n, dtype=np.float64)
 
         rim1 = int(self._reverse_index[0])
-        bet = 1.0 / (a * self._diag[rim1] + b)
+        bet = a * self._diag[rim1] + b
         qassert.require(bet != 0.0, "division by zero")
+        bet = 1.0 / bet
         ret_val[self._reverse_index[0]] = r[rim1] * bet
 
         for j in range(1, n):
