@@ -31,14 +31,13 @@ def prod(a: csr_matrix, x: Array) -> Array:
     row_starts: npt.NDArray[np.int64] = matrix.indptr
     columns: npt.NDArray[np.int64] = matrix.indices
     values: Array = matrix.data
-    begin, end = row_starts[:-1], row_starts[1:]
-    terms = values * x[columns]
-    # C++ gives the result the size of ``x``.
-    result = np.zeros(max(rows_of_a, columns_of_a), dtype=np.float64)
-    for j in range(int(np.max(end - begin, initial=0))):
-        rows = np.flatnonzero(begin + j < end)
-        result[rows] += terms[begin[rows] + j]
-    return result
+    row_lengths: npt.NDArray[np.int64] = row_starts[1:] - row_starts[:-1]
+    row_of_term = np.repeat(np.arange(int(rows_of_a), dtype=np.int64), row_lengths)
+    # ``bincount`` adds the terms one after the other. C++ gives the result the size of ``x``.
+    result = np.bincount(
+        row_of_term, weights=values * x[columns], minlength=int(max(rows_of_a, columns_of_a))
+    )
+    return result.astype(np.float64)
 
 
 __all__ = ["prod"]
