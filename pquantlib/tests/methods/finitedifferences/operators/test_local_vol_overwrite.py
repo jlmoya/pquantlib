@@ -10,6 +10,8 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.array import Array
+from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import FdmMesherComposite
 from pquantlib.methods.finitedifferences.meshers.uniform_1d_mesher import Uniform1dMesher
 from pquantlib.methods.finitedifferences.operators.fdm_2d_black_scholes_op import Fdm2dBlackScholesOp
@@ -111,3 +113,36 @@ def _fixed_surface(cls: type[FixedLocalVolSurface]) -> FixedLocalVolSurface:
 def test_fixed_scalar_override(kind: str, overwrite: float) -> None:
     surface = _fixed_surface(_OverrideFixed)
     tight(_centre(kind, surface, overwrite), _AT_35[kind], reason="virtual localVolImpl on a regular grid")
+
+
+class _Restricted(Interpolation):
+    def _value(self, x: float) -> float:
+        if 85.0 < x < 95.0:
+            raise LibraryException("missing strike")
+        return 0.20
+
+
+class _RestrictedFactory:
+    required_points = 2
+
+    def interpolate(self, x_seq: Array, y_seq: Array, update: bool = True) -> Interpolation:
+        return _Restricted(x_seq, y_seq)
+
+
+@pytest.mark.parametrize("t", [0.5, 1.0])
+def test_overwrite_only_the_missing_strike(t: float) -> None:
+    surface = _fixed_surface(FixedLocalVolSurface)
+    surface.set_interpolation(_RestrictedFactory())
+    levels = np.array([80.0, 90.0, 120.0])
+    with pytest.raises(LibraryException, match=r"^missing strike$"):
+        surface.local_vols_at_time(t, levels, True)
+    np.testing.assert_array_equal(surface.local_vols_at_time(t, levels, True, 0.30), [0.20, 0.30, 0.20])
+
+
+@_OPERATORS
+def test_missing_interpolated_strike(kind: str) -> None:
+    surface = _fixed_surface(FixedLocalVolSurface)
+    surface.set_interpolation(_RestrictedFactory())
+    with pytest.raises(LibraryException, match=r"^missing strike$"):
+        _centre(kind, surface, -1.0)
+    tight(_centre(kind, surface, 0.30), _AT_30[kind], reason="centre strike missing")

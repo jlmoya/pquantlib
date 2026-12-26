@@ -38,6 +38,7 @@ import numpy.typing as npt
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.daycounters.year_fraction_to_date import year_fraction_to_date
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -288,6 +289,15 @@ class FixedLocalVolSurface(LocalVolTermStructure):
     def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
         if type(self)._local_vol_impl is not FixedLocalVolSurface._local_vol_impl:
             return super()._local_vols_impl(t, underlying_levels, illegal)
+        try:
+            return self._interpolate_levels(t, underlying_levels)
+        except LibraryException:
+            if illegal is None:
+                raise
+            # A failed batch does not identify which strikes need the overwrite.
+            return super()._local_vols_impl(t, underlying_levels, illegal)
+
+    def _interpolate_levels(self, t: float, underlying_levels: Array) -> Array:
         t = min(self._times[-1], max(t, self._times[0]))
         idx = bisect_left(self._times, t)
         if close_enough(t, self._times[idx]):
