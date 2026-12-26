@@ -168,10 +168,12 @@ def test_integro_integrand_matches_gauss_hermite_node() -> None:
     ys: Array = np.array([1.0, 3.0, 2.0, 5.0], dtype=np.float64)
     interpl = LinearInterpolation(xs, ys)
     delta, nu = 0.3, -0.5
-    integrand = IntegroIntegrand(interpl, [], 1.5, delta, nu)
+    points = np.array([-0.5, 1.5, 3.25], dtype=np.float64)
+    integrand = IntegroIntegrand(interpl, [], points, delta, nu)
     for y in (-1.25, 0.0, 0.75):
-        x = 1.5 + math.sqrt(2.0) * delta * y + nu
-        tight(integrand(y), math.exp(-y * y) * interpl(x, allow_extrapolation=True))
+        for point, calculated in zip(points.tolist(), integrand(y).tolist(), strict=True):
+            x = point + math.sqrt(2.0) * delta * y + nu
+            tight(calculated, math.exp(-y * y) * interpl(x, allow_extrapolation=True))
 
 
 def test_non_dirichlet_boundary_rejected() -> None:
