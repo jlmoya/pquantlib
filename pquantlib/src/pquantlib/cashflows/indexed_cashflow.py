@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.math import ieee
 from pquantlib.patterns.observer import observe
@@ -44,16 +45,16 @@ class IndexedCashFlow(CashFlow):
     def __init__(
         self,
         notional: float,
-        index: Index,
+        index: Index | None,
         base_date: Date,
         fixing_date: Date,
         payment_date: Date,
         growth_only: bool = False,
     ) -> None:
-        # C++ parity: indexedcashflow.cpp:32-36 includes ``QL_REQUIRE(index_,
-        # "no index provided")``. Python's typed parameter forbids None,
-        # so the runtime check is redundant — we drop it.
         super().__init__()
+        # C++ parity: QuantLib v1.44.1 indexedcashflow.cpp:34-35.
+        if index is None:
+            qassert.fail("no index provided")
         self._notional: float = notional
         self._index: Index = index
         self._base_date: Date = base_date
