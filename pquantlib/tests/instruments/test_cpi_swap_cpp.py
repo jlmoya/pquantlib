@@ -64,7 +64,7 @@ _ZCIIS_DATA: list[tuple[int, int, float]] = [
 # fmt: on
 
 
-class _CommonVars:
+class CommonVars:
     """# C++ parity: ``CommonVars`` (inflationcpiswap.cpp:78-241)."""
 
     def __init__(self) -> None:
@@ -136,7 +136,7 @@ class _CommonVars:
 
 
 def test_zero_bps_fair_rate_and_spread() -> None:
-    swap = _CommonVars().make_swap(0.0)
+    swap = CommonVars().make_swap(0.0)
     assert not swap.is_expired()
     assert swap.leg_bps(0) == 0.0
     assert swap.leg_bps(1) == 0.0
@@ -147,7 +147,7 @@ def test_zero_bps_fair_rate_and_spread() -> None:
 
 
 def test_expired_swap_fair_rate_and_spread() -> None:
-    swap = _CommonVars().make_swap(1000000.0)
+    swap = CommonVars().make_swap(1000000.0)
     ObservableSettings().evaluation_date = _END + Period(1, TimeUnit.Years)
     assert swap.is_expired()
     with pytest.raises(LibraryException, match="result not available"):
