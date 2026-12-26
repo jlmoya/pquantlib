@@ -1,71 +1,69 @@
 """Period string parsing.
 
-# C++ parity: ql/utilities/dataparsers.hpp ``class PeriodParser`` (v1.42.1).
+# C++ parity: ql/utilities/dataparsers.{hpp,cpp} ``class PeriodParser`` (v1.44.1).
 
-The C++ static class is flattened to a module of free functions. Mirrors
-the C++ algorithm exactly:
+The C++ static class is flattened to a module of free functions. As in C++:
 
-1. Split the input on each occurrence of ``DdWwMmYy`` (case-insensitive).
-2. Each segment is ``<signed_int><unit_letter>``.
-3. Sum the segments via ``Period`` addition — composite tokens like ``1Y6M``
+1. The text is split after each of the letters ``DdWwMmYy``.
+2. Each part is ``<signed_int><unit_letter>``. What stands before the number,
+   or between it and the letter, is ignored: ``1.5M`` is one month.
+3. The parts are summed via ``Period`` addition — composite tokens like ``1Y6M``
    work because ``Period(1, Years) + Period(6, Months) == Period(18, Months)``.
 """
 
 from __future__ import annotations
 
+import re
+from typing import Final
+
 from pquantlib import qassert
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
-_UNIT_LETTERS: frozenset[str] = frozenset("DdWwMmYy")
+_UNITS: Final[dict[str, TimeUnit]] = {
+    "D": TimeUnit.Days,
+    "W": TimeUnit.Weeks,
+    "M": TimeUnit.Months,
+    "Y": TimeUnit.Years,
+}
+_UNIT_LETTER: Final[re.Pattern[str]] = re.compile("[DdWwMmYy]")
+_NUMBER_START: Final[re.Pattern[str]] = re.compile("[-+0-9]")
+_NUMBER: Final[re.Pattern[str]] = re.compile("[-+]?[0-9]+")
+_MAX_INTEGER: Final[int] = 2**31 - 1
 
 
 def _parse_one_period(token: str) -> Period:
-    qassert.require(
-        len(token) > 1,
-        "single period require a string of at least 2 characters",
-    )
-    # Last char is the unit letter; everything before is the (signed) number.
-    last = token[-1]
-    qassert.require(last in _UNIT_LETTERS, f"unknown '{last}' unit")
-    unit_char = last.upper()
-    if unit_char == "D":
-        units = TimeUnit.Days
-    elif unit_char == "W":
-        units = TimeUnit.Weeks
-    elif unit_char == "M":
-        units = TimeUnit.Months
-    else:  # 'Y'
-        units = TimeUnit.Years
-
-    number_part = token[:-1]
-    qassert.require(
-        len(number_part) > 0 and any(c in "0123456789-+" for c in number_part),
-        f"no numbers of {units.name} provided",
-    )
-    try:
-        n = int(number_part)
-    except ValueError as exc:
-        qassert.fail(
-            f"unable to parse the number of units of {units.name} in '{token}'. Error: {exc}",
-        )
+    """The period of a text whose last character is its only unit letter."""
+    qassert.require(len(token) > 1, "single period require a string of at least 2 characters")
+    units = _UNITS[token[-1].upper()]
+    start = _NUMBER_START.search(token)
+    if start is None:
+        qassert.fail(f"no numbers of {units.name} provided")
+    number = _NUMBER.match(token, start.start())
+    failure = f"unable to parse the number of units of {units.name} in '{token}'. Error:stoi: "
+    if number is None:
+        qassert.fail(f"{failure}no conversion")
+    n = int(number.group())
+    qassert.require(-_MAX_INTEGER - 1 <= n <= _MAX_INTEGER, f"{failure}out of range")
     return Period(n, units)
 
 
 def parse(s: str) -> Period:
     """Parse a period string like ``"3M"``, ``"1Y6M"``, ``"-2W"``, ``"+5D"``."""
     qassert.require(len(s) > 1, "period string length must be at least 2")
+    qassert.require(len(s) <= 50, "period string length can be at most 50")
 
-    # Split into segments, each ending at a unit letter.
-    segments: list[str] = []
-    start = 0
-    for i, ch in enumerate(s):
-        if ch in _UNIT_LETTERS:
-            segments.append(s[start : i + 1])
-            start = i + 1
-    qassert.require(start == len(s), f"unknown '{s}' unit")
+    parts: list[str] = []
+    rest = s
+    while rest:
+        letter = _UNIT_LETTER.search(rest)
+        if letter is None:
+            qassert.fail(f"no units found while parsing{rest}")
+        parts.append(rest[: letter.end()])
+        rest = rest[letter.end() :]
+        qassert.require(len(parts) < len(s), f"unknown '{s}' unit")
 
-    result = _parse_one_period(segments[0])
-    for seg in segments[1:]:
-        result = result + _parse_one_period(seg)
+    result = _parse_one_period(parts[0])
+    for part in parts[1:]:
+        result = result + _parse_one_period(part)
     return result
