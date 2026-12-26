@@ -30,10 +30,8 @@ The parameter vector grows from 5 to 9 slots::
         lambda,                           # index 8 — jump intensity (Positive)
     ]
 
-Divergences from C++:
-
-* The C++ class extends ``HestonModel`` directly (not ``BatesModel``),
-  because the jump law differs — same Python.
+It derives from ``HestonModel`` and not from ``BatesModel``, because the law of
+the jumps differs.
 """
 
 from __future__ import annotations

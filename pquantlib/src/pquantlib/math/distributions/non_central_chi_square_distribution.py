@@ -85,7 +85,7 @@ class NonCentralCumulativeChiSquareDistribution:
         f_2n = df + 2.0
         f_x_2n += 2.0
 
-        # Phase 1 — C++ outer ``for(;;)``: while ``f_x_2n <= 0`` the inner
+        # First step — C++ outer ``for(;;)``: while ``f_x_2n <= 0`` the inner
         # loop runs exactly one term and breaks back out to re-test.
         while True:
             if f_x_2n > 0.0:
@@ -106,7 +106,7 @@ class NonCentralCumulativeChiSquareDistribution:
             if n > _ITRMAX:
                 break
 
-        # Phase 2 — C++ label ``L10`` onwards.
+        # Second step — C++ label ``L10`` onwards.
         bound: float
         while True:
             # f_x_2n is strictly positive on every path that gets here except
@@ -123,7 +123,7 @@ class NonCentralCumulativeChiSquareDistribution:
             n += 1
             f_2n += 2.0
             f_x_2n += 2.0
-            # C++ repeats ``if (!flag && n <= itrmax) break;`` here. Phase 1
+            # C++ repeats ``if (!flag && n <= itrmax) break;`` here. The first step
             # only reaches this point having set the flag (or with
             # ``n > itrmax``, which the bound test above has already caught),
             # so the test can never fire and is omitted rather than

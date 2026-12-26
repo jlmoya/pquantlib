@@ -223,12 +223,8 @@ class AnalyticDiscreteGeometricAveragePriceAsianEngine(
         #     Volatility v = p->localVolatility()->localVol(0.0, u);
         #     return r*value - (r-q)*u*delta - 0.5*v*v*u*u*gamma;
         #   }
-        # C++ has no try/catch here and calls localVol(0.0, u) with
-        # `extrapolate` defaulting to FALSE. Both divergences pointed the same
-        # way: the port swallowed a failure C++ propagates, and where it did
-        # not fail it answered from an extrapolated surface. A theta of None
-        # after a silently-caught error is indistinguishable from a theta the
-        # engine legitimately does not provide.
+        # The local volatility is asked without extrapolation, and an error of
+        # it is one of the engine.
         u = s
         r = process.risk_free_rate().zero_rate(
             0.0, Compounding.Continuous, Frequency.NoFrequency

@@ -21,10 +21,9 @@ Python divergences vs C++:
   ``stochastic_process_1d.py``.
 * C++ uses ``ext::shared_ptr<discretization>`` for ownership; Python
   uses a direct reference (no GC concerns — Python's GC handles it).
-* ``time(date)`` is ``QL_FAIL("not implemented")`` in the C++ base
-  (and most subclasses); the Python port raises ``LibraryException``
-  with the same message. Subclasses that have a daycounter (like
-  ``GeneralizedBlackScholesProcess``) override it.
+* ``time(date)`` fails in the C++ base; the Python port raises
+  ``LibraryException`` with the same message. Subclasses that have a
+  daycounter (like ``GeneralizedBlackScholesProcess``) override it.
 """
 
 from __future__ import annotations

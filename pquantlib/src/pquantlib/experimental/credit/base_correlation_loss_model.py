@@ -19,19 +19,64 @@ Cross-validated against the ``bclm_*`` keys of
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.base_correlation_structure import (
     BaseCorrelationTermStructure,
 )
 from pquantlib.experimental.credit.basket import Basket
+from pquantlib.experimental.credit.binomial_loss_model import BinomialLossModel
+from pquantlib.experimental.credit.constant_loss_latent_model import ConstantLossLatentmodel
 from pquantlib.experimental.credit.default_loss_model import DefaultLossModel
 from pquantlib.experimental.credit.gaussian_lhp_loss_model import GaussianLHPLossModel
+from pquantlib.experimental.credit.inhomogeneous_pool import InhomogeneousPoolLossModel
+from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPolicy
+from pquantlib.experimental.math.latent_model import LatentModelIntegrationType
+from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
+
+type BaseModel = Callable[[Quote, Sequence[float]], DefaultLossModel]
+"""Makes the model of an equity tranche from a correlation quote and the recovery rates."""
+
+
+def gaussian_lhp_base(correlation: Quote, recoveries: Sequence[float]) -> DefaultLossModel:
+    """Gaussian large homogeneous pool."""
+    return GaussianLHPLossModel(correlation, recoveries)
+
+
+def gaussian_binomial_base(correlation: Quote, recoveries: Sequence[float]) -> DefaultLossModel:
+    """Binomial approximation with the Gaussian copula."""
+    return BinomialLossModel(
+        ConstantLossLatentmodel(correlation, recoveries, GaussianCopulaPolicy, n_variables=len(recoveries))
+    )
+
+
+def t_binomial_base(t_orders: Sequence[int]) -> BaseModel:
+    """Binomial approximation with the copula of Student-t factors of these orders."""
+
+    def model(correlation: Quote, recoveries: Sequence[float]) -> DefaultLossModel:
+        return BinomialLossModel(
+            ConstantLossLatentmodel(
+                correlation,
+                recoveries,
+                lambda weights: TCopulaPolicy(weights, t_orders),
+                LatentModelIntegrationType.GaussianQuadrature,
+                len(recoveries),
+            )
+        )
+
+    return model
+
+
+def gaussian_inhomogeneous_pool_base(correlation: Quote, recoveries: Sequence[float]) -> DefaultLossModel:
+    """Inhomogeneous pool with the Gaussian copula and 500 buckets."""
+    copula = ConstantLossLatentmodel(correlation, recoveries, GaussianCopulaPolicy, n_variables=len(recoveries))
+    return InhomogeneousPoolLossModel(copula, 500)
 
 
 class BaseCorrelationLossModel(DefaultLossModel):
@@ -41,13 +86,12 @@ class BaseCorrelationLossModel(DefaultLossModel):
     # class BaseCorrelationLossModel`` (basecorrelationlossmodel.hpp:91-158,
     # definitions :162-178 and the ``setupModels`` specialisations :191-281).
 
-    The two C++ template parameters are the base loss model and the surface's
-    2-D interpolator. The interpolator is already baked into the
-    :class:`BaseCorrelationTermStructure` handed in; the base model is the
-    Gaussian LHP one, i.e. this class is the C++ ``GaussianLHPFlatBCLM``
-    typedef (basecorrelationlossmodel.hpp:286-290). The other three
-    ``setupModels`` specialisations (Gaussian/T binomial and
-    ``IHGaussPoolLossModel``, hpp:206-281) are not instantiated here.
+    C++ has two template arguments: the base loss model and the 2-D
+    interpolator of the surface. The interpolator is one of the
+    :class:`BaseCorrelationTermStructure` handed in; the base model is what
+    ``base_model`` makes. C++ has the four of this module
+    (basecorrelationlossmodel.hpp:191-281); the default is that of its typedef
+    ``GaussianLHPFlatBCLM``.
 
     The C++ criticism applies verbatim: "This model is not as generic as it
     could be. In principle a default loss model dependent on a single factor
@@ -57,15 +101,18 @@ class BaseCorrelationLossModel(DefaultLossModel):
     Args:
         correl_ts: the base-correlation surface.
         recoveries: one recovery rate per name.
+        base_model: makes the loss model of the equity tranches.
     """
 
     def __init__(
         self,
         correl_ts: BaseCorrelationTermStructure,
         recoveries: Sequence[float],
+        base_model: BaseModel = gaussian_lhp_base,
     ) -> None:
         # C++ parity: basecorrelationlossmodel.hpp:97-105.
         super().__init__()
+        self._base_model = base_model
         self._local_correlation_attach = SimpleQuote(0.0)
         self._local_correlation_detach = SimpleQuote(0.0)
         self._recoveries = list(recoveries)
@@ -118,15 +165,15 @@ class BaseCorrelationLossModel(DefaultLossModel):
     def setup_models(self) -> None:
         """Give each sub-basket a base model on its local correlation quote.
 
-        # C++ parity: basecorrelationlossmodel.hpp:191-204, the specialisation
-        # of ``GaussianLHPFlatBCLM``.
+        # C++ parity: basecorrelationlossmodel.hpp:191-281, one specialisation
+        # for each base model.
         """
         for basket, quote in (
             (self._basket_attach, self._local_correlation_attach),
             (self._basket_detach, self._local_correlation_detach),
         ):
             if basket is not None:
-                basket.set_loss_model(GaussianLHPLossModel(quote, self._recoveries))
+                basket.set_loss_model(self._base_model(quote, self._recoveries))
 
     # ---- statistics ------------------------------------------------------
 
@@ -164,11 +211,16 @@ class BaseCorrelationLossModel(DefaultLossModel):
         return self._detach_ratio
 
 
-# C++ parity: the "Vanilla BC model" typedef at
-# basecorrelationlossmodel.hpp:286-290. Python has no template arguments to
-# bind; the interpolator lives in the surface and the base model is the class
-# default.
+# C++ parity: the "Vanilla BC model" typedef (basecorrelationlossmodel.hpp:286-290).
 GaussianLHPFlatBCLM = BaseCorrelationLossModel
 
 
-__all__ = ["BaseCorrelationLossModel", "GaussianLHPFlatBCLM"]
+__all__ = [
+    "BaseCorrelationLossModel",
+    "BaseModel",
+    "GaussianLHPFlatBCLM",
+    "gaussian_binomial_base",
+    "gaussian_inhomogeneous_pool_base",
+    "gaussian_lhp_base",
+    "t_binomial_base",
+]

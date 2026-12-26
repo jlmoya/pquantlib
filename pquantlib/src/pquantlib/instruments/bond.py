@@ -24,13 +24,8 @@ own ``__init__`` before delegating to the base, then call either
 ``_set_single_redemption`` (single-redemption case) to fill the
 notional schedule + redemption flows.
 
-# C++ parity divergence — Settings.evaluationDate:
-# The C++ ``Bond`` registers itself as observer of
-# ``Settings::instance().evaluationDate()``. In pquantlib we register
-# with the ``ObservableSettings`` singleton instead (same observability
-# semantics; the settings field is ``evaluation_date``). Callers wanting
-# the C++ "today" default for settlement_date must set
-# ``ObservableSettings().evaluation_date`` explicitly.
+A bond observes the evaluation date of ``ObservableSettings``, which is that of
+C++'s ``Settings``. As there, without one it is today.
 """
 
 from __future__ import annotations

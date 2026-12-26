@@ -23,8 +23,6 @@ Math, C++ verbatim (MultiplicativePriceSeasonality::seasonalityCorrection):
         factor1YBefore = factor(atDate - 1 year)
         f             = factorAt / factor1YBefore
     return (rate + 1) * f - 1
-
-Divergences inline-noted in code where the Python idiom differs.
 """
 
 from __future__ import annotations
