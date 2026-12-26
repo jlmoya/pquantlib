@@ -16,6 +16,8 @@ from pquantlib import qassert
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
+from pquantlib.indexes.index_manager import IndexManager
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
@@ -73,7 +75,15 @@ class DepositRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol])
         self._index_on_curve: IborIndex = index
         self._given_fixing_date: Date | None = fixing_date
         self._fixing_date: Date
-        self._initialize_dates_at_construction()
+        try:
+            self._initialize_dates_at_construction()
+        except Exception:
+            # A traceback keeps the private index alive after the helper detaches.
+            # QuantLib v1.44.1 unwinds both observers (ql/patterns/observable.hpp:232-235).
+            if index is not ibor_index:
+                ObservableSettings().unregister_with(index)
+                IndexManager().notifier(index.name()).unregister_with(index)
+            raise
 
     # --- BootstrapHelper interface --------------------------------------------
 
