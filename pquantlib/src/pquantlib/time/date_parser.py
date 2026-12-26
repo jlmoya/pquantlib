@@ -28,7 +28,10 @@ from pquantlib.time.weekday import Weekday
 
 
 def parse_iso(s: str) -> Date:
-    """Parse ``YYYY-MM-DD`` (10 chars, dashes at positions 4 and 7)."""
+    """Parse ``YYYY-MM-DD`` (10 bytes, dashes at offsets 4 and 7)."""
+    if not s.isascii():
+        # One character per UTF-8 byte keeps std::string offsets and ASCII numeric prefixes.
+        s = s.encode().decode("latin1")
     qassert.require(
         len(s) == 10 and s[4] == "-" and s[7] == "-",
         "invalid format",

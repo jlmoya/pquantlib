@@ -63,8 +63,9 @@ def _parse_one_period(token: str) -> Period:
 
 def parse(s: str) -> Period:
     """Parse a period string like ``"3M"``, ``"1Y6M"``, ``"-2W"``, ``"+5D"``."""
-    qassert.require(len(s) > 1, "period string length must be at least 2")
-    qassert.require(len(s) <= 50, "period string length can be at most 50")
+    size = len(s.encode())
+    qassert.require(size > 1, "period string length must be at least 2")
+    qassert.require(size <= 50, "period string length can be at most 50")
 
     parts: list[str] = []
     rest = s
@@ -74,7 +75,7 @@ def parse(s: str) -> Period:
             qassert.fail(f"no units found while parsing{rest}")
         parts.append(rest[: letter.end()])
         rest = rest[letter.end() :]
-        qassert.require(len(parts) < len(s), f"unknown '{s}' unit")
+        qassert.require(len(parts) < size, f"unknown '{s}' unit")
 
     result = _parse_one_period(parts[0])
     for part in parts[1:]:
