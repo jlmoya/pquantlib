@@ -90,6 +90,30 @@ class LagrangeInterpolation(Interpolation, UpdatedYInterpolation):
         """Alias for :meth:`updated_value`, kept for existing callers."""
         return self.updated_value(y, x)
 
+    def updated_values(self, y: Array, x: Array) -> Array:
+        """``updated_value`` at every point of ``x``, for many points at once."""
+        ys = np.asarray(y, dtype=np.float64)
+        n = self._xs.shape[0]
+        qassert.require(ys.shape[0] == n, f"y vector length {ys.shape[0]} != node count {n}")
+        numerator = np.zeros(x.shape, dtype=np.float64)
+        denominator = np.zeros(x.shape, dtype=np.float64)
+        at_a_node = np.zeros(x.shape, dtype=np.bool_)
+        distance = 20.0 * QL_EPSILON * np.abs(x)
+        with np.errstate(all="ignore"):
+            for weight, x_i, y_i in zip(self._lambda, self._xs.tolist(), ys.tolist(), strict=True):
+                difference = x - x_i
+                at_a_node |= np.abs(difference) <= distance
+                alpha = weight / difference
+                numerator += alpha * y_i
+                denominator += alpha
+            values = numerator / denominator
+        for i in np.flatnonzero(at_a_node).tolist():
+            values[i] = self._interpolate(ys, float(x[i]))
+        return values
+
+    def _values(self, x: Array) -> Array:
+        return self.updated_values(self._ys, x)
+
     def _interpolate(self, ys: Array, x: float) -> float:
         eps = 10.0 * QL_EPSILON * abs(x)
         index = int(np.searchsorted(self._xs, x - eps, side="left"))
