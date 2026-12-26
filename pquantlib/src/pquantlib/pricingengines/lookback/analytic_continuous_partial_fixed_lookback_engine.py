@@ -204,9 +204,11 @@ class AnalyticContinuousPartialFixedLookbackEngine(
         if payoff.option_type() == OptionType.Call:
             qassert.require(payoff.strike() >= 0.0, "Strike must be positive or null")
             self._results.value = self._term_A(1.0)
-        else:
+        elif payoff.option_type() == OptionType.Put:
             qassert.require(payoff.strike() > 0.0, "Strike must be positive")
             self._results.value = self._term_A(-1.0)
+        else:
+            qassert.fail("Unknown type")
 
 
 __all__ = ["AnalyticContinuousPartialFixedLookbackEngine"]

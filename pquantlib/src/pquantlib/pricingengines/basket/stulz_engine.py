@@ -200,7 +200,7 @@ class StulzEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                     forward1, forward2, strike, risk_free_discount,
                     variance1, variance2, self._rho,
                 )
-            else:  # Put — parity
+            elif payoff.option_type() == OptionType.Put:
                 results.value = (
                     strike * risk_free_discount
                     - _euro_two_asset_max_basket_call(
@@ -212,13 +212,15 @@ class StulzEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                         variance1, variance2, self._rho,
                     )
                 )
+            else:
+                qassert.fail("unknown option type")
         # Min basket.
         elif payoff.option_type() == OptionType.Call:
             results.value = _euro_two_asset_min_basket_call(
                 forward1, forward2, strike, risk_free_discount,
                 variance1, variance2, self._rho,
             )
-        else:  # Put — parity
+        elif payoff.option_type() == OptionType.Put:
             results.value = (
                 strike * risk_free_discount
                 - _euro_two_asset_min_basket_call(
@@ -230,6 +232,8 @@ class StulzEngine(GenericEngine[OptionArguments, BasketOptionResults]):
                     variance1, variance2, self._rho,
                 )
             )
+        else:
+            qassert.fail("unknown option type")
 
 
 __all__ = ["StulzEngine"]

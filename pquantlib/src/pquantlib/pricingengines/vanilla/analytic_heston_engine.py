@@ -971,6 +971,8 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
                 return spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5)
             raise LibraryException("unknown option type")
 
+        qassert.require(self._cpx_log in ComplexLogFormula, "unknown complex log formula")
+
         # C++ parity: .cpp:803-853 — the control-variate family.
         c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * maturity) / sigma
         epsilon = self._andersen_piterbarg_epsilon * math.pi / (ieee.sqrt(strike * fwd) * dr)

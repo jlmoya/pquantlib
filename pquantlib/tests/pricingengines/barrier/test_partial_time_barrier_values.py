@@ -51,11 +51,12 @@ def _process() -> GeneralizedBlackScholesProcess:
     )
 
 
-_BARRIERS = {
+_BARRIERS: dict[str, Any] = {
     "down-in": BarrierType.DownIn,
     "up-in": BarrierType.UpIn,
     "down-out": BarrierType.DownOut,
     "up-out": BarrierType.UpOut,
+    "without a type": None,
 }
 _RANGES = {
     "start": PartialBarrierRange.Start,

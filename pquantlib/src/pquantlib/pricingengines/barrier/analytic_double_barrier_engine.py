@@ -290,22 +290,20 @@ class AnalyticDoubleBarrierEngine(
         qassert.require(spot > 0.0, "negative or null underlying given")
         qassert.require(not self._triggered(spot), "barrier(s) already touched")
 
-        qassert.require(args.barrier_type is not None, "no barrier type given")
-        assert args.barrier_type is not None
         barrier_type = args.barrier_type
-
         is_call = payoff.option_type() == OptionType.Call
-        if is_call and barrier_type == DoubleBarrierType.KnockIn:
-            results.value = self._call_ki()
-        elif is_call and barrier_type == DoubleBarrierType.KnockOut:
-            results.value = self._call_ko()
-        elif not is_call and barrier_type == DoubleBarrierType.KnockIn:
-            results.value = self._put_ki()
-        elif not is_call and barrier_type == DoubleBarrierType.KnockOut:
-            results.value = self._put_ko()
-        else:
-            # KIKO / KOKI: C++ QL_FAIL on these branches.
+        qassert.require(is_call or payoff.option_type() == OptionType.Put, "unknown type")
+        if barrier_type == DoubleBarrierType.KnockIn:
+            results.value = self._call_ki() if is_call else self._put_ki()
+        elif barrier_type == DoubleBarrierType.KnockOut:
+            results.value = self._call_ko() if is_call else self._put_ko()
+        elif barrier_type in (DoubleBarrierType.KIKO, DoubleBarrierType.KOKI):
             qassert.fail(f"unsupported double-barrier type: {barrier_type}")
+        else:
+            # C++ parity: the engine starts "unknown double-barrier type: " (analyticdoublebarrierengine.cpp:72-73),
+            # but the operator that is to print the type throws first (doublebarriertype.cpp:41-42, v1.44.1).
+            number = -1 if barrier_type is None else int(barrier_type)
+            qassert.fail(f"unknown DoubleBarrier::Type ({number})")
 
 
 __all__ = ["AnalyticDoubleBarrierEngine"]

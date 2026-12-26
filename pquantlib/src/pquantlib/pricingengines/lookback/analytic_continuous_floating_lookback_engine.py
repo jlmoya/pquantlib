@@ -148,8 +148,10 @@ class AnalyticContinuousFloatingLookbackEngine(
 
         if payoff.option_type() == OptionType.Call:
             results.value = self._term_A(1.0)
-        else:
+        elif payoff.option_type() == OptionType.Put:
             results.value = self._term_A(-1.0)
+        else:
+            qassert.fail("Unknown type")
 
 
 __all__ = ["AnalyticContinuousFloatingLookbackEngine"]

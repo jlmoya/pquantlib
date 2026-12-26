@@ -101,8 +101,6 @@ class AnalyticPartialTimeBarrierOptionEngine(
         qassert.require(spot > 0.0, "negative or null underlying given")
 
         assert args.barrier is not None
-        assert args.barrier_type is not None
-        assert args.barrier_range is not None
 
         risk_free_rate = self._process.risk_free_rate()
         dividend_yield = self._process.dividend_yield()
@@ -135,8 +133,8 @@ class AnalyticPartialTimeBarrierOptionEngine(
     # ------------------------------------------------------------------
     def _calculate_call(
         self,
-        barrier_type: BarrierType,
-        barrier_range: PartialBarrierRange,
+        barrier_type: BarrierType | None,
+        barrier_range: PartialBarrierRange | None,
         barrier: float,
         strike: float,
         *,
@@ -155,20 +153,18 @@ class AnalyticPartialTimeBarrierOptionEngine(
                 return self._CA(eta=1, barrier=barrier, strike=strike, r=r, q=q)
             if barrier_range == PartialBarrierRange.EndB1:
                 return self._CoB1(barrier=barrier, strike=strike, r=r, q=q)
-            return self._CoB2(
-                barrier_type=BarrierType.DownOut,
-                barrier=barrier,
-                strike=strike,
-                r=r,
-                q=q,
-            )
+            if barrier_range == PartialBarrierRange.EndB2:
+                return self._CoB2(barrier_type=BarrierType.DownOut, barrier=barrier, strike=strike, r=r, q=q)
+            qassert.fail("invalid barrier range")
 
         if barrier_type == BarrierType.DownIn:
             if barrier_range == PartialBarrierRange.Start:
                 return self._CIA(
                     eta=1, barrier=barrier, strike=strike, r=r, q=q
                 )
-            qassert.fail("Down-and-in partial-time end barrier is not implemented")
+            if barrier_range in (PartialBarrierRange.EndB1, PartialBarrierRange.EndB2):
+                qassert.fail("Down-and-in partial-time end barrier is not implemented")
+            qassert.fail("invalid barrier range")
 
         if barrier_type == BarrierType.UpOut:
             if barrier_range == PartialBarrierRange.Start:
@@ -177,20 +173,18 @@ class AnalyticPartialTimeBarrierOptionEngine(
                 )
             if barrier_range == PartialBarrierRange.EndB1:
                 return self._CoB1(barrier=barrier, strike=strike, r=r, q=q)
-            return self._CoB2(
-                barrier_type=BarrierType.UpOut,
-                barrier=barrier,
-                strike=strike,
-                r=r,
-                q=q,
-            )
+            if barrier_range == PartialBarrierRange.EndB2:
+                return self._CoB2(barrier_type=BarrierType.UpOut, barrier=barrier, strike=strike, r=r, q=q)
+            qassert.fail("invalid barrier range")
 
         if barrier_type == BarrierType.UpIn:
             if barrier_range == PartialBarrierRange.Start:
                 return self._CIA(
                     eta=-1, barrier=barrier, strike=strike, r=r, q=q
                 )
-            qassert.fail("Up-and-in partial-time end barrier is not implemented")
+            if barrier_range in (PartialBarrierRange.EndB1, PartialBarrierRange.EndB2):
+                qassert.fail("Up-and-in partial-time end barrier is not implemented")
+            qassert.fail("invalid barrier range")
 
         qassert.fail("unknown barrier type")
 
@@ -534,8 +528,8 @@ class AnalyticPartialTimeBarrierOptionEngine(
         return ieee.power(H / S, power)
 
 
-def _flip_barrier_type(bt: BarrierType) -> BarrierType:
-    """# C++ parity: ``getSymmetricBarrierType`` lambda (.cpp:111-116)."""
+def _flip_barrier_type(bt: BarrierType | None) -> BarrierType:
+    """# C++ parity: ``getSymmetricBarrierType`` lambda (.cpp:111-116), which takes no type for a down-and-out barrier."""
     if bt == BarrierType.UpIn:
         return BarrierType.DownIn
     if bt == BarrierType.DownIn:

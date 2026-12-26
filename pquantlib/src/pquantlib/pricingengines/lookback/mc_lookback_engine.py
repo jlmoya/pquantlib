@@ -114,8 +114,10 @@ class LookbackFixedPathPricer(PathPricer[Path]):
         window = path.values[1:]
         if self._payoff.option_type() == OptionType.Put:
             underlying = float(window.min())
-        else:
+        elif self._payoff.option_type() == OptionType.Call:
             underlying = float(window.max())
+        else:
+            qassert.fail("unknown option type")
         return self._payoff(underlying) * self._discount
 
 
@@ -151,8 +153,10 @@ class LookbackPartialFixedPathPricer(PathPricer[Path]):
         window = path.values[start_index + 1 :]
         if self._payoff.option_type() == OptionType.Put:
             underlying = float(window.min())
-        else:
+        elif self._payoff.option_type() == OptionType.Call:
             underlying = float(window.max())
+        else:
+            qassert.fail("unknown option type")
         return self._payoff(underlying) * self._discount
 
 
@@ -177,11 +181,12 @@ class LookbackFloatingPathPricer(PathPricer[Path]):
         window = path.values[1:]
         # NOTE the inversion relative to the fixed pricer: a floating CALL takes
         # the MINIMUM as its strike, a floating PUT the maximum.
-        strike = (
-            float(window.min())
-            if self._payoff.option_type() == OptionType.Call
-            else float(window.max())
-        )
+        if self._payoff.option_type() == OptionType.Call:
+            strike = float(window.min())
+        elif self._payoff.option_type() == OptionType.Put:
+            strike = float(window.max())
+        else:
+            qassert.fail("unknown option type")
         return self._payoff.call(terminal_price, strike) * self._discount
 
 
@@ -212,11 +217,12 @@ class LookbackPartialFloatingPathPricer(PathPricer[Path]):
         # behaviour in C++ (min_element returns `end`, then gets dereferenced);
         # here numpy raises instead of reading past the array.
         window = path.values[1 : end_index + 1]
-        strike = (
-            float(window.min())
-            if self._payoff.option_type() == OptionType.Call
-            else float(window.max())
-        )
+        if self._payoff.option_type() == OptionType.Call:
+            strike = float(window.min())
+        elif self._payoff.option_type() == OptionType.Put:
+            strike = float(window.max())
+        else:
+            qassert.fail("unknown option type")
         return self._payoff.call(terminal_price, strike) * self._discount
 
 
