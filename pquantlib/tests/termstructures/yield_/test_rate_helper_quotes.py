@@ -1,4 +1,4 @@
-"""Dates and implied quotes of deposit, FRA and swap helpers, and the arguments they refuse, against C++.
+"""Dates and implied quotes of deposit, FRA, futures and swap helpers, and the arguments they refuse, against C++.
 
 Reference: ``migration-harness/cpp/probes/java/termstructures/yield/rate_helper_quotes_probe.cpp``.
 """
@@ -10,10 +10,13 @@ from typing import Any
 
 import pytest
 
+from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.actual_365_fixed import Convention as Actual365FixedConvention
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor
+from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -21,10 +24,12 @@ from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarCho
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.fra_rate_helper import FraRateHelper
+from pquantlib.termstructures.yield_.futures_rate_helper import FuturesRateHelper
 from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.canada import Canada
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -62,6 +67,11 @@ def _helper(name: str, euribor: Euribor) -> BootstrapHelper[Any]:
 
     def fra_months(start: int, end: int, **arguments: Any) -> FraRateHelper:
         return FraRateHelper(rate, months_to_start=start, months_to_end=end, **conventions, **arguments)
+
+    canadian = Actual365Fixed(Actual365FixedConvention.Canadian)
+
+    def futures(**arguments: Any) -> FuturesRateHelper:
+        return FuturesRateHelper(98.0, _date(16, 9, 2015), **arguments)
 
     def swap(frequency: Frequency = Frequency.Annual, **arguments: Any) -> SwapRateHelper:
         return SwapRateHelper(
@@ -104,6 +114,17 @@ def _helper(name: str, euribor: Euribor) -> BootstrapHelper[Any]:
         "fra_dates": lambda: fra(start_date=_date(17, 8, 2015), end_date=_date(15, 2, 2016)),
         "fra_past_fixing": lambda: fra(start_date=_date(12, 6, 2015), end_date=_date(14, 12, 2015)),
         "fra_missing_fixing": lambda: fra(start_date=_date(15, 6, 2015), end_date=_date(15, 12, 2015)),
+        "futures_canadian_months": lambda: futures(
+            length_in_months=3, calendar=TARGET(), convention=modified, end_of_month=True, day_counter=canadian
+        ),
+        "futures_canadian_dates": lambda: futures(
+            ibor_end_date=_date(16, 12, 2015), day_counter=canadian, convexity_adjustment=0.001
+        ),
+        "futures_canadian_index": lambda: futures(
+            ibor_index=IborIndex(
+                "foo", Period(3, TimeUnit.Months), 2, Currency(), Canada(), modified, True, canadian
+            )
+        ),
         "swap": swap,
         "swap_spread_forward": lambda: swap(spread=spread, fwd_start=Period(3, TimeUnit.Months)),
         "swap_discount": lambda: swap(discount_curve=discount),
