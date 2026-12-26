@@ -1,0 +1,1718 @@
+{
+ "cases": [
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%d-%b-%Y",
+    "input": "16-Sep-2015"
+   },
+   "name": "16-Sep-2015"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%A, %B %d %Y",
+    "input": "Wednesday, September 16 2015"
+   },
+   "name": "Wednesday, September 16 2015"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%a %b %d %y",
+    "input": "Wed Sep 16 15"
+   },
+   "name": "Wed Sep 16 15"
+  },
+  {
+   "expected": 72694,
+   "inputs": {
+    "format": "%b %e %y",
+    "input": "Jan  9 99"
+   },
+   "name": "Jan  9 99"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%e %b %y",
+    "input": " 9 Jan 99"
+   },
+   "name": " 9 Jan 99"
+  },
+  {
+   "expected": 42429,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2016-060"
+   },
+   "name": "2016-060"
+  },
+  {
+   "expected": 42370,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-366"
+   },
+   "name": "2015-366"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-16"
+   },
+   "name": "2015-09-16"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y%m%d",
+    "input": "20150916"
+   },
+   "name": "20150916"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y%%%m%%%d",
+    "input": "2015%09%16"
+   },
+   "name": "2015%09%16"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015/09/16"
+   },
+   "name": "2015/09/16"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%a, %d %b %Y",
+    "input": "Tue, 16 Sep 2015"
+   },
+   "name": "Tue, 16 Sep 2015"
+  },
+  {
+   "expected": 42248,
+   "inputs": {
+    "format": "%Y %b",
+    "input": "2015 Sep"
+   },
+   "name": "2015 Sep"
+  },
+  {
+   "expected": 42005,
+   "inputs": {
+    "format": "%Y",
+    "input": "2015"
+   },
+   "name": "2015"
+  },
+  {
+   "expected": 36891,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "00-12-31"
+   },
+   "name": "00-12-31"
+  },
+  {
+   "expected": 37256,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "01-12-31"
+   },
+   "name": "01-12-31"
+  },
+  {
+   "expected": 37621,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "02-12-31"
+   },
+   "name": "02-12-31"
+  },
+  {
+   "expected": 37986,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "03-12-31"
+   },
+   "name": "03-12-31"
+  },
+  {
+   "expected": 38352,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "04-12-31"
+   },
+   "name": "04-12-31"
+  },
+  {
+   "expected": 38717,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "05-12-31"
+   },
+   "name": "05-12-31"
+  },
+  {
+   "expected": 39082,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "06-12-31"
+   },
+   "name": "06-12-31"
+  },
+  {
+   "expected": 39447,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "07-12-31"
+   },
+   "name": "07-12-31"
+  },
+  {
+   "expected": 39813,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "08-12-31"
+   },
+   "name": "08-12-31"
+  },
+  {
+   "expected": 40178,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "09-12-31"
+   },
+   "name": "09-12-31"
+  },
+  {
+   "expected": 40543,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "10-12-31"
+   },
+   "name": "10-12-31"
+  },
+  {
+   "expected": 40908,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "11-12-31"
+   },
+   "name": "11-12-31"
+  },
+  {
+   "expected": 41274,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "12-12-31"
+   },
+   "name": "12-12-31"
+  },
+  {
+   "expected": 41639,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "13-12-31"
+   },
+   "name": "13-12-31"
+  },
+  {
+   "expected": 42004,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "14-12-31"
+   },
+   "name": "14-12-31"
+  },
+  {
+   "expected": 42369,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "15-12-31"
+   },
+   "name": "15-12-31"
+  },
+  {
+   "expected": 42735,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "16-12-31"
+   },
+   "name": "16-12-31"
+  },
+  {
+   "expected": 43100,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "17-12-31"
+   },
+   "name": "17-12-31"
+  },
+  {
+   "expected": 43465,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "18-12-31"
+   },
+   "name": "18-12-31"
+  },
+  {
+   "expected": 43830,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "19-12-31"
+   },
+   "name": "19-12-31"
+  },
+  {
+   "expected": 44196,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "20-12-31"
+   },
+   "name": "20-12-31"
+  },
+  {
+   "expected": 44561,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "21-12-31"
+   },
+   "name": "21-12-31"
+  },
+  {
+   "expected": 44926,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "22-12-31"
+   },
+   "name": "22-12-31"
+  },
+  {
+   "expected": 45291,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "23-12-31"
+   },
+   "name": "23-12-31"
+  },
+  {
+   "expected": 45657,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "24-12-31"
+   },
+   "name": "24-12-31"
+  },
+  {
+   "expected": 46022,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "25-12-31"
+   },
+   "name": "25-12-31"
+  },
+  {
+   "expected": 46387,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "26-12-31"
+   },
+   "name": "26-12-31"
+  },
+  {
+   "expected": 46752,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "27-12-31"
+   },
+   "name": "27-12-31"
+  },
+  {
+   "expected": 47118,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "28-12-31"
+   },
+   "name": "28-12-31"
+  },
+  {
+   "expected": 47483,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "29-12-31"
+   },
+   "name": "29-12-31"
+  },
+  {
+   "expected": 47848,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "30-12-31"
+   },
+   "name": "30-12-31"
+  },
+  {
+   "expected": 48213,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "31-12-31"
+   },
+   "name": "31-12-31"
+  },
+  {
+   "expected": 48579,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "32-12-31"
+   },
+   "name": "32-12-31"
+  },
+  {
+   "expected": 48944,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "33-12-31"
+   },
+   "name": "33-12-31"
+  },
+  {
+   "expected": 49309,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "34-12-31"
+   },
+   "name": "34-12-31"
+  },
+  {
+   "expected": 49674,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "35-12-31"
+   },
+   "name": "35-12-31"
+  },
+  {
+   "expected": 50040,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "36-12-31"
+   },
+   "name": "36-12-31"
+  },
+  {
+   "expected": 50405,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "37-12-31"
+   },
+   "name": "37-12-31"
+  },
+  {
+   "expected": 50770,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "38-12-31"
+   },
+   "name": "38-12-31"
+  },
+  {
+   "expected": 51135,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "39-12-31"
+   },
+   "name": "39-12-31"
+  },
+  {
+   "expected": 51501,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "40-12-31"
+   },
+   "name": "40-12-31"
+  },
+  {
+   "expected": 51866,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "41-12-31"
+   },
+   "name": "41-12-31"
+  },
+  {
+   "expected": 52231,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "42-12-31"
+   },
+   "name": "42-12-31"
+  },
+  {
+   "expected": 52596,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "43-12-31"
+   },
+   "name": "43-12-31"
+  },
+  {
+   "expected": 52962,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "44-12-31"
+   },
+   "name": "44-12-31"
+  },
+  {
+   "expected": 53327,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "45-12-31"
+   },
+   "name": "45-12-31"
+  },
+  {
+   "expected": 53692,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "46-12-31"
+   },
+   "name": "46-12-31"
+  },
+  {
+   "expected": 54057,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "47-12-31"
+   },
+   "name": "47-12-31"
+  },
+  {
+   "expected": 54423,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "48-12-31"
+   },
+   "name": "48-12-31"
+  },
+  {
+   "expected": 54788,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "49-12-31"
+   },
+   "name": "49-12-31"
+  },
+  {
+   "expected": 55153,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "50-12-31"
+   },
+   "name": "50-12-31"
+  },
+  {
+   "expected": 55518,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "51-12-31"
+   },
+   "name": "51-12-31"
+  },
+  {
+   "expected": 55884,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "52-12-31"
+   },
+   "name": "52-12-31"
+  },
+  {
+   "expected": 56249,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "53-12-31"
+   },
+   "name": "53-12-31"
+  },
+  {
+   "expected": 56614,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "54-12-31"
+   },
+   "name": "54-12-31"
+  },
+  {
+   "expected": 56979,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "55-12-31"
+   },
+   "name": "55-12-31"
+  },
+  {
+   "expected": 57345,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "56-12-31"
+   },
+   "name": "56-12-31"
+  },
+  {
+   "expected": 57710,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "57-12-31"
+   },
+   "name": "57-12-31"
+  },
+  {
+   "expected": 58075,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "58-12-31"
+   },
+   "name": "58-12-31"
+  },
+  {
+   "expected": 58440,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "59-12-31"
+   },
+   "name": "59-12-31"
+  },
+  {
+   "expected": 58806,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "60-12-31"
+   },
+   "name": "60-12-31"
+  },
+  {
+   "expected": 59171,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "61-12-31"
+   },
+   "name": "61-12-31"
+  },
+  {
+   "expected": 59536,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "62-12-31"
+   },
+   "name": "62-12-31"
+  },
+  {
+   "expected": 59901,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "63-12-31"
+   },
+   "name": "63-12-31"
+  },
+  {
+   "expected": 60267,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "64-12-31"
+   },
+   "name": "64-12-31"
+  },
+  {
+   "expected": 60632,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "65-12-31"
+   },
+   "name": "65-12-31"
+  },
+  {
+   "expected": 60997,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "66-12-31"
+   },
+   "name": "66-12-31"
+  },
+  {
+   "expected": 61362,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "67-12-31"
+   },
+   "name": "67-12-31"
+  },
+  {
+   "expected": 61728,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "68-12-31"
+   },
+   "name": "68-12-31"
+  },
+  {
+   "expected": 62093,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "69-12-31"
+   },
+   "name": "69-12-31"
+  },
+  {
+   "expected": 62458,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "70-12-31"
+   },
+   "name": "70-12-31"
+  },
+  {
+   "expected": 62823,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "71-12-31"
+   },
+   "name": "71-12-31"
+  },
+  {
+   "expected": 63189,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "72-12-31"
+   },
+   "name": "72-12-31"
+  },
+  {
+   "expected": 63554,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "73-12-31"
+   },
+   "name": "73-12-31"
+  },
+  {
+   "expected": 63919,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "74-12-31"
+   },
+   "name": "74-12-31"
+  },
+  {
+   "expected": 64284,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "75-12-31"
+   },
+   "name": "75-12-31"
+  },
+  {
+   "expected": 64650,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "76-12-31"
+   },
+   "name": "76-12-31"
+  },
+  {
+   "expected": 65015,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "77-12-31"
+   },
+   "name": "77-12-31"
+  },
+  {
+   "expected": 65380,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "78-12-31"
+   },
+   "name": "78-12-31"
+  },
+  {
+   "expected": 65745,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "79-12-31"
+   },
+   "name": "79-12-31"
+  },
+  {
+   "expected": 66111,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "80-12-31"
+   },
+   "name": "80-12-31"
+  },
+  {
+   "expected": 66476,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "81-12-31"
+   },
+   "name": "81-12-31"
+  },
+  {
+   "expected": 66841,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "82-12-31"
+   },
+   "name": "82-12-31"
+  },
+  {
+   "expected": 67206,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "83-12-31"
+   },
+   "name": "83-12-31"
+  },
+  {
+   "expected": 67572,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "84-12-31"
+   },
+   "name": "84-12-31"
+  },
+  {
+   "expected": 67937,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "85-12-31"
+   },
+   "name": "85-12-31"
+  },
+  {
+   "expected": 68302,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "86-12-31"
+   },
+   "name": "86-12-31"
+  },
+  {
+   "expected": 68667,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "87-12-31"
+   },
+   "name": "87-12-31"
+  },
+  {
+   "expected": 69033,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "88-12-31"
+   },
+   "name": "88-12-31"
+  },
+  {
+   "expected": 69398,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "89-12-31"
+   },
+   "name": "89-12-31"
+  },
+  {
+   "expected": 69763,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "90-12-31"
+   },
+   "name": "90-12-31"
+  },
+  {
+   "expected": 70128,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "91-12-31"
+   },
+   "name": "91-12-31"
+  },
+  {
+   "expected": 70494,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "92-12-31"
+   },
+   "name": "92-12-31"
+  },
+  {
+   "expected": 70859,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "93-12-31"
+   },
+   "name": "93-12-31"
+  },
+  {
+   "expected": 71224,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "94-12-31"
+   },
+   "name": "94-12-31"
+  },
+  {
+   "expected": 71589,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "95-12-31"
+   },
+   "name": "95-12-31"
+  },
+  {
+   "expected": 71955,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "96-12-31"
+   },
+   "name": "96-12-31"
+  },
+  {
+   "expected": 72320,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "97-12-31"
+   },
+   "name": "97-12-31"
+  },
+  {
+   "expected": 72685,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "98-12-31"
+   },
+   "name": "98-12-31"
+  },
+  {
+   "expected": 73050,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "99-12-31"
+   },
+   "name": "99-12-31"
+  },
+  {
+   "expected": 36526,
+   "inputs": {
+    "format": "%y",
+    "input": "00"
+   },
+   "name": "00"
+  },
+  {
+   "expected": 36892,
+   "inputs": {
+    "format": "%y",
+    "input": "01"
+   },
+   "name": "01"
+  },
+  {
+   "expected": 61363,
+   "inputs": {
+    "format": "%y",
+    "input": "68"
+   },
+   "name": "68"
+  },
+  {
+   "expected": 61729,
+   "inputs": {
+    "format": "%y",
+    "input": "69"
+   },
+   "name": "69"
+  },
+  {
+   "expected": 62094,
+   "inputs": {
+    "format": "%y",
+    "input": "70"
+   },
+   "name": "70"
+  },
+  {
+   "expected": 72686,
+   "inputs": {
+    "format": "%y",
+    "input": "99"
+   },
+   "name": "99"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%y",
+    "input": "7"
+   },
+   "name": "7"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%y",
+    "input": "xx"
+   },
+   "name": "xx"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%y",
+    "input": "not-a-year"
+   },
+   "name": "not-a-year"
+  },
+  {
+   "expected": 36585,
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "29/02/00"
+   },
+   "name": "29/02/00"
+  },
+  {
+   "expected": 61422,
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "29/02/68"
+   },
+   "name": "29/02/68"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "29/02/69"
+   },
+   "name": "29/02/69"
+  },
+  {
+   "expected": 62883,
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "29/02/72"
+   },
+   "name": "29/02/72"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "29/02/99"
+   },
+   "name": "29/02/99"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "01/01/9"
+   },
+   "name": "01/01/9"
+  },
+  {
+   "expected": 36161,
+   "inputs": {
+    "format": "%d/%m/%y",
+    "input": "01/01/xx"
+   },
+   "name": "01/01/xx"
+  },
+  {
+   "expected": 36525,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "max-12-31"
+   },
+   "name": "max-12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "not-a-date-12-31"
+   },
+   "name": "not-a-date-12-31"
+  },
+  {
+   "expected": 36525,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "9-12-31"
+   },
+   "name": "9-12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "xx-12-31"
+   },
+   "name": "xx-12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "9x-12-31"
+   },
+   "name": "9x-12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%y",
+    "input": "NOT-A-DATE-TIME"
+   },
+   "name": "NOT-A-DATE-TIME"
+  },
+  {
+   "expected": 73050,
+   "inputs": {
+    "format": "%y%m%d",
+    "input": "991231"
+   },
+   "name": "991231"
+  },
+  {
+   "expected": 73050,
+   "inputs": {
+    "format": "%y-%m-%d",
+    "input": "99/12/31"
+   },
+   "name": "99/12/31"
+  },
+  {
+   "expected": 61729,
+   "inputs": {
+    "format": "%Y %y",
+    "input": "2015 69"
+   },
+   "name": "2015 69"
+  },
+  {
+   "expected": 42005,
+   "inputs": {
+    "format": "%y %Y",
+    "input": "69 2015"
+   },
+   "name": "69 2015"
+  },
+  {
+   "expected": 61987,
+   "inputs": {
+    "format": "%a, %d %b %y",
+    "input": "mON, 16 sEP 69"
+   },
+   "name": "mON, 16 sEP 69"
+  },
+  {
+   "expected": 73050,
+   "inputs": {
+    "format": "%A, %B %d %y",
+    "input": "THURSDAY, december 31 99"
+   },
+   "name": "THURSDAY, december 31 99"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%a, %d %b %Y",
+    "input": "Foo, 16 Sep 2015"
+   },
+   "name": "Foo, 16 Sep 2015"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%A %Y",
+    "input": "Funday 2015"
+   },
+   "name": "Funday 2015"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%d-%b-%Y",
+    "input": "16-Xxx-2015"
+   },
+   "name": "16-Xxx-2015"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%d-%B-%Y",
+    "input": "16-Sep-2016"
+   },
+   "name": "16-Sep-2016"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%d%B%Y",
+    "input": "16September2015"
+   },
+   "name": "16September2015"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%d%b%Y",
+    "input": "16Sep2015"
+   },
+   "name": "16Sep2015"
+  },
+  {
+   "expected": 72694,
+   "inputs": {
+    "format": "%b %e %y",
+    "input": "Jan 09 99"
+   },
+   "name": "Jan 09 99"
+  },
+  {
+   "expected": 72695,
+   "inputs": {
+    "format": "%b %e %y",
+    "input": "Jan 1  99"
+   },
+   "name": "Jan 1  99"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-01- 9"
+   },
+   "name": "2015-01- 9"
+  },
+  {
+   "expected": 42378,
+   "inputs": {
+    "format": "%Y-%m-%e",
+    "input": "2016-01- 9"
+   },
+   "name": "2016-01- 9"
+  },
+  {
+   "expected": 42264,
+   "inputs": {
+    "format": "%Y%%%m%%%d",
+    "input": "2015/09/17"
+   },
+   "name": "2015/09/17"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015é09é16"
+   },
+   "name": "2015é09é16"
+  },
+  {
+   "expected": 42264,
+   "inputs": {
+    "format": "%Yé%mé%d",
+    "input": "2015é09é17"
+   },
+   "name": "2015é09é17"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y--%m--%d",
+    "input": "2015xy09zz16"
+   },
+   "name": "2015xy09zz16"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-16extra"
+   },
+   "name": "2015-09-16extra"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "  \t2015-09-16"
+   },
+   "name": "  \t2015-09-16"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d%",
+    "input": "2015-09-16%"
+   },
+   "name": "2015-09-16%"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d %Q",
+    "input": "2015-09-16 13"
+   },
+   "name": "2015-09-16 13"
+  },
+  {
+   "expected": 42263,
+   "inputs": {
+    "format": "%Y-%m-%d %H",
+    "input": "2015-09-16 12"
+   },
+   "name": "2015-09-16 12"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-000"
+   },
+   "name": "2015-000"
+  },
+  {
+   "expected": 42005,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-001"
+   },
+   "name": "2015-001"
+  },
+  {
+   "expected": 42064,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-060"
+   },
+   "name": "2015-060"
+  },
+  {
+   "expected": 42369,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2015-365"
+   },
+   "name": "2015-365"
+  },
+  {
+   "expected": 42735,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2016-366"
+   },
+   "name": "2016-366"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2016-367"
+   },
+   "name": "2016-367"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2016-60"
+   },
+   "name": "2016-60"
+  },
+  {
+   "expected": "Date's serial number (109575) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "2199-366"
+   },
+   "name": "2199-366"
+  },
+  {
+   "expected": 367,
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "1900-366"
+   },
+   "name": "1900-366"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "1400-001"
+   },
+   "name": "1400-001"
+  },
+  {
+   "expected": 36585,
+   "inputs": {
+    "format": "%j-%y",
+    "input": "060-00"
+   },
+   "name": "060-00"
+  },
+  {
+   "expected": 73051,
+   "inputs": {
+    "format": "%y-%j",
+    "input": "99-366"
+   },
+   "name": "99-366"
+  },
+  {
+   "expected": 42064,
+   "inputs": {
+    "format": "%Y-%m-%d-%j",
+    "input": "2015-02-31-060"
+   },
+   "name": "2015-02-31-060"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d-%j",
+    "input": "2015-13-01-060"
+   },
+   "name": "2015-13-01-060"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%j",
+    "input": "060"
+   },
+   "name": "060"
+  },
+  {
+   "expected": "Date's serial number (2958466) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%j",
+    "input": "9999-366"
+   },
+   "name": "9999-366"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": ""
+   },
+   "name": ""
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "   "
+   },
+   "name": "   "
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "not-a-date"
+   },
+   "name": "not-a-date"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "201"
+   },
+   "name": "201"
+  },
+  {
+   "expected": 42370,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2016"
+   },
+   "name": "2016"
+  },
+  {
+   "expected": 42005,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-"
+   },
+   "name": "2015-"
+  },
+  {
+   "expected": 42248,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09"
+   },
+   "name": "2015-09"
+  },
+  {
+   "expected": 42248,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-"
+   },
+   "name": "2015-09-"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-9-16"
+   },
+   "name": "2015-9-16"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-1"
+   },
+   "name": "2015-09-1"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-0x-16"
+   },
+   "name": "2015-0x-16"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-xx"
+   },
+   "name": "2015-09-xx"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-00-16"
+   },
+   "name": "2015-00-16"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-13-16"
+   },
+   "name": "2015-13-16"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-00"
+   },
+   "name": "2015-09-00"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-31"
+   },
+   "name": "2015-09-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-09-32"
+   },
+   "name": "2015-09-32"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2015-02-29"
+   },
+   "name": "2015-02-29"
+  },
+  {
+   "expected": 42429,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2016-02-29"
+   },
+   "name": "2016-02-29"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2100-02-29"
+   },
+   "name": "2100-02-29"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "1399-12-31"
+   },
+   "name": "1399-12-31"
+  },
+  {
+   "expected": "Date's serial number (-182619) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "1400-01-01"
+   },
+   "name": "1400-01-01"
+  },
+  {
+   "expected": "Date's serial number (0) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "1899-12-30"
+   },
+   "name": "1899-12-30"
+  },
+  {
+   "expected": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "1900-12-31"
+   },
+   "name": "1900-12-31"
+  },
+  {
+   "expected": 367,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "1901-01-01"
+   },
+   "name": "1901-01-01"
+  },
+  {
+   "expected": 109574,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2199-12-31"
+   },
+   "name": "2199-12-31"
+  },
+  {
+   "expected": "Date's serial number (109575) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "2200-01-01"
+   },
+   "name": "2200-01-01"
+  },
+  {
+   "expected": "Date's serial number (2958465) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "9999-12-31"
+   },
+   "name": "9999-12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "not-a-date-time"
+   },
+   "name": "not-a-date-time"
+  },
+  {
+   "expected": "Date's serial number (366) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "+infinity"
+   },
+   "name": "+infinity"
+  },
+  {
+   "expected": 367,
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "-infinity"
+   },
+   "name": "-infinity"
+  },
+  {
+   "expected": "Date's serial number (-182619) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "minimum-date-time"
+   },
+   "name": "minimum-date-time"
+  },
+  {
+   "expected": "Date's serial number (2958465) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%d",
+    "input": "maximum-date-time"
+   },
+   "name": "maximum-date-time"
+  },
+  {
+   "expected": "Date's serial number (-182619) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "",
+    "input": "2015-Jan-01"
+   },
+   "name": "2015-Jan-01"
+  },
+  {
+   "expected": "Date's serial number (-182255) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%m-%d",
+    "input": "12-31"
+   },
+   "name": "12-31"
+  },
+  {
+   "expected": "Date's serial number (365) outside allowed range [367-109574], i.e. [January 1st, 1901-December 31st, 2199]",
+   "inputs": {
+    "format": "%Y-%m-%m",
+    "input": "2015-13-09"
+   },
+   "name": "2015-13-09"
+  },
+  {
+   "expected": 42278,
+   "inputs": {
+    "format": "%Y-%m-%m",
+    "input": "2015-09-10"
+   },
+   "name": "2015-09-10"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "time/formatted_dates"
+}

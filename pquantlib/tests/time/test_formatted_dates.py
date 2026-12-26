@@ -1,0 +1,56 @@
+"""Exact serials and errors from java/time/formatted_dates_probe.cpp."""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import pytest
+
+from pquantlib.exceptions import LibraryException
+from pquantlib.testing.reference_reader import load
+from pquantlib.time.date_parser import parse_formatted
+
+_CASES = load("java/time/formatted/dates")["cases"]
+
+
+def test_probe_covers_every_two_digit_year() -> None:
+    inputs = {(c["inputs"]["input"], c["inputs"]["format"]) for c in _CASES}
+    assert len(inputs) == len(_CASES)
+    assert {(f"{year:02}-12-31", "%y-%m-%d") for year in range(100)} <= inputs
+
+
+@pytest.mark.parametrize(
+    ("text", "fmt", "expected"),
+    [pytest.param(c["inputs"]["input"], c["inputs"]["format"], c["expected"], id=c["name"]) for c in _CASES],
+)
+def test_formatted_dates_match_cpp(text: str, fmt: str, expected: int | str) -> None:
+    if isinstance(expected, int):
+        assert parse_formatted(text, fmt).serial == expected
+    else:
+        with pytest.raises(LibraryException) as error:
+            parse_formatted(text, fmt)
+        assert str(error.value) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "fmt"),
+    [
+        ("2015-W38-3", "%G-W%V-%u"),
+        ("2015 37 3", "%Y %U %w"),
+        ("2015-09-16T23:59:01.123+0000", "%Y-%m-%dT%H:%M:%S.%f%z"),
+    ],
+)
+def test_python_extensions(text: str, fmt: str) -> None:
+    expected = datetime.strptime(text, fmt)
+    parsed = parse_formatted(text, fmt)
+    assert parsed.serial == next(c["expected"] for c in _CASES if c["name"] == "2015-09-16")
+    assert (parsed.year(), parsed.month(), parsed.day_of_month()) == (
+        expected.year,
+        expected.month,
+        expected.day,
+    )
+
+
+def test_invalid_python_time_raises() -> None:
+    with pytest.raises(LibraryException, match="unable to parse"):
+        parse_formatted("2015-09-16 25:00", "%Y-%m-%d %H:%M")

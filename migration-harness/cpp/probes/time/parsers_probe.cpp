@@ -1,7 +1,5 @@
 // Emit reference outputs for PeriodParser.parse and DateParser.parseISO.
-// DateParser.parseFormatted is not probed: the C++ implementation delegates
-// to boost::date_time's locale-driven facets, which we deliberately diverge
-// from in the Python port (Python uses strptime-style format codes).
+// DateParser.parseFormatted is covered by java/time/formatted_dates_probe.cpp.
 
 #include <ql/errors.hpp>
 #include <ql/utilities/dataparsers.hpp>
