@@ -155,7 +155,8 @@ def test_delta_gamma_basket(case: dict[str, Any]) -> None:
     """MaturityStrikeByDeltaGamma: a Levenberg-Marquardt fit through MatchHelper."""
     exercise = BermudanExercise([Date(d) for d in case["exercise_dates"]])
     nonstd, engine = _build(SwapType(case["type"]), case["nominals"], case["rates"], exercise)
-    tolerance.tight(nonstd.npv(), case["npv"])
+    # C++ moves by this much when its inputs change in the last bit.
+    tolerance.custom(nonstd.npv(), case["npv"], abs_tol=0.0, rel_tol=1.7e-12, reason="rounding of C++ over 60 trials")
 
     basket = engine.calibration_basket(
         exercise,
