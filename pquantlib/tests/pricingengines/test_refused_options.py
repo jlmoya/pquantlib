@@ -1,4 +1,4 @@
-"""What each option engine says to payoffs, exercises and other terms that it does not price.
+"""What each option engine says to payoffs, exercises and other terms that it does not price, and the prices of the rest.
 
 Where C++ uses the null pointer of a cast that failed or a number that nobody has set, the port only has to refuse the
 option.
@@ -265,11 +265,17 @@ from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_grid import TimeGrid
 from pquantlib.time.time_unit import TimeUnit
+from tests.outcomes import check
 
 type _Option = Callable[[], Instrument]
 
 _CASES: Final[list[dict[str, Any]]] = load("java/pricingengines/refused/options")["cases"]
-_EXPECTED: Final[dict[str, dict[str, str]]] = {c["name"]: c["expected"] for c in _CASES}
+_EXPECTED: Final[dict[str, dict[str, str]]] = {
+    c["name"]: c["expected"] for c in _CASES if not c["name"].startswith("prices/")
+}
+_PRICES: Final[dict[str, dict[str, float | None]]] = {
+    c["name"].removeprefix("prices/"): c["expected"] for c in _CASES if c["name"].startswith("prices/")
+}
 _INPUTS: Final[dict[str, dict[str, Any]]] = {c["name"]: c["inputs"] for c in _CASES}
 _NULL_POINTER: Final = "Boost assertion failed: px != 0"
 _DC: Final = Actual365Fixed()
@@ -744,6 +750,19 @@ def test_refused_options(name: str) -> None:
     market = _Market()
     make = _engines(market)[family][engine]
     _same({name: _said(option, make) for name, option in _options(market)[family].items()}, _EXPECTED[name])
+
+
+@pytest.mark.parametrize("name", _PRICES)
+def test_prices(name: str) -> None:
+    family, engine = name.split("/")
+    market = _Market()
+    make, options = _engines(market)[family][engine], _options(market)[family]
+    prices: dict[str, float] = {}
+    for option in _PRICES[name]:
+        instrument = options[option]()
+        instrument.set_pricing_engine(make())
+        prices[option] = instrument.npv()
+    check(prices, _PRICES[name])
 
 
 @pytest.mark.parametrize("name", [name for name in _EXPECTED if name.startswith("others/")])

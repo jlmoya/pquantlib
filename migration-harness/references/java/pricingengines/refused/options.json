@@ -4600,6 +4600,1164 @@
     }
    },
    "name": "others/variance swap"
+  },
+  {
+   "expected": {
+    "asset, european": 57.349597902777525,
+    "cash, european": 4.8522276677425396,
+    "plain, european": 8.827321225352126
+   },
+   "inputs": {},
+   "name": "prices/vanilla/analytic european"
+  },
+  {
+   "expected": {
+    "asset, european": 57.272157227907755,
+    "cash, european": 4.844484632661072,
+    "percentage, european": 0.0,
+    "plain, european": 8.827310901297086
+   },
+   "inputs": {},
+   "name": "prices/vanilla/integral"
+  },
+  {
+   "expected": {
+    "asset, american": 57.34966826845094,
+    "cash, american": 4.852298033415955,
+    "plain, american": 8.82739159102554
+   },
+   "inputs": {},
+   "name": "prices/vanilla/barone-adesi whaley"
+  },
+  {
+   "expected": {
+    "no type, american": 8.827321225352307,
+    "plain, american": 8.827321225352307
+   },
+   "inputs": {},
+   "name": "prices/vanilla/bjerksund stensland"
+  },
+  {
+   "expected": {
+    "asset, american": 57.349603843559564,
+    "cash, american": 4.852233608524581,
+    "plain, american": 8.827327166134168
+   },
+   "inputs": {},
+   "name": "prices/vanilla/ju"
+  },
+  {
+   "expected": {
+    "asset, american": 100.0,
+    "cash, american": 10.0,
+    "cash, at expiry": 9.70445533548508
+   },
+   "inputs": {},
+   "name": "prices/vanilla/digital american"
+  },
+  {
+   "expected": {
+    "asset, american": 100.0,
+    "cash, american": 10.0,
+    "cash, at expiry": 0.0
+   },
+   "inputs": {},
+   "name": "prices/vanilla/digital american ko"
+  },
+  {
+   "expected": {
+    "asset, american": 8.827321225442669,
+    "cash, american": 8.827321225442669,
+    "cash, at expiry": 8.827321225442669,
+    "percentage, american": 98.89999999999999,
+    "plain, american": 8.827321225442669
+   },
+   "inputs": {},
+   "name": "prices/vanilla/qd plus"
+  },
+  {
+   "expected": {
+    "asset, american": 8.827321225442153,
+    "cash, american": 8.827321225442153,
+    "cash, at expiry": 8.827321225442153,
+    "percentage, american": 98.89999999999999,
+    "plain, american": 8.827321225442153
+   },
+   "inputs": {},
+   "name": "prices/vanilla/qd fp"
+  },
+  {
+   "expected": {
+    "asset, american": 81.23025386959917,
+    "asset, european": 57.58372237173802,
+    "cash, american": 8.031166295195886,
+    "cash, at expiry": 8.031166295195886,
+    "cash, european": 4.811332738470785,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 9.47126966470262,
+    "plain, bermudan": 9.469285956584082,
+    "plain, european": 9.470394987030163
+   },
+   "inputs": {},
+   "name": "prices/vanilla/finite differences"
+  },
+  {
+   "expected": {
+    "no type, american": 6.828844203187191,
+    "no type, european": 6.760550376221769,
+    "plain, american": 10.796703855871144,
+    "plain, bermudan": 10.510511322735425,
+    "plain, european": 8.728948095914893
+   },
+   "inputs": {},
+   "name": "prices/vanilla/shout"
+  },
+  {
+   "expected": {
+    "plain, american": 9.2146119045918,
+    "plain, bermudan": 9.2146119045918,
+    "plain, european": 9.2146119045918
+   },
+   "inputs": {},
+   "name": "prices/vanilla/binomial"
+  },
+  {
+   "expected": {
+    "plain, european": 8.827321225352126
+   },
+   "inputs": {},
+   "name": "prices/vanilla/cash dividend"
+  },
+  {
+   "expected": {
+    "asset, european": 57.349597902777525,
+    "cash, european": 4.8522276677425396,
+    "plain, european": 8.827321225352126
+   },
+   "inputs": {},
+   "name": "prices/vanilla/analytic dividend"
+  },
+  {
+   "expected": {
+    "asset, european": 8.826156758244332,
+    "cash, european": 8.826156758244332,
+    "percentage, european": 27911.228577168375,
+    "plain, european": 8.826156758244332
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fft"
+  },
+  {
+   "expected": {
+    "asset, european": 57.80142552382338,
+    "cash, european": 4.8446302056365385,
+    "plain, european": 9.355105725266549
+   },
+   "inputs": {},
+   "name": "prices/vanilla/jump diffusion"
+  },
+  {
+   "expected": {
+    "plain, american": 6.972437796046458,
+    "plain, bermudan": 6.972437796046458,
+    "plain, european": 6.972437796046458
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc european"
+  },
+  {
+   "expected": {
+    "asset, american": 66.35212480750198,
+    "cash, american": 6.130019783499524,
+    "percentage, american": 0.0,
+    "plain, american": 6.4622132086491675,
+    "plain, bermudan": 6.442324065436358
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc american"
+  },
+  {
+   "expected": {
+    "asset, american": 116.81018374074704,
+    "cash, american": 4.090708481709586,
+    "plain, american": 8.39799546446882,
+    "plain, bermudan": 8.387150490077518
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc american, control variate"
+  },
+  {
+   "expected": {
+    "cash, american": 9.851119396030628,
+    "cash, at expiry": 9.70445533548508
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc digital"
+  },
+  {
+   "expected": {
+    "plain, european": 8.478320203391771
+   },
+   "inputs": {},
+   "name": "prices/vanilla/heston"
+  },
+  {
+   "expected": {
+    "plain, european": 8.478320203371823
+   },
+   "inputs": {},
+   "name": "prices/vanilla/cos heston"
+  },
+  {
+   "expected": {
+    "plain, european": 8.478320203391771
+   },
+   "inputs": {},
+   "name": "prices/vanilla/exponential fitting heston"
+  },
+  {
+   "expected": {
+    "no type, european": 0.0,
+    "plain, european": 8.45661649503869
+   },
+   "inputs": {},
+   "name": "prices/vanilla/heston expansion"
+  },
+  {
+   "expected": {
+    "asset, european": 62.898736683546616,
+    "cash, european": 5.440788884122511,
+    "percentage, european": 0.0,
+    "plain, european": 8.479551862701111
+   },
+   "inputs": {},
+   "name": "prices/vanilla/heston density"
+  },
+  {
+   "expected": {
+    "asset, american": 76.19395851429276,
+    "asset, european": 63.124122292769044,
+    "cash, american": 7.12623457905079,
+    "cash, at expiry": 7.12623457905079,
+    "cash, european": 5.422645774010954,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 9.181160234884077,
+    "plain, bermudan": 9.175672439400913,
+    "plain, european": 9.180189704995351
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fd heston"
+  },
+  {
+   "expected": {
+    "plain, american": 5.938112974541343,
+    "plain, bermudan": 5.938112974541343,
+    "plain, european": 5.938112974541343
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc heston"
+  },
+  {
+   "expected": {
+    "plain, european": 8.574139352047808
+   },
+   "inputs": {},
+   "name": "prices/vanilla/bates"
+  },
+  {
+   "expected": {
+    "plain, european": 8.478320203391753
+   },
+   "inputs": {},
+   "name": "prices/vanilla/time-dependent heston"
+  },
+  {
+   "expected": {
+    "plain, european": 8.48148122274975
+   },
+   "inputs": {},
+   "name": "prices/vanilla/heston hull-white"
+  },
+  {
+   "expected": {
+    "asset, european": 57.34970247363092,
+    "cash, european": 4.848203487872922,
+    "plain, european": 8.867667594901691
+   },
+   "inputs": {},
+   "name": "prices/vanilla/black-scholes hull-white"
+  },
+  {
+   "expected": {
+    "plain, american": 8.40704105329138,
+    "plain, bermudan": 8.402255952865188,
+    "plain, european": 8.406854808655721
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fd heston hull-white"
+  },
+  {
+   "expected": {
+    "asset, european": 9.501752936556564,
+    "cash of no type, european": 6.453962807940414,
+    "cash, european": 9.501752936556564,
+    "no type, european": 6.453962807940414,
+    "percentage, european": 98.93352569141477,
+    "plain, european": 9.501752936556564
+   },
+   "inputs": {},
+   "name": "prices/vanilla/black vasicek"
+  },
+  {
+   "expected": {
+    "asset, european": 4.882317409522477,
+    "cash, european": 4.882317409522477,
+    "percentage, european": 95.97706326794746,
+    "plain, european": 4.882317409522477
+   },
+   "inputs": {},
+   "name": "prices/vanilla/cev"
+  },
+  {
+   "expected": {
+    "asset, american": 95.9912317133492,
+    "asset, european": 46.482433711949916,
+    "cash, american": 9.606109886722152,
+    "cash, at expiry": 9.606109886722152,
+    "cash, european": 4.158689175773045,
+    "percentage, american": 0.04480513771505237,
+    "percentage, european": 0.04480513771505237,
+    "plain, american": 5.063220444755251,
+    "plain, bermudan": 4.90943436983382,
+    "plain, european": 5.062737789179751
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fd cev"
+  },
+  {
+   "expected": {
+    "asset, american": 98.4777989502527,
+    "asset, european": 48.636113856346164,
+    "cash, american": 9.820021046703074,
+    "cash, at expiry": 9.820021046703074,
+    "cash, european": 4.35093793412198,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 5.1175901881683075,
+    "plain, bermudan": 5.004979480066989,
+    "plain, european": 5.117518025859519
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fd sabr"
+  },
+  {
+   "expected": {
+    "asset, american": 79.98886797923093,
+    "asset, european": 57.59101007160991,
+    "cash, american": 7.535379818857244,
+    "cash, at expiry": 7.535379818857244,
+    "cash, european": 4.793088030725276,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 9.661046217682134,
+    "plain, bermudan": 9.656430931800786,
+    "plain, european": 9.660129764357174
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fd cir"
+  },
+  {
+   "expected": {
+    "asset, european": 59.31708201728821,
+    "cash, european": 4.951590390599583,
+    "plain, european": 9.801178111292375
+   },
+   "inputs": {},
+   "name": "prices/vanilla/variance gamma"
+  },
+  {
+   "expected": {
+    "asset, european": 9.80001204127704,
+    "cash, european": 9.80001204127704,
+    "percentage, european": 28264.707204524715,
+    "plain, european": 9.80001204127704
+   },
+   "inputs": {},
+   "name": "prices/vanilla/fft variance gamma"
+  },
+  {
+   "expected": {
+    "asset, european": null,
+    "cash, european": null,
+    "percentage, european": null,
+    "plain, european": null
+   },
+   "inputs": {},
+   "name": "prices/vanilla/garch"
+  },
+  {
+   "expected": {
+    "plain, american": 8.361082512597616,
+    "plain, bermudan": 8.361082512597616,
+    "plain, european": 8.361082512597616
+   },
+   "inputs": {},
+   "name": "prices/vanilla/mc garch"
+  },
+  {
+   "expected": {
+    "asset, european": 49.95517136549785,
+    "cash, european": 4.273670434930831,
+    "plain, european": 7.218467016189535
+   },
+   "inputs": {},
+   "name": "prices/quanto/analytic european"
+  },
+  {
+   "expected": {
+    "asset, european": 3.7447713452546556,
+    "cash, european": 3.7447713452546556,
+    "percentage, european": 3.7447713452546556,
+    "plain, european": 3.7447713452546556
+   },
+   "inputs": {},
+   "name": "prices/forward/analytic european"
+  },
+  {
+   "expected": {
+    "asset, european": 0.03726349440924779,
+    "cash, european": 0.03726349440924779,
+    "percentage, european": 0.03726349440924779,
+    "plain, european": 0.03726349440924779
+   },
+   "inputs": {},
+   "name": "prices/forward/performance"
+  },
+  {
+   "expected": {
+    "plain, european": 2.916669477237086
+   },
+   "inputs": {},
+   "name": "prices/forward/heston"
+  },
+  {
+   "expected": {
+    "plain, european": 1.918620136505962
+   },
+   "inputs": {},
+   "name": "prices/forward/mc"
+  },
+  {
+   "expected": {
+    "plain, european": 3.7307542634392563
+   },
+   "inputs": {},
+   "name": "prices/forward/mc heston"
+  },
+  {
+   "expected": {
+    "knocked in": 7.697627882701695,
+    "plain, european": 8.734722399652306
+   },
+   "inputs": {},
+   "name": "prices/barrier/analytic"
+  },
+  {
+   "expected": {
+    "cash, at expiry": 4.7277568938206835
+   },
+   "inputs": {},
+   "name": "prices/barrier/binary"
+  },
+  {
+   "expected": {
+    "asset, american": 76.87350960768411,
+    "asset, european": 56.80750002922504,
+    "cash, american": 7.127662575289886,
+    "cash, at expiry": 7.127662575289886,
+    "cash, european": 4.776411610427034,
+    "knocked in": 7.483063427999869,
+    "knocked in, cash": 3.3831631802598316,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 9.043383924954705,
+    "plain, bermudan": 9.043383924954705,
+    "plain, european": 9.043383924954705
+   },
+   "inputs": {},
+   "name": "prices/barrier/binomial"
+  },
+  {
+   "expected": {
+    "asset, european": 55.19624598916463,
+    "cash, european": 4.644095853042021,
+    "knocked in": 7.9763631012686425,
+    "percentage, european": 0.0,
+    "plain, european": 8.75528745874441
+   },
+   "inputs": {},
+   "name": "prices/barrier/finite differences"
+  },
+  {
+   "expected": {
+    "asset, european": 0.0,
+    "cash of no type, european": 0.0,
+    "cash, european": 0.0,
+    "knocked in": 0.0,
+    "no type, european": 0.0,
+    "percentage, european": 0.0,
+    "plain, european": 0.0
+   },
+   "inputs": {},
+   "name": "prices/barrier/rebate"
+  },
+  {
+   "expected": {
+    "asset, european": 57.092199977555595,
+    "cash, european": 4.878976961544579,
+    "knocked in": 7.123421501998039,
+    "percentage, european": 0.0,
+    "plain, european": 8.308682184390609
+   },
+   "inputs": {},
+   "name": "prices/barrier/fd heston"
+  },
+  {
+   "expected": {
+    "asset, european": 0.0,
+    "cash of no type, european": 0.0,
+    "cash, european": 0.0,
+    "knocked in": 0.0,
+    "no type, european": 0.0,
+    "percentage, european": 0.0,
+    "plain, european": 0.0
+   },
+   "inputs": {},
+   "name": "prices/barrier/fd heston rebate"
+  },
+  {
+   "expected": {
+    "knocked in": 3.3151421342290077,
+    "plain, american": 4.357392484446683,
+    "plain, bermudan": 4.357392484446683,
+    "plain, european": 4.357392484446683
+   },
+   "inputs": {},
+   "name": "prices/barrier/mc"
+  },
+  {
+   "expected": {
+    "knocked in": 7.21389748310911,
+    "plain, european": 8.363747399982483,
+    "touched": 0.0
+   },
+   "inputs": {},
+   "name": "prices/barrier/vanna volga"
+  },
+  {
+   "expected": {
+    "plain, european": 1.070300992895394
+   },
+   "inputs": {},
+   "name": "prices/double barrier/analytic"
+  },
+  {
+   "expected": {
+    "KIKO, cash": 2.5692314182176115,
+    "cash of no type, european": 3.672615635190718,
+    "cash, european": 3.672615635190718,
+    "touched, cash": 0.0
+   },
+   "inputs": {},
+   "name": "prices/double barrier/binary"
+  },
+  {
+   "expected": {
+    "plain, european": 1.0703009928953968
+   },
+   "inputs": {},
+   "name": "prices/double barrier/suo wang"
+  },
+  {
+   "expected": {
+    "KIKO": 0.0,
+    "KIKO, cash": 0.0,
+    "KIKO, cash at expiry": 0.0,
+    "KOKI": 6.6608777495734035,
+    "asset, american": 74.40963628146304,
+    "asset, european": 29.84751478604864,
+    "cash, american": 6.804319569179997,
+    "cash, at expiry": 6.804319569179997,
+    "cash, european": 2.7293780631030247,
+    "crossed": 0.0,
+    "crossed, cash": 0.0,
+    "percentage, american": 0.0,
+    "percentage, european": 0.0,
+    "plain, american": 8.647901729995697,
+    "plain, bermudan": 6.8249170837486535,
+    "plain, european": 2.5537341550183967,
+    "touched": 0.0,
+    "touched, cash": 0.0
+   },
+   "inputs": {},
+   "name": "prices/double barrier/binomial"
+  },
+  {
+   "expected": {
+    "asset, european": 35.539980575589574,
+    "cash, european": 3.2427676420694334,
+    "percentage, european": 0.0,
+    "plain, european": 3.125061828138815
+   },
+   "inputs": {},
+   "name": "prices/double barrier/fd heston"
+  },
+  {
+   "expected": {
+    "plain, american": 1.042250350217675,
+    "plain, bermudan": 1.042250350217675,
+    "plain, european": 1.042250350217675
+   },
+   "inputs": {},
+   "name": "prices/double barrier/mc"
+  },
+  {
+   "expected": {
+    "crossed": 0.0,
+    "crossed, cash": 0.0,
+    "plain, european": 1.366417695047551,
+    "touched": 0.0,
+    "touched, cash": 0.0
+   },
+   "inputs": {},
+   "name": "prices/double barrier/vanna volga"
+  },
+  {
+   "expected": {
+    "plain, american": 8.804558614769668,
+    "plain, bermudan": 8.804558614769668,
+    "plain, european": 8.804558614769668
+   },
+   "inputs": {},
+   "name": "prices/soft barrier/analytic"
+  },
+  {
+   "expected": {
+    "no type, american": null,
+    "no type, european": null,
+    "plain, american": null,
+    "plain, bermudan": null,
+    "plain, european": null
+   },
+   "inputs": {},
+   "name": "prices/partial-time barrier/analytic"
+  },
+  {
+   "expected": {
+    "plain, american": null,
+    "plain, bermudan": null,
+    "plain, european": null
+   },
+   "inputs": {},
+   "name": "prices/two-asset barrier/analytic"
+  },
+  {
+   "expected": {
+    "plain, european": 6.752120681987567
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/geometric price"
+  },
+  {
+   "expected": {
+    "plain, european": 3.2073565171034772
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/geometric strike"
+  },
+  {
+   "expected": {
+    "plain, european": 6.585623755352687
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/geometric price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 6.933795747649546
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc arithmetic price"
+  },
+  {
+   "expected": {
+    "plain, european": 7.131535227222287
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc arithmetic price, control variate"
+  },
+  {
+   "expected": {
+    "plain, european": 2.987610788569394
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc arithmetic strike"
+  },
+  {
+   "expected": {
+    "plain, european": 6.554381202414828
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc geometric price"
+  },
+  {
+   "expected": {
+    "plain, european": 3.674079275529853
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc arithmetic price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 3.3240521472274387
+   },
+   "inputs": {},
+   "name": "prices/geometric asian/mc geometric price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 4.81492762850302
+   },
+   "inputs": {},
+   "name": "prices/geometric continuous asian/geometric price"
+  },
+  {
+   "expected": {
+    "plain, european": 4.743034908102941
+   },
+   "inputs": {},
+   "name": "prices/geometric continuous asian/geometric price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 6.752120681987567
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/geometric price"
+  },
+  {
+   "expected": {
+    "plain, european": 6.585623755352687
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/geometric price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 6.904993045439779
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/turnbull wakeman"
+  },
+  {
+   "expected": {
+    "no type, european": 5.436591132187939,
+    "plain, european": 6.8977499004109095
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/choi"
+  },
+  {
+   "expected": {
+    "asset, european": 94.2244177456642,
+    "cash, european": 8.834740678527298,
+    "percentage, european": 0.0,
+    "plain, european": 10.207844763678988
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/finite differences"
+  },
+  {
+   "expected": {
+    "plain, european": 6.687524520739278
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc arithmetic price"
+  },
+  {
+   "expected": {
+    "plain, european": 6.885264000312018
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc arithmetic price, control variate"
+  },
+  {
+   "expected": {
+    "plain, european": 3.2343623022609562
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc arithmetic strike"
+  },
+  {
+   "expected": {
+    "plain, european": 0.0
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc geometric price"
+  },
+  {
+   "expected": {
+    "plain, european": 3.431467892142726
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc arithmetic price, heston"
+  },
+  {
+   "expected": {
+    "plain, european": 0.0
+   },
+   "inputs": {},
+   "name": "prices/arithmetic asian/mc geometric price, heston"
+  },
+  {
+   "expected": {
+    "asset, european": 5.014428106698212,
+    "cash of no type, european": 4.037480458250172,
+    "cash, european": 5.014428106698212,
+    "no type, european": 4.037480458250172,
+    "percentage, european": 96.95401091639549,
+    "plain, european": 5.014428106698212
+   },
+   "inputs": {},
+   "name": "prices/arithmetic continuous asian/levy"
+  },
+  {
+   "expected": {
+    "asset, european": 3.6446793460470315,
+    "cash of no type, european": 3.6446793460470315,
+    "cash, european": 3.6446793460470315,
+    "no type, european": 3.6446793460470315,
+    "percentage, european": 96.95401095047455,
+    "plain, european": 3.6446793460470315
+   },
+   "inputs": {},
+   "name": "prices/arithmetic continuous asian/vecer"
+  },
+  {
+   "expected": {
+    "floating, american": 16.183763699157428,
+    "floating, european": 16.183763699157428
+   },
+   "inputs": {},
+   "name": "prices/floating lookback/analytic"
+  },
+  {
+   "expected": {
+    "floating, american": 8.155252289526965,
+    "floating, european": 8.155252289526965
+   },
+   "inputs": {},
+   "name": "prices/floating lookback/mc"
+  },
+  {
+   "expected": {
+    "plain, american": 18.128350058360272,
+    "plain, bermudan": 18.128350058360272,
+    "plain, european": 18.128350058360272
+   },
+   "inputs": {},
+   "name": "prices/fixed lookback/analytic"
+  },
+  {
+   "expected": {
+    "plain, american": 8.95298735727494,
+    "plain, bermudan": 8.95298735727494,
+    "plain, european": 8.95298735727494
+   },
+   "inputs": {},
+   "name": "prices/fixed lookback/mc"
+  },
+  {
+   "expected": {
+    "floating, european": 13.174754522158896
+   },
+   "inputs": {},
+   "name": "prices/partial floating lookback/analytic"
+  },
+  {
+   "expected": {
+    "floating, european": 5.987048388086462
+   },
+   "inputs": {},
+   "name": "prices/partial floating lookback/mc"
+  },
+  {
+   "expected": {
+    "plain, european": 16.575122438755724
+   },
+   "inputs": {},
+   "name": "prices/partial fixed lookback/analytic"
+  },
+  {
+   "expected": {
+    "plain, european": 8.822383494743239
+   },
+   "inputs": {},
+   "name": "prices/partial fixed lookback/mc"
+  },
+  {
+   "expected": {
+    "minimum of plain": 4.285866148636457
+   },
+   "inputs": {},
+   "name": "prices/basket/stulz"
+  },
+  {
+   "expected": {
+    "spread of plain": 0.00021957394972171255
+   },
+   "inputs": {},
+   "name": "prices/basket/kirk"
+  },
+  {
+   "expected": {
+    "spread of no type": 97.0447729132382,
+    "spread of plain": 0.00021955838739147918
+   },
+   "inputs": {},
+   "name": "prices/basket/bjerksund stensland"
+  },
+  {
+   "expected": {
+    "spread of no type": 97.04477591458962,
+    "spread of plain": 0.00022255973879791366
+   },
+   "inputs": {},
+   "name": "prices/basket/operator splitting"
+  },
+  {
+   "expected": {
+    "spread of plain": 0.00022042461297269288
+   },
+   "inputs": {},
+   "name": "prices/basket/gaussian copula"
+  },
+  {
+   "expected": {
+    "spread of plain": 0.00022246096387909504
+   },
+   "inputs": {},
+   "name": "prices/basket/pearson"
+  },
+  {
+   "expected": {
+    "spread of no type": 97.04477503670442,
+    "spread of plain": 0.00022168185360683934
+   },
+   "inputs": {},
+   "name": "prices/basket/deng li zhou"
+  },
+  {
+   "expected": {
+    "average of no type": 5.835155767639778,
+    "average of plain": 7.7955857877058365,
+    "spread of no type": 97.04477581581847,
+    "spread of plain": 0.00022246096388989908
+   },
+   "inputs": {},
+   "name": "prices/basket/choi"
+  },
+  {
+   "expected": {
+    "average of no type": 6.86689120528615,
+    "average of plain": 8.827321225352126
+   },
+   "inputs": {},
+   "name": "prices/basket/single factor"
+  },
+  {
+   "expected": {
+    "average of cash": 7.055498661753995,
+    "average of plain": 6.643373066132744,
+    "average, american": 6.646835157795879,
+    "average, bermudan": 6.645605907171424,
+    "minimum of cash": 7.322897723830756,
+    "minimum of plain": 2.4698525949402965,
+    "minimum, american": 2.5566126430197302,
+    "spread of cash": 0.024410774169714773,
+    "spread of plain": 0.2547736955411962,
+    "spread, american": 0.2596302749176479
+   },
+   "inputs": {},
+   "name": "prices/basket/fd 2d"
+  },
+  {
+   "expected": {
+    "average of cash": 6.443671614309827,
+    "average of plain": 6.834530979730138,
+    "average, american": 6.86458667506239,
+    "average, bermudan": 6.849456298712869,
+    "minimum of cash": 3.18259893284163,
+    "minimum of plain": 4.288813203906437,
+    "minimum, american": 4.319460490206825,
+    "spread of cash": 0.07974707330237545,
+    "spread of plain": 0.08509236703189892,
+    "spread, american": 0.08605261765965279
+   },
+   "inputs": {},
+   "name": "prices/basket/fd n-dim"
+  },
+  {
+   "expected": {
+    "average of cash": 3.881782134194032,
+    "average of plain": 4.117521572815373,
+    "average, american": 4.117521572815373,
+    "average, bermudan": 4.117521572815373,
+    "minimum of cash": 2.9113366006455244,
+    "minimum of plain": 2.5033075651153225,
+    "minimum, american": 2.5033075651153225,
+    "spread of cash": 0.0,
+    "spread of plain": 0.0,
+    "spread, american": 0.0
+   },
+   "inputs": {},
+   "name": "prices/basket/mc european"
+  },
+  {
+   "expected": {
+    "average, american": 5.530178151038898,
+    "average, bermudan": 5.506087154636951,
+    "minimum, american": 3.7254069835585,
+    "spread, american": 0.0
+   },
+   "inputs": {},
+   "name": "prices/basket/mc american"
+  },
+  {
+   "expected": {
+    "plain": 2.485178300505469
+   },
+   "inputs": {},
+   "name": "prices/cliquet/analytic"
+  },
+  {
+   "expected": {
+    "plain": 0.024607874343339803
+   },
+   "inputs": {},
+   "name": "prices/cliquet/performance"
+  },
+  {
+   "expected": {
+    "capped": 0.004017446073719351,
+    "plain": 0.004017446073719351,
+    "started": 0.004017446073719351
+   },
+   "inputs": {},
+   "name": "prices/cliquet/mc performance"
+  },
+  {
+   "expected": {
+    "american": null,
+    "european": null
+   },
+   "inputs": {},
+   "name": "prices/two-asset correlation/analytic"
+  },
+  {
+   "expected": {
+    "european": 7.886308734942286
+   },
+   "inputs": {},
+   "name": "prices/margrabe/european"
+  },
+  {
+   "expected": {
+    "american": 7.893747057991121
+   },
+   "inputs": {},
+   "name": "prices/margrabe/american"
+  },
+  {
+   "expected": {
+    "american": 4.438572671100554,
+    "no type": 0.0,
+    "on american": 4.438572671100554,
+    "plain": 4.438572671100554
+   },
+   "inputs": {},
+   "name": "prices/compound/analytic"
+  },
+  {
+   "expected": {
+    "american": 5.910467248967256,
+    "no type": -0.34210252239023,
+    "plain": 5.910467248967256
+   },
+   "inputs": {},
+   "name": "prices/holder extensible/analytic"
+  },
+  {
+   "expected": {
+    "american": 6.3494200670670615,
+    "american later": 6.3494200670670615,
+    "plain": 6.3494200670670615
+   },
+   "inputs": {},
+   "name": "prices/writer extensible/analytic"
+  },
+  {
+   "expected": {
+    "at least one": 16.047256405045772,
+    "cash": 5.257897484932702,
+    "plain": 9.17966969640981
+   },
+   "inputs": {},
+   "name": "prices/swing/finite differences"
+  },
+  {
+   "expected": {
+    "plain": 0.0020874246267177377
+   },
+   "inputs": {},
+   "name": "prices/swap/discounting"
+  },
+  {
+   "expected": {
+    "plain": 0.011751299246449713
+   },
+   "inputs": {},
+   "name": "prices/swaption/black"
+  },
+  {
+   "expected": {
+    "plain": 0.018746411708305787
+   },
+   "inputs": {},
+   "name": "prices/swaption/bachelier"
+  },
+  {
+   "expected": {
+    "plain": 0.006475408483745207
+   },
+   "inputs": {},
+   "name": "prices/cap/black"
+  },
+  {
+   "expected": {
+    "plain": 97.04455335485082
+   },
+   "inputs": {},
+   "name": "prices/bond/discounting"
+  },
+  {
+   "expected": {
+    "plain": -644.8680250453798
+   },
+   "inputs": {},
+   "name": "prices/variance swap/replicating"
   }
  ],
  "cpp_version": "1.44.1",
