@@ -99,6 +99,19 @@ class TripleBandLinearOp(FdmLinearOp):
             new_index += layout.coordinates(d) * spacing
         self._reverse_index[new_index] = np.arange(n, dtype=np.int64)
 
+    def swap(self, other: TripleBandLinearOp) -> None:
+        """Exchange the grid and stencil in place, preserving references to both operators."""
+        self._direction, other._direction = other._direction, self._direction
+        self._mesher, other._mesher = other._mesher, self._mesher
+        self._i0, other._i0 = other._i0, self._i0
+        self._i2, other._i2 = other._i2, self._i2
+        self._reverse_index, other._reverse_index = other._reverse_index, self._reverse_index
+        self._lower, other._lower = other._lower, self._lower
+        self._diag, other._diag = other._diag, self._diag
+        self._upper, other._upper = other._upper, self._upper
+        self._factors, other._factors = other._factors, self._factors
+        self._ordered_factors, other._ordered_factors = other._ordered_factors, self._ordered_factors
+
     def _like(self) -> TripleBandLinearOp:
         """A zero-banded operator sharing this one's structural arrays.
 

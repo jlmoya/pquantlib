@@ -11,6 +11,7 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.experimental.credit.risky_asset_swap import RiskyAssetSwap
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.credit.flat_hazard_rate import FlatHazardRate
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load
@@ -60,6 +61,8 @@ def test_value(case: dict[str, Any]) -> None:
     actual: dict[str, Any] = {"expired": swap.is_expired(), "npv": swap.npv()}
     if not swap.is_expired():
         actual["fairSpread"] = swap.fair_spread()
+    swap.set_pricing_engine(DiscountingSwapEngine(FlatForward.from_rate(_TODAY, 0.03, Actual365Fixed())))
+    actual["withEngine"] = swap.npv()
     check(actual, case["expected"])
 
 

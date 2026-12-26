@@ -139,13 +139,8 @@ class RiskyAssetSwap(Instrument):
 
         self._npv = npv
 
-    # Use this hook directly because RiskyAssetSwap has no engine.
     def _perform_calculations(self) -> None:
-        qassert.require(
-            self._engine is None,
-            "RiskyAssetSwap has its own perform_calculations; "
-            "set_pricing_engine is not supported on this instrument.",
-        )
+        # v1.44.1 riskyassetswap.cpp:58-79 prices directly even with an engine attached.
         self.perform_calculations()
 
     # ---- closed-form helpers -------------------------------------

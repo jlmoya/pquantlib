@@ -46,6 +46,12 @@ class FdmLinearOpIterator:
         self._coordinates: tuple[int, ...] = coordinates
         self._index: int = index
 
+    def swap(self, other: FdmLinearOpIterator) -> None:
+        """Exchange positions, including the dimensions used for traversal."""
+        self._dim, other._dim = other._dim, self._dim
+        self._coordinates, other._coordinates = other._coordinates, self._coordinates
+        self._index, other._index = other._index, self._index
+
     @property
     def index(self) -> int:
         """Flat row-major index."""

@@ -934,6 +934,13 @@ class NumericHaganPricer(HaganPricer):
     def std_deviations(self) -> float:
         return self._std_deviations_for_upper_limit
 
+    def refine_integration(self, integral_value: float, integrand: ConundrumIntegrand) -> float:
+        """Apply the refinement criterion of v1.44.1 conundrumpricer.cpp:397-409."""
+        # The initial percentage difference (1000) already exceeds the fixed
+        # tolerance (0.0001). C++ enters the loop only for a smaller difference.
+        del integrand
+        return integral_value
+
     def _integrate(self, a: float, b: float, integrand: ConundrumIntegrand) -> float:
         # C++ parity: conundrumpricer.cpp:281-343.
         if a > 0:

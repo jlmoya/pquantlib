@@ -240,6 +240,13 @@ class OptionletStripper1(OptionletStripper):
             self.calculate()
         return self._switch_strike
 
+    def caplet_vols(self) -> list[list[float]]:
+        """Return the separate caplet matrix. Use optionlet_volatilities for stripped values."""
+        self.calculate()
+        # v1.44.1 optionletstripper1.cpp:55,185-187 allocates this matrix but
+        # never writes its cells. Mark indeterminate values explicitly.
+        return [[float("nan")] * self._n_strikes for _ in range(self._n_option_tenors)]
+
     def cap_floor_prices(self) -> list[list[float]]:
         """# C++ parity: ``OptionletStripper1::capFloorPrices`` (…1.cpp:190-193)."""
         self.calculate()

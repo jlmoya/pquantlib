@@ -94,6 +94,13 @@ class TridiagonalOperator:
     # ------------------------------------------------------------------
     # Inspectors
     # ------------------------------------------------------------------
+    def swap(self, other: TridiagonalOperator) -> None:
+        """Exchange the bands and the time-dependent update rule."""
+        self._lower_diagonal, other._lower_diagonal = other._lower_diagonal, self._lower_diagonal
+        self._diagonal, other._diagonal = other._diagonal, self._diagonal
+        self._upper_diagonal, other._upper_diagonal = other._upper_diagonal, self._upper_diagonal
+        self._time_setter, other._time_setter = other._time_setter, self._time_setter
+
     def size(self) -> int:
         """Square dimension of the operator (length of the main diagonal)."""
         return int(self._diagonal.shape[0])

@@ -146,3 +146,11 @@ def test_caplet_vols_align_with_cpp_probe() -> None:
     expected = _S1["caplet_vols_04"]
     for i, exp in enumerate(expected):
         tolerance.tight(stripper.optionlet_volatilities(i)[1], exp)
+
+
+def test_caplet_vols_matrix() -> None:
+    cases = {row["name"]: row["expected"] for row in reference_reader.load("java/methods/public/methods")["cases"]}
+    matrix = _setup_stripper().caplet_vols()
+    assert list(np.shape(matrix)) == cases["caplet matrix"]
+    # v1.44.1 never writes the allocated elements. Python marks them as missing.
+    assert np.isnan(matrix).all()

@@ -1,0 +1,129 @@
+# Header and C++ member	Required Python members (.name for module functions) or reason
+cashflows/cashflows.hpp CashFlows.npv	CashFlows.npv_curve CashFlows.npv_yield CashFlows.npv_z_spread
+cashflows/cashflows.hpp CashFlows.yield	CashFlows.irr CashFlows.irr_with_solver
+cashflows/conundrumpricer.hpp ObjectiveFunction.gFunctionWithShifts	ObjectiveFunction.bind GFunctionWithShifts._calibration_of_shift
+cashflows/couponpricer.hpp IborCouponPricer.initializeCachedData	IborCoupon.fixing_period_with
+cashflows/couponpricer.hpp IborCouponPricer.useIndexedCoupon	IborCouponPricer.uses_indexed_coupons
+exercise.hpp Exercise.dateAt	Exercise.date
+experimental/credit/basecorrelationstructure.hpp BaseCorrelationTermStructure.initializeTrancheTimes	BaseCorrelationTermStructure.__init__ BaseCorrelationTermStructure.tranche_times
+experimental/credit/basecorrelationstructure.hpp BaseCorrelationTermStructure.registerWithMarketData	BaseCorrelationTermStructure.__init__ BaseCorrelationTermStructure.update
+experimental/credit/basket.hpp Basket.densityTrancheLoss	Reason: basket.hpp:248 only declares this member. No definition in basket.cpp.
+experimental/credit/lossdistribution.hpp LossDist.binomialProbabilityOfAtLeastNEvents	.binomialProbabilityOfAtLeastNEvents
+experimental/credit/lossdistribution.hpp LossDist.binomialProbabilityOfNEvents	.binomialProbabilityOfNEvents
+experimental/credit/lossdistribution.hpp LossDist.probabilityOfAtLeastNEvents	.probabilityOfAtLeastNEvents
+experimental/credit/lossdistribution.hpp LossDist.probabilityOfNEvents	.probabilityOfNEvents
+experimental/processes/extendedornsteinuhlenbeckprocess.hpp ExtendedOrnsteinUhlenbeckProcess.variance	ExtendedOrnsteinUhlenbeckProcess.variance_1d
+experimental/shortrate/generalizedornsteinuhlenbeckprocess.hpp GeneralizedOrnsteinUhlenbeckProcess.variance	GeneralizedOrnsteinUhlenbeckProcess.variance_1d
+experimental/swaptions/haganirregularswaptionengine.hpp Basket.component	_Basket.component
+experimental/swaptions/haganirregularswaptionengine.hpp Basket.compute	_Basket.compute
+experimental/swaptions/haganirregularswaptionengine.hpp Basket.lambda	_Basket.lambda_value
+experimental/swaptions/haganirregularswaptionengine.hpp Basket.swap	_Basket.swap
+experimental/swaptions/haganirregularswaptionengine.hpp Basket.weights	_Basket.weights
+experimental/volatility/abcdatmvolcurve.hpp AbcdAtmVolCurve.performCalculations	AbcdAtmVolCurve._calculate
+experimental/volatility/volcube.hpp VolatilityCube.maxIndexTenor	Reason: volcube.hpp:42-43 declares this inspector without a definition in v1.44.1.
+experimental/volatility/volcube.hpp VolatilityCube.minIndexTenor	Reason: volcube.hpp:42-43 declares this inspector without a definition in v1.44.1.
+indexes/iborindex.hpp IborIndex.forwardingTermStructure	IborIndex.forecast_term_structure
+instruments/bond.hpp Bond.yield	Bond.yield_rate Bond.yield_from_price
+instruments/constnotionalcrosscurrencyfixedvsfloatingswap.hpp ConstNotionalCrossCurrencyFixedVsFloatingSwap.type	ConstNotionalCrossCurrencyFixedVsFloatingSwap.swap_type
+instruments/fixedvsfloatingswap.hpp FixedVsFloatingSwap.type	FixedVsFloatingSwap.swap_type
+instruments/swaption.hpp Swaption.underlying	Swaption.underlying_swap
+instruments/zerocouponswap.hpp ZeroCouponSwap.type	ZeroCouponSwap.swap_type
+math/integrals/gaussianorthogonalpolynomial.hpp GaussianOrthogonalPolynomial.value	OrthogonalPolynomialBase.value
+math/integrals/gaussianorthogonalpolynomial.hpp GaussianOrthogonalPolynomial.weightedValue	OrthogonalPolynomialBase.weightedValue
+math/integrals/trapezoidintegral.hpp Default.nbEvalutions	Default.nb_evaluations
+math/integrals/trapezoidintegral.hpp MidPoint.nbEvalutions	MidPoint.nb_evaluations
+math/interpolation.hpp Interpolation.empty	Reason: C++ tests the nullable implementation pointer. Python uses None for an absent Interpolation.
+math/interpolations/multicubicspline.hpp Data.swap	Reason: multicubicspline.hpp internal storage for recursive template dimensions. Python uses NumPy arrays.
+math/interpolations/multicubicspline.hpp MultiCubicSpline.set_shared_coefficients	MultiCubicSpline._weights
+math/interpolations/multicubicspline.hpp MultiCubicSpline.set_shared_increments	MultiCubicSpline.__init__ ._curvatures
+math/optimization/constraint.hpp Constraint.empty	Reason: C++ tests the nullable implementation pointer. Python uses None for an absent Constraint.
+math/optimization/endcriteria.hpp EndCriteria.maxStationaryStateIterations	EndCriteria.max_stationary_state
+math/statistics/generalstatistics.hpp GeneralStatistics.reserve	Reason: generalstatistics.hpp:243 only reserves vector capacity. Lists grow automatically.
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.averageShortfall	SequenceStatistics.averageShortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.expectedShortfall	SequenceStatistics.expectedShortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianAverageShortfall	SequenceStatistics.gaussianAverageShortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianExpectedShortfall	SequenceStatistics.gaussianExpectedShortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianPercentile	SequenceStatistics.gaussianPercentile
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianPotentialUpside	SequenceStatistics.gaussianPotentialUpside
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianShortfall	SequenceStatistics.gaussianShortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.gaussianValueAtRisk	SequenceStatistics.gaussianValueAtRisk
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.percentile	SequenceStatistics.percentile
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.potentialUpside	SequenceStatistics.potentialUpside
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.regret	SequenceStatistics.regret
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.semiDeviation	SequenceStatistics.semiDeviation
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.semiVariance	SequenceStatistics.semiVariance
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.shortfall	SequenceStatistics.shortfall
+math/statistics/sequencestatistics.hpp GenericSequenceStatistics.valueAtRisk	SequenceStatistics.valueAtRisk
+methods/finitedifferences/meshers/fdmblackscholesmesher.hpp FdmBlackScholesMesher.processHelper	.process_helper
+methods/finitedifferences/operators/fdmlinearopcomposite.hpp FdmLinearOpComposite.toMatrix	MatrixDecomposition.toMatrix
+methods/finitedifferences/operators/fdmlinearopcomposite.hpp FdmLinearOpComposite.toMatrixDecomp	MatrixDecomposition.toMatrixDecomp
+methods/finitedifferences/operators/fdmlinearoplayout.hpp FdmLinearOpLayout.begin	FdmLinearOpLayout.__iter__
+methods/finitedifferences/operators/fdmlinearoplayout.hpp FdmLinearOpLayout.end	FdmLinearOpLayout.__iter__
+methods/montecarlo/path.hpp Path.begin	Path.__iter__
+methods/montecarlo/path.hpp Path.end	Path.__iter__
+methods/montecarlo/path.hpp Path.rbegin	Path.__getitem__ Path.__len__
+methods/montecarlo/path.hpp Path.rend	Path.__getitem__ Path.__len__
+models/parameter.hpp Parameter.implementation	Parameter.impl
+models/shortrate/calibrationhelpers/swaptionhelper.hpp SwaptionHelper.underlying	SwaptionHelper.underlying_swap
+models/shortrate/onefactormodels/markovfunctional.hpp MarkovFunctional.modelSettings	MarkovFunctional.settings
+patterns/observable.hpp Observer.deepUpdate	LazyObject.deep_update
+patterns/observable.hpp Observer.registerWith	.observe Observable.register_with
+patterns/observable.hpp Observer.registerWithObservables	.register_with_observables
+patterns/observable.hpp Observer.unregisterWith	.stop_observing Observable.unregister_with
+patterns/observable.hpp Observer.unregisterWithAll	KeepsObservables.unregister_with_all
+patterns/singleton.hpp Singleton.instance	_SingletonMeta.__call__
+pricingengines/bond/bondfunctions.hpp BondFunctions.yield	BondFunctions.bond_yield BondFunctions.bond_yield_with_solver
+pricingengines/mcsimulation.hpp McSimulation.calculate	McSimulation.run_mc
+processes/blackscholesprocess.hpp GeneralizedBlackScholesProcess.variance	GeneralizedBlackScholesProcess.variance_1d
+processes/coxingersollrossprocess.hpp CoxIngersollRossProcess.variance	CoxIngersollRossProcess.variance_1d
+processes/gsrprocess.hpp GsrProcess.variance	GsrProcess.variance_1d
+processes/hullwhiteprocess.hpp HullWhiteForwardProcess.variance	HullWhiteForwardProcess.variance_1d
+processes/hullwhiteprocess.hpp HullWhiteProcess.variance	HullWhiteProcess.variance_1d
+processes/mfstateprocess.hpp MfStateProcess.variance	MfStateProcess.variance_1d
+processes/ornsteinuhlenbeckprocess.hpp OrnsteinUhlenbeckProcess.variance	OrnsteinUhlenbeckProcess.variance_1d
+settings.hpp Settings.anchorEvaluationDate	ObservableSettings.anchorEvaluationDate
+settings.hpp Settings.enforcesTodaysHistoricFixings	ObservableSettings.enforcesTodaysHistoricFixings
+settings.hpp Settings.evaluationDate	ObservableSettings.evaluationDate
+settings.hpp Settings.includeReferenceDateEvents	ObservableSettings.includeReferenceDateEvents
+settings.hpp Settings.includeTodaysCashFlows	ObservableSettings.includeTodaysCashFlows
+settings.hpp Settings.resetEvaluationDate	ObservableSettings.resetEvaluationDate
+stochasticprocess.hpp StochasticProcess1D.variance	StochasticProcess1D.variance_1d
+termstructures/credit/piecewisedefaultcurve.hpp PiecewiseDefaultCurve.base_curve	Reason: C++ base class constructor. The Python curve builds its underlying type in _underlying_class.
+termstructures/globalbootstrap.hpp MultiCurveBootstrap.finalizeCalculation	Reason: globalbootstrap.hpp:61-62 declares this method without a definition in v1.44.1.
+termstructures/globalbootstrap.hpp MultiCurveBootstrap.setOtherContributorsToValid	Reason: globalbootstrap.hpp:61-62 declares this method without a definition in v1.44.1.
+termstructures/iterativebootstrap.hpp IterativeBootstrap.setup	IterativeBootstrap.__init__
+termstructures/localbootstrap.hpp LocalBootstrap.setup	LocalBootstrap.__init__
+termstructures/volatility/equityfx/blackvoltimeextrapolation.hpp BlackVolTimeExtrapolation.extrapolatedVariance	BlackVolTimeExtrapolation.extrapolated_variance_curve BlackVolTimeExtrapolation.extrapolated_variance_surface
+termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp XabrSwaptionVolatilityCube.denseSabrParameters	XabrSwaptionVolatilityCube.denseXabrParameters
+termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp XabrSwaptionVolatilityCube.sabrCalibrationSection	XabrSwaptionVolatilityCube.xabrCalibrationSection
+termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp XabrSwaptionVolatilityCube.sparseSabrParameters	XabrSwaptionVolatilityCube.sparseXabrParameters
+time/date.hpp Date.dateTime	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.fractionOfDay	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.fractionOfSecond	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.hours	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.localDateTime	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.microseconds	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.milliseconds	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.minutes	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.seconds	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.ticksPerSecond	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/date.hpp Date.universalDateTime	Reason: date.hpp requires QL_HIGH_RESOLUTION_DATE, disabled for serial dates in the pinned build.
+time/daycounter.hpp DayCounter.empty	Reason: C++ tests the nullable implementation pointer. Python uses None for an absent DayCounter.
+time/period.hpp Period.normalize	Period.normalized
+time/schedule.hpp MakeSchedule.endOfMonth	MakeSchedule.with_end_of_month
+time/schedule.hpp MakeSchedule.from	MakeSchedule.from_date
+time/schedule.hpp Schedule.begin	Schedule.__iter__
+time/schedule.hpp Schedule.end	Schedule.__iter__
+time/schedule.hpp Schedule.lower_bound	Schedule._lower_bound_index
+timegrid.hpp TimeGrid.begin	TimeGrid.__iter__
+timegrid.hpp TimeGrid.end	TimeGrid.__iter__
+timegrid.hpp TimeGrid.rbegin	TimeGrid.__getitem__ TimeGrid.__len__
+timegrid.hpp TimeGrid.rend	TimeGrid.__getitem__ TimeGrid.__len__
+timeseries.hpp TimeSeries.begin	TimeSeries.items
+timeseries.hpp TimeSeries.cbegin	TimeSeries.items
+timeseries.hpp TimeSeries.cend	TimeSeries.items
+timeseries.hpp TimeSeries.crbegin	TimeSeries.items
+timeseries.hpp TimeSeries.crend	TimeSeries.items
+timeseries.hpp TimeSeries.end	TimeSeries.items
+timeseries.hpp TimeSeries.rbegin	TimeSeries.items
+timeseries.hpp TimeSeries.rend	TimeSeries.items
