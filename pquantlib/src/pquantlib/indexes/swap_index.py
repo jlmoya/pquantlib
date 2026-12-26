@@ -1,9 +1,7 @@
 """SwapIndex — swap-rate index referencing an IborIndex.
 
-# C++ parity: ql/indexes/swapindex.hpp + .cpp.
-
-C++ keeps the last underlying swap and returns it again for the same fixing
-date; here every call builds one.
+QuantLib v1.44.1 swapindex.hpp:101-104 and swapindex.cpp:76-105 retain
+the last vanilla swap for repeated requests with the same fixing date.
 """
 
 from __future__ import annotations
@@ -24,6 +22,7 @@ from pquantlib.time.period import Period
 
 if TYPE_CHECKING:
     from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
+    from pquantlib.instruments.vanilla_swap import VanillaSwap
 
 
 class SwapIndex(InterestRateIndex):
@@ -56,6 +55,7 @@ class SwapIndex(InterestRateIndex):
         self._ibor_index: IborIndex = ibor_index
         self._discount: YieldTermStructureProtocol | None = discounting_term_structure
         self._exogenous_discount: bool = discounting_term_structure is not None
+        self._last_vanilla: tuple[Date, VanillaSwap] | None = None
         observe(self, ibor_index)
         observe(self, discounting_term_structure)
 
@@ -90,14 +90,17 @@ class SwapIndex(InterestRateIndex):
         a well-typed override. This implementation still returns a
         ``VanillaSwap``.
         """
+        qassert.require(fixing_date != Date(), "null fixing date")
+        if self._last_vanilla is not None and self._last_vanilla[0] == fixing_date:
+            return self._last_vanilla[1]
+
         # Local import to keep the layering clean — indexes/ depend only on
         # cashflows + termstructures; instruments/make_vanilla_swap pulls in
         # the L3 swap stack which would invert the dependency order on
         # module import.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
 
-        qassert.require(fixing_date != Date(), "null fixing date")
-        return make_vanilla_swap(
+        swap = make_vanilla_swap(
             swap_tenor=self._tenor,
             ibor_index=self._ibor_index,
             fixed_rate=0.0,
@@ -109,6 +112,8 @@ class SwapIndex(InterestRateIndex):
             fixed_leg_day_count=self._fixed_leg_day_counter,
             discount_curve=self._discount,
         )
+        self._last_vanilla = (fixing_date, swap)
+        return swap
 
     # --- inspectors ------------------------------------------------------------
 
