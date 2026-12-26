@@ -457,13 +457,16 @@ class LossDistBucketing(LossDist):
             probability = by_name[:, i : i + 1]
             live = p > 0.0
             moved = a + volume
-            if not volume >= 0.0 and live.any():
-                lowest = float(moved[live].min())
-                qassert.require(lowest >= 0.0, f"loss {lowest:g} must be >= 0")
             target = self._target_buckets(moved)
             wrong = live & (target < columns)
+            if not volume >= 0.0:
+                wrong |= live & ~(moved >= 0.0)
             if wrong.any():
+                # QuantLib v1.44.1 lossdistribution.cpp:246-250 checks both
+                # the loss and the target before visiting the next lower bucket.
                 k = int(np.nonzero(wrong)[1].max())
+                loss = float(moved[wrong[:, k].argmax(), k])
+                qassert.require(loss >= 0.0, f"loss {loss:g} must be >= 0")
                 qassert.fail(f"u={k - 1}<k={k} at i={i}")
             offset = np.where(live, target - columns, 0)
             old_p, dp = p, p * probability
