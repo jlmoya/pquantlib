@@ -11,11 +11,13 @@ from typing import Any
 
 import pytest
 
+from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.experimental.termstructures.basis_swap_rate_helpers import (
     IborIborBasisSwapRateHelper,
     OvernightIborBasisSwapRateHelper,
+    OvernightOvernightBasisSwapRateHelper,
 )
 from pquantlib.experimental.termstructures.cross_currency_rate_helpers import (
     ConstNotionalCrossCurrencyBasisSwapRateHelper,
@@ -23,6 +25,7 @@ from pquantlib.experimental.termstructures.cross_currency_rate_helpers import (
     MtMCrossCurrencyBasisSwapRateHelper,
 )
 from pquantlib.indexes.bma_index import BMAIndex
+from pquantlib.indexes.ibor.eonia import Eonia
 from pquantlib.indexes.ibor.estr import Estr
 from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.ibor.usd_libor import USDLibor
@@ -46,6 +49,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.date import Date
+from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
@@ -60,6 +64,7 @@ _START, _END = Date.from_ymd(18, Month.September, 2015), Date.from_ymd(18, Month
 _DECEMBER, _MARCH = Date.from_ymd(16, Month.December, 2015), Date.from_ymd(16, Month.March, 2016)
 _FIVE_YEARS, _THREE_MONTHS, _NOW = Period(5, TimeUnit.Years), Period(3, TimeUnit.Months), Period(0, TimeUnit.Days)
 _SIX_MONTHS = Period(6, TimeUnit.Months)
+_ONE_MONTH = Period(1, TimeUnit.Months)
 _FOLLOWING, _UNADJUSTED = BusinessDayConvention.Following, BusinessDayConvention.Unadjusted
 
 
@@ -122,6 +127,10 @@ class _Market:
             "overnight_ibor": lambda: OvernightIborBasisSwapRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, euribor3, discount
             ),
+            "overnight_overnight": lambda: OvernightOvernightBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Eonia(self.other_forwarding.curve), estr, discount
+            ),
+            "ibor_ibor_stub": self._ibor_ibor_stub,
             "xccy_basis": lambda: ConstNotionalCrossCurrencyBasisSwapRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, euribor3, libor, discount, True, True
             ),
@@ -134,13 +143,26 @@ class _Market:
         }
         return helpers[name]()
 
+    def _ibor_ibor_stub(self) -> BootstrapHelper[Any]:
+        """Only a candidate for the stubs has the forwarding curve and the new fixing."""
+        euribor6 = Euribor(_SIX_MONTHS, self.other_forwarding.curve)
+        stubs = StubIndexSelection(
+            StubIndexSelection.Convention.ClosestIndex, [Euribor(_ONE_MONTH, self.forwarding.curve), euribor6]
+        )
+        return IborIborBasisSwapRateHelper(
+            self.first, _FIVE_YEARS, 2, TARGET(), _FOLLOWING, False, Euribor(_THREE_MONTHS), euribor6,
+            self.discount.curve, True, True, DateGeneration.Backward, 0, None, stubs,
+        )  # fmt: skip
+
 
 def _index(name: str) -> Index:
     """The index that gets a new fixing."""
     if name in ("futures", "multiple_resets", "overnight_ibor", "xccy_basis", "xccy_mtm_basis"):
         return Euribor(_THREE_MONTHS)
-    if name in ("ois", "ois_dates", "overnight_future"):
+    if name in ("ois", "ois_dates", "overnight_future", "overnight_overnight"):
         return Estr()
+    if name == "ibor_ibor_stub":
+        return Euribor(_ONE_MONTH)
     if name == "bma_swap":
         return BMAIndex()
     return USDLibor(_THREE_MONTHS) if name == "xccy_swap" else Euribor(_SIX_MONTHS)

@@ -7,6 +7,7 @@
 #include <ql/experimental/termstructures/basisswapratehelpers.hpp>
 #include <ql/experimental/termstructures/crosscurrencyratehelpers.hpp>
 #include <ql/indexes/bmaindex.hpp>
+#include <ql/indexes/ibor/eonia.hpp>
 #include <ql/indexes/ibor/estr.hpp>
 #include <ql/indexes/ibor/euribor.hpp>
 #include <ql/indexes/ibor/usdlibor.hpp>
@@ -83,6 +84,7 @@ int main() {
     };
     auto e6 = ext::make_shared<Euribor6M>();
     auto e3 = ext::make_shared<Euribor3M>();
+    auto e1 = ext::make_shared<Euribor1M>();
     auto es = ext::make_shared<Estr>();
     auto l3 = ext::make_shared<USDLibor>(3 * Months);
     auto bma = ext::make_shared<BMAIndex>();
@@ -145,6 +147,21 @@ int main() {
         return ext::make_shared<OvernightIborBasisSwapRateHelper>(m.quote, 5 * Years, 2, target, Following, false,
                                                                   estr(m), euribor3(m), m.discount.handle);
     }, e3);
+    add("overnight_overnight", [&](const Market& m) {
+        return ext::make_shared<OvernightOvernightBasisSwapRateHelper>(
+            m.quote, 5 * Years, 2, target, Following, false, ext::make_shared<Eonia>(m.otherForwarding.handle), estr(m),
+            m.discount.handle);
+    }, es);
+    // only a candidate for the stubs has the forwarding curve and the new fixing
+    add("ibor_ibor_stub", [&](const Market& m) {
+        const auto e6m = ext::make_shared<Euribor6M>(m.otherForwarding.handle);
+        const StubIndexSelection stubs(StubIndexSelection::ClosestIndex,
+                                       {ext::make_shared<Euribor1M>(m.forwarding.handle), e6m});
+        return ext::make_shared<IborIborBasisSwapRateHelper>(m.quote, 5 * Years, 2, target, Following, false,
+                                                             ext::make_shared<Euribor3M>(), e6m, m.discount.handle,
+                                                             true, true, DateGeneration::Backward, 0,
+                                                             StubIndexSelection(), stubs);
+    }, e1);
     add("xccy_basis", [&](const Market& m) {
         return ext::make_shared<ConstNotionalCrossCurrencyBasisSwapRateHelper>(
             m.quote, 5 * Years, 2, target, Following, false, euribor3(m), libor(m), m.discount.handle, true, true);
