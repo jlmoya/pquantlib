@@ -1,0 +1,94 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": 0.3825649980613969,
+    "gamma": 0.02625552333854202,
+    "npv": 3.552026982148688,
+    "theta": -5.1272465569392605
+   },
+   "inputs": {
+    "call": true,
+    "correlation": 0.3,
+    "days": 180,
+    "fx_rate": 0.05,
+    "fx_vol": 0.1,
+    "q": 0.04,
+    "r": 0.08,
+    "spot": 100.0,
+    "steps": 100,
+    "strike": 105.0,
+    "vol": 0.2
+   },
+   "name": "call 105.000000"
+  },
+  {
+   "expected": {
+    "delta": 0.3655758910072197,
+    "gamma": 0.041078111013308015,
+    "npv": 1.836008373621762,
+    "theta": -1.663622428848243
+   },
+   "inputs": {
+    "call": true,
+    "correlation": -0.3,
+    "days": 90,
+    "fx_rate": 0.05,
+    "fx_vol": 0.2,
+    "q": 0.16,
+    "r": 0.08,
+    "spot": 100.0,
+    "steps": 50,
+    "strike": 100.0,
+    "vol": 0.15
+   },
+   "name": "call 100.000000"
+  },
+  {
+   "expected": {
+    "delta": -0.5801680659705417,
+    "gamma": 0.026255250275942173,
+    "npv": 8.163686438576878,
+    "theta": -4.3730471270897535
+   },
+   "inputs": {
+    "call": false,
+    "correlation": 0.3,
+    "days": 180,
+    "fx_rate": 0.05,
+    "fx_vol": 0.1,
+    "q": 0.04,
+    "r": 0.08,
+    "spot": 100.0,
+    "steps": 100,
+    "strike": 105.0,
+    "vol": 0.2
+   },
+   "name": "put 105.000000"
+  },
+  {
+   "expected": {
+    "delta": 0.9726321200486435,
+    "gamma": -1.0901261001095008e-08,
+    "npv": 97.26321205877449,
+    "theta": 8.997983780508875
+   },
+   "inputs": {
+    "call": true,
+    "correlation": 0.75,
+    "days": 108,
+    "fx_rate": 0.05,
+    "fx_vol": 0.1,
+    "q": 0.04,
+    "r": 0.08,
+    "spot": 100.0,
+    "steps": 60,
+    "strike": 0.0,
+    "vol": 0.3
+   },
+   "name": "call 0.000000"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/vanilla/fd/quanto/greeks"
+}

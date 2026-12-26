@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
-from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
-from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
+from pquantlib.math.interpolations.bicubic_spline import Bicubic
+from pquantlib.math.interpolations.cubic_interpolation import Cubic, DerivativeApprox
 from pquantlib.termstructures.volatility.equity_fx.black_variance_curve import BlackVarianceCurve
 from pquantlib.termstructures.volatility.equity_fx.black_variance_surface import BlackVarianceSurface
 from pquantlib.testing import reference_reader, tolerance
@@ -38,7 +38,7 @@ def test_curve_matches_cpp() -> None:
     )
     flag = Flag()
     curve.register_with(flag)
-    curve.set_interpolation(CubicNaturalSpline)
+    curve.set_interpolation(Cubic(DerivativeApprox.Spline))
     assert flag.is_up()
     for t, cpp in zip(inputs["times"], expected, strict=True):
         tolerance.tight(curve.black_variance_at_time(t, 100.0, extrapolate=True), cpp)
@@ -57,7 +57,7 @@ def test_surface_matches_cpp(name: str) -> None:
     )
     flag = Flag()
     surface.register_with(flag)
-    surface.set_interpolation(BicubicSpline)
+    surface.set_interpolation(Bicubic())
     assert flag.is_up()
     for t, cpp in zip(inputs["times"], expected, strict=True):
         tolerance.tight(surface.black_variance_at_time(t, inputs["strike"], extrapolate=True), cpp)

@@ -275,6 +275,7 @@ class HestonProcess(StochasticProcess):
         self._theta: float = theta
         self._sigma: float = sigma
         self._rho: float = rho
+        self._forward_rate_spreads: dict[tuple[float, float], float] = {}
         # C++ parity: hestonprocess.cpp:51-53 — register with all
         # observables so process notifies its own observers on change.
         risk_free_rate.register_with(self)
@@ -611,14 +612,24 @@ class HestonProcess(StochasticProcess):
         # every branch of ``HestonProcess::evolve`` computes. Unlike
         # :meth:`drift`, this uses the *actual* step, so no zero-window
         # workaround is needed and the result is bit-comparable with C++.
+
+        Every path asks for the same steps, so they are kept until a curve changes.
         """
-        r = self._risk_free_rate.forward_rate(
-            t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
-        q = self.dividend_yield().forward_rate(
-            t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-        ).rate()
-        return r - q
+        spread = self._forward_rate_spreads.get((t0, dt))
+        if spread is None:
+            r = self._risk_free_rate.forward_rate(
+                t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
+            ).rate()
+            q = self.dividend_yield().forward_rate(
+                t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
+            ).rate()
+            spread = r - q
+            self._forward_rate_spreads[t0, dt] = spread
+        return spread
+
+    def update(self) -> None:
+        self._forward_rate_spreads.clear()
+        super().update()
 
     def time(self, date: Date) -> float:
         """Year fraction via the risk-free curve's day counter.

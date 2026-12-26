@@ -17,16 +17,16 @@ Past the last pillar the curve hands off to
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.interpolation import Interpolation
-from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.math.interpolations.linear import Linear
+from pquantlib.math.interpolations.log_interpolation import Interpolator
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
@@ -105,12 +105,12 @@ class BlackVarianceCurve(BlackVarianceTermStructure):
     def max_strike(self) -> float:
         return QL_MAX_REAL
 
-    def set_interpolation(self, interpolator: Callable[[Array, Array], Interpolation] = LinearInterpolation) -> None:
-        """Interpolate the variances in another way.
+    def set_interpolation(self, interpolator: Interpolator | None = None) -> None:
+        """Interpolate the variances with ``interpolator``, e.g. ``Cubic()``; the default is ``Linear()``.
 
-        # C++ parity: ``BlackVarianceCurve::setInterpolation``.
+        # C++ parity: ``BlackVarianceCurve::setInterpolation<Interpolator>``.
         """
-        self._variance_curve = interpolator(
+        self._variance_curve = (interpolator or Linear()).interpolate(
             np.asarray(self._times, dtype=np.float64),
             np.asarray(self._variances, dtype=np.float64),
         )

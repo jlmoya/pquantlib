@@ -253,37 +253,90 @@ class TripleBandLinearOp(FdmLinearOp):
         along ``reverse_index``, which is the identity in 1-D and the
         direction-ordered permutation of the layout otherwise, so the
         same code solves along any direction.
+
+        The lines along the direction are independent of each other, as the
+        bands are zero at their ends: many of them are solved side by side,
+        with the same operations for each number as in C++.
         """
         qassert.require(
             r.size == self._mesher.layout().size(),
             "inconsistent size of rhs",
         )
 
-        n = r.size
-        ret_val: Array = np.zeros(n, dtype=np.float64)
-        tmp: Array = np.zeros(n, dtype=np.float64)
-
-        rim1 = int(self._reverse_index[0])
-        bet = a * self._diag[rim1] + b
-        qassert.require(bet != 0.0, "division by zero")
-        bet = 1.0 / bet
-        ret_val[self._reverse_index[0]] = r[rim1] * bet
-
-        for j in range(1, n):
-            ri = int(self._reverse_index[j])
-            tmp[j] = a * self._upper[rim1] * bet
-            bet = b + a * (self._diag[ri] - tmp[j] * self._lower[ri])
-            qassert.require(bet != 0.0, "division by zero")
-            bet = 1.0 / bet
-            ret_val[ri] = (r[ri] - a * self._lower[ri] * ret_val[rim1]) * bet
-            rim1 = ri
-
-        # Back-substitution: indices n-2 down to 1, then 0.
-        for j in range(n - 2, 0, -1):
-            ret_val[self._reverse_index[j]] -= tmp[j + 1] * ret_val[self._reverse_index[j + 1]]
-        ret_val[self._reverse_index[0]] -= tmp[1] * ret_val[self._reverse_index[1]]
-
+        order = self._reverse_index
+        lower = self._lower[order]
+        diag = self._diag[order]
+        upper = self._upper[order]
+        rhs = r[order]
+        length = self._mesher.layout().dim()[self._direction]
+        solution: Array | None = None
+        if r.size // length > _MANY_LINES and not lower[::length].any() and not upper[length - 1 :: length].any():
+            solution = _solve_lines(lower, diag, upper, rhs, a, b, length)
+        if solution is None:
+            solution = _solve_one_by_one(lower, diag, upper, rhs, a, b)
+        ret_val: Array = np.empty(r.size, dtype=np.float64)
+        ret_val[order] = solution
         return ret_val
+
+
+# From about this number of lines on it is faster to solve all of them side by side.
+_MANY_LINES = 16
+
+
+def _solve_one_by_one(lower: Array, diag: Array, upper: Array, rhs: Array, a: float, b: float) -> Array:
+    """The sweep of C++. Plain numbers are much faster here than the elements of an array."""
+    first_diag, *other_diag = diag.tolist()
+    first_rhs, *other_rhs = rhs.tolist()
+    with np.errstate(all="ignore"):
+        a_lower = (a * lower).tolist()
+        a_upper = (a * upper).tolist()
+    bet = a * first_diag + b
+    qassert.require(bet != 0.0, "division by zero")
+    bet = 1.0 / bet
+    x = first_rhs * bet
+    solution = [x]
+    factors: list[float] = []
+    for au, al, low, d, value in zip(
+        a_upper[:-1], a_lower[1:], lower.tolist()[1:], other_diag, other_rhs, strict=True
+    ):
+        factor = au * bet
+        bet = b + a * (d - factor * low)
+        if bet == 0.0:
+            qassert.fail("division by zero")
+        bet = 1.0 / bet
+        x = (value - al * x) * bet
+        factors.append(factor)
+        solution.append(x)
+    for j in range(len(factors) - 1, -1, -1):
+        x = solution[j] - factors[j] * x
+        solution[j] = x
+    return np.array(solution, dtype=np.float64)
+
+
+def _solve_lines(
+    lower: Array, diag: Array, upper: Array, rhs: Array, a: float, b: float, length: int
+) -> Array | None:
+    """The same for lines that do not depend on each other, all at once. ``None`` if a number is not finite."""
+    with np.errstate(all="ignore"):
+        lines = (-1, length)
+        low = lower.reshape(lines).T
+        a_lower = a * low
+        a_upper = a * upper.reshape(lines).T
+        d = diag.reshape(lines).T
+        x = rhs.reshape(lines).T.copy()
+        factors = np.empty_like(x)
+        pivots = np.empty_like(x)
+        pivots[0] = a * d[0] + b
+        bet = 1.0 / pivots[0]
+        x[0] *= bet
+        for j in range(1, length):
+            factors[j] = a_upper[j - 1] * bet
+            pivots[j] = b + a * (d[j] - factors[j] * low[j])
+            bet = 1.0 / pivots[j]
+            x[j] = (x[j] - a_lower[j] * x[j - 1]) * bet
+        for j in range(length - 2, -1, -1):
+            x[j] -= factors[j + 1] * x[j + 1]
+        return x.T.ravel() if pivots.all() and np.isfinite(x).all() else None
 
 
 __all__ = ["TripleBandLinearOp"]
