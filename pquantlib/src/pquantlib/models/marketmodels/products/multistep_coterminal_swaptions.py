@@ -12,6 +12,7 @@ payment-time index ``i``.
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 
 from pquantlib.models.marketmodels.curve_state import CurveState
 from pquantlib.models.marketmodels.multi_product import (
@@ -35,7 +36,7 @@ class MultiStepCoterminalSwaptions(MultiProductMultiStep):
         self,
         rate_times: list[float],
         payment_times: list[float],
-        payoffs: list[StrikedTypePayoff],
+        payoffs: Sequence[StrikedTypePayoff],
     ) -> None:
         super().__init__(rate_times)
         self._payment_times = list(payment_times)

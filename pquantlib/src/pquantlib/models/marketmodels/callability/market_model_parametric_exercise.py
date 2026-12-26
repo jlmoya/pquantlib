@@ -15,38 +15,17 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+from pquantlib.methods.montecarlo.parametric_exercise import ParametricExercise
 from pquantlib.models.marketmodels.callability.node_data_provider import (
     MarketModelNodeDataProvider,
 )
 
 
-class MarketModelParametricExercise(MarketModelNodeDataProvider):
+class MarketModelParametricExercise(MarketModelNodeDataProvider, ParametricExercise):
     """Abstract parametric exercise for the market model.
 
     # C++ parity: marketmodelparametricexercise.hpp + parametricexercise.hpp.
     """
-
-    # --- ParametricExercise interface ---------------------------------------
-    @abstractmethod
-    def number_of_variables(self) -> list[int]:
-        """The number of node variables per exercise."""
-
-    @abstractmethod
-    def number_of_parameters(self) -> list[int]:
-        """The number of free parameters per exercise."""
-
-    @abstractmethod
-    def exercise(
-        self,
-        exercise_number: int,
-        parameters: list[float],
-        variables: list[float],
-    ) -> bool:
-        """Whether to exercise given parameters + node variables."""
-
-    @abstractmethod
-    def guess(self, exercise_number: int, parameters: list[float]) -> None:
-        """Fill ``parameters`` with an initial guess for the exercise (in place)."""
 
     def number_of_data(self) -> list[int]:
         return self.number_of_variables()
