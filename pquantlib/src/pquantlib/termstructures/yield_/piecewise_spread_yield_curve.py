@@ -24,11 +24,13 @@ from typing import Any
 
 import numpy as np
 
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import GlobalBootstrap
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.interpolated_spread_discount_curve import (
     InterpolatedSpreadDiscountCurve,
 )
@@ -86,21 +88,23 @@ class PiecewiseSpreadYieldCurve(PiecewiseYieldCurve):
         # C++ ``SpreadDiscountCurve`` = InterpolatedSpreadDiscountCurve<LogLinear>.
         if interpolator is None:
             interpolator = LogLinearInterpolation
-        # The base curve must be readable before super().__init__ returns,
-        # because the bootstrap is lazy and only touches it later.
+        # The parent requires fixed inputs. Both are unused here: the accessors
+        # and bootstrap_install_grid delegate to the base, which can still be empty.
+        # C++ parity: spreaddiscountcurve.hpp:106-111, derivedtermstructure.hpp:83-87 (v1.44.1).
         self._base: YieldTermStructure = base_curve
         super().__init__(
             traits=SpreadTraits,
-            reference_date=base_curve.reference_date(),
+            reference_date=Date(),
             instruments=instruments,
-            day_counter=base_curve.day_counter(),
+            day_counter=Actual365Fixed(),
             calendar=None,
             interpolator=interpolator,
             accuracy=accuracy,
             bootstrap=bootstrap,
         )
         observe(self, base_curve)
-        self.enable_extrapolation(base_curve.allows_extrapolation())
+        if linked(base_curve) is not None:
+            self.enable_extrapolation(base_curve.allows_extrapolation())
 
     # ---- inspectors forwarded to the base curve ---------------------------
     # C++ parity: RelativeDerivedYieldTermStructure (derivedtermstructure.hpp:92-105).
