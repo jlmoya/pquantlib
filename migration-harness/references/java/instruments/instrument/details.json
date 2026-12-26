@@ -1,0 +1,763 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "error": "unknown fixed leg default tenor for PLN"
+   },
+   "inputs": {},
+   "name": "message/make vanilla swap/tenor/PLN"
+  },
+  {
+   "expected": {
+    "error": "unknown fixed leg day counter for PLN"
+   },
+   "inputs": {},
+   "name": "message/make vanilla swap/day counter/PLN"
+  },
+  {
+   "expected": {
+    "error": "unknown fixed leg default tenor for THB"
+   },
+   "inputs": {},
+   "name": "message/make vanilla swap/tenor/THB"
+  },
+  {
+   "expected": "no error",
+   "inputs": {},
+   "name": "message/make vanilla swap/day counter/THB"
+  },
+  {
+   "expected": {
+    "error": "unknown fixed leg default tenor for null currency"
+   },
+   "inputs": {},
+   "name": "message/make vanilla swap/tenor/none"
+  },
+  {
+   "expected": {
+    "error": "unknown fixed leg day counter for null currency"
+   },
+   "inputs": {},
+   "name": "message/make vanilla swap/day counter/none"
+  },
+  {
+   "expected": {
+    "error": "wrong argument type"
+   },
+   "inputs": {},
+   "name": "message/cds option/arguments"
+  },
+  {
+   "expected": {
+    "error": "wrong results type"
+   },
+   "inputs": {},
+   "name": "message/cds option/results"
+  },
+  {
+   "expected": {
+    "NPV": 10.0,
+    "additionalResults": 0,
+    "errorEstimate": {
+     "error": "error estimate not provided"
+    },
+    "valuationDate": {
+     "error": "valuation date not provided"
+    }
+   },
+   "inputs": {},
+   "name": "stock"
+  },
+  {
+   "expected": {
+    "NPV": {
+     "error": "null quote set"
+    },
+    "additionalResults": {
+     "error": "null quote set"
+    },
+    "errorEstimate": {
+     "error": "null quote set"
+    },
+    "valuationDate": {
+     "error": "null quote set"
+    }
+   },
+   "inputs": {},
+   "name": "stock without quote"
+  },
+  {
+   "expected": {
+    "NPV": 0.30000000000000004,
+    "additionalResults": 0,
+    "errorEstimate": {
+     "error": "error estimate not provided"
+    },
+    "valuationDate": {
+     "error": "valuation date not provided"
+    }
+   },
+   "inputs": {},
+   "name": "composite/alive"
+  },
+  {
+   "expected": {
+    "NPV": 0.0,
+    "additionalResults": 0,
+    "errorEstimate": 0.0,
+    "valuationDate": {
+     "error": "valuation date not provided"
+    }
+   },
+   "inputs": {},
+   "name": "composite/expired"
+  },
+  {
+   "expected": {
+    "NPV": 0.30000000000000004,
+    "additionalResults": 0,
+    "errorEstimate": 0.0,
+    "valuationDate": {
+     "error": "valuation date not provided"
+    }
+   },
+   "inputs": {},
+   "name": "composite/alive again"
+  },
+  {
+   "expected": {
+    "BPS 0": {
+     "error": "null pricing engine"
+    },
+    "BPS 1": {
+     "error": "null pricing engine"
+    },
+    "BPS 2": {
+     "error": "leg# 2 doesn't exist!"
+    },
+    "NPV 0": {
+     "error": "null pricing engine"
+    },
+    "NPV 1": {
+     "error": "null pricing engine"
+    },
+    "NPV 2": {
+     "error": "leg #2 doesn't exist!"
+    },
+    "discount 0": {
+     "error": "null pricing engine"
+    },
+    "discount 1": {
+     "error": "null pricing engine"
+    },
+    "discount 2": {
+     "error": "leg #2 doesn't exist!"
+    }
+   },
+   "inputs": {},
+   "name": "in the currency of the leg/no engine"
+  },
+  {
+   "expected": {
+    "BPS 0": "null",
+    "BPS 1": "null",
+    "BPS 2": {
+     "error": "leg# 2 doesn't exist!"
+    },
+    "NPV 0": "null",
+    "NPV 1": "null",
+    "NPV 2": {
+     "error": "leg #2 doesn't exist!"
+    },
+    "discount 0": "null",
+    "discount 1": "null",
+    "discount 2": {
+     "error": "leg #2 doesn't exist!"
+    }
+   },
+   "inputs": {},
+   "name": "in the currency of the leg/engine without them"
+  },
+  {
+   "expected": {
+    "BPS 0": 0.0,
+    "BPS 1": 0.0,
+    "BPS 2": {
+     "error": "leg# 2 doesn't exist!"
+    },
+    "NPV 0": 0.0,
+    "NPV 1": 0.0,
+    "NPV 2": {
+     "error": "leg #2 doesn't exist!"
+    },
+    "discount 0": 0.0,
+    "discount 1": 0.0,
+    "discount 2": {
+     "error": "leg #2 doesn't exist!"
+    }
+   },
+   "inputs": {},
+   "name": "in the currency of the leg/expired"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/Swap of two legs"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/Swap of many legs"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/VanillaSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/OvernightIndexedSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/MultipleResetsSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0
+    ],
+    "leg 1": [
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ZeroCouponSwap, payment"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0
+    ],
+    "leg 1": [
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ZeroCouponSwap, rate"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "other index": 0
+   },
+   "inputs": {},
+   "name": "listens/BMASwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "other index": 0
+   },
+   "inputs": {},
+   "name": "listens/FloatFloatSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/NonstandardSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/IrregularSwap"
+  },
+  {
+   "expected": {
+    "bond": 0,
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/AssetSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "other index": 0
+   },
+   "inputs": {},
+   "name": "listens/CPISwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/YearOnYearInflationSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/YoYInflationCap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0
+    ],
+    "leg 1": [
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ZeroCouponInflationSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "other index": 0
+   },
+   "inputs": {},
+   "name": "listens/EquityTotalReturnSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ConstNotionalCrossCurrencySwap of two legs"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ConstNotionalCrossCurrencySwap of many legs"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "leg 1": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ConstNotionalCrossCurrencyFixedVsFloatingSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 3,
+    "index": 1,
+    "leg 0": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "other index": 1
+   },
+   "inputs": {},
+   "name": "listens/ConstNotionalCrossCurrencyBasisSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "leg 0": [
+     0,
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/FixedRateBond"
+  },
+  {
+   "expected": {
+    "evaluation date": 2,
+    "index": 1,
+    "leg 0": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/FloatingRateBond"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "leg 0": [
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/ZeroCouponBond"
+  },
+  {
+   "expected": {
+    "bond": 1,
+    "curve": 1,
+    "evaluation date": 2
+   },
+   "inputs": {},
+   "name": "listens/BondForward"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "leg 0": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "inputs": {},
+   "name": "listens/CapFloor"
+  },
+  {
+   "expected": {
+    "evaluation date": 2,
+    "index": 0,
+    "leg 0": [
+     0,
+     0
+    ],
+    "leg 1": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "swap": 1
+   },
+   "inputs": {},
+   "name": "listens/Swaption"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "index": 0,
+    "swap": 1
+   },
+   "inputs": {},
+   "name": "listens/IrregularSwaption"
+  },
+  {
+   "expected": {
+    "claim": 1,
+    "evaluation date": 1,
+    "leg 0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/CreditDefaultSwap"
+  },
+  {
+   "expected": {
+    "evaluation date": 2,
+    "leg 0": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "swap": 1
+   },
+   "inputs": {},
+   "name": "listens/CdsOption"
+  },
+  {
+   "expected": {
+    "curve": 2,
+    "evaluation date": 2,
+    "index": 1
+   },
+   "inputs": {},
+   "name": "listens/ForwardRateAgreement"
+  },
+  {
+   "expected": {
+    "evaluation date": 2,
+    "index": 1,
+    "quote": 1
+   },
+   "inputs": {},
+   "name": "listens/OvernightIndexFuture"
+  },
+  {
+   "expected": {
+    "evaluation date": 1,
+    "quote": 1
+   },
+   "inputs": {},
+   "name": "listens/Stock"
+  },
+  {
+   "expected": {
+    "bond": 1,
+    "evaluation date": 2,
+    "leg 0": [
+     0,
+     0,
+     0
+    ]
+   },
+   "inputs": {},
+   "name": "listens/CompositeInstrument"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "instruments/instrument_details"
+}

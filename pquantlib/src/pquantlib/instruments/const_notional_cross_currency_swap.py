@@ -118,9 +118,9 @@ class ConstNotionalCrossCurrencySwap(Swap):
         """
         super().__init__(n_legs)
         self._currencies: list[Currency] = [Currency() for _ in range(n_legs)]
-        self._in_ccy_leg_npv: list[float | None] = [None] * n_legs
-        self._in_ccy_leg_bps: list[float | None] = [None] * n_legs
-        self._npv_date_discounts: list[float | None] = [None] * n_legs
+        self._in_ccy_leg_npv: list[float | None] = [0.0] * n_legs
+        self._in_ccy_leg_bps: list[float | None] = [0.0] * n_legs
+        self._npv_date_discounts: list[float | None] = [0.0] * n_legs
 
     @classmethod
     def from_legs_and_currencies(
@@ -241,38 +241,30 @@ class ConstNotionalCrossCurrencySwap(Swap):
         self._npv_date_discounts = [0.0] * n
 
     # --- inspectors --------------------------------------------------------
+    # None is what the engine did not give; the getters of Swap refuse it, these do not.
 
     def leg_currency(self, j: int) -> Currency:
         """Currency leg ``j``'s cashflows are denominated in."""
         qassert.require(j < len(self._legs), f"leg# {j} doesn't exist!")
         return self._currencies[j]
 
-    def in_ccy_leg_bps(self, j: int) -> float:
+    def in_ccy_leg_bps(self, j: int) -> float | None:
         """BPS of leg ``j`` in that leg's own currency (before FX conversion)."""
         qassert.require(j < len(self._legs), f"leg# {j} doesn't exist!")
         self.calculate()
-        qassert.require(self._in_ccy_leg_bps[j] is not None, "result not available")
-        value = self._in_ccy_leg_bps[j]
-        assert value is not None
-        return value
+        return self._in_ccy_leg_bps[j]
 
-    def in_ccy_leg_npv(self, j: int) -> float:
+    def in_ccy_leg_npv(self, j: int) -> float | None:
         """NPV of leg ``j`` in that leg's own currency (before FX conversion)."""
         qassert.require(j < len(self._legs), f"leg #{j} doesn't exist!")
         self.calculate()
-        qassert.require(self._in_ccy_leg_npv[j] is not None, "result not available")
-        value = self._in_ccy_leg_npv[j]
-        assert value is not None
-        return value
+        return self._in_ccy_leg_npv[j]
 
-    def npv_date_discounts(self, j: int) -> float:
+    def npv_date_discounts(self, j: int) -> float | None:
         """Discount factor leg ``j``'s own curve assigns to the NPV date."""
         qassert.require(j < len(self._legs), f"leg #{j} doesn't exist!")
         self.calculate()
-        qassert.require(self._npv_date_discounts[j] is not None, "result not available")
-        value = self._npv_date_discounts[j]
-        assert value is not None
-        return value
+        return self._npv_date_discounts[j]
 
     # --- leg construction helper -------------------------------------------
 

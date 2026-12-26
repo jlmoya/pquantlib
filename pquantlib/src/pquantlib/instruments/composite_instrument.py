@@ -17,6 +17,7 @@ from typing import cast
 
 from pquantlib import qassert
 from pquantlib.instruments.instrument import Instrument
+from pquantlib.math.array import total
 
 
 class CompositeInstrument(Instrument):
@@ -70,12 +71,7 @@ class CompositeInstrument(Instrument):
 
     def _perform_calculations(self) -> None:
         # C++ parity: compositeinstrument.cpp:53-58.
-        self._npv = sum(
-            (multiplier * instrument.npv() for instrument, multiplier in self._components),
-            0.0,
-        )
-        self._error_estimate = 0.0
-        self._additional_results = {}
+        self._npv = total(multiplier * instrument.npv() for instrument, multiplier in self._components)
 
 
 __all__ = ["CompositeInstrument"]

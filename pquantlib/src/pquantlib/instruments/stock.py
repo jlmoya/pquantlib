@@ -37,8 +37,6 @@ class Stock(Instrument):
         qassert.require(self._quote is not None, "null quote set")
         assert self._quote is not None
         self._npv = self._quote.value()
-        self._error_estimate = 0.0
-        self._additional_results = {}
 
 
 __all__ = ["Stock"]
