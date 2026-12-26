@@ -10,6 +10,20 @@
    "name": "sums"
   },
   {
+   "expected": [
+    "None",
+    "MaxIterations",
+    "StationaryPoint",
+    "StationaryFunctionValue",
+    "StationaryFunctionAccuracy",
+    "ZeroGradientNorm",
+    "FunctionEpsilonTooSmall",
+    "Unknown"
+   ],
+   "inputs": {},
+   "name": "types of end criteria"
+  },
+  {
    "expected": {
     "arrays": "arrays with different sizes (3, 2) cannot be multiplied",
     "matrices": "matrices with different sizes (2x3, 2x2) cannot be multiplied",
