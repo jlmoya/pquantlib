@@ -1,6 +1,6 @@
 """ConstNotionalCrossCurrencyBasisSwap — float/float cross-currency basis swap.
 
-# C++ parity: ql/instruments/constnotionalcrosscurrencybasisswap.{hpp,cpp} — new in v1.43.
+# C++ parity: ql/instruments/constnotionalcrosscurrencybasisswap.{hpp,cpp} (v1.44.1).
 
 Both legs float, each in its own currency, and each exchanges notional at start
 and at maturity. The first leg holds the pay-currency cashflows and the second
@@ -9,6 +9,9 @@ the receive-currency cashflows.
 Each leg is built from an ``IborLeg`` or, when its index is an
 :class:`~pquantlib.indexes.overnight_index.OvernightIndex`, from an
 ``OvernightLeg`` — the same ``dynamic_pointer_cast`` dispatch C++ performs.
+
+The notional is exchanged on the effective and maturity dates, rolled by the convention of the schedule, and not with
+the payment lag of the coupons unless ``payment_lag_on_notional_exchanges`` is set.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightLeg
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
 from pquantlib.currencies.currency import Currency
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.const_notional_cross_currency_swap import (
@@ -99,11 +103,15 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         rec_lockout_days: int = 0,
         rec_averaging_method: RateAveraging = RateAveraging.Compound,
         telescopic_value_dates: bool = False,
+        use_indexed_coupons: bool | None = None,
+        payment_lag_on_notional_exchanges: bool = False,
+        pay_stub_index_selection: StubIndexSelection | None = None,
+        rec_stub_index_selection: StubIndexSelection | None = None,
     ) -> None:
-        """Mirrors the C++ constructor argument-for-argument.
+        """The arguments of the C++ constructor, in its order.
 
-        ``pay_lookback_days`` / ``rec_lookback_days`` use ``None`` where C++
-        uses ``Null<Natural>()``.
+        ``None`` stands for ``Null<Natural>()`` in the lookback days, for ``std::nullopt`` in ``use_indexed_coupons``
+        and for an empty stub selection. The last three concern Ibor legs only.
         """
         super().__init__(2)
         self._pay_nominal: float = pay_nominal
@@ -122,6 +130,10 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
 
         self._pay_payment_lag: int = pay_payment_lag
         self._rec_payment_lag: int = rec_payment_lag
+        self._use_indexed_coupons: bool | None = use_indexed_coupons
+        self._payment_lag_on_notional_exchanges: bool = payment_lag_on_notional_exchanges
+        self._pay_stub_index_selection: StubIndexSelection = pay_stub_index_selection or StubIndexSelection()
+        self._rec_stub_index_selection: StubIndexSelection = rec_stub_index_selection or StubIndexSelection()
 
         # Overnight-only modifiers.
         self._pay_compound_spread: bool = pay_compound_spread
@@ -163,6 +175,7 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
         observation_shift: bool,
         lockout_days: int,
         averaging_method: RateAveraging,
+        stub_index_selection: StubIndexSelection,
     ) -> Leg:
         """One leg — overnight when the index is an OvernightIndex, else IBOR.
 
@@ -196,6 +209,8 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             .with_spreads(spread)
             .with_gearings(gearing)
             .with_payment_lag(payment_lag)
+            .with_indexed_coupons(self._use_indexed_coupons)
+            .with_stub_index_selection(stub_index_selection)
             .build()
         )
 
@@ -216,6 +231,7 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._pay_observation_shift,
             self._pay_lockout_days,
             self._pay_averaging_method,
+            self._pay_stub_index_selection,
         )
         self._legs[0] = pay_leg
         self._payer[0] = -1.0
@@ -233,6 +249,7 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._rec_observation_shift,
             self._rec_lockout_days,
             self._rec_averaging_method,
+            self._rec_stub_index_selection,
         )
         self._legs[1] = rec_leg
         self._payer[1] = +1.0
@@ -246,18 +263,18 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
             self._pay_schedule.calendar,
             earliest_date,
             maturity_date,
-            self._pay_payment_lag,
             self._pay_schedule.business_day_convention,
             self._pay_nominal,
+            self._pay_payment_lag if self._payment_lag_on_notional_exchanges else 0,
         )
         self.add_notional_exchanges_to_leg(
             rec_leg,
             self._rec_schedule.calendar,
             earliest_date,
             maturity_date,
-            self._rec_payment_lag,
             self._rec_schedule.business_day_convention,
             self._rec_nominal,
+            self._rec_payment_lag if self._payment_lag_on_notional_exchanges else 0,
         )
 
         for leg in self._legs:
@@ -343,6 +360,12 @@ class ConstNotionalCrossCurrencyBasisSwap(ConstNotionalCrossCurrencySwap):
 
     def rec_gearing(self) -> float:
         return self._rec_gearing
+
+    def pay_stub_index_selection(self) -> StubIndexSelection:
+        return self._pay_stub_index_selection
+
+    def rec_stub_index_selection(self) -> StubIndexSelection:
+        return self._rec_stub_index_selection
 
     # --- results -----------------------------------------------------------
 

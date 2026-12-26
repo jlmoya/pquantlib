@@ -1,10 +1,11 @@
 """ConstNotionalCrossCurrencyFixedVsFloatingSwap — fixed vs floating, two currencies.
 
 # C++ parity: ql/instruments/constnotionalcrosscurrencyfixedvsfloatingswap.{hpp,cpp}
-  — new in v1.43.
+  (v1.44.1).
 
 One leg pays a fixed rate in one currency, the other a floating rate in
-another, and both exchange notional at each end. ``SwapType.Payer`` puts the
+another, and both exchange notional on the effective and maturity dates,
+which the payment lags of the coupons do not move. ``SwapType.Payer`` puts the
 fixed leg first (i.e. the fixed leg is paid), ``SwapType.Receiver`` puts the
 floating leg first.
 
@@ -20,6 +21,7 @@ from pquantlib.cashflows.fixed_rate_leg import fixed_rate_leg
 from pquantlib.cashflows.ibor_coupon import IborLeg
 from pquantlib.cashflows.overnight_indexed_coupon import OvernightLeg
 from pquantlib.cashflows.rate_averaging import RateAveraging
+from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
 from pquantlib.currencies.currency import Currency
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.overnight_index import OvernightIndex
@@ -110,10 +112,13 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
         float_observation_shift: bool = False,
         float_lockout_days: int = 0,
         float_averaging_method: RateAveraging = RateAveraging.Compound,
+        use_indexed_coupons: bool | None = None,
+        float_stub_index_selection: StubIndexSelection | None = None,
     ) -> None:
-        """Mirrors the C++ constructor argument-for-argument.
+        """The arguments of the C++ constructor, in its order.
 
-        ``float_lookback_days`` uses ``None`` where C++ uses ``Null<Natural>()``.
+        ``None`` stands for ``Null<Natural>()`` in the lookback days, for ``std::nullopt`` in ``use_indexed_coupons``
+        and for an empty stub selection. The last two concern an Ibor leg only.
         """
         super().__init__(2)
         self._swap_type: SwapType = swap_type
@@ -142,6 +147,8 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
         self._float_observation_shift: bool = float_observation_shift
         self._float_lockout_days: int = float_lockout_days
         self._float_averaging_method: RateAveraging = float_averaging_method
+        self._use_indexed_coupons: bool | None = use_indexed_coupons
+        self._float_stub_index_selection: StubIndexSelection = float_stub_index_selection or StubIndexSelection()
 
         self._fair_fixed_rate: float | None = None
         self._fair_spread: float | None = None
@@ -168,7 +175,6 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
             float_payment_calendar,
             earliest_date,
             maturity_date,
-            float_payment_lag,
             float_payment_bdc,
             float_nominal,
         )
@@ -177,7 +183,6 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
             fixed_payment_calendar,
             earliest_date,
             maturity_date,
-            fixed_payment_lag,
             fixed_payment_bdc,
             fixed_nominal,
         )
@@ -233,6 +238,8 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
             .with_payment_adjustment(self._float_payment_bdc)
             .with_payment_lag(self._float_payment_lag)
             .with_payment_calendar(self._float_payment_calendar)
+            .with_indexed_coupons(self._use_indexed_coupons)
+            .with_stub_index_selection(self._float_stub_index_selection)
             .build()
         )
 
@@ -341,6 +348,9 @@ class ConstNotionalCrossCurrencyFixedVsFloatingSwap(ConstNotionalCrossCurrencySw
 
     def float_averaging_method(self) -> RateAveraging:
         return self._float_averaging_method
+
+    def float_stub_index_selection(self) -> StubIndexSelection:
+        return self._float_stub_index_selection
 
     # --- results -----------------------------------------------------------
 
