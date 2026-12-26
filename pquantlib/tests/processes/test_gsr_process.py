@@ -17,7 +17,7 @@ import pytest
 from pquantlib.exceptions import LibraryException
 from pquantlib.processes.gsr_process import GsrProcess
 from pquantlib.testing.reference_reader import load as load_reference
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 
 @pytest.fixture
@@ -52,12 +52,9 @@ def test_gsr_process_diffusion(reference_data: dict[str, Any]) -> None:
 
 
 def test_gsr_process_variance(reference_data: dict[str, Any]) -> None:
-    """Conditional variance over [0, dt]; matches affine-form OU limit (TIGHT)."""
+    """Conditional variance over [0, dt]: the closed form of an OU process, with constant parameters."""
     ref = reference_data["gsr_process_const"]
     p = _build_const_process()
-    # TIGHT: with a single piece + constant reversion the GsrProcess
-    # variance reduces to the closed-form OU variance — no piecewise
-    # boundary effects, so the match is bit-true to ~13 digits.
     tight(p.variance_1d(0.0, 0.0, 1.0), ref["variance_0_1"])
     tight(p.variance_1d(0.0, 0.0, 5.0), ref["variance_0_5"])
     tight(p.std_deviation_1d(0.0, 0.0, 5.0), ref["std_deviation_0_5"])
@@ -85,8 +82,7 @@ def test_gsr_process_expectation(reference_data: dict[str, Any]) -> None:
     """Conditional expectation incorporates the T-forward measure drift correction."""
     ref = reference_data["gsr_process_const"]
     p = _build_const_process()
-    # Both expectations include x0 dep + rn part + tf part; the tf
-    # correction is small (~1e-4 to 1e-3) — TIGHT match is fine.
+    # Both expectations include x0 dep + rn part + tf part.
     tight(p.expectation_1d(0.0, 0.0, 1.0), ref["expectation_0_0_1"])
     tight(p.expectation_1d(1.0, 0.0, 1.0), ref["expectation_1_0_2"])
 
@@ -154,13 +150,7 @@ with pytest.raises(LibraryException, match="number of reversions"):
 
 
 def test_gsr_process_loose_ou_equivalence() -> None:
-    """One-piece GsrProcess at constant sigma + reversion is OU under fwd measure.
-
-    LOOSE: the GsrProcess's T-forward expectation differs from the
-    pure-OU expectation by the ``G(t, T) sigma^2`` drift correction.
-    But the std-deviation (which doesn't involve the correction) is
-    bit-true OU.
-    """
+    """One-piece GsrProcess at constant sigma + reversion is OU under fwd measure."""
     sigma = 0.02
     kappa = 0.1
     horizon = 30.0
@@ -172,7 +162,7 @@ def test_gsr_process_loose_ou_equivalence() -> None:
     )
     # OU variance over [0, 1]: sigma^2/(2*kappa) * (1 - exp(-2*kappa*1)).
     expected_var = sigma * sigma / (2.0 * kappa) * (1.0 - np.exp(-2.0 * kappa))
-    loose(p.variance_1d(0.0, 0.0, 1.0), expected_var)
+    tight(p.variance_1d(0.0, 0.0, 1.0), expected_var)
 
 
 def test_gsr_process_set_vols_then_explicit_flush() -> None:

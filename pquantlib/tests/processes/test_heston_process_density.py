@@ -12,6 +12,7 @@ that C++ found at 1e-12, and the bound itself within the move that C++ shows.
 
 from __future__ import annotations
 
+import cmath
 import math
 from typing import Any
 
@@ -53,8 +54,7 @@ def test_characteristic_function_and_density_of_the_integral(case: dict[str, Any
     integral = _IntegratedVariance(process, process.v0, case["v"], case["t"])
     for re, im, expected_re, expected_im in case["phi"]:
         actual = integral._phi(complex(re, im))
-        size = abs(complex(expected_re, expected_im))
-        assert abs(actual - complex(expected_re, expected_im)) <= 1e-12 * size + 1e-14
+        assert cmath.isclose(actual, complex(expected_re, expected_im), rel_tol=1e-12, abs_tol=1e-14)
     for y, expected in case["density"]:
         tolerance.tight(integral.density(y), expected)
 
