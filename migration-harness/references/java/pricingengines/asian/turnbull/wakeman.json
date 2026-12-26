@@ -1,0 +1,106 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": 0.6744701885422533,
+    "first_vol_is_nan": true,
+    "gamma": 0.08049785324045998,
+    "npv": 2.7789408742336645,
+    "other_vols": [
+     0.13,
+     0.13,
+     0.13
+    ],
+    "sigma": 0.0486302590849174
+   },
+   "inputs": {
+    "days": [
+     0,
+     30,
+     91,
+     330
+    ],
+    "past": 0,
+    "sum": 0.0
+   },
+   "name": "call_0_past"
+  },
+  {
+   "expected": {
+    "delta": -0.29229527401446886,
+    "first_vol_is_nan": true,
+    "gamma": 0.08049785324045998,
+    "npv": 0.7989707806341156,
+    "other_vols": [
+     0.13,
+     0.13,
+     0.13
+    ],
+    "sigma": 0.0486302590849174
+   },
+   "inputs": {
+    "days": [
+     0,
+     30,
+     91,
+     330
+    ],
+    "past": 0,
+    "sum": 0.0
+   },
+   "name": "put_0_past"
+  },
+  {
+   "expected": {
+    "delta": 0.4765439098836419,
+    "first_vol_is_nan": true,
+    "gamma": 0.04994987921941396,
+    "npv": 2.0816018568403996,
+    "other_vols": [
+     0.13,
+     0.13,
+     0.13
+    ],
+    "sigma": 0.0486302590849174
+   },
+   "inputs": {
+    "days": [
+     0,
+     30,
+     91,
+     330
+    ],
+    "past": 2,
+    "sum": 176.0
+   },
+   "name": "call_2_past"
+  },
+  {
+   "expected": {
+    "delta": -0.16796639848750586,
+    "first_vol_is_nan": true,
+    "gamma": 0.04994987921941396,
+    "npv": 0.4358404858717158,
+    "other_vols": [
+     0.13,
+     0.13,
+     0.13
+    ],
+    "sigma": 0.0486302590849174
+   },
+   "inputs": {
+    "days": [
+     0,
+     30,
+     91,
+     330
+    ],
+    "past": 2,
+    "sum": 176.0
+   },
+   "name": "put_2_past"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/asian/turnbull/wakeman"
+}

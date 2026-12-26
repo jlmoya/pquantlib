@@ -156,26 +156,25 @@ class TurnbullWakemanAsianEngine(
                     times[-1], effective_strike
                 )
             )
-            spot_vols.append(ieee.sqrt(spot_vars[-1] / times[-1]))
+            # NaN for a fixing at the reference date, as in C++; the value does not use it
+            spot_vols.append(ieee.sqrt(ieee.divide(spot_vars[-1], times[-1])))
 
             expected_average += forwards[-1]
 
         expected_average /= m
 
         expected_average_2 = 0.0
-        n = len(forwards)
-        for i in range(n):
-            expected_average_2 += forwards[i] * forwards[i] * ieee.exp(spot_vars[i])
+        growths = [ieee.exp(spot_var) for spot_var in spot_vars]
+        for i, forward in enumerate(forwards):
+            expected_average_2 += forward * forward * growths[i]
             for j in range(i):
-                expected_average_2 += (
-                    2 * forwards[i] * forwards[j] * ieee.exp(spot_vars[j])
-                )
+                expected_average_2 += 2 * forward * forwards[j] * growths[j]
         expected_average_2 /= m * m
 
         # tn is the time of the LAST FIXING, not of the exercise date.
         tn = times[-1]
         sigma = ieee.sqrt(
-            ieee.log(expected_average_2 / (expected_average * expected_average)) / tn
+            ieee.divide(ieee.log(expected_average_2 / (expected_average * expected_average)), tn)
         )
 
         black = BlackCalculator.from_type_strike(
