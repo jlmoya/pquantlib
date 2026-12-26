@@ -93,7 +93,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
     def mass_at_zero(self, t: float) -> float:
         """# C++ parity: ``CEVRNDCalculator::massAtZero``."""
         if self._delta < 2.0:
-            return 1.0 - gamma_p(-0.5 * self._delta + 1.0, self._x0 / (2.0 * t))
+            return 1.0 - gamma_p(-0.5 * self._delta + 1.0, ieee.divide(self._x0, 2.0 * t))
         return 0.0
 
     def pdf(self, f: float, t: float, /) -> float:
