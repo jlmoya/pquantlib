@@ -863,7 +863,6 @@ def test_greeks(factors: int) -> None:
     print("\n".join(lines))
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("which", ["not deflated", "deflated"])
 def test_pathwise_greeks(which: str) -> None:
     """Prices and deltas of caplets by the pathwise method, against Black's formula."""

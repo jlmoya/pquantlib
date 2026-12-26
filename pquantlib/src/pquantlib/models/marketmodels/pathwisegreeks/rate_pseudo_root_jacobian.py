@@ -34,6 +34,7 @@ from pquantlib.models.marketmodels.driftcomputation.lmm_drift_calculator import 
 )
 
 if TYPE_CHECKING:
+    from pquantlib.math.array import Array
     from pquantlib.math.matrix import Matrix
 
 
@@ -126,6 +127,48 @@ class RatePseudoRootJacobianNumerical:
                 b_out[i][j] = val - new_rates[j]
 
 
+def _all_derivatives(
+    pseudo_root: Matrix,
+    alive: int,
+    taus: Array,
+    displacements: Array,
+    old_rates: list[float],
+    discount_ratios: list[float],
+    new_rates: list[float],
+    gaussians: list[float],
+) -> Array:
+    """By rate the derivatives of the new rate with respect to the elements of the pseudo-root.
+
+    What ``getBumps`` of the two analytic classes of C++ has in common.
+    """
+    number_rates, factors = pseudo_root.shape
+    result = np.zeros((number_rates, number_rates, factors), dtype=np.float64)
+    pr = pseudo_root[alive:]
+    tau = taus[alive:]
+    d = displacements[alive:]
+    new = np.array(new_rates[alive:], dtype=np.float64)
+    ratios = (np.array(old_rates[alive:], dtype=np.float64) + d) * np.array(
+        discount_ratios[alive + 1 : number_rates + 1], dtype=np.float64
+    )
+    e = np.zeros_like(pr)
+    np.add.accumulate(ratios[:-1, np.newaxis] * pr[:-1], axis=0, out=e[1:])
+
+    below = np.multiply.outer(new, ratios) * tau
+    below[np.triu_indices(len(tau))] = 0.0
+    alive_rates = below[:, :, np.newaxis] * pr[:, np.newaxis, :]
+
+    # GG don't seem to have the 2, this term is miniscule in any case
+    diagonal = (2.0 * ratios * tau)[:, np.newaxis] * pr
+    diagonal -= pr
+    diagonal += e * tau[:, np.newaxis]
+    diagonal += np.array(gaussians[:factors], dtype=np.float64)
+    diagonal *= (new + d)[:, np.newaxis]
+    indices = np.arange(len(tau))
+    alive_rates[indices, indices] = diagonal
+    result[alive:, alive:] = alive_rates
+    return result
+
+
 class RatePseudoRootJacobian:
     """Analytic Jacobian contracted against pseudo-root bumps.
 
@@ -174,17 +217,12 @@ class RatePseudoRootJacobian:
                 f"pseudoBumps[i].columns()<> factors with i = {i}",
             )
 
-        # workspace
-        # C++ parity: std::vector<Matrix> allDerivatives_ (one (rates,factors)
-        # Matrix per rate); Matrix e_; std::vector<Real> ratios_.
-        self._all_derivatives: list[Matrix] = [
-            np.zeros((number_rates, self._factors), dtype=np.float64)
-            for _ in range(number_rates)
-        ]
-        self._e: Matrix = np.zeros(
-            (self._pseudo_root.shape[0], self._pseudo_root.shape[1]), dtype=np.float64
-        )
-        self._ratios = [0.0] * number_rates
+        self._tau_array = np.array(taus, dtype=np.float64)
+        self._displacement_array = np.array(displacements, dtype=np.float64)
+        # By bump the elements in C++'s order of the sum.
+        self._bump_elements = np.array(
+            [b[alive_index:].ravel() for b in self._pseudo_bumps], dtype=np.float64
+        ).reshape(self._number_bumps, -1)
 
     def get_bumps(
         self,
@@ -197,12 +235,6 @@ class RatePseudoRootJacobian:
         # C++ parity: RatePseudoRootJacobian::getBumps.
         number_rates = len(self._taus)
         alive = self._alive_index
-        factors = self._factors
-        pr = self._pseudo_root
-        e = self._e
-        ratios = self._ratios
-        all_d = self._all_derivatives
-
         qassert.require(
             b_out.shape[0] == self._number_bumps,
             f"we need B.rows() which is {b_out.shape[0]} to equal numberBumps_ "
@@ -213,41 +245,21 @@ class RatePseudoRootJacobian:
             f"we need B.columns() which is {b_out.shape[1]} to equal numberRates "
             f"which is {number_rates}",
         )
-
-        for j in range(alive, number_rates):
-            ratios[j] = (old_rates[j] + self._displacements[j]) * discount_ratios[j + 1]
-
-        for f in range(factors):
-            e[alive][f] = 0.0
-            for j in range(alive + 1, number_rates):
-                e[j][f] = e[j - 1][f] + ratios[j - 1] * pr[j - 1][f]
-
-        for f in range(factors):
-            for j in range(alive, number_rates):
-                for k in range(alive, j):
-                    all_d[j][k][f] = (
-                        new_rates[j] * ratios[k] * self._taus[k] * pr[j][f]
-                    )
-                # GG don't seem to have the 2, this term is miniscule in any case
-                tmp = 2.0 * ratios[j] * self._taus[j] * pr[j][f]
-                tmp -= pr[j][f]
-                tmp += e[j][f] * self._taus[j]
-                tmp += gaussians[f]
-                tmp *= new_rates[j] + self._displacements[j]
-                all_d[j][j][f] = tmp
-                for k in range(j + 1, number_rates):
-                    all_d[j][k][f] = 0.0
-
-        for i in range(self._number_bumps):
-            bump_i = self._pseudo_bumps[i]
-            for j in range(alive):
-                b_out[i][j] = 0.0
-            for j in range(alive, number_rates):
-                total = 0.0
-                for k in range(alive, number_rates):
-                    for f in range(factors):
-                        total += bump_i[k][f] * all_d[j][k][f]
-                b_out[i][j] = total
+        derivatives = _all_derivatives(
+            self._pseudo_root,
+            alive,
+            self._tau_array,
+            self._displacement_array,
+            old_rates,
+            discount_ratios,
+            new_rates,
+            gaussians,
+        )[alive:, alive:]
+        elements = derivatives.reshape(number_rates - alive, -1)
+        b_out[:, :alive] = 0.0
+        # The sums over the elements from the first to the last.
+        terms = self._bump_elements[:, np.newaxis, :] * elements
+        b_out[:, alive:] = np.add.accumulate(terms, axis=2)[:, :, -1]
 
 
 class RatePseudoRootJacobianAllElements:
@@ -286,11 +298,8 @@ class RatePseudoRootJacobianAllElements:
             "displacements_.size()<> taus.size()",
         )
 
-        # workspace
-        self._e: Matrix = np.zeros(
-            (self._pseudo_root.shape[0], self._pseudo_root.shape[1]), dtype=np.float64
-        )
-        self._ratios = [0.0] * number_rates
+        self._tau_array = np.array(taus, dtype=np.float64)
+        self._displacement_array = np.array(displacements, dtype=np.float64)
 
     def get_bumps(
         self,
@@ -298,54 +307,29 @@ class RatePseudoRootJacobianAllElements:
         discount_ratios: list[float],
         new_rates: list[float],
         gaussians: list[float],
-        b_out: list[Matrix],  # C++ parity: std::vector<Matrix>& B (one per rate)
+        b_out: list[Matrix] | Array,  # C++ parity: std::vector<Matrix>& B (one per rate)
     ) -> None:
         # C++ parity: RatePseudoRootJacobianAllElements::getBumps.
         number_rates = len(self._taus)
-        alive = self._alive_index
-        factors = self._factors
-        pr = self._pseudo_root
-        e = self._e
-        ratios = self._ratios
-
         qassert.require(
             len(b_out) == number_rates,
             f"we need B.size() which is {len(b_out)} to equal numberRates which "
             f"is {number_rates}",
         )
-        for j in b_out:
+        for b in b_out:
             qassert.require(
-                j.shape[1] == factors and j.shape[0] == number_rates,
+                b.shape[1] == self._factors and b.shape[0] == number_rates,
                 "B[j] must be (numberRates, factors)",
             )
-
-        for j in range(alive, number_rates):
-            ratios[j] = (old_rates[j] + self._displacements[j]) * discount_ratios[j + 1]
-
-        for f in range(factors):
-            e[alive][f] = 0.0
-            for j in range(alive + 1, number_rates):
-                e[j][f] = e[j - 1][f] + ratios[j - 1] * pr[j - 1][f]
-
-        # nullify B for rates that have already reset
-        for j in range(alive):
-            for k in range(number_rates):
-                for f in range(factors):
-                    b_out[j][k][f] = 0.0
-
-        for f in range(factors):
-            for j in range(alive, number_rates):
-                for k in range(alive, j):
-                    b_out[j][k][f] = (
-                        new_rates[j] * ratios[k] * self._taus[k] * pr[j][f]
-                    )
-                tmp = 2.0 * ratios[j] * self._taus[j] * pr[j][f]
-                tmp -= pr[j][f]
-                tmp += e[j][f] * self._taus[j]
-                tmp += gaussians[f]
-                tmp *= new_rates[j] + self._displacements[j]
-                b_out[j][j][f] = tmp
-                for k in range(alive):
-                    b_out[j][k][f] = 0.0
-                for k in range(j + 1, number_rates):
-                    b_out[j][k][f] = 0.0
+        derivatives = _all_derivatives(
+            self._pseudo_root,
+            self._alive_index,
+            self._tau_array,
+            self._displacement_array,
+            old_rates,
+            discount_ratios,
+            new_rates,
+            gaussians,
+        )
+        for b, derivatives_of_rate in zip(b_out, derivatives, strict=True):
+            b[:] = derivatives_of_rate
