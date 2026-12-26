@@ -1,6 +1,6 @@
 """OvernightIndexedSwap — fixed vs overnight rate.
 
-# C++ parity: ql/instruments/overnightindexedswap.{hpp,cpp} (v1.43).
+# C++ parity: ql/instruments/overnightindexedswap.{hpp,cpp} (v1.44.1).
 
 OIS swap: fixed leg vs overnight-rate leg (Sofr, Eonia, Sonia, etc.), either
 compounded or averaged. Mirrors ``FixedVsFloatingSwap`` design but builds the
@@ -83,10 +83,7 @@ class OvernightIndexedSwap(FixedVsFloatingSwap):
             ibor_index=cast(IborIndexProtocol, overnight_index),
             spread=spread,
             floating_day_count=overnight_index.day_counter(),
-            # C++ parity: overnightindexedswap.cpp:143 — the convention of the
-            # overnight schedule moves the payment dates of the fixed leg;
-            # ``payment_adjustment`` is for the overnight leg only.
-            payment_convention=None,
+            payment_convention=payment_adjustment,
             payment_calendar=payment_calendar,
             payment_lag=payment_lag,
         )
