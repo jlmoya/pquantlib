@@ -31,7 +31,7 @@ namespace {
     struct Terms {
         std::string kind;                                   // const_basis, mtm_basis or fixed_float
         bool overnight = false;                             // overnight instead of 3M Ibor indexes
-        ext::optional<Frequency> frequency = ext::nullopt;  // base leg
+        ext::optional<Frequency> frequency = ext::nullopt;  // base leg, floating leg for fixed_float
         ext::optional<Frequency> quoteFrequency = ext::nullopt;
         Integer lag = 0;
         Integer months = 63;
@@ -104,7 +104,7 @@ namespace {
                 t.collateralOnBase, t.basisOnBase, t.baseResettable, t.frequency, t.lag, t.quoteFrequency);
         return ext::make_shared<ConstNotionalCrossCurrencySwapRateHelper>(
             q, tenor, 2, calendar, Following, t.endOfMonth, Semiannual, Thirty360(Thirty360::BondBasis), base,
-            collateral, t.collateralOnBase, t.lag);
+            collateral, t.collateralOnBase, t.lag, ext::nullopt, t.frequency);
     }
 
     std::string dates(const ext::shared_ptr<RateHelper>& helper) {
@@ -129,7 +129,7 @@ namespace {
                         t.lag = lag;
                         t.endOfMonth = endOfMonth;
                         t.months = kind == "fixed_float" && overnight ? 6 : 18;
-                        if (overnight && kind != "fixed_float")
+                        if (overnight)
                             t.frequency = Quarterly;
                         all.push_back(t);
                     }
@@ -205,6 +205,7 @@ namespace {
             Terms t;
             t.kind = "fixed_float";
             t.overnight = true;
+            t.frequency = Quarterly;
             t.lag = lag;
             t.months = 6;
             t.par = false;
@@ -346,12 +347,12 @@ int main() {
         t.months = 1;
         out.addCase("error/tenor/" + name(t), inputs(t),
                     json{{"with_curve", true}, {"with_collateral", true}, {"message", message(t, true, true)}});
-        if (kind == "fixed_float")
-            continue;
         t.months = 63;
         t.overnight = true;
         out.addCase("error/overnight/" + name(t), inputs(t),
                     json{{"with_curve", true}, {"with_collateral", true}, {"message", message(t, true, true)}});
+        if (kind == "fixed_float")
+            continue;
         t.quoteFrequency = Quarterly;
         out.addCase("error/overnight/" + name(t), inputs(t),
                     json{{"with_curve", true}, {"with_collateral", true}, {"message", message(t, true, true)}});
