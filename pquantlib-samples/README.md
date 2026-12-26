@@ -64,3 +64,7 @@ market_models.bermudan(market_models.Paths(training=512, pricing=128, vegas=128,
 
 The separate `bermudan()` function prices a Bermudan swaption and a callable swap. The C++ main program
 only runs the inverse floater.
+
+For GlobalOptimizer, a fixed seed makes the shorter run reproducible on each system. The sample follows
+libstdc++ on Linux and libc++ on macOS. They select different fireflies and return Gaussian draws in
+opposite order within each pair, so the searches can reach different minima.

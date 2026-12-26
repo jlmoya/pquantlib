@@ -12,6 +12,7 @@ in more than 16 dimensions, whose Sobol numbers then start with random ones. The
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Callable, Sequence
 from typing import Final
 
@@ -40,6 +41,7 @@ from pquantlib.experimental.math.particle_swarm_optimization import (
     LevyFlightInertia,
     ParticleSwarmOptimization,
 )
+from pquantlib.experimental.math.std_random import StdMt19937, StdNormalDistribution
 from pquantlib.math import ieee
 from pquantlib.math.optimization.constraint import Constraint, NonhomogeneousBoundaryConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
@@ -145,18 +147,67 @@ def _end_criteria(max_steps: int, static_steps: int) -> EndCriteria:
     return EndCriteria(max_steps, static_steps, 1.0e-8, 1.0e-8, 1.0e-8)
 
 
-def firefly(seed: int | None) -> None:
-    dimension = 2
+# The C++ examples use libstdc++ on Linux and libc++ on macOS. They consume different
+# numbers of random words for an index and use opposite orders for a pair of normals.
+_LIBSTDCXX: Final = sys.platform == "linux"
+
+
+class FireflySearch(FireflyAlgorithm):
+    """Fireflies with a differential evolution subpopulation of 40."""
+
     agents = 150
     vola = 1.5
-    intense = 1.0
-    print(f"Function eggholder, Agents: {agents}, Vola: {vola:g}, Intensity: {intense:g}")
-    method = FireflyAlgorithm(
-        agents,
-        ExponentialIntensity(10.0, 1e-8, intense),
-        LevyFlightWalk(vola, 0.5, 1.0, _SEED),
-        40,
-        seed=seed,
+    intensity = 1.0
+
+    def __init__(self, seed: int | None) -> None:
+        super().__init__(
+            self.agents,
+            ExponentialIntensity(10.0, 1e-8, self.intensity),
+            LevyFlightWalk(self.vola, 0.5, 1.0, _SEED),
+            40,
+            seed=seed,
+        )
+
+    def _draw_index(self, lo: int, hi: int) -> int:
+        if not _LIBSTDCXX:
+            return super()._draw_index(lo, hi)
+        # libstdc++ scales a 32-bit word by the interval length. Reject the
+        # incomplete part of the range so every index has the same probability.
+        span = hi - lo + 1
+        threshold = (1 << 32) % span
+        while True:
+            product = self._index_rng() * span
+            if (product & 0xFFFFFFFF) >= threshold:
+                return lo + (product >> 32)
+
+
+class _GnuNormal(StdNormalDistribution):
+    """Return y before x from each Marsaglia polar pair."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._spare: float | None = None
+
+    def __call__(self, engine: StdMt19937) -> float:
+        if self._spare is not None:
+            value, self._spare = self._spare, None
+            return value
+        self._spare = super().__call__(engine)
+        return super().__call__(engine)
+
+
+class GaussianSampler(SamplerGaussian):
+    def __init__(self, seed: int) -> None:
+        super().__init__(seed)
+        if _LIBSTDCXX:
+            self._distribution = _GnuNormal()
+
+
+def firefly(seed: int | None) -> None:
+    dimension = 2
+    method = FireflySearch(seed)
+    print(
+        f"Function eggholder, Agents: {method.agents}, Vola: {method.vola:g}, Intensity: {method.intensity:g}"
     )
     _minimize(
         method,
@@ -200,7 +251,7 @@ def gaussian_simulated_annealing(
         f"Final temp:{final_temperature:g}, Reset scheme:{int(reset_scheme)}, Reset steps:{reset_steps}"
     )
     method = HybridSimulatedAnnealing(
-        SamplerGaussian(_SEED),
+        GaussianSampler(_SEED),
         ProbabilityBoltzmannDownhill(_SEED),
         TemperatureExponential(initial_temperature, dimension),
         ReannealingTrivial(),
