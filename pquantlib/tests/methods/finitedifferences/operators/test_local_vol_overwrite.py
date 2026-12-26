@@ -1,0 +1,64 @@
+"""Local volatility at the centre of a unit impulse on the QuantLib v1.44.1 operator grids.
+
+See fdmblackscholesop.cpp:55-69, fdmblackscholesfwdop.cpp:55-69 and fdm2dblackscholesop.cpp:68-92.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
+from pquantlib.methods.finitedifferences.meshers.fdm_mesher_composite import FdmMesherComposite
+from pquantlib.methods.finitedifferences.meshers.uniform_1d_mesher import Uniform1dMesher
+from pquantlib.methods.finitedifferences.operators.fdm_2d_black_scholes_op import Fdm2dBlackScholesOp
+from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_fwd_op import FdmBlackScholesFwdOp
+from pquantlib.methods.finitedifferences.operators.fdm_black_scholes_op import FdmBlackScholesOp
+from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
+from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
+from pquantlib.termstructures.volatility.equity_fx.local_constant_vol import LocalConstantVol
+from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import LocalVolTermStructure
+from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing.tolerance import tight
+from pquantlib.time.calendars.null_calendar import NullCalendar
+from pquantlib.time.date import Date
+from pquantlib.time.month import Month
+
+_REF = Date.from_ymd(15, Month.June, 2026)
+_DC = Actual365Fixed()
+_AT_30 = {"backward": -0.38, "forward": -0.36, "2d": -0.74}
+_OPERATORS = pytest.mark.parametrize("kind", list(_AT_30))
+
+
+def _centre(kind: str, surface: LocalVolTermStructure, overwrite: float) -> float:
+    rate = FlatForward(_REF, 0.02, _DC)
+    black = BlackConstantVol(reference_date=_REF, calendar=NullCalendar(), volatility=0.2, day_counter=_DC)
+    process = GeneralizedBlackScholesProcess(
+        x0=SimpleQuote(100.0), dividend_ts=rate, risk_free_ts=rate, black_vol_ts=black, local_vol_ts=surface
+    )
+    axis = Uniform1dMesher(4.0, 5.0, 3)
+    if kind == "2d":
+        op = Fdm2dBlackScholesOp(FdmMesherComposite(axis, axis), process, process, 0.2, 1.0, True, overwrite)
+    elif kind == "forward":
+        op = FdmBlackScholesFwdOp(FdmMesherComposite(axis), process, 100.0, True, overwrite)
+    else:
+        op = FdmBlackScholesOp(FdmMesherComposite(axis), process, 100.0, True, overwrite)
+    op.set_time(0.0, 1.0)
+    impulse = np.zeros(9 if kind == "2d" else 3)
+    centre = impulse.size // 2
+    impulse[centre] = 1.0
+    return float(op.apply(impulse)[centre])
+
+
+@_OPERATORS
+def test_invalid_constant_quote(kind: str) -> None:
+    quote = SimpleQuote()
+    surface = LocalConstantVol(reference_date=_REF, volatility=quote, day_counter=_DC)
+    with pytest.raises(LibraryException, match=r"^invalid SimpleQuote$"):
+        _centre(kind, surface, -1.0)
+    tight(_centre(kind, surface, 0.30), _AT_30[kind], reason="overwrite before squaring")
+    quote.set_value(0.30)
+    for overwrite in (-1.0, 0.30):
+        tight(_centre(kind, surface, overwrite), _AT_30[kind], reason="valid quote")

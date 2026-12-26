@@ -18,6 +18,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
@@ -77,8 +78,13 @@ class LocalConstantVol(LocalVolTermStructure):
         return self._volatility.value()
 
     def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
-        _ = t, illegal
-        return np.full(underlying_levels.shape, self._volatility.value())
+        try:
+            vol = self._volatility.value()
+        except LibraryException:
+            if illegal is None:
+                raise
+            vol = illegal
+        return np.full(underlying_levels.shape, vol, dtype=np.float64)
 
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(LocalConstantVol, self, visitor):
