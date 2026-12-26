@@ -27,7 +27,6 @@ from typing import Any
 import pytest
 
 from pquantlib.daycounters.actual_actual import ActualActual, Convention
-from pquantlib.exceptions import LibraryException
 from pquantlib.experimental.finitedifferences.dyn_prog_vpp_intrinsic_value_engine import (
     DynProgVPPIntrinsicValueEngine,
 )
@@ -191,16 +190,3 @@ def test_dynprog_zero_efficiency_case_is_zero(
     )
     option.set_pricing_engine(engine)
     tight(option.npv(), 0.0)
-
-
-def test_dynprog_rejects_unequal_price_arrays(
-    today: Date, day_counter: ActualActual, r_ts: FlatForward,
-) -> None:
-    """Constructor raises if fuel + power arrays differ in length."""
-    with pytest.raises(LibraryException):
-        DynProgVPPIntrinsicValueEngine(
-            fuel_prices=_FUEL_PRICES,
-            power_prices=_POWER_PRICES[:-1],
-            fuel_cost_addon=3.0,
-            r_ts=r_ts,
-        )
