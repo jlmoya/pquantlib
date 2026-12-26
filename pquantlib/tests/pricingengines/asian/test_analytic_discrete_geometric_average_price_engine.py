@@ -13,6 +13,7 @@ running accumulator = 1.0, past fixings = 0.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -24,6 +25,7 @@ from pquantlib.instruments.asian_option import (
     AverageType,
     DiscreteAveragingAsianOption,
 )
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.asian.analytic_discrete_geometric_average_price_engine import (
     AnalyticDiscreteGeometricAveragePriceAsianEngine,
@@ -139,3 +141,34 @@ def test_engine_rejects_american_exercise() -> None:
     )
     with pytest.raises(LibraryException, match="not an European"):
         opt.npv()
+
+
+@pytest.mark.parametrize("days", [0, 1])
+def test_only_fixing_at_expiry(days: int) -> None:
+    # QuantLib v1.44.1, analytic_discr_geom_av_price.cpp:118-125,148-157.
+    today = Date.from_ymd(2, Month.January, 2026)
+    settings = ObservableSettings()
+    settings.evaluation_date = today
+    settings.include_reference_date_events = True
+    dc = Actual365Fixed()
+    curve = FlatForward(today, 0.0, dc)
+    process = GeneralizedBlackScholesProcess(
+        x0=SimpleQuote(100.0),
+        dividend_ts=curve,
+        risk_free_ts=curve,
+        black_vol_ts=BlackConstantVol(
+            reference_date=today, calendar=NullCalendar(), volatility=0.2, day_counter=dc
+        ),
+    )
+    expiry = today + days
+    option = DiscreteAveragingAsianOption(
+        AverageType.Geometric, 1.0, 0, [expiry],
+        PlainVanillaPayoff(OptionType.Call, 90.0), EuropeanExercise(expiry),
+    )
+    option.set_pricing_engine(AnalyticDiscreteGeometricAveragePriceAsianEngine(process))
+    tight(option.npv(), 10.000000000000043)
+    if days == 0:
+        assert math.isnan(option.rho())
+        assert math.isnan(option.dividend_rho())
+    else:
+        tight(option.rho(), 0.24657534246575344)
