@@ -97,6 +97,14 @@ def _resets(index: IborIndex, tenor: Period, n: int) -> MultipleResetsSwapRateHe
     return MultipleResetsSwapRateHelper(2, tenor, 0.03, index, n)
 
 
+def _swap(settlement_days: int | None) -> SwapRateHelper:
+    index = Euribor3M()
+    return SwapRateHelper(
+        0.03, _years(2), index.fixing_calendar(), Frequency.Annual, _FOLLOWING, Actual360(), index,
+        settlement_days=settlement_days,
+    )
+
+
 def _ois(settlement_days: int | None, tenor: Period, index: OvernightIndex, lag: int) -> OISRateHelper:
     return OISRateHelper(settlement_days, tenor, 0.03, index, None, True, lag)
 
@@ -112,6 +120,8 @@ _HELPERS: dict[str, Callable[[], _Helper]] = {
     "fra/imm": lambda: FraRateHelper(0.03, imm_offset_start=1, imm_offset_end=2, ibor_index=Euribor3M()),
     "bma/joint": lambda: _bma(_joint()),
     "bma/US": lambda: _bma(UnitedStates(UnitedStates.Market.Settlement)),
+    "swap/Euribor3M/index": lambda: _swap(None),
+    "swap/Euribor3M/2days": lambda: _swap(2),
     "ois/Estr": lambda: _ois(2, _years(1), Estr(), 0),
     "ois/Sofr": lambda: _ois(2, _years(2), Sofr(), 2),
     "ois/Sonia": lambda: _ois(None, _months(6), Sonia(), 0),
