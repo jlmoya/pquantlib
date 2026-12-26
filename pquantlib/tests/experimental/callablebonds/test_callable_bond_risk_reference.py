@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -12,6 +13,7 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
+from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.bond import BondPrice, BondPriceType
 from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.callable_bond import (
@@ -21,7 +23,10 @@ from pquantlib.instruments.callable_bond import (
 )
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.pricingengines.bond.tree_callable_bond_engine import TreeCallableFixedRateBondEngine
+from pquantlib.pricingengines.bond.tree_callable_bond_engine import (
+    TreeCallableFixedRateBondEngine,
+    TreeCallableZeroCouponBondEngine,
+)
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -148,6 +153,48 @@ def test_duration_and_convexity(name: str) -> None:
             tolerance.exact(bond.clean_price_oas(oas, *conventions), price)
             tolerance.exact(bond.effective_duration(oas, *conventions, bump), duration)
             tolerance.exact(bond.effective_convexity(oas, *conventions, bump), convexity)
+
+
+def _one_year_zero(redemption: float = 100.0) -> tuple[CallableZeroCouponBond, FlatForward]:
+    today = Date.from_ymd(2, Month.January, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, 0.03, _ACT365)
+    bond = CallableZeroCouponBond(
+        0, 100.0, NullCalendar(), today + 365, _ACT365, redemption=redemption, issue_date=today
+    )
+    bond.set_pricing_engine(TreeCallableZeroCouponBondEngine(HullWhite(curve), 5))
+    return bond, curve
+
+
+def test_duration_zero_bump() -> None:
+    bond, curve = _one_year_zero()
+    tolerance.tight(bond.dirty_price(), 97.044553354850819)
+    duration = bond.effective_duration(0.0, curve, _ACT365, Compounding.Continuous, Frequency.Annual, 0.0)
+    assert math.isnan(duration)
+
+
+@pytest.mark.parametrize("bump", [0.0, 1e-200], ids=["zero", "square-underflow"])
+def test_convexity_zero_squared_bump(bump: float) -> None:
+    bond, curve = _one_year_zero()
+    convexity = bond.effective_convexity(0.0, curve, _ACT365, Compounding.Continuous, Frequency.Annual, bump)
+    assert math.isnan(convexity)
+
+
+def test_zero_dirty_price_takes_precedence_over_zero_bump() -> None:
+    bond, curve = _one_year_zero(redemption=0.0)
+    conventions = (curve, _ACT365, Compounding.Continuous, Frequency.Annual)
+    tolerance.exact(bond.dirty_price(), 0.0)
+    tolerance.exact(bond.effective_duration(0.0, *conventions, 0.0), 0.0)
+    tolerance.exact(bond.effective_convexity(0.0, *conventions, 1e-200), 0.0)
+
+
+def test_risk_requires_positive_compound_factor_even_with_zero_bump() -> None:
+    bond, curve = _one_year_zero()
+    conventions = (curve, _ACT365, Compounding.Simple, Frequency.Annual)
+    with pytest.raises(LibraryException, match=r"^positive compound factor required$"):
+        bond.effective_duration(-2.0, *conventions, 0.0)
+    with pytest.raises(LibraryException, match=r"^positive compound factor required$"):
+        bond.effective_convexity(-2.0, *conventions, 1e-200)
 
 
 def _price(rights: Sequence[Callability], face: float = 100.0) -> float:

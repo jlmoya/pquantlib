@@ -35,6 +35,7 @@ from pquantlib.instruments.bond import (
 )
 from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
 from pquantlib.interest_rate import InterestRate
+from pquantlib.math import ieee
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.compounding import Compounding
@@ -334,7 +335,7 @@ class CallableBond(Bond):
         dirty = p + self.accrued_amount()
         if dirty == 0.0:
             return 0.0
-        return (pmm - ppp) / (2 * dirty * bump)
+        return ieee.divide(pmm - ppp, 2 * dirty * bump)
 
     def effective_convexity(
         self,
@@ -355,7 +356,7 @@ class CallableBond(Bond):
         dirty = p + self.accrued_amount()
         if dirty == 0.0:
             return 0.0
-        return (ppp + pmm - 2 * p) / ((bump * bump) * dirty)
+        return ieee.divide(ppp + pmm - 2 * p, (bump * bump) * dirty)
 
     # ------------------------------------------------------------------
     # NPVSpreadHelper — re-runs the bond's current engine with a spread
