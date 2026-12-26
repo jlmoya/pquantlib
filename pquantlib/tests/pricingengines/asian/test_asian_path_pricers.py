@@ -32,3 +32,9 @@ def test_geometric_put(heston: bool, terminal: float, discount: float, expected:
     else:
         value = GeometricAPOPathPricer(OptionType.Put, 100.0, discount)(path[0])
     exact(value, expected)
+
+
+def test_geometric_heston_without_fixings() -> None:
+    # mc_discr_geom_av_price_heston.cpp:44-59 raises the unit product to +infinity.
+    pricer = GeometricAPOHestonPathPricer(OptionType.Put, 100.0, 0.95, [])
+    exact(pricer(_path(0.0)), 94.05)

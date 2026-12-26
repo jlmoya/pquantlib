@@ -109,6 +109,7 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
         average_price = 1.0
         product = self._running_product
         fixings = self._past_fixings + len(self._fixing_indices)
+        exponent = ieee.divide(1.0, fixings)
 
         # care must be taken not to overflow product
         for index in self._fixing_indices:
@@ -121,10 +122,10 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
             if product < limit:
                 product *= price
             else:
-                average_price *= ieee.power(product, 1.0 / fixings)
+                average_price *= ieee.power(product, exponent)
                 product = price
 
-        average_price *= ieee.power(product, 1.0 / fixings)
+        average_price *= ieee.power(product, exponent)
         return self._discount * self._payoff(average_price)
 
 
