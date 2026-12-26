@@ -1,7 +1,13 @@
-"""The cases that v1.44.1 added to test-suite/cms.cpp, with its market data and its checks."""
+"""The cases of the calibration in test-suite/cms.cpp, with its market data and its checks.
+
+# C++ parity: test-suite/cms.cpp (v1.44.1).
+
+The other cases of the file are in ``tests/cpp_suite/cashflows/test_cms.py``.
+"""
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 
 import numpy as np
@@ -29,7 +35,6 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_matrix imp
     SwaptionVolatilityMatrix,
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
-from pquantlib.testing import tolerance
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -95,7 +100,7 @@ class _CommonVars:
 
 
 def test_cms_market_calibration() -> None:
-    """``testCmsMarketCalibration`` (cms.cpp:468-580)."""
+    """# C++ parity: test-suite/cms.cpp, testCmsMarketCalibration."""
     common = _CommonVars()
     cube = common.sabr_vol_cube
     calibration_tenor = _years(2)[0]
@@ -103,7 +108,10 @@ def test_cms_market_calibration() -> None:
         _years(1, 5, 10, 20),
         [EuriborSwapIsdaFixA(calibration_tenor, common.term_structure)],
         common.ibor_index,
-        [[SimpleQuote(bid), SimpleQuote(bid + 0.001)] for bid in (0.01, 0.012, 0.014, 0.016)],
+        [
+            [SimpleQuote(bid), SimpleQuote(ask)]
+            for bid, ask in ((0.01, 0.011), (0.012, 0.013), (0.014, 0.015), (0.016, 0.017))
+        ],
         [common.analytic_pricer],
         common.term_structure,
     )
@@ -112,10 +120,10 @@ def test_cms_market_calibration() -> None:
     method = LevenbergMarquardt(1e-8, 1e-8, 1e-8)
 
     c = CmsMarketCalibration
-    tolerance.tight(c.beta_transform_direct(c.beta_transform_inverse(0.5)), 0.5)
+    assert math.isclose(c.beta_transform_direct(c.beta_transform_inverse(0.5)), 0.5, rel_tol=1e-14)
     assert c.beta_transform_direct(20.0) == 0.000001
     assert c.beta_transform_direct(-20.0) == 0.000001
-    tolerance.tight(c.reversion_transform_direct(c.reversion_transform_inverse(0.01)), 0.01)
+    assert math.isclose(c.reversion_transform_direct(c.reversion_transform_inverse(0.01)), 0.01, rel_tol=1e-14)
 
     for calibration_type in CalibrationType:
         calibration = CmsMarketCalibration(cube, market, weights, calibration_type)
@@ -123,6 +131,7 @@ def test_cms_market_calibration() -> None:
         assert result.shape == (2,)
         assert 0.0 < result[0] < 1.0
         assert result[1] >= 0.0
+        assert math.isfinite(calibration.error)
         assert calibration.error < 1.0
 
     fixed = CmsMarketCalibration(cube, market, weights, CalibrationType.OnSpread)
@@ -157,6 +166,6 @@ def test_cms_market_calibration() -> None:
 
 
 def test_sabr_cube_recalibration_initializes_lazily() -> None:
-    """``testSabrCubeRecalibrationInitializesLazily`` (cms.cpp:582-592)."""
+    """# C++ parity: test-suite/cms.cpp, testSabrCubeRecalibrationInitializesLazily."""
     cube = _CommonVars().sabr_vol_cube
     cube.recalibration([0.5] * 3, _years(2)[0])
