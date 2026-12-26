@@ -200,3 +200,10 @@ def test_coupon_follows_its_pricer(name: str) -> None:
 
 def test_the_reference_is_complete() -> None:
     assert list(_CASES) == list(_MAKERS)
+
+
+def test_indexed_coupon_flag_is_not_a_timing_adjustment() -> None:
+    legacy_flag: Any = True
+    with pytest.raises(TypeError, match="timing_adjustment"):
+        BlackIborCouponPricer(None, legacy_flag)
+    assert BlackIborCouponPricer(None, use_indexed_coupons=True).uses_indexed_coupons()

@@ -177,6 +177,8 @@ class BlackIborCouponPricer(IborCouponPricer):
         use_indexed_coupons: bool | None = None,
     ) -> None:
         """``correlation`` is the one between the index and the forward rate from its period to the payment."""
+        if type(timing_adjustment) is not TimingAdjustment:
+            raise TypeError("timing_adjustment must be a TimingAdjustment")
         super().__init__(caplet_vol, use_indexed_coupons)
         self._timing_adjustment: TimingAdjustment = timing_adjustment
         self._correlation: Quote | None = (
