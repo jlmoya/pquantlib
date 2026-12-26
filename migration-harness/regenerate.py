@@ -26,6 +26,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -69,7 +70,10 @@ def run_probe(binary: Path, runs: int, timeout: int) -> tuple[str, str | None]:
     return first, None
 
 
-def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float | None]]:
+JsonValue = dict[str, Any] | list[Any] | int | float | str | None
+
+
+def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tuple[str, float | None]]:
     """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
@@ -83,7 +87,10 @@ def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float
         else:
             for i, (a, b) in enumerate(zip(old, new, strict=True)):
                 yield from differences(a, b, f"{path}[{i}]")
-    elif all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (old, new)):
+    elif (
+        isinstance(old, (int, float)) and not isinstance(old, bool)
+        and isinstance(new, (int, float)) and not isinstance(new, bool)
+    ):
         if old != new and not (math.isnan(old) and math.isnan(new)):
             yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
     elif old != new:
@@ -102,7 +109,9 @@ def for_linux(rel: str, text: str, references: Path) -> str | None:
         same = {c["name"]: c for c in mac["cases"] if re.search(NOT_FOR_LINUX[rel], c["name"])}
         new["cases"] = [same.get(c["name"], c) for c in new["cases"]]
         text = json.dumps(new, indent=1) + "\n"
-    return text if any(size is None or size > LINUX_MOVE for _, size in differences(mac, new)) else None
+    # The isotropic walk driving GlobalOptimizer is checked bit for bit.
+    threshold = 0.0 if rel == "java/experimental/math/isotropic/walk.json" else LINUX_MOVE
+    return text if any(size is None or size > threshold for _, size in differences(mac, new)) else None
 
 
 def main() -> None:
@@ -128,7 +137,7 @@ def main() -> None:
 
     produced: dict[str, str] = {}
     with ThreadPoolExecutor(args.jobs) as pool:
-        results = list(pool.map(lambda b: run_probe(b, args.runs, args.timeout), selected))
+        results = list(pool.map(partial(run_probe, runs=args.runs, timeout=args.timeout), selected))
     for binary, (text, problem) in zip(selected, results, strict=True):
         if problem:
             problems.append(f"{binary.name}: {problem}")

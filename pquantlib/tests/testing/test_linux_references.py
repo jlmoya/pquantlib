@@ -43,3 +43,12 @@ def test_random_numbers_of_the_standard_library_stay_those_of_macos(script: Modu
     expected = {**mac, "SamplerCauchy, seed 0": 0.2500001}
     assert _kept(script, tmp_path, name, mac, linux) == expected
     assert _kept(script, tmp_path, name, mac, {**linux, "SamplerCauchy, seed 0": 0.25}) is None
+
+
+def test_isotropic_walk_keeps_even_one_bit(script: ModuleType, tmp_path: Path) -> None:
+    """GlobalOptimizer follows a different path after a single changed bit."""
+    name = "java/experimental/math/isotropic/walk.json"
+    mac = {"dimension 2": [[1.2905059800886667, 2.5154019236038994]]}
+    linux = {"dimension 2": [[1.2905059800886665, 2.5154019236038994]]}
+    assert _kept(script, tmp_path, name, mac, linux) == linux
+    assert _kept(script, tmp_path, name, mac, mac) is None
