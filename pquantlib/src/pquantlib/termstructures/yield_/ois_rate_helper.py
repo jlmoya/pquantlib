@@ -26,6 +26,7 @@ from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
@@ -97,6 +98,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._evaluation_date: Date | None = evaluation_date
         # On no curve: the curve under construction must not notify the helper.
         self._overnight_index: OvernightIndex = overnight_index.clone(None)
+        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._telescopic_value_dates: bool = telescopic_value_dates
         self._payment_lag: int = payment_lag
@@ -207,6 +209,11 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     # --- swap and dates --------------------------------------------------------
 
+    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
+        """The curve given for discounting if there is one, else the curve being bootstrapped."""
+        given = linked(self._discount_curve)
+        return self._term_structure if given is None else given
+
     def _make_swap(self) -> OvernightIndexedSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
 
@@ -235,7 +242,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             .with_termination_date_convention(self._convention)
             .with_observation_shift(self._apply_observation_shift)
         )
-        discount = self._discount_curve if self._discount_curve is not None else curve
+        self._swap_discounting_curve = discount = self._discounting_curve()
         if discount is not None:
             builder.with_discounting_term_structure(discount)
         if self._payment_calendar is not None:
@@ -306,7 +313,7 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         """# C++ parity: ``setTermStructure`` (oisratehelper.cpp:211-225)."""
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked:
+        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
             with unobserved(self._term_structure, self._discount_curve):
                 self._swap = self._make_swap()
 

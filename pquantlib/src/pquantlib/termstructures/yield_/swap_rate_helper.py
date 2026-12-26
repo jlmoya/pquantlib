@@ -27,6 +27,7 @@ from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -112,6 +113,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._ibor_index: IborIndex = ibor_index.clone(None)
         self._spread: Quote | None = spread
         self._fwd_start: Period = fwd_start
+        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._end_of_month: bool = end_of_month
         self._use_indexed_coupons: bool | None = use_indexed_coupons
@@ -131,6 +133,11 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     # --- swap and dates --------------------------------------------------------
 
+    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
+        """The curve given for discounting if there is one, else the curve being bootstrapped."""
+        given = linked(self._discount_curve)
+        return self._term_structure if given is None else given
+
     def _make_swap(self) -> VanillaSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
 
@@ -149,6 +156,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             else Period.from_frequency(self._fixed_frequency)
         )
         curve = self._term_structure
+        self._swap_discounting_curve = self._discounting_curve()
         # The spread is left out: it may be a quote, and change.
         swap = make_vanilla_swap(
             swap_tenor=self._tenor,
@@ -167,7 +175,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             floating_leg_convention=self._float_convention,
             floating_leg_termination_convention=self._float_convention,
             floating_leg_end_of_month=self._end_of_month,
-            discount_curve=self._discount_curve if self._discount_curve is not None else curve,
+            discount_curve=self._swap_discounting_curve,
             use_indexed_coupons=self._use_indexed_coupons,
             evaluation_date=self._evaluation_date,
             settlement_days=self._settlement_days if self._start_date is None else None,
@@ -194,7 +202,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         """# C++ parity: ``setTermStructure`` (ratehelpers.cpp:626-640)."""
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked:
+        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
             with unobserved(self._term_structure, self._discount_curve):
                 self._swap = self._make_swap()
 

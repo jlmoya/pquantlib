@@ -26,6 +26,7 @@ from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.termstructures.interpolated_curve import check_nodes, curve_times
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.derived_term_structure import RelativeDerivedYieldTermStructure
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.date import Date
@@ -57,7 +58,8 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
         )
         for i in range(1, len(self._dates)):
             qassert.require(self._data[i] > 0.0, "negative discount")
-        self._update_interpolation()
+        if linked(base_curve) is not None:
+            self._update_interpolation()
 
     def _update_interpolation(self) -> None:
         # C++ parity: ``updateInterpolation``. We rebuild on every update
@@ -82,7 +84,7 @@ class InterpolatedSpreadDiscountCurve(RelativeDerivedYieldTermStructure):
     # ---- Observer -----------------------------------------------------------
 
     def update(self) -> None:
-        if self._dates:
+        if linked(self._original) is not None and self._dates:
             self._update_interpolation()
         super().update()
 
