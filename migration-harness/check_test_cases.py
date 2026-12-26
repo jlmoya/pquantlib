@@ -31,8 +31,8 @@ SOURCE = re.compile(r"test-suite/(\w+)\.cpp")
 
 
 def plain(name: str) -> str:
-    """``testFooBar`` and ``test_foo_bar`` are the same name."""
-    return name.replace("_", "").lower()
+    """``testFooBar`` and ``test_foo_bar`` are the same name, and so are ``fooBar`` and ``test_foo_bar``."""
+    return name.replace("_", "").lower().removeprefix("test")
 
 
 def cpp_cases(suite: Path) -> list[tuple[str, str]]:
