@@ -164,6 +164,8 @@ class ZeroCouponInflationSwapHelper(_InflationSwapHelper[ZeroInflationTermStruct
         *,
         start_date: Date | None = None,
     ) -> None:
+        if type(observation_interpolation) is not InterpolationType:
+            raise TypeError("observation_interpolation must be an InterpolationType")
         super().__init__(
             quote,
             observation_lag,

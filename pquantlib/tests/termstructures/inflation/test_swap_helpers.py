@@ -209,3 +209,11 @@ def test_zero_term_structure() -> None:
     curve.set_seasonality(MultiplicativePriceSeasonality(january, Frequency.Monthly, _SEASONALITY))
     for end, rate in quotes:
         assert abs(swap(end, rate).npv()) < eps, end
+
+
+def test_nominal_curve_is_not_an_interpolation_choice() -> None:
+    legacy_curve: Any = FlatForward(_TODAY, 0.03, Actual365Fixed())
+    with pytest.raises(TypeError, match="observation_interpolation"):
+        ZeroCouponInflationSwapHelper(
+            0.02, _LAG, _END, TARGET(), _FOLLOWING, _BOND, EUHICP(), legacy_curve, start_date=_TODAY
+        )
