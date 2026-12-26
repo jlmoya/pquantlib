@@ -91,7 +91,12 @@ def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tupl
         isinstance(old, (int, float)) and not isinstance(old, bool)
         and isinstance(new, (int, float)) and not isinstance(new, bool)
     ):
-        if old != new and not (math.isnan(old) and math.isnan(new)):
+        if old == new:
+            return
+        if (isinstance(old, float) and not math.isfinite(old)) or (isinstance(new, float) and not math.isfinite(new)):
+            if not (isinstance(old, float) and isinstance(new, float) and math.isnan(old) and math.isnan(new)):
+                yield path, None
+        else:
             yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
     elif old != new:
         yield path, None

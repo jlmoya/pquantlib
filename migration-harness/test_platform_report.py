@@ -23,6 +23,21 @@ class PlatformReportTest(unittest.TestCase):
             for path, raw in data.items():
                 self.assertIsNone(regenerate.for_linux(path, raw, root))
 
+    def test_nonfinite_changes_require_an_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            name = "v143/cf/overnightcoupon.json"
+            (root / name).parent.mkdir(parents=True)
+            for old, new in (("NaN", "12"), ("-Infinity", "42"), ("Infinity", "-Infinity"),
+                             ("12", "NaN"), ("NaN", "Infinity"), ("42", "Infinity")):
+                with self.subTest(old=old, new=new):
+                    (root / name).write_text(old)
+                    self.assertIsNone(regenerate.for_linux(name, old, root))
+                    self.assertEqual(regenerate.for_linux(name, new, root), new)
+                    report = regenerate.platform_report({name: new}, root)[name]
+                    self.assertEqual(report["numeric_differences"], 0)
+                    self.assertEqual(report["other_differences"], 1)
+
     def test_new_and_unchanged_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
