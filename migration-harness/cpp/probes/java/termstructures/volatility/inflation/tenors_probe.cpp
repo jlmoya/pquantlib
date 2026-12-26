@@ -41,7 +41,7 @@ namespace {
 
 int main() {
     jqml_harness::ReferenceWriter out("termstructures/volatility/inflation/tenors", QL_VERSION,
-                                      "inflation_volatility_tenors_probe");
+                                      "tenors_probe");
     Settings::instance().evaluationDate() = Date(16, September, 2015);
     const Period lag(3, Months);
     for (const bool interpolated : {false, true}) {
