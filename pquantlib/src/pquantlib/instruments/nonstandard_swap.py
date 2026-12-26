@@ -1,19 +1,25 @@
-"""NonstandardSwap — fixed against Ibor with a nominal, rate, gearing and spread for each period.
+"""NonstandardSwap — fixed against floating with a nominal, rate, gearing and spread for each period.
 
-# C++ parity: ql/instruments/nonstandardswap.{hpp,cpp}.
+# C++ parity: ql/instruments/nonstandardswap.{hpp,cpp} (v1.44.1).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon, FixedRateLeg
-from pquantlib.cashflows.ibor_coupon import IborCoupon, IborLeg
+from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+from pquantlib.cashflows.ibor_coupon import IborLeg
+from pquantlib.cashflows.overnight_leg import overnight_leg
+from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.capital_exchange import add_capital_exchanges, coupon_of_redemption
 from pquantlib.instruments.fixed_vs_floating_swap import FixedVsFloatingSwap
+from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import Swap, SwapArguments, SwapResults, SwapType
 from pquantlib.math.closeness import close
 from pquantlib.math.constants import QL_EPSILON
@@ -26,13 +32,14 @@ if TYPE_CHECKING:
     from pquantlib.cashflows.cash_flow import CashFlow
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.ibor_index import IborIndex
+    from pquantlib.time.calendar import Calendar
     from pquantlib.time.schedule import Schedule
 
 
 class NonstandardSwapArguments(SwapArguments):
     """What an engine needs of each flow of both legs.
 
-    # C++ parity: ``NonstandardSwap::arguments`` (nonstandardswap.hpp:126-151). The amount of a coupon that
+    # C++ parity: ``NonstandardSwap::arguments`` (nonstandardswap.hpp:142-167). The amount of a coupon that
     # is not known (C++ ``Null<Real>()``) is ``None``.
     """
 
@@ -57,7 +64,7 @@ class NonstandardSwapArguments(SwapArguments):
         self.floating_is_redemption_flow: list[bool] = []
 
     def validate(self) -> None:
-        """# C++ parity: ``NonstandardSwap::arguments::validate`` (nonstandardswap.cpp:362-394)."""
+        """# C++ parity: ``NonstandardSwap::arguments::validate`` (nonstandardswap.cpp:387-419)."""
         super().validate()
         fixed, floating = len(self.fixed_pay_dates), len(self.floating_pay_dates)
         qassert.require(
@@ -103,16 +110,31 @@ class NonstandardSwapArguments(SwapArguments):
 
 
 class NonstandardSwapResults(SwapResults):
-    """# C++ parity: ``NonstandardSwap::results`` (nonstandardswap.hpp:154-157)."""
+    """# C++ parity: ``NonstandardSwap::results`` (nonstandardswap.hpp:170-173)."""
+
+
+@dataclass(frozen=True, slots=True)
+class _OvernightConventions:
+    """What a swap converted from an overnight one keeps of it; the rounding of the rate is not kept.
+
+    # C++ parity: nonstandardswap.hpp:131-135, nonstandardswap.cpp:60-66.
+    """
+
+    telescopic_value_dates: bool = False
+    averaging_method: RateAveraging = RateAveraging.Compound
+    lookback_days: int | None = None
+    lockout_days: int = 0
+    apply_observation_shift: bool = False
 
 
 class NonstandardSwap(Swap):
     """Fixed against floating, with the terms given for each period.
 
-    # C++ parity: ``class NonstandardSwap`` (nonstandardswap.hpp:40-123).
+    # C++ parity: ``class NonstandardSwap`` (nonstandardswap.hpp:43-139).
 
     ``gearing`` and ``spread`` are one number for all the periods or one for each. Without a
-    ``payment_convention`` both legs take that of the floating schedule.
+    ``payment_convention`` both legs take that of the floating schedule, and without a
+    ``payment_calendar`` each takes that of its own. The coupons on an overnight index are compounded.
     """
 
     def __init__(
@@ -131,8 +153,12 @@ class NonstandardSwap(Swap):
         intermediate_capital_exchange: bool = False,
         final_capital_exchange: bool = False,
         payment_convention: BusinessDayConvention | None = None,
+        payment_lag: int = 0,
+        payment_calendar: Calendar | None = None,
+        *,
+        _overnight: _OvernightConventions | None = None,
     ) -> None:
-        """# C++ parity: the constructors and ``init`` (nonstandardswap.cpp:59-241)."""
+        """# C++ parity: the constructors and ``init`` (nonstandardswap.cpp:70-271)."""
         super().__init__(n_legs=2)
         periods = len(floating_nominal)
         self._type: SwapType = type_
@@ -158,6 +184,8 @@ class NonstandardSwap(Swap):
         self._payment_convention: BusinessDayConvention = (
             payment_convention if payment_convention is not None else floating_schedule.business_day_convention
         )
+        self._payment_lag: int = payment_lag
+        self._payment_calendar: Calendar | None = payment_calendar
 
         n_fixed = len(self._fixed_nominal)
         qassert.require(
@@ -184,22 +212,51 @@ class NonstandardSwap(Swap):
         # With a gearing of zero the leg would have fixed coupons, which have no index to look at.
         self._gearing = [QL_EPSILON if close(g, 0.0) else g for g in self._gearing]
 
+        fixed_leg_calendar = (
+            payment_calendar
+            if payment_calendar is not None and not payment_calendar.empty()
+            else fixed_schedule.calendar
+        )
         self._legs[0] = (
             FixedRateLeg(fixed_schedule)
             .with_notionals(self._fixed_nominal)
             .with_coupon_rates(self._fixed_rate, fixed_day_count)
             .with_payment_adjustment(self._payment_convention)
+            .with_payment_lag(payment_lag)
+            .with_payment_calendar(fixed_leg_calendar)
             .build()
         )
-        self._legs[1] = (
-            IborLeg(floating_schedule, ibor_index)
-            .with_notionals(self._floating_nominal)
-            .with_payment_day_counter(self._floating_day_count)
-            .with_payment_adjustment(self._payment_convention)
-            .with_spreads(self._spread)
-            .with_gearings(self._gearing)
-            .build()
-        )
+        if isinstance(ibor_index, OvernightIndex):
+            overnight = _overnight if _overnight is not None else _OvernightConventions()
+            self._legs[1] = overnight_leg(
+                floating_schedule,
+                ibor_index,
+                self._floating_nominal,
+                payment_day_counter=self._floating_day_count,
+                payment_adjustment=self._payment_convention,
+                payment_calendar=payment_calendar,
+                payment_lag=payment_lag,
+                gearings=self._gearing,
+                spreads=self._spread,
+                telescopic_value_dates=overnight.telescopic_value_dates,
+                averaging_method=overnight.averaging_method,
+                lookback_days=overnight.lookback_days,
+                lockout_days=overnight.lockout_days,
+                apply_observation_shift=overnight.apply_observation_shift,
+            )
+        else:
+            ibor_leg = (
+                IborLeg(floating_schedule, ibor_index)
+                .with_notionals(self._floating_nominal)
+                .with_payment_day_counter(self._floating_day_count)
+                .with_payment_adjustment(self._payment_convention)
+                .with_payment_lag(payment_lag)
+                .with_spreads(self._spread)
+                .with_gearings(self._gearing)
+            )
+            if payment_calendar is not None:
+                ibor_leg.with_payment_calendar(payment_calendar)
+            self._legs[1] = ibor_leg.build()
         add_capital_exchanges(
             self._legs[0],
             self._fixed_nominal,
@@ -220,8 +277,17 @@ class NonstandardSwap(Swap):
     def from_swap(cls, swap: FixedVsFloatingSwap) -> NonstandardSwap:
         """The same swap as ``swap``, with its terms repeated for each period.
 
-        # C++ parity: ``NonstandardSwap(const FixedVsFloatingSwap&)`` (nonstandardswap.cpp:36-57).
+        # C++ parity: ``NonstandardSwap(const FixedVsFloatingSwap&)`` (nonstandardswap.cpp:39-68).
         """
+        overnight = None
+        if isinstance(swap, OvernightIndexedSwap):
+            overnight = _OvernightConventions(
+                swap.telescopic_value_dates(),
+                swap.averaging_method(),
+                swap.lookback_days(),
+                swap.lockout_days(),
+                swap.apply_observation_shift(),
+            )
         fixed, floating = len(swap.fixed_leg()), len(swap.floating_leg())
         return cls(
             swap.swap_type(),
@@ -236,6 +302,9 @@ class NonstandardSwap(Swap):
             swap.spread(),
             swap.floating_day_count(),
             payment_convention=swap.payment_convention(),
+            payment_lag=swap.payment_lag(),
+            payment_calendar=swap.payment_calendar(),
+            _overnight=overnight,
         )
 
     # --- inspectors ------------------------------------------------------
@@ -270,7 +339,7 @@ class NonstandardSwap(Swap):
     def spread(self) -> float:
         """The spread, if it was given as one number.
 
-        # C++ parity: ``NonstandardSwap::spread`` (nonstandardswap.hpp:187-191).
+        # C++ parity: ``NonstandardSwap::spread`` (nonstandardswap.hpp:212-216).
         """
         qassert.require(
             self._single_spread_and_gearing, "spread is a vector, use spreads inspector instead"
@@ -280,7 +349,7 @@ class NonstandardSwap(Swap):
     def gearing(self) -> float:
         """The gearing, if it was given as one number.
 
-        # C++ parity: ``NonstandardSwap::gearing`` (nonstandardswap.hpp:193-197).
+        # C++ parity: ``NonstandardSwap::gearing`` (nonstandardswap.hpp:218-222).
         """
         qassert.require(
             self._single_spread_and_gearing, "gearing is a vector, use gearings inspector instead"
@@ -299,6 +368,13 @@ class NonstandardSwap(Swap):
     def payment_convention(self) -> BusinessDayConvention:
         return self._payment_convention
 
+    def payment_lag(self) -> int:
+        return self._payment_lag
+
+    def payment_calendar(self) -> Calendar | None:
+        """The calendar given to the constructor, or ``None``."""
+        return self._payment_calendar
+
     def fixed_leg(self) -> list[CashFlow]:
         return list(self._legs[0])
 
@@ -308,7 +384,7 @@ class NonstandardSwap(Swap):
     # --- Instrument interface -------------------------------------------
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
-        """# C++ parity: ``NonstandardSwap::setupArguments`` (nonstandardswap.cpp:243-352)."""
+        """# C++ parity: ``NonstandardSwap::setupArguments`` (nonstandardswap.cpp:273-378)."""
         super().setup_arguments(args)
         if not isinstance(args, NonstandardSwapArguments):
             return  # the engine of any swap
@@ -341,7 +417,7 @@ class NonstandardSwap(Swap):
         args.floating_coupons = []
         args.floating_is_redemption_flow = []
         for flow in self._legs[1]:
-            if isinstance(flow, IborCoupon):
+            if isinstance(flow, FloatingRateCoupon):
                 args.floating_reset_dates.append(flow.accrual_start_date())
                 args.floating_fixing_dates.append(flow.fixing_date())
                 args.floating_accrual_times.append(flow.accrual_period())

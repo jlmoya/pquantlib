@@ -1,9 +1,9 @@
 """Flows of principal between the coupons of a leg.
 
 # C++ parity: ``FloatFloatSwap::init`` and ``NonstandardSwap::init`` have these statements once for each
-# leg (ql/instruments/floatfloatswap.cpp:330-372, ql/instruments/nonstandardswap.cpp:172-223), and the
-# ``setupArguments`` of both look for the coupon of a redemption (floatfloatswap.cpp:450-458,
-# nonstandardswap.cpp:272-280).
+# leg (ql/instruments/floatfloatswap.cpp:331-370, ql/instruments/nonstandardswap.cpp:212-254), and the
+# ``setupArguments`` of both look for the coupon of a redemption (floatfloatswap.cpp:458-466,
+# nonstandardswap.cpp:303-311).
 """
 
 from __future__ import annotations

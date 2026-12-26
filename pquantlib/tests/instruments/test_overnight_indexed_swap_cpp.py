@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from pquantlib.cashflows.coupon import Coupon
+from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -26,10 +27,12 @@ from pquantlib.indexes.ibor.sonia import Sonia
 from pquantlib.indexes.ibor.swestr import Swestr
 from pquantlib.indexes.ibor.tonar import Tonar
 from pquantlib.instruments.make_ois import MakeOIS
+from pquantlib.instruments.nonstandard_swap import NonstandardSwap
 from pquantlib.instruments.overnight_indexed_swap import OvernightIndexedSwap
 from pquantlib.instruments.swap import SwapType
 from pquantlib.math.rounding import ClosestRounding
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import EmptyCalendar
@@ -37,8 +40,10 @@ from pquantlib.time.calendars.joint_calendar import JointCalendar
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.united_states import UnitedStates
 from pquantlib.time.date import Date
+from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
+from pquantlib.time.schedule import Schedule
 from pquantlib.time.time_unit import TimeUnit
 
 _NOMINAL = 100.0
@@ -199,3 +204,69 @@ def test_settlement_calendar() -> None:
     )
     assert swap.start_date() == expected
     assert expected != index.fixing_calendar().advance(today, 2, TimeUnit.Days)
+
+
+def test_nonstandard_swap_conversion_preserves_observation_conventions() -> None:
+    today = Date.from_ymd(30, Month.June, 2025)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, 0.03, Actual360())
+    sofr = Sofr(curve)
+    calendar = sofr.fixing_calendar()
+    start = calendar.advance(today, 1, TimeUnit.Years)
+    end = calendar.advance(start, 2, TimeUnit.Years)
+    modified = BusinessDayConvention.ModifiedFollowing
+    schedule = Schedule.from_rule(
+        start, end, Period(6, TimeUnit.Months), calendar, modified, modified, DateGeneration.Forward, False
+    )
+
+    source = OvernightIndexedSwap(
+        SwapType.Payer,
+        1.0,
+        schedule,
+        0.03,
+        Actual360(),
+        sofr,
+        0.0,
+        2,
+        BusinessDayConvention.Following,
+        calendar,
+        True,
+        RateAveraging.Compound,
+        5,
+        2,
+        True,
+    )
+    converted = NonstandardSwap.from_swap(source)
+    source_coupon, converted_coupon = source.overnight_leg()[0], converted.floating_leg()[0]
+    assert isinstance(source_coupon, OvernightIndexedCoupon)
+    assert isinstance(converted_coupon, OvernightIndexedCoupon)
+    assert converted_coupon.fixing_days() == source_coupon.fixing_days()
+    assert converted_coupon.lockout_days() == source_coupon.lockout_days()
+    assert converted_coupon.apply_observation_shift() == source_coupon.apply_observation_shift()
+    assert converted_coupon.value_dates() == source_coupon.value_dates()
+    assert converted_coupon.fixing_dates() == source_coupon.fixing_dates()
+
+    simple_source = OvernightIndexedSwap(
+        SwapType.Payer,
+        1.0,
+        schedule,
+        0.03,
+        Actual360(),
+        sofr,
+        0.0,
+        2,
+        BusinessDayConvention.Following,
+        calendar,
+        False,
+        RateAveraging.Simple,
+    )
+    simple_converted = NonstandardSwap.from_swap(simple_source)
+    simple_converted_coupon = simple_converted.floating_leg()[0]
+    assert isinstance(simple_converted_coupon, OvernightIndexedCoupon)
+    assert simple_converted_coupon.averaging_method() == RateAveraging.Simple
+
+    engine = DiscountingSwapEngine(curve)
+    for swap in (source, converted, simple_source, simple_converted):
+        swap.set_pricing_engine(engine)
+    assert abs(converted.npv() - source.npv()) <= 1.0e-12
+    assert abs(simple_converted.npv() - simple_source.npv()) <= 1.0e-12
