@@ -62,7 +62,7 @@ from pquantlib.pricingengines.capfloor.black_capfloor_engine import (
 )
 from pquantlib.pricingengines.capfloor.gaussian1d_capfloor_engine import Gaussian1dCapFloorEngine
 from pquantlib.pricingengines.capfloor.tree_capfloor_engine import TreeCapFloorEngine
-from pquantlib.pricingengines.conundrum_pricer import AnalyticHaganPricer, NumericHaganPricer
+from pquantlib.pricingengines.conundrum_pricer import AnalyticHaganPricer, NumericHaganPricer, YieldCurveModel
 from pquantlib.pricingengines.credit.integral_cds_engine import IntegralCdsEngine
 from pquantlib.pricingengines.credit.isda_cds_engine import IsdaCdsEngine
 from pquantlib.pricingengines.credit.midpoint_cds_engine import MidPointCdsEngine
@@ -360,8 +360,8 @@ def _listeners() -> dict[str, tuple[Observable, dict[str, Observable]]]:
 
     reversion = SimpleQuote(0.03)
     by_reversion: dict[str, Observable] = {"mean reversion": reversion, "volatility": swaption_vol}
-    listeners["NumericHaganPricer"] = NumericHaganPricer(swaption_vol, 0, reversion), by_reversion
-    listeners["AnalyticHaganPricer"] = AnalyticHaganPricer(swaption_vol, 0, reversion), by_reversion
+    listeners["NumericHaganPricer"] = NumericHaganPricer(swaption_vol, YieldCurveModel.Standard, reversion), by_reversion
+    listeners["AnalyticHaganPricer"] = AnalyticHaganPricer(swaption_vol, YieldCurveModel.Standard, reversion), by_reversion
 
     later = _TODAY + 365
     bond = ZeroCouponBond(2, cal, 100.0, _TODAY + 1000)
