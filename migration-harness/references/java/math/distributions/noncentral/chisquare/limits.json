@@ -1,0 +1,150 @@
+{
+ "cases": [
+  {
+   "expected": 0.35901464438914027,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 5.0
+   },
+   "name": "df 6, ncp 1, x 5"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 20004.0
+   },
+   "name": "df 6, ncp 1, x 20004"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 20006.0
+   },
+   "name": "df 6, ncp 1, x 20006"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 20008.0
+   },
+   "name": "df 6, ncp 1, x 20008"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 20010.0
+   },
+   "name": "df 6, ncp 1, x 20010"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 6.0,
+    "ncp": 1.0,
+    "x": 50000.0
+   },
+   "name": "df 6, ncp 1, x 50000"
+  },
+  {
+   "expected": 0.7428644433658369,
+   "inputs": {
+    "df": 1000.0,
+    "ncp": 1000.0,
+    "x": 2050.0
+   },
+   "name": "df 1000, ncp 1000, x 2050"
+  },
+  {
+   "expected": 0.12494574272218405,
+   "inputs": {
+    "df": 1000.0,
+    "ncp": 1400.0,
+    "x": 2300.0
+   },
+   "name": "df 1000, ncp 1400, x 2300"
+  },
+  {
+   "expected": 0.75877873714836,
+   "inputs": {
+    "df": 10000.0,
+    "ncp": 1.0,
+    "x": 10100.0
+   },
+   "name": "df 10000, ncp 1, x 10100"
+  },
+  {
+   "expected": 0.9999999998140406,
+   "inputs": {
+    "df": 10000.0,
+    "ncp": 1.0,
+    "x": 16000.0
+   },
+   "name": "df 10000, ncp 1, x 16000"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 10000.0,
+    "ncp": 10000.0,
+    "x": 20000.0
+   },
+   "name": "df 10000, ncp 10000, x 20000"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 10000.0,
+    "ncp": 9000.0,
+    "x": 12000.0
+   },
+   "name": "df 10000, ncp 9000, x 12000"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 10000.0,
+    "ncp": 10000.0,
+    "x": 100000.0
+   },
+   "name": "df 10000, ncp 10000, x 100000"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 3.0,
+    "ncp": 1500.0,
+    "x": 1500.0
+   },
+   "name": "df 3, ncp 1500, x 1500"
+  },
+  {
+   "expected": 0.5513166594973353,
+   "inputs": {
+    "df": 0.001,
+    "ncp": 0.5,
+    "x": 1e-300
+   },
+   "name": "df 0.001, ncp 0.5, x 1e-300"
+  },
+  {
+   "expected": 0.0,
+   "inputs": {
+    "df": 500.0,
+    "ncp": 1.0,
+    "x": 0.001
+   },
+   "name": "df 500, ncp 1, x 0.001"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "math/distributions/noncentral/chisquare/limits"
+}
