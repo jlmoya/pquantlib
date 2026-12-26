@@ -34,8 +34,11 @@ clamps ``x < xs[0] -> 0`` and ``x > xs[-1] -> n-2``.
 
 from __future__ import annotations
 
+import inspect
 from abc import ABC, abstractmethod
 from bisect import bisect_right
+from functools import cache
+from typing import Any, Protocol, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -201,3 +204,25 @@ class Interpolation(ABC):
             qassert.fail(
                 f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed"
             )
+
+
+class SimpleInterpolator(Protocol):
+    """A factory of interpolations. Those of the library also have the argument ``update``."""
+
+    def interpolate(self, x_seq: Array, y_seq: Array, /) -> Interpolation: ...
+
+
+def interpolate_without_update(interpolator: SimpleInterpolator, x_seq: Array, y_seq: Array) -> Interpolation:
+    """An interpolation that is not calculated before its ``update``.
+
+    # C++ parity: ``detail::interpolateWithoutUpdate``. As there, a factory whose
+    # ``interpolate`` has no argument ``update`` calculates the interpolation at once.
+    """
+    if _has_update_argument(type(interpolator)):
+        return cast("Any", interpolator).interpolate(x_seq, y_seq, update=False)
+    return interpolator.interpolate(x_seq, y_seq)
+
+
+@cache
+def _has_update_argument(interpolator: type[SimpleInterpolator]) -> bool:
+    return "update" in inspect.signature(interpolator.interpolate).parameters
