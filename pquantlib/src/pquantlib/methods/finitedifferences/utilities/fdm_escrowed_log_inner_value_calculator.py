@@ -13,6 +13,7 @@ observable spot adds back the present value of the dividends still due::
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import final
 
 from pquantlib.math import ieee
@@ -56,10 +57,16 @@ class FdmEscrowedLogInnerValueCalculator(FdmInnerValueCalculator):
 
         # C++ parity: ``FdmEscrowedLogInnerValueCalculator::innerValue``.
         """
-        s_t = ieee.exp(self._mesher.location(iterator, self._direction))
-        spot = s_t - self._escrowed_dividend_adj.dividend_adjustment(t)
+        return self._inner_value_at(t)(iterator)
 
-        return self._payoff(spot)
+    def _inner_value_at(self, t: float) -> Callable[[FdmLinearOpIterator], float]:
+        adjustment = self._escrowed_dividend_adj.dividend_adjustment(t)
+
+        def value(iterator: FdmLinearOpIterator) -> float:
+            s_t = ieee.exp(self._mesher.location(iterator, self._direction))
+            return self._payoff(s_t - adjustment)
+
+        return value
 
     def avg_inner_value(self, iterator: FdmLinearOpIterator, t: float) -> float:
         """Same as :meth:`inner_value`.
