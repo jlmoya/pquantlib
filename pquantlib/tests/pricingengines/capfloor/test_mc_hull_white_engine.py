@@ -340,10 +340,8 @@ def test_mc_agrees_with_the_analytic_engine(cpp: dict[str, Any], is_cap: bool) -
 
     mc_key = "mc_cap_n4095_seed42" if is_cap else "mc_floor_n4095_seed42"
     mc = cpp[mc_key]["expected"]
-    # 4095 antithetic-free samples: the MC mean must sit within 3 standard
-    # errors of the analytic price. This is a sanity band on the C++ numbers
-    # themselves, not the cross-validation (which is exact above).
-    assert abs(mc["npv"] - expected["npv"]) < 3.0 * mc["error_estimate"]
+    # The two numbers of C++ are 4.94e-4 and 4.11e-5 apart, 1.2 and 0.1 standard errors.
+    assert abs(mc["npv"] - expected["npv"]) < (5e-4 if is_cap else 5e-5)
 
 
 # --------------------------------------------------------------------------

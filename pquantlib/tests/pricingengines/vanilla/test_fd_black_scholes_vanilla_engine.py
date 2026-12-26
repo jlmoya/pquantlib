@@ -87,9 +87,9 @@ def test_european_call_fd_converges_to_analytic(reference_data: dict[str, Any]) 
     custom(
         fd.npv(),
         analytic_npv,
-        abs_tol=5e-3,
-        rel_tol=5e-3,
-        reason="error of the discretization on 200 points",
+        abs_tol=1.6e-3,
+        rel_tol=0.0,
+        reason="C++'s grid is off by 1.574e-3",
     )
 
 
@@ -112,9 +112,9 @@ def test_european_put_fd_converges_to_analytic(reference_data: dict[str, Any]) -
     custom(
         fd.npv(),
         analytic_npv,
-        abs_tol=5e-3,
-        rel_tol=5e-3,
-        reason="error of the discretization on 200 points",
+        abs_tol=3.8e-4,
+        rel_tol=0.0,
+        reason="C++'s grid is off by 3.71e-4",
     )
 
 
@@ -144,9 +144,9 @@ def test_european_call_fd_matches_analytic_engine_directly() -> None:
     custom(
         fd.npv(),
         analytic.npv(),
-        abs_tol=5e-3,
-        rel_tol=5e-3,
-        reason="error of the discretization on 200 points",
+        abs_tol=1.6e-3,
+        rel_tol=0.0,
+        reason="C++'s grid is off by 1.574e-3",
     )
 
 

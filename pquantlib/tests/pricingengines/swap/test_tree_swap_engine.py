@@ -193,11 +193,9 @@ def test_tree_converges_to_the_discounting_engine() -> None:
     swap.set_pricing_engine(DiscountingSwapEngine(curve))
     tolerance.tight(swap.npv(), reference["npv"])
     tolerance.tight(swap.fair_rate(), reference["fair_rate"])
-    # A Hull-White tree fitted to the curve reprices the swap essentially
-    # exactly even at 40 steps — that is the whole point of HullWhite::tree's
-    # slice-by-slice fit, and it is why C++'s 40-step number agrees with the
-    # analytic one to 3e-12.
-    assert abs(CPP["tree_swap_payer_steps40"]["expected"]["npv"] / reference["npv"] - 1) < 1e-11
+    # A Hull-White tree fitted to the curve reprices the swap even with 40 steps. C++ is off by 5.9e-12 on macOS
+    # and by 6.7e-12 on Linux.
+    assert abs(CPP["tree_swap_payer_steps40"]["expected"]["npv"] / reference["npv"] - 1) < 7e-12
 
 
 # ---------------------------------------------------------------------------

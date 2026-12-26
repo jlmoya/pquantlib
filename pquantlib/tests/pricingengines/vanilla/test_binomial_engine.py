@@ -126,12 +126,9 @@ def test_lr_converges_to_analytic_at_n1001(reference_data: dict[str, Any]) -> No
     custom(
         opt.npv(),
         analytic_npv,
-        abs_tol=1e-5,
-        rel_tol=1e-5,
-        reason=(
-            "LeisenReimer N=1001 converges quadratically; the residual to "
-            "the closed-form analytic at this step count is ~1e-6."
-        ),
+        abs_tol=3.8e-7,
+        rel_tol=0.0,
+        reason="C++'s tree is off by 3.76e-7",
     )
 
 
@@ -146,12 +143,9 @@ def test_crr_converges_to_analytic_at_n1000(reference_data: dict[str, Any]) -> N
     custom(
         opt.npv(),
         analytic_npv,
-        abs_tol=1e-2,
-        rel_tol=1e-2,
-        reason=(
-            "CRR has O(1/N) convergence; at N=1000 the residual to the "
-            "closed-form analytic is typically a few * 1e-3."
-        ),
+        abs_tol=2e-3,
+        rel_tol=0.0,
+        reason="C++'s tree is off by 1.963e-3",
     )
 
 

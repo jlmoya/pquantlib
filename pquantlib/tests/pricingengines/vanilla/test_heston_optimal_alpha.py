@@ -60,9 +60,9 @@ def test_alphas_and_evaluations_match_cpp(case: dict[str, Any]) -> None:
     smaller_minus_one = alpha.alpha_smaller_minus_one(strike)
     for name, minimum in (("greaterZero", greater_zero), ("smallerMinusOne", smaller_minus_one)):
         # The search stops at a relative step of 2**-25, where the function is flat. So rounding decides on the
-        # position: a change of the last bit of the spot moves C++'s own by up to 3.2e-8. One case is that sensitive.
-        if (case["name"], name) != ("1", "smallerMinusOne"):
-            tolerance.loose(minimum[0], expected[name][0])
+        # position: C++ on Linux is up to 6.3e-10 away from C++ on macOS, and in one case 3.1e-8.
+        limit = 4e-8 if (case["name"], name) == ("1", "smallerMinusOne") else 7e-10
+        tolerance.custom(minimum[0], expected[name][0], abs_tol=0.0, rel_tol=limit, reason="C++ moves as much")
         tolerance.tight(minimum[1], expected[name][1])
     best = greater_zero if expected["alpha"] > 0.0 else smaller_minus_one
     tolerance.exact(alpha(strike), best[0])

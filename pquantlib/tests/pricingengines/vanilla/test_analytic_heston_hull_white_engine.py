@@ -191,15 +191,8 @@ def test_branch_threshold_gap_reproduces_cpp() -> None:
     Comparing the *gap* to C++'s gap is what proves the port lands on the same
     side of the strict ``>`` and evaluates the cancelling sum in the same order.
 
-    Tolerance derivation. The gap is 1.29e-6 formed by subtracting two NPVs of
-    10.02, so it is itself a cancellation of seven decimal digits. Each NPV comes
-    from an adaptive quadrature and matches C++ to ~1e-14 relative — 1e-13
-    absolute — so the difference inherits ~2e-13 of absolute error, i.e. 1.6e-7
-    relative. TIGHT (1e-12 rel) is unreachable here for arithmetic reasons and
-    would be a false pass if it happened to hold; 1e-6 relative is the honest
-    bound with half a decade of headroom, and it is still four orders of
-    magnitude smaller than what taking the wrong branch does (the gap would
-    change sign or vanish entirely).
+    The gap is 1.29e-6, the difference of two prices of 10.02, so the last bits of
+    the prices are all that it can be off by.
     """
     below = _build(CPP["hhw_a_at_threshold"]["inputs"]).npv()
     above = _build(CPP["hhw_a_just_above_threshold"]["inputs"]).npv()
@@ -211,9 +204,9 @@ def test_branch_threshold_gap_reproduces_cpp() -> None:
     tolerance.custom(
         below - above,
         cpp_gap,
-        abs_tol=1e-12,
-        rel_tol=1e-6,
-        reason="difference of two ~10.02 NPVs; 7 digits cancel, leaving ~1.6e-7",
+        abs_tol=3e-14,
+        rel_tol=0.0,
+        reason="C++ moves by 2.2e-14 when an input changes in the last bit",
     )
 
 

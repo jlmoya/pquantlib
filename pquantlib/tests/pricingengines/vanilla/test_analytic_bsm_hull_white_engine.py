@@ -217,9 +217,8 @@ def test_branch_threshold_gap_reproduces_cpp() -> None:
     )
     assert below != above, "one ULP of `a` must flip the branch"
     tolerance.tight(below - above, cpp_gap)
-    # And the branches are still consistent to the accuracy the cancellation
-    # leaves, which is ~1e-7 relative — not the 1e-15 a naive reading expects.
-    assert abs(below - above) / below < 1e-6
+    # The cancellation leaves no more than this: C++'s branches are 1.35e-7 apart.
+    assert abs(below - above) / below < 1.4e-7
 
 
 def test_zero_hull_white_vol_collapses_to_black_scholes() -> None:
@@ -239,11 +238,8 @@ def test_zero_hull_white_vol_collapses_to_black_scholes() -> None:
 
     tolerance.tight(hybrid.npv(), expected["npv"])
     tolerance.tight(plain.npv(), expected["analytic_european_npv"])
-    # C++ itself only agrees to ~1.5e-10 absolute here: with sigma = 1e-12 the
-    # offset is ~1e-24 * t^3 but `eta * mu` still perturbs the last bits. Assert
-    # the same closeness the C++ pair shows rather than a tighter one.
-    cpp_gap = abs(expected["npv"] - expected["analytic_european_npv"])
-    assert abs(hybrid.npv() - plain.npv()) <= max(cpp_gap * 10.0, 1e-9)
+    # sigma is 1e-12 and not 0: C++'s two prices are 1.46e-10 apart.
+    assert abs(hybrid.npv() - plain.npv()) < 1.5e-10
 
 
 def test_zero_spot_throws() -> None:

@@ -73,11 +73,14 @@ def test_prices_match_cpp(case: dict[str, Any]) -> None:
             if expected[name] is None:  # NaN in C++, whose formula is 0/0 at the end of the range
                 assert math.isnan(option.npv())
             else:
+                low_sigma = case["name"].startswith("low_sigma")
                 tolerance.custom(
                     option.npv(),
                     expected[name],
-                    abs_tol=1e-12,
+                    abs_tol=5e-13 if low_sigma else 7e-14,
                     rel_tol=1e-12,
-                    reason="the price is the difference of two amounts of the size of the spot, which is 100",
+                    reason="C++ on Linux is up to 4.3e-13 away from C++ on macOS"
+                    if low_sigma
+                    else "C++ moves by 6.9e-14 when an input changes in the last bit",
                 )
             assert engine.number_of_evaluations() == expected[f"{name}_evaluations"]

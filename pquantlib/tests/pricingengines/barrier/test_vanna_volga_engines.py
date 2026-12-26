@@ -99,7 +99,13 @@ def test_bdc_premium_adjusted_strike_roundtrip() -> None:
         for ot, delta in ((OptionType.Call, 0.25), (OptionType.Put, -0.25)):
             bdc = BlackDeltaCalculator(ot, dt, spot, d_disc, f_disc, std_dev)
             k = bdc.strike_from_delta(delta)
-            tolerance.loose(bdc.delta_from_strike(k), delta)
+            tolerance.custom(
+                bdc.delta_from_strike(k),
+                delta,
+                abs_tol=1.6e-12 if ot == OptionType.Call else 6e-13,
+                rel_tol=0.0,
+                reason="C++'s solver is off by 1.55e-12 for the call and 5.5e-13 for the put",
+            )
 
 
 # --- DeltaVolQuote ------------------------------------------------------

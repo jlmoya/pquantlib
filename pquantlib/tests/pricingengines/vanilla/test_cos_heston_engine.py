@@ -39,8 +39,7 @@ Tolerance
 ---------
 A price is ``spot*qf - K*df*(1 - s)``, a difference of two numbers of size 100,
 so it has an absolute error of some units in the last place of 100 however small
-it is: 1e-13. At ``A/fellerbad/1w/Call/K=160`` C++ gives ``-2.35e-14`` and the
-port ``-5.68e-14``, and both are zero.
+it is. C++ moves by 5.7e-14 when an input changes in the last bit. At ``A/fellerbad/1w/Call/K=160`` C++ gives ``-2.35e-14``, which is zero.
 """
 
 from __future__ import annotations
@@ -82,7 +81,7 @@ MARKET_A_R: float = 0.05
 MARKET_A_Q: float = 0.02
 
 # See "Tolerance" in the module docstring.
-_NPV_ABS_FLOOR: float = 1e-13
+_NPV_ABS_FLOOR: float = 6e-14
 
 CUMULANT_CASES: list[str] = sorted(n for n in CPP if n.startswith("cos_cumulants_"))
 CHF_CASES: list[str] = sorted(n for n in CPP if n.startswith("cos_chf_"))

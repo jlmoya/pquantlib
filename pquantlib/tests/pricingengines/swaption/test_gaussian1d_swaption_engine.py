@@ -227,8 +227,4 @@ def test_integration_and_jamshidian_agree(cpp: dict[str, Any], name: str) -> Non
 
     _check(integ.npv(), expected["integration_npv"])
     _check(jam.npv(), expected["jamshidian_npv"])
-    # The two engines must agree at least as well as C++'s own pair does.
-    # C++'s |difference| is between 4e-7 and 2.6e-6 on these markets; allow
-    # a 10% slack on that bound rather than a fresh magic number.
-    cpp_difference = expected["abs_difference"]
-    assert abs(integ.npv() - jam.npv()) <= cpp_difference * 1.1
+    tolerance.tight(abs(integ.npv() - jam.npv()), expected["abs_difference"])

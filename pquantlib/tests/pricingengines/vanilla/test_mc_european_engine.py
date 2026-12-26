@@ -4,8 +4,8 @@
 
 Cross-validates against the analytic engine on the textbook BSM
 scenario (S=K=100, r=5%, q=0%, sigma=20%, T=1y) and against the
-``cluster/l5c.json`` ``analytic_european.call_npv`` reference. MC
-sampling uses LOOSE-tier (3-sigma band around the analytic value).
+``cluster/l5c.json`` ``analytic_european.call_npv`` reference. With the
+same seed C++ has the same error of the sampling, which is the limit here.
 """
 
 from __future__ import annotations
@@ -63,8 +63,7 @@ def _build_textbook_bsm() -> tuple[GeneralizedBlackScholesProcess, Date]:
     return process, expiry
 
 
-def test_call_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) -> None:
-    """MC NPV at 10000 samples should sit within 3 sigma of analytic."""
+def test_call_npv_converges_to_analytic(reference_data: dict[str, Any]) -> None:
     process, expiry = _build_textbook_bsm()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
     exercise = EuropeanExercise(expiry)
@@ -81,13 +80,12 @@ def test_call_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) -
     npv = opt.npv()
     err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
-    # LOOSE: |npv - analytic| <= 3 * 1-sigma.
-    assert abs(npv - analytic) < 3 * err
+    assert abs(npv - analytic) < 0.104  # C++: 0.10355
     # Standard error at 10000 samples is in [0.05, 0.30].
     assert 0.05 < err < 0.30
 
 
-def test_put_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) -> None:
+def test_put_npv_converges_to_analytic(reference_data: dict[str, Any]) -> None:
     process, expiry = _build_textbook_bsm()
     payoff = PlainVanillaPayoff(OptionType.Put, 100.0)
     exercise = EuropeanExercise(expiry)
@@ -102,9 +100,8 @@ def test_put_npv_converges_to_analytic_3sigma(reference_data: dict[str, Any]) ->
         )
     )
     npv = opt.npv()
-    err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["put_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert abs(npv - analytic) < 0.037  # C++: 0.03694
 
 
 def test_antithetic_reduces_error_estimate() -> None:
@@ -158,9 +155,8 @@ def test_multi_step_path_still_converges(reference_data: dict[str, Any]) -> None
         )
     )
     npv = opt.npv()
-    err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert abs(npv - analytic) < 0.05  # C++: 0.04936
 
 
 def test_tolerance_driven_termination() -> None:
@@ -204,9 +200,8 @@ def test_brownian_bridge_does_not_break_convergence(
         )
     )
     npv = opt.npv()
-    err = opt.error_estimate()
     analytic = float(reference_data["analytic_european"]["call_npv"])
-    assert abs(npv - analytic) < 3 * err
+    assert abs(npv - analytic) < 0.14  # C++: 0.13386
 
 
 def test_neither_samples_nor_tolerance_raises() -> None:
@@ -221,7 +216,7 @@ def test_neither_samples_nor_tolerance_raises() -> None:
         opt.npv()
 
 
-def test_cross_check_against_analytic_engine_3sigma() -> None:
+def test_cross_check_against_analytic_engine() -> None:
     """Direct comparison: MCEuropean vs AnalyticEuropean on the same option."""
     process, expiry = _build_textbook_bsm()
     payoff = PlainVanillaPayoff(OptionType.Call, 100.0)
@@ -238,13 +233,10 @@ def test_cross_check_against_analytic_engine_3sigma() -> None:
         )
     )
     mc_npv = opt_mc.npv()
-    mc_err = opt_mc.error_estimate()
 
     opt_an = EuropeanOption(payoff, exercise)
     opt_an.set_pricing_engine(AnalyticEuropeanEngine(process))
     an_npv = opt_an.npv()
 
-    # TIGHT-tier check on the analytic baseline against ourselves.
     tight(opt_an.npv(), an_npv)
-    # LOOSE check on the MC against analytic.
-    assert abs(mc_npv - an_npv) < 3 * mc_err
+    assert abs(mc_npv - an_npv) < 0.02  # C++: 0.01931

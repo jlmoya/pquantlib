@@ -61,9 +61,6 @@ def _model() -> tuple[HestonModel, Date]:
     return HestonModel(process), expiry
 
 
-_REASON_PDF = "two different integrals of the same price, one of them over a truncated range"
-
-
 def test_pdf_matches_classic_heston(refs: dict[str, Any]) -> None:
     """Cross-check against the classic Heston engine (Gatheral)."""
     model, expiry = _model()
@@ -76,5 +73,5 @@ def test_pdf_matches_classic_heston(refs: dict[str, Any]) -> None:
     opt.set_pricing_engine(AnalyticHestonEngine(model))
     classic_npv = opt.npv()
 
-    custom(pdf_npv, classic_npv, abs_tol=1e-4, rel_tol=1e-6, reason=_REASON_PDF)
+    custom(pdf_npv, classic_npv, abs_tol=7e-9, rel_tol=0.0, reason="C++'s two integrals are 6.994e-9 apart")
     tight(pdf_npv, float(refs["analytic_pdf_heston"]["pdf_npv"]))

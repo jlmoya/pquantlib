@@ -741,11 +741,10 @@ def test_operator_splitting_degenerate_branch_is_reached(cpp: dict[str, Any]) ->
         reason="degenerate branch",
     )
 
-    # The nearby non-degenerate correlation takes the generic branch and lands
-    # within 1e-5 — which is what makes the two branches a continuation of one
-    # another rather than two unrelated formulas.
+    # The nearby correlation takes the generic branch, and the two branches are a continuation of one another:
+    # C++'s prices are 1.05e-6 apart.
     near = float(cpp["os_near_degenerate_call_Second"]["expected"]["npv"])
-    assert abs(near - npv) < 1e-5
+    assert abs(near - npv) < 1.1e-6
 
 
 def test_operator_splitting_put_is_call_minus_forward(cpp: dict[str, Any]) -> None:
@@ -1548,25 +1547,16 @@ def test_lsm_calibration_seed_is_null_size(cpp: dict[str, Any]) -> None:
     calibration.add_samples(int(inputs["calibration_samples"]))
     lsm.calibrate()
 
-    # The regression coefficients are the one quantity here that is not TIGHT.
-    # The monomial design matrix over states clustered near 1 is ill
-    # conditioned — the fitted coefficients reach ~1e3 while the values being
-    # fitted are ~1e1, so the normal system cancels by ~1e2 — and the two
-    # libraries solve it with different SVD routines (QuantLib's own Jacobi
-    # implementation vs LAPACK ``gelsd`` behind ``numpy.linalg.lstsq``). Their
-    # agreement is bounded by ``cond(A) * eps``, measured at 1.0e-11 relative
-    # across all seven vectors. 1e-9 leaves two orders in hand and is still
-    # sharp: a wrong basis ordering or a wrong ITM filter moves these
-    # coefficients by 100%, not by 1e-9. The quantity that matters — the NPV
-    # below — is asserted at TIGHT.
+    # The states are close to 1 and their monomials nearly dependent, so the last bits of the paths show here. The
+    # price below does not depend on them.
     for k, coefficients in enumerate(lsm.coefficients()):
         for got, want in zip(coefficients, expected[f"coeff_{k}"], strict=True):
             tolerance.custom(
                 float(got),
                 float(want),
-                abs_tol=1e-9,
-                rel_tol=1e-9,
-                reason=f"coeff_{k}: ill-conditioned least squares, two SVD routines",
+                abs_tol=0.0,
+                rel_tol=8e-11,
+                reason=f"coeff_{k}: C++ moves by 7.5e-11 when an input changes in the last bit",
             )
 
     accumulator = GeneralStatistics()

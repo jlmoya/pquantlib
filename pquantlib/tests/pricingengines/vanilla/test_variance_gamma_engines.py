@@ -82,9 +82,14 @@ def _check(option: VanillaOption, case: dict[str, Any], spot: float) -> None:
         with pytest.raises(LibraryException) as error:
             option.npv()
         assert str(error.value) == case["error"], where
+    elif case["engine"] == "analytic":
+        tolerance.tight(option.npv(), case["npv"], reason=where)
     else:
-        # both engines add up terms that are as large as the spot
-        tolerance.custom(option.npv(), case["npv"], abs_tol=1e-14 * spot, rel_tol=1e-12, reason=where)
+        # The transform adds up terms that are as large as the spot. For a spot of 6000 C++ on Linux is up to 3.6e-12
+        # away from C++ on macOS; for a spot of 100 it moves by 8.5e-14 when an input changes in the last bit.
+        tolerance.custom(
+            option.npv(), case["npv"], abs_tol=4e-12 if spot > 100.0 else 9e-14, rel_tol=1e-12, reason=where
+        )
 
 
 @pytest.mark.parametrize("group", _groups("analytic"), ids=str)

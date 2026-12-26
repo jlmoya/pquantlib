@@ -138,10 +138,7 @@ def test_gaussian1d_capfloor_engine_zero_vol_intrinsic_match(
 ) -> None:
     """Cross-check vs the deterministic intrinsic at zero vol.
 
-    Both Python and C++ engines deviate from the deterministic
-    intrinsic by a similar small amount (Gaussian smoothing at
-    sigma=1e-8). The deviation must be < 1 unit of notional on a 1M
-    notional cap.
+    sigma is 1e-8 and the grid has a step, so the engines deviate from it.
     """
     expected: dict[str, Any] = cluster_refs["gaussian1d_capfloor_zerovol"]
     cap, curve, _idx = _build_cap(float(expected["strike"]))
@@ -163,13 +160,9 @@ def test_gaussian1d_capfloor_engine_zero_vol_intrinsic_match(
     custom(
         npv,
         intrinsic,
-        abs_tol=10.0,
-        rel_tol=1e-4,
-        reason=(
-            "Zero-vol degenerate limit smoothing — both engines match "
-            "the deterministic intrinsic to within ~10 units of notional "
-            "1e6 because sigma=1e-8 isn't exactly zero."
-        ),
+        abs_tol=2.8,
+        rel_tol=0.0,
+        reason="C++'s engine is off by 2.769",
     )
 
 

@@ -168,11 +168,8 @@ def test_zero_rate_vol_collapses_to_black_scholes() -> None:
 
     tolerance.tight(hybrid.npv(), expected["npv"])
     tolerance.tight(plain.npv(), expected["analytic_european_npv"])
-    # C++'s own two numbers differ by 1.3e-10 (the Simpson integral is only
-    # requested to 1e-5 absolute, and sigma_r = 1e-12 rather than 0). Require the
-    # Python pair to be at least as close as the C++ pair, with a decade of slack.
-    cpp_gap = abs(expected["npv"] - expected["analytic_european_npv"])
-    assert abs(hybrid.npv() - plain.npv()) <= max(cpp_gap * 10.0, 1e-9)
+    # sigma_r is 1e-12 and not 0: C++'s two prices are 1.32e-10 apart.
+    assert abs(hybrid.npv() - plain.npv()) < 1.4e-10
 
 
 def test_no_greeks_provided() -> None:

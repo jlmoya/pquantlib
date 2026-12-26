@@ -142,13 +142,12 @@ def test_black_formula_implied_std_dev_roundtrip(cpp: dict[str, Any]) -> None:
 
 
 def test_black_formula_implied_std_dev_approximation_is_reasonable() -> None:
-    """The approximation should be within ~10% of the true vol for ATM."""
     target = 0.20
     price = black_formula(OptionType.Call, 100.0, 100.0, target, 1.0)
     approx = black_formula_implied_std_dev_approximation(
         OptionType.Call, 100.0, 100.0, price, 1.0
     )
-    assert abs(approx - target) < 0.05
+    assert abs(approx - target) < 3.4e-4  # C++: 3.33e-4
 
 
 def test_black_formula_implied_std_dev_with_explicit_guess() -> None:

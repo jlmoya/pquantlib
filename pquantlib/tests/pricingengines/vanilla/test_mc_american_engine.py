@@ -134,10 +134,8 @@ def test_mc_american_put_lsm1998_monomial_basis(reference_data: dict[str, Any]) 
     cpp_ref = float(reference_data["mc_american_put_lsm1998_monomial_o2"]["npv"])
     paper_ref = 4.478
     tolerance.tight(npv, cpp_ref)
-    # Within 0.05 of the 1998 paper value.
-    assert abs(npv - paper_ref) < 0.05, (
-        f"NPV={npv} differs from Longstaff-Schwartz 1998 ref 4.478 by >0.05"
-    )
+    # C++ is 0.00173 away from the paper.
+    assert abs(npv - paper_ref) < 0.0018
 
 
 def test_mc_american_put_lsm1998_laguerre_basis(

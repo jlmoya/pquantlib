@@ -77,8 +77,7 @@ def test_prices_and_additional_results_match_cpp(name: str, reset: int) -> None:
         if case["npv"] is None:
             assert math.isnan(option.npv()), where
         else:
-            # a difference of two terms of the size of the spot, 100
-            tolerance.custom(option.npv(), case["npv"], abs_tol=1e-12, rel_tol=1e-12, reason=where)
+            tolerance.tight(option.npv(), case["npv"], reason=where)
         results = option.additional_results()
         for key, expected in case["results"].items():
             _check(results[key], expected, f"{where}, {key}")

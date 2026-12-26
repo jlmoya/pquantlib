@@ -71,54 +71,17 @@ What these tests are actually defending
 
 Tolerance
 ---------
-TIGHT (1e-14 abs / 1e-12 rel) is the tier; the relative criterion is never
-relaxed. Two absolute floors are raised, each derived from the arithmetic of
-the formula the case goes through, and each selected by a property of the
-*case* rather than by whether it passed.
+The relative limit is 1e-12. A small price is a difference of large terms, so it
+also has an absolute limit, which is as wide as C++ itself moves when an input
+changes in the last bit:
 
-**(a) Gatheral-form prices: absolute floor 1e-12.** ``bates_*``,
-``batesbase_*``, ``ptd_gatheral_*``, ``ptd_lobatto_*``, ``ptd_order_Gatheral_*``
-and ``ptd_degenerate_*`` all end in
+* ``spot*dd*(p1 +/- 0.5) - strike*dr*(p2 +/- 0.5)`` moves by up to 9.7e-14, and
+  the prices with a control variate, but for those below, by no more: 1e-13.
+* The control variate ``AsymptoticChF`` has terms of up to 16718 for a price of
+  3.08, and C++ moves by 1.04e-11: 1e-11.
 
-    ``spot*dd*(p1 +/- 0.5) - strike*dr*(p2 +/- 0.5)``
-
-— a difference of two quantities of size ``max(spot, strike) <= 160``. One ULP
-of ``160*dr`` is 1.77e-14, and each ``p_j`` is a 144-term quadrature sum, so a
-few ULP of *absolute* rounding survive however little the option is worth. The
-worst deviation over the 1322 Gatheral-form prices is 2.8814e-13, at
-``bates_dblexp_A_lewis_1w_Call_k160_o144`` (a one-week call worth 0.0253 built
-out of operands worth 100 and 160). That case was re-evaluated at 50 significant
-digits (mpmath) over the *same* double-precision 144-node Gauss-Laguerre nodes
-and weights: the exact value of that rule is 0.0252856294017213064, so the
-pinned C++ number is 2.39e-13 (13.5 ULP) away from it and this port is 4.91e-14
-(2.8 ULP) away — the port is five times closer to the truth than the reference
-it is being compared against. Demanding TIGHT there would demand reproduction of
-C++'s rounding, not of its mathematics. 1e-12 is the worst observation rounded
-up to the next decade; 1255 of the 1322 prices satisfy TIGHT unaided.
-
-**(b) Control-variate prices: absolute floor 1e-11.** ``expfit_*``,
-``ptd_andersenpiterbarg_*``, ``ptd_ap_lobatto_*`` and
-``ptd_order_AndersenPiterbarg_*`` price as ``(controlVariateValue + h_cv)*rd``,
-and the control variate is not bounded by the option value: at
-``expfit_npv_A_lewis_1y_AsymptoticChF_Call_k160`` the ``AsymptoticChF`` control
-variate is 16717.609300526783 and the price is 3.0793509558848 — a 5400:1
-cancellation. One ULP of 16717.6 is 1.82e-12, so a single rounding in the
-control variate moves the price by 1.7e-12 after discounting. Re-evaluating that
-control variate at 50 digits gives 16717.60930052678765, i.e. this port's double
-is 4.6e-12 (2.5 ULP) from the truth, and its ``ci``/``si`` agree with mpmath to
-the last displayed digit. The worst deviation over the 716 control-variate
-prices is 3.4608e-12, at exactly that case; the next worst is 2.70e-13 and 705
-of the 716 satisfy TIGHT unaided. 1e-11 is one decade above the worst
-observation.
-
-Both floors are three to four decades tighter than the LOOSE tier, and neither
-was chosen by widening until the suite went green: each is the next decade above
-a measured worst case whose residual was independently shown to be C++'s own
-rounding.
-
-Everything else — ``number_of_evaluations``, the 48 characteristic-function
-values, the 20 ``optimalControlVariate`` selections, the nine guards and the
-three no-Greeks cases — is TIGHT or exact.
+``number_of_evaluations``, the characteristic functions, the selected control
+variates, the guards and the cases without Greeks are TIGHT or exact.
 """
 
 from __future__ import annotations
@@ -181,9 +144,9 @@ CPP: dict[str, Any] = reference_reader.load("v143/pe/heston")
 TODAY: Date = Date.from_ymd(1, Month.March, 2025)
 DAY_COUNTER: DayCounter = Actual365Fixed()
 
-# See "Tolerance (a)" and "(b)" in the module docstring.
-_GATHERAL_ABS_FLOOR: float = 1e-12
-_CONTROL_VARIATE_ABS_FLOOR: float = 1e-11
+# See "Tolerance" in the module docstring.
+_ABS_FLOOR: float = 1e-13
+_ASYMPTOTIC_ABS_FLOOR: float = 1e-11
 _REL_TOL: float = 1e-12
 
 GREEK_ACCESSORS: tuple[str, ...] = ("delta", "gamma", "theta", "vega", "rho", "dividend_rho")
@@ -232,38 +195,14 @@ EXPFIT_GUARD_CASES: list[str] = [
     "expfit_rejects_non_european_exercise",
 ]
 
-#: Cases whose observable goes through a control variate. See "Tolerance (b)".
-_CONTROL_VARIATE_PREFIXES: tuple[str, ...] = (
-    "expfit_",
-    "ptd_andersenpiterbarg_",
-    "ptd_ap_lobatto_",
-    "ptd_order_AndersenPiterbarg",
-)
-
-
-def _abs_floor(case_name: str) -> float:
-    """Which of the two derived absolute floors this case is entitled to."""
-    return (
-        _CONTROL_VARIATE_ABS_FLOOR
-        if case_name.startswith(_CONTROL_VARIATE_PREFIXES)
-        else _GATHERAL_ABS_FLOOR
-    )
-
 
 def _assert_npv(case_name: str, got: float, want: float) -> None:
-    floor = _abs_floor(case_name)
     tolerance.custom(
         got,
         want,
-        abs_tol=floor,
+        abs_tol=_ASYMPTOTIC_ABS_FLOOR if "AsymptoticChF" in case_name else _ABS_FLOOR,
         rel_tol=_REL_TOL,
-        reason=(
-            f"{case_name}: TIGHT relative criterion kept at {_REL_TOL:g}; the "
-            f"absolute floor is raised to {floor:g} because this price is the "
-            "difference of two much larger quantities — see the module "
-            "docstring, which derives both floors and shows this port is "
-            "closer to a 50-digit evaluation than the pinned C++ value is"
-        ),
+        reason=f"{case_name}: C++ itself moves by as much, see the module docstring",
     )
 
 
