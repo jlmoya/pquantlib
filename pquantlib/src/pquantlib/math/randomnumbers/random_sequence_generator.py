@@ -12,6 +12,7 @@ equidistribution the sequence was built for.
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable
 from typing import cast
 
@@ -50,7 +51,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
         # C++ parity: randomsequencegenerator.hpp:55-62.
         qassert.require(dimensionality > 0, "dimensionality must be greater than 0")
         self._dim: int = dimensionality
-        self._rng: Rng = rng
+        self._rng: Rng = copy.deepcopy(rng)
         self._sequence: Array = np.zeros(dimensionality, dtype=np.float64)
         self._weight: float = 1.0
         self._int32_sequence: list[int] = [0] * dimensionality

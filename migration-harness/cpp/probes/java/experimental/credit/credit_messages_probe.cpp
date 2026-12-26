@@ -11,6 +11,7 @@
 #include <ql/experimental/credit/onefactorgaussiancopula.hpp>
 #include <ql/experimental/credit/onefactorstudentcopula.hpp>
 #include <ql/experimental/credit/randomdefaultmodel.hpp>
+#include <ql/experimental/credit/recoveryratequote.hpp>
 #include <ql/math/interpolations/backwardflatinterpolation.hpp>
 #include <ql/math/interpolations/bilinearinterpolation.hpp>
 #include <ql/math/interpolations/linearinterpolation.hpp>
@@ -265,6 +266,17 @@ namespace {
         out.addCase("CDOs", {{"cdos", true}},
                     {cdo(0.0, 0.1, {1.0}, 0), cdo(-0.1, 0.1, {1.0}, 2), cdo(0.1, 0.1, {1.0}, 2), cdo(0.1, 1.5, {1.0}, 2),
                      cdo(0.0, 0.1, {1.0, 1.0, 1.0}, 2), cdo(0.0, 0.1, {1.0}, 2)});
+
+        const Real recoveries[] = {0.7, 0.45, 0.25};
+        json map = json::object();
+        for (const auto& [seniority, recovery] : RecoveryRateQuote::makeIsdaMap(recoveries))
+            map[std::to_string(int(seniority))] = recovery;
+        out.addCase("recoveries by seniority", {{"recoveries", {0.7, 0.45, 0.25}}}, map);
+
+        for (Real correlation : {0.0, 0.3, 0.7, 1.0})
+            for (Real y : {-1.2, 0.0, 0.8})
+                out.addCase("cumulative Y by sums", {{"correlation", correlation}, {"summed to", y}},
+                            OneFactorGaussianCopula(quote(correlation)).testCumulativeY(y));
     }
 }
 

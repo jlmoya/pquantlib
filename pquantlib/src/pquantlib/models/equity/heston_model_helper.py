@@ -51,6 +51,7 @@ from pquantlib.models.calibration_helper import (
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.quotes.quote import Quote
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
@@ -83,7 +84,7 @@ class HestonModelHelper(BlackCalibrationHelper):
         *,
         maturity: Period,
         calendar: Calendar,
-        s0: Quote,
+        s0: Quote | float,
         strike_price: float,
         volatility: Quote,
         risk_free_rate: YieldTermStructure,
@@ -98,7 +99,7 @@ class HestonModelHelper(BlackCalibrationHelper):
         )
         self._maturity_period: Period = maturity
         self._calendar: Calendar = calendar
-        self._s0: Quote = s0
+        self._s0: Quote = s0 if isinstance(s0, Quote) else SimpleQuote(s0)
         self._strike_price: float = strike_price
         self._risk_free_rate: YieldTermStructure = risk_free_rate
         self._dividend_yield: YieldTermStructure = dividend_yield
@@ -110,7 +111,7 @@ class HestonModelHelper(BlackCalibrationHelper):
         self._option: VanillaOption | None = None
 
         # C++ parity: hestonmodelhelper.cpp:59-61 — observer registration.
-        s0.register_with(self)
+        self._s0.register_with(self)
         risk_free_rate.register_with(self)
         dividend_yield.register_with(self)
 

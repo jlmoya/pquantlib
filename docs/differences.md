@@ -12,6 +12,15 @@ name here, each with its reason, is `ALLOWLIST` in `migration-harness/check_cove
   `SettlementType`.
 - A template argument that selects an algorithm is an ordinary argument: `PiecewiseYieldCurve<Discount, LogLinear>`, or
   `ZabrSmileSection<ZabrFullFd>`, take it when they are created.
+- `yield` and `from` are words of Python: a bond's `yield` is `Bond.yield_from_price`, `BondFunctions.bond_yield` and `CashFlows.irr`, and `MakeSchedule::from` is
+  `from_date`.
+- Several C++ constructors are one constructor with optional arguments, or class methods: a curve takes `reference_date`, or `settlement_days` and a `calendar`;
+  `FixedRateCoupon.from_rate` takes a rate where `FixedRateCoupon` takes an `InterestRate`.
+- Functions that C++ tells apart by their arguments alone often have names of their own: `CashFlows.npv_curve`, `npv_yield` and `npv_z_spread`; `zero_rate` and
+  `zero_rate_with_lag` of an inflation curve; `advance` and `advance_period` of a calendar; `drift` and `drift_1d` of a process with one factor.
+- A few inspectors are named after what they return: `underlying_swap` for `underlying` of a swaption, `swap_type` for `type` of a swap,
+  `forecast_term_structure` for `forwardingTermStructure` of an Ibor index, `uses_indexed_coupons` for `useIndexedCoupon` of a pricer.
+- Where C++ gives an iterator into a schedule or a time series, ask for the date or the value: `Schedule.next_date`, `previous_date`, `after` and `until`.
 
 ## No handles
 

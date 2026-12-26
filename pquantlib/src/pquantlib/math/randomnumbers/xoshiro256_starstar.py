@@ -74,7 +74,7 @@ class Xoshiro256StarStarUniformRng:
 
     __slots__ = ("_s0", "_s1", "_s2", "_s3")
 
-    def __init__(self, seed: int) -> None:
+    def __init__(self, seed: int = 0) -> None:
         if seed == 0:
             # C++ parity: xoshiro256starstaruniformrng.cpp:55 — seed 0 defers
             # to the clock-seeded SeedGenerator singleton.

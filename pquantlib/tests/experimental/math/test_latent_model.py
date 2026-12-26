@@ -15,6 +15,7 @@ from pquantlib.experimental.math.gaussian_copula_policy import GaussianCopulaPol
 from pquantlib.experimental.math.latent_model import LatentModel, LMIntegration
 from pquantlib.experimental.math.multidim_integrator import MultidimIntegral
 from pquantlib.experimental.math.t_copula_policy import TCopulaPolicy
+from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.math.integrals.trapezoid import TrapezoidIntegral
 from pquantlib.testing import reference_reader, tolerance
 
@@ -48,6 +49,8 @@ def test_latent_copula_passthrough(cpp_ref: dict[str, Any]) -> None:
     cy = lm.cumulative_y(0.7, 0)
     tolerance.tight(cy, cpp_ref["latent_cumY_0"])
     tolerance.tight(lm.inverse_cumulative_y(cy, 0), cpp_ref["latent_invY_0"])
+    normal = NormalDistribution()
+    tolerance.tight(lm.density([0.7, -0.4]), normal(0.7) * normal(-0.4))
 
 
 def test_latent_var_value(cpp_ref: dict[str, Any]) -> None:

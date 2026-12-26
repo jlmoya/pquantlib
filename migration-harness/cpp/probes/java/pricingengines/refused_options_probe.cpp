@@ -1,5 +1,6 @@
 // What each option engine says to payoffs, exercises and other terms that it does not price.
-// A case has the message for every option, or "priced".
+// A case has the message for every option, or "priced"; the cases "prices/..." have the prices of those. A price below
+// the smallest normal number is one that C++ reads without having set it, and is left out.
 
 #include <ql/version.hpp>
 #include <ql/exercise.hpp>
@@ -89,11 +90,14 @@ namespace {
     using Engine = ext::shared_ptr<PricingEngine>;
     using Options = std::vector<std::pair<std::string, std::function<ext::shared_ptr<Instrument>()>>>;
 
-    std::string said(const std::function<ext::shared_ptr<Instrument>()>& option, const std::function<Engine()>& engine) {
+    std::string said(const std::function<ext::shared_ptr<Instrument>()>& option, const std::function<Engine()>& engine,
+                     Real* price = nullptr) {
         try {
             const auto instrument = option();
             instrument->setPricingEngine(engine());
-            instrument->NPV();
+            const Real npv = instrument->NPV();
+            if (price != nullptr)
+                *price = npv;
             return "priced";
         } catch (const std::exception& e) {
             return e.what();
@@ -104,10 +108,16 @@ namespace {
       public:
         Family(ReferenceWriter& out, std::string name, Options options) : out_(out), name_(std::move(name)), options_(std::move(options)) {}
         void add(const std::string& engine, const std::function<Engine()>& make) const {
-            json r = json::object();
-            for (const auto& [name, option] : options_)
-                r[name] = said(option, make);
+            json r = json::object(), priced = json::object();
+            for (const auto& [name, option] : options_) {
+                Real price;
+                r[name] = said(option, make, &price);
+                if (r[name] == "priced" && (price == 0.0 || !(std::fabs(price) < QL_MIN_POSITIVE_REAL)))
+                    priced[name] = price;
+            }
             out_.addCase(name_ + "/" + engine, json::object(), r);
+            if (!priced.empty())
+                prices().emplace_back(name_ + "/" + engine, priced);
             if (pairs().empty() || pairs().back().family != name_)
                 pairs().push_back({name_, engine, options_.front().first, options_.front().second, make});
         }
@@ -120,6 +130,12 @@ namespace {
         };
         static std::vector<Pair>& pairs() {
             static std::vector<Pair> all;
+            return all;
+        }
+
+        // of the options that an engine does not refuse
+        static std::vector<std::pair<std::string, json>>& prices() {
+            static std::vector<std::pair<std::string, json>> all;
             return all;
         }
 
@@ -561,6 +577,8 @@ int main() {
         out.addCase("others/" + e.family, {{"engine", e.engine}, {"options", options}}, r);
     }
 
+    for (const auto& [name, prices] : Family::prices())
+        out.addCase("prices/" + name, json::object(), prices);
     out.write();
     return 0;
 }

@@ -32,6 +32,8 @@ uniform-vs-Gaussian choice is configurable, and both change every price.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise
@@ -85,7 +87,9 @@ class DigitalPathPricer(PathPricer[Path]):
         self._exercise: AmericanExercise = exercise
         self._discount_ts: YieldTermStructure = discount_ts
         self._diff_process: StochasticProcess1D = diff_process
-        self._sequence_gen: RandomSequenceGenerator[MersenneTwisterUniformRng] = sequence_gen
+        self._sequence_gen: RandomSequenceGenerator[MersenneTwisterUniformRng] = copy.deepcopy(
+            sequence_gen
+        )
 
     def __call__(self, path: Path) -> float:
         """# C++ parity: ``DigitalPathPricer::operator()``

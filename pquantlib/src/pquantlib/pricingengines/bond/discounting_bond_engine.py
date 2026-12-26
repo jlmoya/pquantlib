@@ -45,7 +45,7 @@ class DiscountingBondEngine(GenericEngine[BondArguments, BondResults]):
 
     def __init__(
         self,
-        discount_curve: YieldTermStructure | None,
+        discount_curve: YieldTermStructure | None = None,
         include_settlement_date_flows: bool | None = None,
     ) -> None:
         super().__init__(BondArguments(), BondResults())

@@ -1,6 +1,6 @@
 """MarketModel — abstract base for market models (pseudo-root generator).
 
-# C++ parity: ql/models/marketmodels/marketmodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/marketmodels/marketmodel.{hpp,cpp} (v1.44.1).
 
 For each time step a market model produces the pseudo-square-root of the
 covariance matrix for that step. ``MarketModel`` is the abstract base; the
@@ -11,12 +11,8 @@ buffers.
 
 ``MarketModelFactory`` is the abstract factory base.
 
-Divergences from C++:
+Divergence from C++:
 
-- C++ ``MarketModelFactory`` inherits ``Observable``; the pquantlib base is
-  a plain ABC (the observer machinery is not needed by the W9-A consumers,
-  and the concrete factories in W9-B/C can mix in the observable pattern if
-  required).
 - ``pseudo_root(i)`` returns a ``Matrix`` (numpy 2-D float64), matching the
   C++ ``const Matrix&``; the cached covariance buffers are numpy arrays.
 """
@@ -31,6 +27,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.matrix import matrix_product
+from pquantlib.patterns.observer import Observable
 
 if TYPE_CHECKING:
     from pquantlib.math.matrix import Matrix
@@ -135,7 +132,7 @@ class MarketModel(ABC):
         return result
 
 
-class MarketModelFactory(ABC):
+class MarketModelFactory(Observable, ABC):
     """Abstract base for market-model factories.
 
     # C++ parity: marketmodel.hpp MarketModelFactory.

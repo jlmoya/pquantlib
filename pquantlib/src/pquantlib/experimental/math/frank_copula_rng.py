@@ -8,6 +8,8 @@ Frank-copula dependence structure. The parameter ``theta`` must be non-zero.
 
 from __future__ import annotations
 
+import copy
+
 from pquantlib import qassert
 from pquantlib.experimental.math.copula_sample import VectorSample
 from pquantlib.math import ieee
@@ -23,7 +25,7 @@ class FrankCopulaRng:
 
     def __init__(self, uniform_generator: RandomNumberGenerator, theta: float) -> None:
         qassert.require(theta != 0.0, f"theta ({theta:g}) must be different from 0")
-        self._uniform_generator = uniform_generator
+        self._uniform_generator = copy.deepcopy(uniform_generator)
         self._theta = theta
 
     def next(self) -> VectorSample:

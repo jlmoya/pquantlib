@@ -32,6 +32,7 @@ from pquantlib.time.date import Date
 from pquantlib.utilities.data_formatters import ordinal
 
 if TYPE_CHECKING:
+    from pquantlib.termstructures.inflation.yoy_inflation_term_structure import YoYInflationTermStructure
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
 # Sentinel for "not applicable" cap/floor rates (mirrors CapFloor.NULL_RATE
@@ -253,6 +254,19 @@ class YoYInflationCapFloor(Instrument):
         return CashFlows.atm_rate(
             self._yoy_leg, discount_curve, False, discount_curve.reference_date()
         )
+
+    def implied_volatility(
+        self,
+        price: float,
+        yoy_curve: YoYInflationTermStructure,
+        guess: float,
+        accuracy: float = 1.0e-4,
+        max_evaluations: int = 100,
+        min_vol: float = 1.0e-7,
+        max_vol: float = 4.0,
+    ) -> float:
+        """Always refused, as in C++."""
+        qassert.fail("not implemented yet")
 
     def optionlet(self, n: int) -> YoYInflationCapFloor:
         """Return the n-th period as a new YoYInflationCapFloor.

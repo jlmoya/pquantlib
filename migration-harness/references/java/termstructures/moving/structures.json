@@ -1,0 +1,336 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 184.4,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.2
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "LocalConstantVol, rate"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 186.95833333333334,
+    "reference date": 42269,
+    "settlement days": 3,
+    "value": 0.25
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "LocalConstantVol, quote"
+  },
+  {
+   "expected": {
+    "calendar": "",
+    "day counter": "Actual/360",
+    "max time": 186.97222222222223,
+    "reference date": 42264,
+    "settlement days": "settlement days not provided for this instance",
+    "value": 0.2
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "LocalConstantVol, date"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 9.997260273972604,
+    "option date": 42298,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.21495890410958904
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "LocalVolTermStructure"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 10.136111111111111,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.9445800681955426,
+    "zero rate": 0.022530555555555616
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "ZeroYieldStructure"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 10.136111111111111,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.9351342675135872
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "ZeroYieldStructure with a jump"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 184.4,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.9513076109541818
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42264
+   },
+   "name": "FlatHazardRate"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 184.37808219178083,
+    "reference date": 42276,
+    "settlement days": 2,
+    "value": 0.2
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "LocalConstantVol, rate"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 186.9361111111111,
+    "reference date": 42277,
+    "settlement days": 3,
+    "value": 0.25
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "LocalConstantVol, quote"
+  },
+  {
+   "expected": {
+    "calendar": "",
+    "day counter": "Actual/360",
+    "max time": 186.97222222222223,
+    "reference date": 42264,
+    "settlement days": "settlement days not provided for this instance",
+    "value": 0.2
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "LocalConstantVol, date"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 9.975342465753425,
+    "option date": 42306,
+    "reference date": 42276,
+    "settlement days": 2,
+    "value": 0.21473972602739727
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "LocalVolTermStructure"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 10.113888888888889,
+    "reference date": 42276,
+    "settlement days": 2,
+    "value": 0.9451057974533663,
+    "zero rate": 0.02250833333333339
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "ZeroYieldStructure"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/360",
+    "max time": 10.113888888888889,
+    "reference date": 42276,
+    "settlement days": 2,
+    "value": 0.9356547394788326
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "ZeroYieldStructure with a jump"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 184.37808219178083,
+    "reference date": 42276,
+    "settlement days": 2,
+    "value": 0.9517247139228183
+   },
+   "inputs": {
+    "day": 43179,
+    "today": 42272
+   },
+   "name": "FlatHazardRate"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "convention": 1,
+    "day counter": "Actual/360",
+    "max time": 186.9611111111111,
+    "reference date": 42268,
+    "settlement days": 2,
+    "value": 0.21000000000000002
+   },
+   "inputs": {
+    "settlement days": 2
+   },
+   "name": "SpreadedOptionletVolatility"
+  },
+  {
+   "expected": {
+    "calendar": "TARGET",
+    "convention": 2,
+    "day counter": "Actual/365 (Fixed)",
+    "max time": 184.41095890410958,
+    "reference date": 42264,
+    "settlement days": "settlement days not provided for this instance",
+    "value": 0.21000000000000002
+   },
+   "inputs": {
+    "settlement days": null
+   },
+   "name": "SpreadedOptionletVolatility"
+  },
+  {
+   "expected": {
+    "at": [
+     0.9924319750469207,
+     0.9946342708199957,
+     0.9972058450180108
+    ],
+    "base date": 40209,
+    "factors": [
+     1.008414709848079,
+     1.0090929742682568,
+     1.0014112000805986,
+     0.9924319750469207,
+     0.9904107572533686,
+     0.9972058450180108,
+     1.0065698659871878,
+     1.0098935824662338,
+     1.0041211848524176,
+     0.9945597888911063,
+     0.990000097934493,
+     0.9946342708199957
+    ],
+    "frequency": 12
+   },
+   "inputs": {
+    "base date": 40209,
+    "factors": [
+     1.008414709848079,
+     1.0090929742682568,
+     1.0014112000805986,
+     0.9924319750469207,
+     0.9904107572533686,
+     0.9972058450180108,
+     1.0065698659871878,
+     1.0098935824662338,
+     1.0041211848524176,
+     0.9945597888911063,
+     0.990000097934493,
+     0.9946342708199957
+    ],
+    "frequency": 12
+   },
+   "name": "seasonality, monthly"
+  },
+  {
+   "expected": {
+    "at": [
+     1.01,
+     1.02,
+     1.01
+    ],
+    "base date": 40695,
+    "factors": [
+     1.01,
+     0.98,
+     1.02,
+     0.99
+    ],
+    "frequency": 4
+   },
+   "inputs": {
+    "base date": 40695,
+    "factors": [
+     1.01,
+     0.98,
+     1.02,
+     0.99
+    ],
+    "frequency": 4
+   },
+   "name": "seasonality, set again"
+  },
+  {
+   "expected": "For frequency Monthly require multiple of 12 factors 4 were given.",
+   "inputs": {
+    "base date": 40209,
+    "factors": [
+     1.01,
+     0.98,
+     1.02,
+     0.99
+    ],
+    "frequency": 12
+   },
+   "name": "seasonality, wrong number"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/moving_structures"
+}

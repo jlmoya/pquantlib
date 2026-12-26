@@ -119,7 +119,7 @@ class MCDiscreteArithmeticAPEngine(MCDiscreteAveragingAsianEngineBase[Path]):
         self,
         process: GeneralizedBlackScholesProcess,
         *,
-        brownian_bridge: bool = False,
+        brownian_bridge: bool = True,
         antithetic_variate: bool = False,
         control_variate: bool = False,
         required_samples: int | None = None,
@@ -229,8 +229,8 @@ class MakeMCDiscreteArithmeticAPEngine:
     # C++ parity: ``MakeMCDiscreteArithmeticAPEngine<RNG,S>``
     # (mc_discr_arith_av_price.hpp:186-284).
 
-    ``brownianBridge`` defaults to **True** here (C++ member initialiser
-    ``bool brownianBridge_ = true``), unlike the engine constructor's default.
+    The Brownian bridge is on unless switched off. The constructor of the engine,
+    which has no default for it in C++, does the same.
     """
 
     __slots__ = (

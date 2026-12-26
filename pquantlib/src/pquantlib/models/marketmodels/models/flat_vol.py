@@ -34,7 +34,6 @@ from pquantlib.models.marketmodels.correlations.time_homogeneous_forward_correla
     TimeHomogeneousForwardCorrelation,
 )
 from pquantlib.models.marketmodels.market_model import MarketModel, MarketModelFactory
-from pquantlib.patterns.observer import Observable
 from pquantlib.time.compounding import Compounding
 
 if TYPE_CHECKING:
@@ -235,7 +234,7 @@ class FlatVol(MarketModel):
         return self._pseudo_roots[i]
 
 
-class FlatVolFactory(MarketModelFactory, Observable):
+class FlatVolFactory(MarketModelFactory):
     """Builds ``FlatVol`` models off a yield curve + a volatility term structure.
 
     # C++ parity: flatvol.hpp/.cpp FlatVolFactory.
@@ -262,7 +261,7 @@ class FlatVolFactory(MarketModelFactory, Observable):
         displacement: float,
     ) -> None:
         # C++ parity: FlatVolFactory ctor.
-        Observable.__init__(self)
+        super().__init__()
         self._long_term_correlation = long_term_correlation
         self._beta = beta
         self._times = list(times)

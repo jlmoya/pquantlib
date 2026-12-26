@@ -28,6 +28,7 @@ from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.actual_actual import ActualActual
 from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.inflation.cpi import InterpolationType
 from pquantlib.indexes.inflation.eu_hicp import YYEUHICP
 from pquantlib.instruments.yoy_inflation_capfloor import (
@@ -279,3 +280,13 @@ def test_yoy_capfloor_setup_arguments_populates_fields() -> None:
     # cap rate is (strike - spread) / gearing = 0.025 (since spread=0, gearing=1).
     for r in args.cap_rates:
         assert math.isclose(r, 0.025, abs_tol=1e-14, rel_tol=1e-12)
+
+
+def test_yoy_inflation_cap_implied_volatility(cluster_refs: dict[str, dict[str, float]]) -> None:
+    """C++ v1.44.1 declares it and refuses: ql/instruments/inflationcapfloor.hpp:161-170."""
+    ref = cluster_refs["yoy_inflation_black_cap_5y_2_5pct"]
+    leg = _build_yoy_leg(nominal=ref["nominal"], payment_day_counter=Actual360())
+    cap = YoYInflationCap(leg, [ref["strike"]])
+    curve = _FlatYoYTermStructure(base_date=_EVAL_DATE - Period(3, TimeUnit.Months), rate=0.025)
+    with pytest.raises(LibraryException, match="not implemented yet"):
+        cap.implied_volatility(1.0, curve, 0.2)

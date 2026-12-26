@@ -20,6 +20,7 @@ The quotes are held directly rather than through handles.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import overload
 
 import numpy as np
 
@@ -179,13 +180,13 @@ class AbcdAtmVolCurve(BlackAtmVolCurve):
     def end_criteria(self) -> Type:
         return self._interpolation.end_criteria()
 
-    def k_values(self) -> list[float]:
-        """The factor for each included tenor. C++ ``k()``."""
-        return self._interpolation.k()
-
-    def k_at_time(self, t: float) -> float:
-        """The factor at ``t``. C++ ``k(Time)``."""
-        return self._interpolation.k_at(t, self._actual_option_times)
+    @overload
+    def k(self) -> list[float]: ...
+    @overload
+    def k(self, t: float) -> float: ...
+    def k(self, t: float | None = None) -> list[float] | float:
+        """The factor for each included tenor, or the one at ``t``."""
+        return self._interpolation.k() if t is None else self._interpolation.k_at(t, self._actual_option_times)
 
     # --- inspectors --------------------------------------------------------
 
@@ -217,7 +218,7 @@ class AbcdAtmVolCurve(BlackAtmVolCurve):
 
     def _atm_vol_impl(self, t: float) -> float:
         self._calculate()
-        return self.k_at_time(t) * self._interpolation(t, allow_extrapolation=True)
+        return self.k(t) * self._interpolation(t, allow_extrapolation=True)
 
     def _atm_variance_impl(self, t: float) -> float:
         vol = self._atm_vol_impl(t)

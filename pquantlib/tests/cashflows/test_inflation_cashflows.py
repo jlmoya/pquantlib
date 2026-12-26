@@ -50,6 +50,7 @@ from pquantlib.indexes.inflation.eu_hicp import EUHICP, YYEUHICP
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -324,6 +325,7 @@ def test_cpi_cashflow_explicit_base(
     tolerance.tight(cf.base_fixing(), expected["base_fixing"])
     tolerance.tight(cf.index_fixing(), expected["index_fixing"])
     tolerance.tight(cf.amount(), expected["growth_only_amount"])
+    assert cf.frequency() == Frequency.Monthly
 
 
 def test_cpi_cashflow_invalid_neither_base_raises(seeded_eu_hicp: EUHICP) -> None:

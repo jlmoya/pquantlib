@@ -563,6 +563,10 @@ class LatentModel(Observable):
         """Inverse cumulative of the idiosyncratic factor at ``p``."""
         return self._copula.inverse_cumulative_z(p)
 
+    def density(self, m: Sequence[float]) -> float:
+        """The joint density of the factors at ``m``."""
+        return self._copula.density(m)
+
     def inverse_cumulative_density(self, p: float, i_factor: int) -> float:
         """Inverse cumulative of systemic factor ``i_factor`` at ``p``."""
         return self._copula.inverse_cumulative_density(p, i_factor)

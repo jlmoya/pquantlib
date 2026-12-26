@@ -1,11 +1,11 @@
 """FixedLocalVolSurface — local-vol surface from a fixed (t, K) matrix.
 
 # C++ parity: ql/termstructures/volatility/equityfx/fixedlocalvolsurface.hpp +
-#             fixedlocalvolsurface.cpp (v1.43).
+#             fixedlocalvolsurface.cpp (v1.44.1).
 
 A local-volatility surface backed by a (times, strikes) grid of fixed
-local-vol values: one Linear interpolation in strike per time slice, linear
-in time between slices. Used as the leverage-function carrier in the
+local-vol values: one interpolation in strike per time slice, linear unless
+``set_interpolation`` takes another one, and linear in time between slices. Used as the leverage-function carrier in the
 Heston-SLV calibration pipelines (``HestonSLVFDMModel`` /
 ``HestonSLVMCModel``).
 
@@ -40,7 +40,9 @@ from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.daycounters.year_fraction_to_date import year_fraction_to_date
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.interpolations.linear import Linear
+from pquantlib.math.interpolations.log_interpolation import Interpolator
 from pquantlib.termstructures.volatility.equity_fx.local_vol_term_structure import (
     LocalVolTermStructure,
 )
@@ -139,8 +141,9 @@ class FixedLocalVolSurface(LocalVolTermStructure):
             day_counter, reference_date, self._times[-1]
         )
         self._check_surface()
-        self._interpolations: list[LinearInterpolation | None] = []
-        self._set_interpolation()
+        self._interpolator: Interpolator = Linear()
+        self._interpolations: list[Interpolation | None] = []
+        self.set_interpolation()
 
     @classmethod
     def from_dates(
@@ -199,16 +202,20 @@ class FixedLocalVolSurface(LocalVolTermStructure):
             for j in range(1, len(strike)):
                 qassert.require(strike[j] >= strike[j - 1], "strikes must be sorted")
 
-    def _set_interpolation(self) -> None:
-        # C++ parity: ``setInterpolation<Linear>()`` — one interpolation per
+    def set_interpolation(self, interpolator: Interpolator | None = None) -> None:
+        """Interpolate in strike with ``interpolator``, e.g. ``Cubic()``; the default is ``Linear()``.
+
+        # C++ parity: ``FixedLocalVolSurface::setInterpolation<Interpolator>`` — one interpolation per
         # time slice over that slice's strikes and the matrix's column.
+        """
+        self._interpolator = interpolator or Linear()
         self._interpolations = [
             self._build_interpolation(j) for j in range(len(self._times))
         ]
         self.notify_observers()
 
-    def _build_interpolation(self, j: int) -> LinearInterpolation | None:
-        """Linear interpolation over slice ``j``, or None if its grid collapsed.
+    def _build_interpolation(self, j: int) -> Interpolation | None:
+        """Interpolation over slice ``j``, or None if its grid collapsed.
 
         A slice whose strikes are all equal (which the SLV pipelines produce
         at t = 0) has no interpolation: C++ still constructs one, but its
@@ -221,7 +228,7 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         """
         if self._strikes[j][0] >= self._strikes[j][-1]:
             return None
-        return LinearInterpolation(
+        return self._interpolator.interpolate(
             np.asarray(self._strikes[j], dtype=np.float64),
             np.ascontiguousarray(self._matrix[:, j], dtype=np.float64),
         )

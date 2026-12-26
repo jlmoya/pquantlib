@@ -204,3 +204,9 @@ class GaussianStatistics(GenericGaussianStatistics, GeneralStatistics):
     """
 
     __slots__ = ()
+
+    def __init__(self, statistics: GeneralStatistics | None = None) -> None:
+        """Without samples, or with a copy of those of ``statistics``."""
+        super().__init__()
+        for value, weight in statistics.data() if statistics is not None else []:
+            self.add(value, weight)
