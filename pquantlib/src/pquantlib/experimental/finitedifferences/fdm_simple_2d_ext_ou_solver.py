@@ -45,7 +45,7 @@ class FdmSimple2dExtOUSolver(LazyObject):
             scheme_desc if scheme_desc is not None else FdmSchemeDesc.hundsdorfer()
         )
         self._solver: Fdm2DimSolver | None = None
-        # C++ registers with the process. Here it is an immutable value, not an Observable.
+        process.register_with(self)
 
     def _perform_calculations(self) -> None:
         """# C++ parity: ``FdmSimple2dExtOUSolver::performCalculations``."""

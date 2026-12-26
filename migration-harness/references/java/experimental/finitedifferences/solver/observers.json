@@ -1,0 +1,150 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "inner values": [
+     0,
+     20,
+     20,
+     40
+    ],
+    "notifications": [
+     0,
+     1
+    ]
+   },
+   "inputs": {
+    "maturity": 0.25,
+    "meshes": [
+     [
+      -2.0,
+      2.0,
+      5
+     ],
+     [
+      0.0,
+      2.0,
+      4
+     ],
+     [
+      -2.0,
+      2.0,
+      5
+     ]
+    ],
+    "time steps": 4
+   },
+   "name": "ext OU with jumps"
+  },
+  {
+   "expected": {
+    "inner values": [
+     0,
+     100,
+     100,
+     200
+    ],
+    "notifications": [
+     0,
+     1
+    ]
+   },
+   "inputs": {
+    "maturity": 0.25,
+    "meshes": [
+     [
+      -2.0,
+      2.0,
+      5
+     ],
+     [
+      0.0,
+      2.0,
+      4
+     ],
+     [
+      -2.0,
+      2.0,
+      5
+     ]
+    ],
+    "time steps": 4
+   },
+   "name": "Kluge ext OU"
+  },
+  {
+   "expected": {
+    "inner values": [
+     0,
+     20,
+     20,
+     40
+    ],
+    "notifications": [
+     0,
+     1
+    ]
+   },
+   "inputs": {
+    "maturity": 0.25,
+    "meshes": [
+     [
+      -2.0,
+      2.0,
+      5
+     ],
+     [
+      0.0,
+      2.0,
+      4
+     ],
+     [
+      -2.0,
+      2.0,
+      5
+     ]
+    ],
+    "time steps": 4
+   },
+   "name": "simple 2d ext OU"
+  },
+  {
+   "expected": {
+    "inner values": [
+     0,
+     100,
+     100,
+     200
+    ],
+    "notifications": [
+     0,
+     1
+    ]
+   },
+   "inputs": {
+    "maturity": 0.25,
+    "meshes": [
+     [
+      -2.0,
+      2.0,
+      5
+     ],
+     [
+      0.0,
+      2.0,
+      4
+     ],
+     [
+      -2.0,
+      2.0,
+      5
+     ]
+    ],
+    "time steps": 4
+   },
+   "name": "simple 3d ext OU with jumps"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "experimental/finitedifferences/solver/observers"
+}
