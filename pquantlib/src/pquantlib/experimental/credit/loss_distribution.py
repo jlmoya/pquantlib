@@ -457,7 +457,7 @@ class LossDistBucketing(LossDist):
             probability = by_name[:, i : i + 1]
             live = p > 0.0
             moved = a + volume
-            if not volume >= 0.0:
+            if not volume >= 0.0 and live.any():
                 lowest = float(moved[live].min())
                 qassert.require(lowest >= 0.0, f"loss {lowest:g} must be >= 0")
             target = self._target_buckets(moved)
