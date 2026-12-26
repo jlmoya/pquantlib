@@ -131,6 +131,7 @@ class GaussianRandomDefaultModel(RandomDefaultModel):
 
         # C++ parity: randomdefaultmodel.cpp:60-63.
         """
+        self._dim = self._pool.size() + 1
         self._rng = MersenneTwisterUniformRng(self._seed)
 
     def next_sequence(self, tmax: float = _QL_MAX_REAL) -> None:
