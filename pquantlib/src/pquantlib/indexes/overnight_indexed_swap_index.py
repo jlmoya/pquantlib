@@ -56,6 +56,8 @@ class OvernightIndexedSwapIndex(SwapIndex):
         self._overnight_index: OvernightIndex = overnight_index
         self._telescopic_value_dates: bool = telescopic_value_dates
         self._averaging_method: RateAveraging = averaging_method
+        # QuantLib v1.44.1 swapindex.hpp:134-137 keeps the OIS separate from the vanilla swap.
+        self._last_ois: tuple[Date, OvernightIndexedSwap] | None = None
 
     # --- inspectors ------------------------------------------------------------
 
@@ -88,14 +90,17 @@ class OvernightIndexedSwapIndex(SwapIndex):
         return super().underlying_swap(fixing_date).fair_rate()
 
     def underlying_swap(self, fixing_date: Date) -> OvernightIndexedSwap:
-        """Mirror C++ ``OvernightIndexedSwapIndex::underlyingSwap`` via ``make_ois``."""
+        """Reuse the last OIS as in QuantLib v1.44.1 swapindex.cpp:203-219."""
         qassert.require(fixing_date != Date(), "null fixing date")
+        if self._last_ois is not None and self._last_ois[0] == fixing_date:
+            return self._last_ois[1]
+
         # Local import: instruments/ pulls in the L3 swap stack, which would
         # invert the module import order if hoisted (same reason SwapIndex
         # defers its MakeVanillaSwap import).
         from pquantlib.instruments.make_ois import make_ois  # noqa: PLC0415
 
-        return make_ois(
+        swap = make_ois(
             swap_tenor=self._tenor,
             overnight_index=self._overnight_index,
             fixed_rate=0.0,
@@ -104,3 +109,5 @@ class OvernightIndexedSwapIndex(SwapIndex):
             telescopic_value_dates=self._telescopic_value_dates,
             averaging_method=self._averaging_method,
         )
+        self._last_ois = (fixing_date, swap)
+        return swap
