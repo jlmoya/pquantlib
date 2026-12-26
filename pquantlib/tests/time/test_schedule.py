@@ -375,3 +375,14 @@ def test_checked_schedule_positions(index: int, method: str) -> None:
     assert schedule[-1] == schedule.at(1) == schedule.date(1) == Date(45661)
     with pytest.raises(IndexError):
         getattr(schedule, method)(index)
+
+
+@pytest.mark.parametrize(
+    ("index", "printed"), [(-1, 18446744073709551615), (-2, 18446744073709551614), (0, 0), (2, 2)]
+)
+def test_regular_index_diagnostic(index: int, printed: int) -> None:
+    schedule = Schedule([Date(45660), Date(45661)], is_regular=[True])
+    assert schedule.is_regular_at(1)
+    with pytest.raises(LibraryException) as error:
+        schedule.is_regular_at(index)
+    assert str(error.value) == f"index ({printed}) must be in [1, 1]"
