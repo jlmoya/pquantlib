@@ -62,7 +62,7 @@ from pquantlib.instruments.swaption import (
     SwaptionArguments,
     SwaptionResults,
 )
-from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
+from pquantlib.models.shortrate.gaussian1d_model import payoff_interpolation
 from pquantlib.models.shortrate.onefactor.markov_functional import Adjustments, MarkovFunctional
 from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -167,12 +167,8 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
             t=reference_time,
             y=0.0,
         )
-        # Unconditional standardized grid at expiry (the "z" axis).
-        z = self._model.y_grid(
-            std_devs=y_std_devs,
-            grid_points=y_grid_points,
-            T=expiry_time,
-        )
+        # Unconditional standardized grid (the "z" axis).
+        z = self._model.y_grid(std_devs=y_std_devs, grid_points=y_grid_points)
 
         # Compute the deflated payoff p[j] at each y[j].
         # C++ markovfunctional.cpp:1041-1052.
@@ -206,15 +202,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
 
         # Cubic-spline-interpolate the payoff on the standardized z axis.
         # C++ markovfunctional.cpp:1054-1057.
-        try:
-            payoff_interp = CubicNaturalSpline(
-                x_seq=z,  # type: ignore[arg-type]
-                y_seq=p,  # type: ignore[arg-type]
-            )
-        except Exception:
-            # Edge case: all-zero payoff — np.linalg may fail. Return 0.
-            results.value = 0.0
-            return
+        payoff_interp = payoff_interpolation(z, p)
 
         # Sum segment integrals.
         # C++ markovfunctional.cpp:1059-1064.
@@ -223,9 +211,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         # ``CubicInterpolation::cCoefficients()`` / ``bCoefficients()`` /
         # ``aCoefficients()``, where the segment is
         #   s(z) = p[i] + a[i] (z-z_i) + b[i] (z-z_i)^2 + c[i] (z-z_i)^3
-        # so c = cubic, b = quadratic, a = linear. This used to read scipy's
-        # private ``PPoly.c`` matrix off the interpolation; ``CubicNaturalSpline``
-        # is now a transcription of the C++ class and exposes C++'s accessors.
+        # so c = cubic, b = quadratic, a = linear.
         cubic_coefs = payoff_interp.c_coefficients()
         quadratic_coefs = payoff_interp.b_coefficients()
         linear_coefs = payoff_interp.a_coefficients()
