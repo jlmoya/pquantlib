@@ -265,6 +265,6 @@
    "name": "decreasing/LinearVariance"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "termstructures/volatility/equityfx/black_variance_curve"
 }

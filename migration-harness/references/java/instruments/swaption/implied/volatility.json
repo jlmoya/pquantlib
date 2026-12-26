@@ -1545,7 +1545,7 @@
   },
   {
    "expected": {
-    "volatility": 0.2925210777228915
+    "volatility": 0.29252107772289143
    },
    "inputs": {},
    "name": "cash"
@@ -1600,6 +1600,6 @@
    "name": "irregular/engine"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "instruments/swaption_implied_volatility"
 }

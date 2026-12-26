@@ -1,5 +1,5 @@
 {
-  "quantlib_version": "1.43",
+  "quantlib_version": "1.44.1",
   "setup": {
     "today_serial": 44953,
     "base_date_serial": 44931,

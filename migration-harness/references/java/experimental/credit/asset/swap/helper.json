@@ -289,6 +289,6 @@
    "name": "5Y_0.300000_0.400000"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/credit/asset_swap_helper"
 }

@@ -1160,6 +1160,6 @@
    "name": "atm/30Y"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "instruments/make_vanilla_swap_defaults"
 }

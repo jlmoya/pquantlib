@@ -33,10 +33,10 @@
     "npv": 100245.519669983,
     "bps": 19.085143648356055,
     "npv_at_ytm5": 100245.51966998301,
-    "simple_duration": 1.9271516638260899,
+    "simple_duration": 1.9271516638260895,
     "modified_duration": 1.8353825369772281,
     "macaulay_duration": 1.9271516638260895,
-    "convexity": 5.1894231165952132,
+    "convexity": 5.189423116595214,
     "irr": 0.050000000000000239
   },
   "overnight_coupon": {

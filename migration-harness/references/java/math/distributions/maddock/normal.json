@@ -2191,6 +2191,6 @@
    "name": "shifted"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "math/distributions/maddock_normal"
 }

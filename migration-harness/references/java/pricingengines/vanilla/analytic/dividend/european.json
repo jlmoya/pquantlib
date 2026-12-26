@@ -5185,6 +5185,6 @@
    "name": "expiry/put/k120/q3/r6/v35"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/vanilla/analytic_dividend_european"
 }

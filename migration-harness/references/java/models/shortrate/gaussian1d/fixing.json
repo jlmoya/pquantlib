@@ -91,6 +91,6 @@
    "name": "fixings"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "models/shortrate/gaussian1d_fixing"
 }

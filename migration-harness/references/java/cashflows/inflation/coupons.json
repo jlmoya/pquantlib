@@ -54,12 +54,12 @@
   },
   {
    "expected": {
-    "capped coupon": false,
-    "cpi coupon": false,
+    "capped coupon": true,
+    "cpi coupon": true,
     "cpi flow": false,
-    "cpi pricer": false,
-    "yoy coupon": false,
-    "yoy pricer": false,
+    "cpi pricer": true,
+    "yoy coupon": true,
+    "yoy pricer": true,
     "zero inflation flow": false
    },
    "inputs": {},
@@ -93,12 +93,12 @@
   },
   {
    "expected": {
-    "capped coupon": false,
-    "cpi coupon": false,
+    "capped coupon": true,
+    "cpi coupon": true,
     "cpi flow": false,
-    "cpi pricer": false,
-    "yoy coupon": false,
-    "yoy pricer": false,
+    "cpi pricer": true,
+    "yoy coupon": true,
+    "yoy pricer": true,
     "zero inflation flow": false
    },
    "inputs": {},
@@ -687,6 +687,6 @@
    "name": "refused: schedule of a leg without tenor"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/inflation_coupons"
 }

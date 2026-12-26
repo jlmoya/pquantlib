@@ -1,6 +1,6 @@
 {
   "meta": {
-    "quantlib_version": "1.43",
+    "quantlib_version": "1.44.1",
     "header": "ql/termstructures/volatility/swaption/sabrswaptionvolatilitycube.hpp",
     "classes": ["XabrSwaptionVolatilityCube<Model>::Cube", "XabrSwaptionVolatilityCube<Model>::PrivateObserver"]
   },

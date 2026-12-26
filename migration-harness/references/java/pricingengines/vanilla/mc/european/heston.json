@@ -177,7 +177,7 @@
   },
   {
    "expected": {
-    "error": 1.0400362545033563,
+    "error": 1.040036254503357,
     "npv": 13.294859303359791
    },
    "inputs": {
@@ -190,7 +190,7 @@
   },
   {
    "expected": {
-    "npv": 12.757924685094608
+    "npv": 12.757924685094599
    },
    "inputs": {
     "low_discrepancy": true,
@@ -201,6 +201,6 @@
    "name": "BroadieKayaExactSchemeTrapezoidal/low_discrepancy"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/vanilla/mc_european_heston"
 }

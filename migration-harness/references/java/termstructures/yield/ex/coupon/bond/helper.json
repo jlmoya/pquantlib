@@ -216,6 +216,6 @@
    "name": "month, preceding, end of month"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "termstructures/yield/ex_coupon_bond_helper"
 }

@@ -1223,7 +1223,7 @@
     "delta": 0.2847978796869262,
     "gamma": 0.005423973036120746,
     "npv": 5.358476267544242,
-    "rho": 9.826245313394837
+    "rho": 9.826245313394836
    },
    "inputs": {},
    "name": "smile/digital_american_at_hit"
@@ -4210,7 +4210,7 @@
   },
   {
    "expected": {
-    "npv": -7.557527898641378e-25
+    "npv": -7.577312003088082e-25
    },
    "inputs": {},
    "name": "tiny_vols/cash_dividend_european_call"
@@ -4259,7 +4259,7 @@
   },
   {
    "expected": {
-    "npv": 1.4144278957157407e-20
+    "npv": 1.414427895715543e-20
    },
    "inputs": {},
    "name": "tiny_vols/barone_adesi_whaley_call"
@@ -4273,7 +4273,7 @@
   },
   {
    "expected": {
-    "npv": 1.550973019620402e-23
+    "npv": 1.5509730196194186e-23
    },
    "inputs": {},
    "name": "tiny_vols/ju_quadratic_call"
@@ -4301,14 +4301,14 @@
   },
   {
    "expected": {
-    "npv": -4.002315421924381e-16
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/european_put"
   },
   {
    "expected": {
-    "npv": -2.159894852930863e-17
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/dividend_european_put"
@@ -4364,7 +4364,7 @@
   },
   {
    "expected": {
-    "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/barone_adesi_whaley_put"
@@ -4378,7 +4378,7 @@
   },
   {
    "expected": {
-    "refused": "negative value (nan) for 2.53754e-07 stdDev, Put option, 98 strike , inf forward"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/ju_quadratic_put"
@@ -4406,7 +4406,7 @@
   },
   {
    "expected": {
-    "npv": null
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/digital_american_at_hit"
@@ -4420,21 +4420,21 @@
   },
   {
    "expected": {
-    "npv": 9.653298630716815
+    "npv": 9.653298630716817
    },
    "inputs": {},
    "name": "tiny_vols/digital_american_ko"
   },
   {
    "expected": {
-    "npv": 2.8959895892150445
+    "npv": 2.895989589215045
    },
    "inputs": {},
    "name": "tiny_vols/barrier_down_in_call"
   },
   {
    "expected": {
-    "npv": 2.8959895892150445
+    "npv": 2.895989589215045
    },
    "inputs": {},
    "name": "tiny_vols/barrier_down_in_put"
@@ -4462,14 +4462,14 @@
   },
   {
    "expected": {
-    "npv": 2.8959895892150445
+    "npv": 2.895989589215045
    },
    "inputs": {},
    "name": "tiny_vols/barrier_up_in_call"
   },
   {
    "expected": {
-    "npv": 2.8959895892150445
+    "npv": 2.895989589215045
    },
    "inputs": {},
    "name": "tiny_vols/barrier_up_in_put"
@@ -4490,7 +4490,7 @@
   },
   {
    "expected": {
-    "npv": null
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/binary_barrier_up_in"
@@ -4560,7 +4560,7 @@
   },
   {
    "expected": {
-    "npv": null
+    "npv": 0.0
    },
    "inputs": {},
    "name": "tiny_vols/binary_barrier_up_out"
@@ -4833,14 +4833,14 @@
   },
   {
    "expected": {
-    "npv": 0.6562962866255856
+    "npv": 0.6562962866255964
    },
    "inputs": {},
    "name": "tiny_vols/kirk"
   },
   {
    "expected": {
-    "npv": 0.6562962866255866
+    "npv": 0.6562962866255861
    },
    "inputs": {},
    "name": "tiny_vols/bjerksund_stensland_spread"
@@ -4868,7 +4868,7 @@
   },
   {
    "expected": {
-    "npv": 0.9126504903527746
+    "npv": 0.9126504903527604
    },
    "inputs": {},
    "name": "tiny_vols/stulz_min"
@@ -4966,7 +4966,7 @@
   },
   {
    "expected": {
-    "npv": -1954.614585677013
+    "npv": -1954.6145856770104
    },
    "inputs": {},
    "name": "tiny_vols/variance_swap"
@@ -5036,7 +5036,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (nan + 0) must be positive"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "zero_vols/barone_adesi_whaley_call"
@@ -5050,7 +5050,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (nan + 0) must be positive"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "zero_vols/ju_quadratic_call"
@@ -5141,7 +5141,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (nan + 0) must be positive"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "zero_vols/barone_adesi_whaley_put"
@@ -5155,7 +5155,7 @@
   },
   {
    "expected": {
-    "refused": "forward + displacement (nan + 0) must be positive"
+    "npv": 0.0
    },
    "inputs": {},
    "name": "zero_vols/ju_quadratic_put"
@@ -5749,6 +5749,6 @@
    "name": "zero_vols/variance_swap"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/v143_mixed_daycounters"
 }

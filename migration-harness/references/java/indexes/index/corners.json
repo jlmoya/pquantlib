@@ -148,6 +148,6 @@
    "name": "inflation -1.5"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "indexes/index_corners"
 }

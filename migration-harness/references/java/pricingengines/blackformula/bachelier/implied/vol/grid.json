@@ -1158,7 +1158,7 @@
   {
    "expected": {
     "choi": 0.001307220731587115,
-    "exact": 0.0013080902866527049
+    "exact": 0.0
    },
    "inputs": {
     "call": true,
@@ -1293,7 +1293,7 @@
   {
    "expected": {
     "choi": "throws",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": true,
@@ -1428,7 +1428,7 @@
   {
    "expected": {
     "choi": "throws",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": true,
@@ -1563,7 +1563,7 @@
   {
    "expected": {
     "choi": "Infinity",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": true,
@@ -2838,7 +2838,7 @@
   {
    "expected": {
     "choi": 0.0012986741331954218,
-    "exact": "throws"
+    "exact": 0.0
    },
    "inputs": {
     "call": false,
@@ -2973,7 +2973,7 @@
   {
    "expected": {
     "choi": "throws",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": false,
@@ -3108,7 +3108,7 @@
   {
    "expected": {
     "choi": "throws",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": false,
@@ -3243,7 +3243,7 @@
   {
    "expected": {
     "choi": "Infinity",
-    "exact": "NaN"
+    "exact": 0.0
    },
    "inputs": {
     "call": false,
@@ -3301,6 +3301,6 @@
    "name": "220"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/blackformula/bachelier_implied_vol_grid"
 }

@@ -961,6 +961,6 @@
    "name": "Up&Out Put 110 3"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/barrier/barrier_levels"
 }

@@ -103,6 +103,6 @@
    "name": "5 fuel prices, 0 power prices"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/finitedifferences/vpp_intrinsic"
 }

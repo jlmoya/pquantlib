@@ -185,6 +185,6 @@
    "name": "in and out"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/barrieroption/mc_double_barrier"
 }

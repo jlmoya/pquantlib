@@ -2605,6 +2605,6 @@
    "name": "ibor_constructor"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "termstructures/volatility/gaussian1d_vol"
 }

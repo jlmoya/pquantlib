@@ -40,31 +40,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.0351317675831903,
-    "fixed_bps": -9.786411613840703e-05,
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
     "fixed_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "fixed_npv": -0.03438139382908859,
+    "fixed_npv": -0.03438469083314501,
     "fixed_payments": [
-     46156
+     46155
     ],
-    "fixed_rate": 0.0351317675831903,
-    "maturity": 46156,
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46155,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.786411613840703e-05,
+    "overnight_bps": 9.78735008186649e-05,
     "overnight_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "overnight_npv": 0.03438139382908859,
+    "overnight_npv": 0.03438469083314501,
     "overnight_payments": [
-     46156
+     46155
     ],
     "spread": 0.0,
-    "start": 45791,
+    "start": 45790,
     "type": "Payer"
    },
    "inputs": {
@@ -78,31 +78,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.0351317675831903,
-    "fixed_bps": -9.786411613840703e-05,
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
     "fixed_dates": [
-     45904,
-     46269
+     45903,
+     46268
     ],
-    "fixed_npv": -0.03438139382908859,
+    "fixed_npv": -0.03438469083314501,
     "fixed_payments": [
-     46269
+     46268
     ],
-    "fixed_rate": 0.0351317675831903,
-    "maturity": 46269,
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46268,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.786411613840703e-05,
+    "overnight_bps": 9.78735008186649e-05,
     "overnight_dates": [
-     45904,
-     46269
+     45903,
+     46268
     ],
-    "overnight_npv": 0.03438139382908859,
+    "overnight_npv": 0.03438469083314501,
     "overnight_payments": [
-     46269
+     46268
     ],
     "spread": 0.0,
-    "start": 45904,
+    "start": 45903,
     "type": "Payer"
    },
    "inputs": {
@@ -268,31 +268,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.035619708799623284,
-    "fixed_bps": -9.6532767930738e-05,
+    "fair_rate": 0.03561970879962329,
+    "fixed_bps": -9.654202494134806e-05,
     "fixed_dates": [
-     45790,
-     46155
+     45789,
+     46154
     ],
-    "fixed_npv": -0.03438469083314501,
+    "fixed_npv": -0.03438798815336786,
     "fixed_payments": [
-     46155
+     46154
     ],
-    "fixed_rate": 0.035619708799623284,
-    "maturity": 46155,
+    "fixed_rate": 0.03561970879962329,
+    "maturity": 46154,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.6532767930738e-05,
+    "overnight_bps": 9.654202494134806e-05,
     "overnight_dates": [
-     45790,
-     46155
+     45789,
+     46154
     ],
-    "overnight_npv": 0.03438469083314501,
+    "overnight_npv": 0.03438798815336786,
     "overnight_payments": [
-     46155
+     46154
     ],
     "spread": 0.0,
-    "start": 45790,
+    "start": 45789,
     "type": "Payer"
    },
    "inputs": {
@@ -306,31 +306,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.035619708799623284,
-    "fixed_bps": -9.6532767930738e-05,
+    "fair_rate": 0.03561970879962329,
+    "fixed_bps": -9.654202494134806e-05,
     "fixed_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "fixed_npv": -0.03438469083314501,
+    "fixed_npv": -0.03438798815336786,
     "fixed_payments": [
-     46268
+     46267
     ],
-    "fixed_rate": 0.035619708799623284,
-    "maturity": 46268,
+    "fixed_rate": 0.03561970879962329,
+    "maturity": 46267,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.6532767930738e-05,
+    "overnight_bps": 9.654202494134806e-05,
     "overnight_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "overnight_npv": 0.03438469083314501,
+    "overnight_npv": 0.03438798815336786,
     "overnight_payments": [
-     46268
+     46267
     ],
     "spread": 0.0,
-    "start": 45903,
+    "start": 45902,
     "type": "Payer"
    },
    "inputs": {
@@ -382,31 +382,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.0351317675831903,
-    "fixed_bps": -9.786411613840703e-05,
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
     "fixed_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "fixed_npv": -0.03438139382908859,
+    "fixed_npv": -0.03438469083314501,
     "fixed_payments": [
-     46156
+     46155
     ],
-    "fixed_rate": 0.0351317675831903,
-    "maturity": 46156,
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46155,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.786411613840703e-05,
+    "overnight_bps": 9.78735008186649e-05,
     "overnight_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "overnight_npv": 0.03438139382908859,
+    "overnight_npv": 0.03438469083314501,
     "overnight_payments": [
-     46156
+     46155
     ],
     "spread": 0.0,
-    "start": 45791,
+    "start": 45790,
     "type": "Payer"
    },
    "inputs": {
@@ -421,30 +421,30 @@
   {
    "expected": {
     "fair_rate": 0.035131767583190095,
-    "fixed_bps": -9.78735008186649e-05,
+    "fixed_bps": -9.788288639886678e-05,
     "fixed_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "fixed_npv": -0.03438469083314501,
+    "fixed_npv": -0.03438798815336786,
     "fixed_payments": [
-     46268
+     46267
     ],
     "fixed_rate": 0.035131767583190095,
-    "maturity": 46268,
+    "maturity": 46267,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.78735008186649e-05,
+    "overnight_bps": 9.788288639886678e-05,
     "overnight_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "overnight_npv": 0.03438469083314501,
+    "overnight_npv": 0.03438798815336786,
     "overnight_payments": [
-     46268
+     46267
     ],
     "spread": 0.0,
-    "start": 45903,
+    "start": 45902,
     "type": "Payer"
    },
    "inputs": {
@@ -496,31 +496,31 @@
   },
   {
    "expected": {
-    "fair_rate": 0.0351317675831903,
-    "fixed_bps": -9.786411613840703e-05,
+    "fair_rate": 0.035131767583190095,
+    "fixed_bps": -9.78735008186649e-05,
     "fixed_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "fixed_npv": -0.03438139382908859,
+    "fixed_npv": -0.03438469083314501,
     "fixed_payments": [
-     46156
+     46155
     ],
-    "fixed_rate": 0.0351317675831903,
-    "maturity": 46156,
+    "fixed_rate": 0.035131767583190095,
+    "maturity": 46155,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.786411613840703e-05,
+    "overnight_bps": 9.78735008186649e-05,
     "overnight_dates": [
-     45791,
-     46156
+     45790,
+     46155
     ],
-    "overnight_npv": 0.03438139382908859,
+    "overnight_npv": 0.03438469083314501,
     "overnight_payments": [
-     46156
+     46155
     ],
     "spread": 0.0,
-    "start": 45791,
+    "start": 45790,
     "type": "Payer"
    },
    "inputs": {
@@ -535,30 +535,30 @@
   {
    "expected": {
     "fair_rate": 0.035131767583190095,
-    "fixed_bps": -9.78735008186649e-05,
+    "fixed_bps": -9.788288639886678e-05,
     "fixed_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "fixed_npv": -0.03438469083314501,
+    "fixed_npv": -0.03438798815336786,
     "fixed_payments": [
-     46268
+     46267
     ],
     "fixed_rate": 0.035131767583190095,
-    "maturity": 46268,
+    "maturity": 46267,
     "nominal": 1.0,
     "npv": 0.0,
-    "overnight_bps": 9.78735008186649e-05,
+    "overnight_bps": 9.788288639886678e-05,
     "overnight_dates": [
-     45903,
-     46268
+     45902,
+     46267
     ],
-    "overnight_npv": 0.03438469083314501,
+    "overnight_npv": 0.03438798815336786,
     "overnight_payments": [
-     46268
+     46267
     ],
     "spread": 0.0,
-    "start": 45903,
+    "start": 45902,
     "type": "Payer"
    },
    "inputs": {
@@ -1648,22 +1648,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502848606870267,
-    "fixed_bps": -0.0001374907639523894,
+    "fair_rate": 0.035023774255297145,
+    "fixed_bps": -0.00013750926084024682,
     "fixed_dates": [
      45769,
      45919,
      46284
     ],
-    "fixed_npv": -0.0481609330968158,
+    "fixed_npv": -0.04816093309681563,
     "fixed_payments": [
      45919,
-     46286
+     46284
     ],
-    "fixed_rate": 0.03502848606870275,
+    "fixed_rate": 0.035023774255297097,
     "maturity": 46284,
     "nominal": 1.0,
-    "npv": -1.0408340855860843e-16,
+    "npv": 6.938893903907228e-17,
     "overnight_bps": 0.00013750926084024682,
     "overnight_dates": [
      45769,
@@ -3006,22 +3006,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03452386427612776,
+    "fair_rate": 0.034523864276127865,
     "fixed_bps": -0.0001460777126709526,
     "fixed_dates": [
      45769,
      45952,
      46317
     ],
-    "fixed_npv": -0.0511666330397893,
+    "fixed_npv": -0.05043167126019146,
     "fixed_payments": [
      45952,
      46317
     ],
-    "fixed_rate": 0.03502699494962978,
+    "fixed_rate": 0.03452386427612778,
     "maturity": 46317,
     "nominal": 1.0,
-    "npv": -0.000734961779597712,
+    "npv": 1.249000902703301e-16,
     "overnight_bps": 0.0001460777126709526,
     "overnight_dates": [
      45769,
@@ -3048,22 +3048,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502583253922007,
+    "fair_rate": 0.03502583253922006,
     "fixed_bps": -0.0001460777126709526,
     "fixed_dates": [
      45769,
      45952,
      46317
     ],
-    "fixed_npv": -0.0511666330397893,
+    "fixed_npv": -0.051164935017250994,
     "fixed_payments": [
      45952,
      46317
     ],
-    "fixed_rate": 0.03502699494962978,
+    "fixed_rate": 0.03502583253922009,
     "maturity": 46317,
     "nominal": 1.0,
-    "npv": -1.6980225383544933e-06,
+    "npv": -4.85722573273506e-17,
     "overnight_bps": 0.0001460777126709526,
     "overnight_dates": [
      45769,
@@ -3090,22 +3090,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502582006515778,
+    "fair_rate": 0.03502582006515785,
     "fixed_bps": -0.0001460777126709526,
     "fixed_dates": [
      45769,
      45952,
      46317
     ],
-    "fixed_npv": -0.0511666330397893,
+    "fixed_npv": -0.05116491679542601,
     "fixed_payments": [
      45952,
      46317
     ],
-    "fixed_rate": 0.03502699494962978,
+    "fixed_rate": 0.0350258200651578,
     "maturity": 46317,
     "nominal": 1.0,
-    "npv": -1.7162443632229296e-06,
+    "npv": 6.938893903907228e-17,
     "overnight_bps": 0.0001460777126709526,
     "overnight_dates": [
      45769,
@@ -3132,22 +3132,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502871208928713,
+    "fair_rate": 0.03502871208928717,
     "fixed_bps": -0.0001460777126709526,
     "fixed_dates": [
      45769,
      45952,
      46317
     ],
-    "fixed_npv": -0.0511666330397893,
+    "fixed_npv": -0.05116914139812409,
     "fixed_payments": [
      45952,
      46317
     ],
-    "fixed_rate": 0.03502699494962978,
+    "fixed_rate": 0.03502871208928715,
     "maturity": 46317,
     "nominal": 1.0,
-    "npv": 2.508358334818439e-06,
+    "npv": 2.7755575615628914e-17,
     "overnight_bps": 0.0001460777126709526,
     "overnight_dates": [
      45769,
@@ -4421,22 +4421,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502050285586813,
-    "fixed_bps": -0.00013886420493934245,
+    "fair_rate": 0.03502518103622677,
+    "fixed_bps": -0.00013884565737507992,
     "fixed_dates": [
      45898,
      46052,
      46418
     ],
-    "fixed_npv": -0.04863094285656094,
+    "fixed_npv": -0.04863094285656104,
     "fixed_payments": [
      46052,
-     46416
+     46418
     ],
-    "fixed_rate": 0.03502050285586811,
+    "fixed_rate": 0.03502518103622682,
     "maturity": 46418,
     "nominal": 1.0,
-    "npv": 2.7755575615628914e-17,
+    "npv": -7.632783294297951e-17,
     "overnight_bps": 0.00013884565737507992,
     "overnight_dates": [
      45898,
@@ -5037,22 +5037,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03488911974201395,
-    "fixed_bps": -0.00013886420493934245,
+    "fair_rate": 0.034896110818240726,
+    "fixed_bps": -0.00013883638492676357,
     "fixed_dates": [
      45898,
      46052,
      46418
     ],
-    "fixed_npv": -0.04844849874008261,
+    "fixed_npv": -0.04844849874008277,
     "fixed_payments": [
      46052,
-     46416
+     46419
     ],
-    "fixed_rate": 0.03488911974201387,
+    "fixed_rate": 0.03489611081824076,
     "maturity": 46418,
     "nominal": 1.0,
-    "npv": 1.1102230246251565e-16,
+    "npv": -4.85722573273506e-17,
     "overnight_bps": 0.00013833567175110535,
     "overnight_dates": [
      45898,
@@ -5779,22 +5779,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.034523912984884345,
+    "fair_rate": 0.03452391298488445,
     "fixed_bps": -0.000145606499609347,
     "fixed_dates": [
      45898,
      46080,
      46444
     ],
-    "fixed_npv": -0.05099940843587162,
+    "fixed_npv": -0.05026906122546697,
     "fixed_payments": [
      46080,
      46444
     ],
-    "fixed_rate": 0.035025502688890736,
+    "fixed_rate": 0.034523912984884414,
     "maturity": 46444,
     "nominal": 1.0,
-    "npv": -0.0007303472104045958,
+    "npv": 5.551115123125783e-17,
     "overnight_bps": 0.000145606499609347,
     "overnight_dates": [
      45898,
@@ -5821,22 +5821,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.03502430476477767,
+    "fair_rate": 0.035024304764777685,
     "fixed_bps": -0.000145606499609347,
     "fixed_dates": [
      45898,
      46080,
      46444
     ],
-    "fixed_npv": -0.05099940843587162,
+    "fixed_npv": -0.05099766418050268,
     "fixed_payments": [
      46080,
      46444
     ],
-    "fixed_rate": 0.035025502688890736,
+    "fixed_rate": 0.03502430476477774,
     "maturity": 46444,
     "nominal": 1.0,
-    "npv": -1.7442553690155682e-06,
+    "npv": -7.632783294297951e-17,
     "overnight_bps": 0.000145606499609347,
     "overnight_dates": [
      45898,
@@ -5863,22 +5863,22 @@
   },
   {
    "expected": {
-    "fair_rate": 0.035024329802030095,
+    "fair_rate": 0.03502432980203012,
     "fixed_bps": -0.000145606499609347,
     "fixed_dates": [
      45898,
      46080,
      46444
     ],
-    "fixed_npv": -0.05099940843587162,
+    "fixed_npv": -0.05099770063636952,
     "fixed_payments": [
      46080,
      46444
     ],
-    "fixed_rate": 0.035025502688890736,
+    "fixed_rate": 0.035024329802030164,
     "maturity": 46444,
     "nominal": 1.0,
-    "npv": -1.707799502162488e-06,
+    "npv": -6.245004513516506e-17,
     "overnight_bps": 0.000145606499609347,
     "overnight_dates": [
      45898,
@@ -5905,7 +5905,7 @@
   },
   {
    "expected": {
-    "fair_rate": 0.035025502688890806,
+    "fair_rate": 0.03502550268889095,
     "fixed_bps": -0.000145606499609347,
     "fixed_dates": [
      45898,
@@ -5917,7 +5917,7 @@
      46080,
      46444
     ],
-    "fixed_rate": 0.035025502688890736,
+    "fixed_rate": 0.03502550268889088,
     "maturity": 46444,
     "nominal": 1.0,
     "npv": 1.0408340855860843e-16,
@@ -6357,6 +6357,6 @@
    "name": "no curve/fair rate"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "instruments/make_ois"
 }

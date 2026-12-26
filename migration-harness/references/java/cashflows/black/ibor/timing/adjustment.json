@@ -457,6 +457,6 @@
    "name": "fixed_in_arrears"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/black_ibor_timing_adjustment"
 }

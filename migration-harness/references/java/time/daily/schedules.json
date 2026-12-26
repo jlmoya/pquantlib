@@ -385,6 +385,6 @@
    "name": "with holidays, 100000 days"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "time/daily/schedules"
 }

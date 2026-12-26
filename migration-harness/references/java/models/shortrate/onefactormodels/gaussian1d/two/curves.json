@@ -2305,6 +2305,6 @@
    "name": "other/UsdLiborSwapIsdaFixAm/3Y5Y/fixing/y2"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "models/shortrate/onefactormodels/gaussian1d_two_curves"
 }

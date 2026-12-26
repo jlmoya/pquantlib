@@ -1639,6 +1639,6 @@
    "name": "Secant"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "java/math/solvers1d/flat/functions"
 }

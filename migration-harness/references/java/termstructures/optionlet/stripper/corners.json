@@ -577,6 +577,6 @@
    "name": "42629 normal without refusal"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "termstructures/optionlet_stripper_corners"
 }

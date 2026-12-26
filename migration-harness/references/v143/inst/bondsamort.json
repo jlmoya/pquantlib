@@ -167,7 +167,7 @@
     "dirty_price": 95.223589415807965,
     "accrued": 1.21075,
     "settlement_value": 95.223589415807965,
-    "yield": 0.040810774192388079,
+    "yield": 0.040810774192388072,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -1919,7 +1919,7 @@
     "dirty_price": 95.273951658157472,
     "accrued": 1.2524999999999999,
     "settlement_value": 95.273951658157472,
-    "yield": 0.040810774192388245,
+    "yield": 0.040810774192388238,
     "notionals": [100, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 100}, {"date_serial": 45891, "value": 100}, {"date_serial": 46987, "value": 100}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -2503,7 +2503,7 @@
     "dirty_price": 97.609800572795507,
     "accrued": 1.2107499999999998,
     "settlement_value": 73.145058531468237,
-    "yield": 0.040810774192388245,
+    "yield": 0.040810774192388238,
     "notionals": [100, 92.049542503454333, 83.701562132081392, 74.936182742139778, 65.732534382701104, 56.06870360529048, 45.921681289009328, 35.267307856914144, 24.080215753214173, 12.333769044329213, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 83.701562132081392}, {"date_serial": 45891, "value": 56.06870360529048}, {"date_serial": 46987, "value": 24.080215753214173}, {"date_serial": 47849, "value": 0}],
     "cashflows": [
@@ -4103,7 +4103,7 @@
     "dirty_price": 103.27393979571505,
     "accrued": 1.8125,
     "settlement_value": 82.61915183657203,
-    "yield": 0.04081077419238812,
+    "yield": 0.040810774192388113,
     "notionals": [100, 95, 88, 80, 71, 61, 50, 38, 25, 11, 0],
     "notional_at": [{"date_serial": 44197, "value": 100}, {"date_serial": 44795, "value": 88}, {"date_serial": 45891, "value": 61}, {"date_serial": 46987, "value": 25}, {"date_serial": 47849, "value": 0}],
     "cashflows": [

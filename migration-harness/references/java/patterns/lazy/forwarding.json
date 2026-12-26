@@ -173,6 +173,6 @@
    "name": "forwarding naked option"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "patterns/lazy_forwarding"
 }

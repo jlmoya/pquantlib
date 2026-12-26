@@ -3,14 +3,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027360005096095746,
-     "bps": 0.032470446248713265,
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
      "clean price": 97.22397799039402,
-     "convexity": 9.356547054300762,
+     "convexity": 9.356547054300764,
      "dirty price": 99.07603278491457,
-     "macaulay duration": 2.830558707737059,
-     "modified duration": 2.7615206904751797,
-     "simple duration": 2.830558707737058,
+     "macaulay duration": 2.8305587077370586,
+     "modified duration": 2.7615206904751792,
+     "simple duration": 2.8305587077370578,
      "yield": 0.05081976871975995,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.654963887596138e-05
@@ -20,13 +20,13 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.027360005096095746,
-     "bps": 0.032470446248713265,
-     "convexity": 9.356547054300762,
-     "macaulay duration": 2.830558707737059,
-     "modified duration": 2.7615206904751797,
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "convexity": 9.356547054300764,
+     "macaulay duration": 2.8305587077370586,
+     "modified duration": 2.7615206904751792,
      "npv": 99.07603278491456,
-     "simple duration": 2.830558707737058,
+     "simple duration": 2.8305587077370578,
      "yield": 0.046400854921736484,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.654963887596138e-05
@@ -50,8 +50,8 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027194402299550353,
-     "bps": 0.027547497046472455,
+     "basis point value": -0.02718986508688225,
+     "bps": 0.03250164156341259,
      "clean price": 97.24435476341033,
      "convexity": 9.431142784560233,
      "dirty price": 97.18956024286237,
@@ -67,8 +67,8 @@
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.027194402299550353,
-     "bps": 0.02754749704647245,
+     "basis point value": -0.02718986508688225,
+     "bps": 0.03250164156341259,
      "convexity": 9.431142784560233,
      "macaulay duration": 2.868035338731556,
      "modified duration": 2.7980832572990795,
@@ -97,8 +97,8 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027103916592042778,
-     "bps": 0.02756261718721065,
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
      "clean price": 97.25386409612203,
      "convexity": 9.365309383104995,
      "dirty price": 97.24290519201244,
@@ -114,8 +114,8 @@
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.027103916592042778,
-     "bps": 0.02756261718721065,
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
      "convexity": 9.365309383104995,
      "macaulay duration": 2.856924227620445,
      "modified duration": 2.7872431488979954,
@@ -144,7 +144,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "clean price": 97.26101530959666,
      "convexity": 9.316088561198132,
@@ -161,7 +161,7 @@
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "convexity": 9.316088561198132,
      "macaulay duration": 2.848590894287112,
@@ -191,14 +191,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
      "clean price": 97.63336840640895,
-     "convexity": 6.826494530620931,
+     "convexity": 6.8264945306209315,
      "dirty price": 99.49638210503909,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.05273753733414575,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -208,13 +208,13 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -238,10 +238,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.0001354084117572859,
-     "bps": 0.0,
+     "basis point value": -0.000135405051315981,
+     "bps": 0.004982882408984649,
      "clean price": 99.98622744798735,
-     "convexity": 0.006793428367888017,
+     "convexity": 0.006793428367888019,
      "dirty price": 99.93143292743939,
      "macaulay duration": 0.013888888888888895,
      "modified duration": 0.013550135501355021,
@@ -255,9 +255,9 @@
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.0001354084117572859,
-     "bps": 0.0,
-     "convexity": 0.006793428367888017,
+     "basis point value": -0.000135405051315981,
+     "bps": 0.004982882408984649,
+     "convexity": 0.006793428367888019,
      "macaulay duration": 0.013888888888888895,
      "modified duration": 0.013550135501355021,
      "npv": 99.93143292743939,
@@ -362,7 +362,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "convexity": 9.316088561198132,
      "macaulay duration": 2.848590894287112,
@@ -387,8 +387,8 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027035981753369454,
-     "bps": 0.02757396273878111,
+     "basis point value": -0.027031495586088382,
+     "bps": 0.03253286684837016,
      "convexity": 9.316088561198132,
      "macaulay duration": 2.848590894287112,
      "modified duration": 2.7791130675971827,
@@ -412,13 +412,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -437,13 +437,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -488,7 +488,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": -0.0,
      "modified duration": -0.0,
@@ -512,8 +512,8 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027103916592042778,
-     "bps": 0.02756261718721065,
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
      "convexity": 9.365309383104995,
      "macaulay duration": 2.856924227620445,
      "modified duration": 2.7872431488979954,
@@ -542,16 +542,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02714917288069824,
-     "bps": 0.027555056079742173,
+     "basis point value": -0.02714465027734149,
+     "bps": 0.03251056001395219,
      "convexity": 9.398196706845077,
-     "macaulay duration": 2.8624797831760005,
-     "modified duration": 2.792663203098537,
+     "macaulay duration": 2.8624797831760014,
+     "modified duration": 2.792663203098538,
      "npv": 97.21622905847586,
      "simple duration": 2.862479783176001,
      "yield": 0.046440605230699955,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.6833472671003355e-05
+     "yield value of a basis point": -3.683347267100335e-05
     }
    },
    "inputs": {
@@ -567,33 +567,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03380720655685466,
-     "bps": 0.03553226236222857,
+     "basis point value": -0.033800482332843385,
+     "bps": 0.03553226236222856,
      "clean price": 115.45639774112736,
-     "convexity": 11.579976240611465,
+     "convexity": 11.57997624061146,
      "dirty price": 117.30845253564792,
-     "macaulay duration": 2.853093789073344,
-     "modified duration": 2.881912918255903,
+     "macaulay duration": 2.8530937890733434,
+     "modified duration": 2.8819129182559027,
      "simple duration": 2.8530937890733443,
      "yield": 0.05146543094294254,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9579432694037436e-05
+     "yield value of a basis point": -2.957943269403744e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.03380720655685466,
-     "bps": 0.03553226236222857,
-     "convexity": 11.579976240611465,
-     "macaulay duration": 2.853093789073344,
-     "modified duration": 2.881912918255903,
+     "basis point value": -0.033800482332843385,
+     "bps": 0.03553226236222856,
+     "convexity": 11.57997624061146,
+     "macaulay duration": 2.8530937890733434,
+     "modified duration": 2.8819129182559027,
      "npv": 117.30845253564792,
      "simple duration": 2.8530937890733443,
-     "yield": -0.013445921845133693,
+     "yield": -0.013445921845133683,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9579432694037436e-05
+     "yield value of a basis point": -2.957943269403744e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -614,33 +614,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.033566345839213106,
-     "bps": 0.030565445923182576,
+     "basis point value": -0.03355970014526471,
+     "bps": 0.035525319212364084,
      "clean price": 115.3563751875481,
-     "convexity": 11.643937804282697,
+     "convexity": 11.643937804282695,
      "dirty price": 115.30158066700014,
-     "macaulay duration": 2.8820722704342994,
-     "modified duration": 2.9111841115497974,
+     "macaulay duration": 2.8820722704343,
+     "modified duration": 2.911184111549798,
      "simple duration": 2.8820722704342994,
      "yield": 0.05154760992821449,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9791684949183336e-05
+     "yield value of a basis point": -2.9791684949183333e-05
     },
     "bond engine": {
      "npv": 102.74306015032114,
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.033566345839213106,
-     "bps": 0.030565445923182576,
-     "convexity": 11.643937804282697,
-     "macaulay duration": 2.8820722704342994,
-     "modified duration": 2.9111841115497974,
+     "basis point value": -0.03355970014526471,
+     "bps": 0.035525319212364084,
+     "convexity": 11.643937804282695,
+     "macaulay duration": 2.8820722704343,
+     "modified duration": 2.911184111549798,
      "npv": 115.30158066700014,
      "simple duration": 2.8820722704342994,
      "yield": -0.01341161785829703,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9791684949183336e-05
+     "yield value of a basis point": -2.9791684949183333e-05
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -661,33 +661,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03343320563593518,
-     "bps": 0.03056203285823261,
+     "basis point value": -0.03342660437366203,
+     "bps": 0.035521352307312404,
      "clean price": 115.29966451655832,
-     "convexity": 11.567380611368622,
+     "convexity": 11.56738061136862,
      "dirty price": 115.28870561244874,
-     "macaulay duration": 2.8709611593231883,
-     "modified duration": 2.8999607669931193,
+     "macaulay duration": 2.8709611593231887,
+     "modified duration": 2.8999607669931198,
      "simple duration": 2.870961159323188,
      "yield": 0.051586780362253296,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9910323780685223e-05
+     "yield value of a basis point": -2.9910323780685216e-05
     },
     "bond engine": {
      "npv": 102.77684424388985,
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.03343320563593518,
-     "bps": 0.030562032858232613,
-     "convexity": 11.567380611368622,
-     "macaulay duration": 2.8709611593231883,
-     "modified duration": 2.8999607669931193,
+     "basis point value": -0.03342660437366203,
+     "bps": 0.035521352307312404,
+     "convexity": 11.56738061136862,
+     "macaulay duration": 2.8709611593231887,
+     "modified duration": 2.8999607669931198,
      "npv": 115.28870561244874,
      "simple duration": 2.870961159323188,
      "yield": -0.013424794997021065,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9910323780685223e-05
+     "yield value of a basis point": -2.9910323780685216e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -708,33 +708,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03333336972105114,
+     "basis point value": -0.03332680168173604,
      "bps": 0.030559473309630533,
      "clean price": 115.25713245680369,
      "convexity": 11.510128043728303,
      "dirty price": 115.27905026502287,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "simple duration": 2.8626278259898554,
      "yield": 0.05161640928415525,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.03333336972105114,
-     "bps": 0.030559473309630533,
+     "basis point value": -0.03332680168173604,
+     "bps": 0.03055947330963053,
      "convexity": 11.510128043728303,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "npv": 115.27905026502287,
      "simple duration": 2.8626278259898554,
-     "yield": -0.013434744836733858,
+     "yield": -0.01343474483673385,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -755,7 +755,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.03041987699250344,
      "clean price": 112.88943943901901,
      "convexity": 8.595938970579414,
@@ -772,14 +772,14 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     },
@@ -802,33 +802,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00014031131952921508,
-     "bps": 0.0,
+     "basis point value": -0.00014030420652117996,
+     "bps": 0.004986997446269311,
      "clean price": 100.06875429463028,
      "convexity": 0.014367707502761754,
      "dirty price": 100.01395977408232,
-     "macaulay duration": 0.013888888888888893,
-     "modified duration": 0.014029180695847366,
+     "macaulay duration": 0.013888888888888897,
+     "modified duration": 0.01402918069584737,
      "simple duration": 0.013888888888888893,
      "yield": 8.33477479935663,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007127005086191129
+     "yield value of a basis point": -0.0071270050861911285
     },
     "bond engine": {
      "npv": 99.95891255279345,
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.00014031131952921508,
-     "bps": 0.0,
+     "basis point value": -0.00014030420652117996,
+     "bps": 0.004986997446269311,
      "convexity": 0.014367707502761754,
-     "macaulay duration": 0.013888888888888893,
-     "modified duration": 0.014029180695847366,
+     "macaulay duration": 0.013888888888888897,
+     "modified duration": 0.01402918069584737,
      "npv": 100.01395977408232,
      "simple duration": 0.013888888888888893,
      "yield": -0.5163888756406538,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007127005086191129
+     "yield value of a basis point": -0.0071270050861911285
     },
     "curve": {
      "atm rate": 0.0,
@@ -926,16 +926,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03333336972105114,
-     "bps": 0.030559473309630533,
+     "basis point value": -0.03332680168173604,
+     "bps": 0.03055947330963053,
      "convexity": 11.510128043728303,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "npv": 115.27905026502287,
      "simple duration": 2.8626278259898554,
-     "yield": -0.013434744836733858,
+     "yield": -0.01343474483673385,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     }
    },
    "inputs": {
@@ -951,16 +951,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03333336972105114,
-     "bps": 0.030559473309630533,
+     "basis point value": -0.03332680168173604,
+     "bps": 0.03551837741921958,
      "convexity": 11.510128043728303,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "npv": 115.27905026502287,
      "simple duration": 2.8626278259898554,
-     "yield": -0.013434744836733858,
+     "yield": -0.01343474483673385,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     }
    },
    "inputs": {
@@ -976,14 +976,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     }
@@ -1001,14 +1001,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     }
@@ -1052,7 +1052,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": -0.0,
      "modified duration": -0.0,
@@ -1076,16 +1076,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03343320563593518,
-     "bps": 0.03056203285823262,
-     "convexity": 11.567380611368622,
-     "macaulay duration": 2.8709611593231883,
-     "modified duration": 2.8999607669931193,
+     "basis point value": -0.03342660437366203,
+     "bps": 0.035521352307312404,
+     "convexity": 11.56738061136862,
+     "macaulay duration": 2.8709611593231887,
+     "modified duration": 2.8999607669931198,
      "npv": 115.28870561244874,
      "simple duration": 2.870961159323188,
      "yield": -0.013424794997021065,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9910323780685223e-05
+     "yield value of a basis point": -2.9910323780685216e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -1106,8 +1106,8 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03349977207301973,
-     "bps": 0.030563739343065312,
+     "basis point value": -0.033493148614111234,
+     "bps": 0.035523335704465,
      "convexity": 11.605627716959898,
      "macaulay duration": 2.876516714878744,
      "modified duration": 2.9055724392714586,
@@ -1131,10 +1131,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02782644768241904,
-     "bps": 0.03274934369470856,
+     "basis point value": -0.027821768987526963,
+     "bps": 0.03270774272506665,
      "clean price": 98.60448295682885,
-     "convexity": 9.408953448382851,
+     "convexity": 9.40895344838285,
      "dirty price": 100.4565377513494,
      "macaulay duration": 2.832328459157491,
      "modified duration": 2.770003383039111,
@@ -1148,9 +1148,9 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.02782644768241904,
-     "bps": 0.03274934369470856,
-     "convexity": 9.408953448382851,
+     "basis point value": -0.027821768987526963,
+     "bps": 0.03270774272506665,
+     "convexity": 9.40895344838285,
      "macaulay duration": 2.832328459157491,
      "modified duration": 2.770003383039111,
      "npv": 100.4565377513494,
@@ -1178,33 +1178,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02765653124515829,
-     "bps": 0.02779889669908637,
+     "basis point value": -0.027651905183364925,
+     "bps": 0.03273590053104602,
      "clean price": 98.61595098881817,
      "convexity": 9.482010677838934,
      "dirty price": 98.56115646827021,
-     "macaulay duration": 2.8691679349919905,
-     "modified duration": 2.8060322102611157,
+     "macaulay duration": 2.86916793499199,
+     "modified duration": 2.8060322102611153,
      "simple duration": 2.869167934991991,
      "yield": 0.05090130997877874,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.615776329863601e-05
+     "yield value of a basis point": -3.6157763298636014e-05
     },
     "bond engine": {
      "npv": 102.74306015032114,
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.02765653124515829,
-     "bps": 0.02779889669908637,
+     "basis point value": -0.027651905183364925,
+     "bps": 0.03273590053104602,
      "convexity": 9.482010677838934,
-     "macaulay duration": 2.8691679349919905,
-     "modified duration": 2.8060322102611157,
+     "macaulay duration": 2.86916793499199,
+     "modified duration": 2.8060322102611153,
      "npv": 98.56115646827021,
      "simple duration": 2.869167934991991,
      "yield": 0.041457549285386266,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.615776329863601e-05
+     "yield value of a basis point": -3.6157763298636014e-05
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -1225,33 +1225,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.0275635711059319,
-     "bps": 0.02779889669908637,
+     "basis point value": -0.02755897489419466,
+     "bps": 0.03275200158818034,
      "clean price": 98.62059238953151,
-     "convexity": 9.416195871211983,
+     "convexity": 9.416195871211986,
      "dirty price": 98.60963348542192,
-     "macaulay duration": 2.8581182112350834,
-     "modified duration": 2.7952256344597393,
+     "macaulay duration": 2.8581182112350842,
+     "modified duration": 2.79522563445974,
      "simple duration": 2.8581182112350842,
      "yield": 0.050938405967532394,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.6279708163403836e-05
+     "yield value of a basis point": -3.627970816340382e-05
     },
     "bond engine": {
      "npv": 102.77684424388985,
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.0275635711059319,
-     "bps": 0.02779889669908637,
-     "convexity": 9.416195871211983,
-     "macaulay duration": 2.8581182112350834,
-     "modified duration": 2.7952256344597393,
+     "basis point value": -0.02755897489419466,
+     "bps": 0.03275200158818034,
+     "convexity": 9.416195871211986,
+     "macaulay duration": 2.8581182112350842,
+     "modified duration": 2.79522563445974,
      "npv": 98.60963348542192,
      "simple duration": 2.8581182112350842,
      "yield": 0.041443869880627204,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.6279708163403836e-05
+     "yield value of a basis point": -3.627970816340382e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -1272,13 +1272,13 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.027805047129184805,
      "clean price": 98.6236936513162,
-     "convexity": 9.367522204163691,
+     "convexity": 9.36752220416369,
      "dirty price": 98.64561145953539,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "simple duration": 2.849920997687162,
      "yield": 0.0509648335133802,
      "yield for a price of the wrong sign": "error",
@@ -1289,11 +1289,11 @@
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
-     "convexity": 9.367522204163691,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.0278050471291848,
+     "convexity": 9.36752220416369,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "npv": 98.64561145953539,
      "simple duration": 2.849920997687162,
      "yield": 0.04143365339982506,
@@ -1319,14 +1319,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
      "clean price": 98.80715524065636,
-     "convexity": 6.859693530960145,
+     "convexity": 6.859693530960144,
      "dirty price": 100.6701689392865,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.05275645029864736,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -1336,13 +1336,13 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -1366,33 +1366,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.0001342578595967568,
-     "bps": 0.0,
+     "basis point value": -0.00013425452055436024,
+     "bps": 0.0049832542726521885,
      "clean price": 99.99368515340775,
      "convexity": 0.00674966487246161,
      "dirty price": 99.9388906328598,
-     "macaulay duration": 0.013736263736263745,
-     "modified duration": 0.013433998764072122,
+     "macaulay duration": 0.013736263736263743,
+     "modified duration": 0.01343399876407212,
      "simple duration": 0.013736263736263743,
      "yield": 4.1868756043179625,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.0074483516405499115
+     "yield value of a basis point": -0.007448351640549913
     },
     "bond engine": {
      "npv": 99.95891255279345,
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.0001342578595967568,
-     "bps": 0.0,
+     "basis point value": -0.00013425452055436024,
+     "bps": 0.0049832542726521885,
      "convexity": 0.00674966487246161,
-     "macaulay duration": 0.013736263736263745,
-     "modified duration": 0.013433998764072122,
+     "macaulay duration": 0.013736263736263743,
+     "modified duration": 0.01343399876407212,
      "npv": 99.93889063285981,
      "simple duration": 0.013736263736263743,
      "yield": -0.5763759811234652,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.0074483516405499115
+     "yield value of a basis point": -0.007448351640549913
     },
     "curve": {
      "atm rate": 0.0,
@@ -1490,11 +1490,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
-     "convexity": 9.367522204163691,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.0278050471291848,
+     "convexity": 9.36752220416369,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "npv": 98.64561145953539,
      "simple duration": 2.849920997687162,
      "yield": 0.04143365339982506,
@@ -1515,11 +1515,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
-     "convexity": 9.367522204163691,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.03276395123877384,
+     "convexity": 9.36752220416369,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "npv": 98.64561145953539,
      "simple duration": 2.849920997687162,
      "yield": 0.04143365339982506,
@@ -1540,13 +1540,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -1565,13 +1565,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -1616,7 +1616,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": -0.0,
      "modified duration": -0.0,
@@ -1640,16 +1640,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.0275635711059319,
-     "bps": 0.02780567607222386,
-     "convexity": 9.416195871211983,
-     "macaulay duration": 2.8581182112350834,
-     "modified duration": 2.7952256344597393,
+     "basis point value": -0.02755897489419466,
+     "bps": 0.03275200158818034,
+     "convexity": 9.416195871211986,
+     "macaulay duration": 2.8581182112350842,
+     "modified duration": 2.79522563445974,
      "npv": 98.60963348542192,
      "simple duration": 2.8581182112350842,
      "yield": 0.041443869880627204,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.6279708163403836e-05
+     "yield value of a basis point": -3.627970816340382e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -1670,9 +1670,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027610063437917533,
-     "bps": 0.02779889669908637,
-     "convexity": 9.449074079005323,
+     "basis point value": -0.027605452311590693,
+     "bps": 0.032743950069949304,
+     "convexity": 9.449074079005321,
      "macaulay duration": 2.863643073113537,
      "modified duration": 2.8006289223604277,
      "npv": 98.58539199716886,
@@ -1695,14 +1695,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.029729228734140932,
-     "bps": 0.033424318625890445,
+     "basis point value": -0.029724848030979096,
+     "bps": 0.03342431862589042,
      "clean price": 102.81319041395474,
-     "convexity": 8.455438440734772,
+     "convexity": 8.45543844073477,
      "dirty price": 104.6652452084753,
      "macaulay duration": "error",
      "modified duration": 2.840414974851698,
-     "simple duration": 2.840414974851698,
+     "simple duration": 2.8404149748516976,
      "yield": 0.05014582788580766,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.3636880409062265e-05
@@ -1712,13 +1712,13 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.029729228734140932,
-     "bps": 0.033424318625890445,
-     "convexity": 8.455438440734772,
+     "basis point value": -0.029724848030979096,
+     "bps": 0.03342431862589042,
+     "convexity": 8.45543844073477,
      "macaulay duration": "error",
      "modified duration": 2.840414974851698,
      "npv": 104.6652452084753,
-     "simple duration": 2.840414974851698,
+     "simple duration": 2.8404149748516976,
      "yield": 0.026497708880467114,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.3636880409062265e-05
@@ -1742,33 +1742,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02954169342109141,
-     "bps": 0.028487502726827915,
+     "basis point value": -0.029537366487123493,
+     "bps": 0.03344355458888735,
      "clean price": 102.79785467086909,
      "convexity": 8.507903823827927,
      "dirty price": 102.74306015032113,
      "macaulay duration": "error",
-     "modified duration": 2.8753024373883016,
-     "simple duration": 2.8753024373883016,
+     "modified duration": 2.875302437388301,
+     "simple duration": 2.875302437388301,
      "yield": 0.05021879380782243,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.385041291526756e-05
+     "yield value of a basis point": -3.3850412915267567e-05
     },
     "bond engine": {
      "npv": 102.74306015032114,
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.02954169342109141,
-     "bps": 0.028487502726827915,
+     "basis point value": -0.029537366487123493,
+     "bps": 0.03344355458888735,
      "convexity": 8.507903823827927,
      "macaulay duration": "error",
-     "modified duration": 2.8753024373883016,
+     "modified duration": 2.875302437388301,
      "npv": 102.74306015032113,
-     "simple duration": 2.8753024373883016,
+     "simple duration": 2.875302437388301,
      "yield": 0.026539879155981393,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.385041291526756e-05
+     "yield value of a basis point": -3.3850412915267567e-05
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -1789,8 +1789,8 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.029438775520536992,
-     "bps": 0.028496870020893853,
+     "basis point value": -0.029434479163982837,
+     "bps": 0.03345455153774063,
      "clean price": 102.78780314799945,
      "convexity": 8.445003594012398,
      "dirty price": 102.77684424388987,
@@ -1806,8 +1806,8 @@
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.029438775520536992,
-     "bps": 0.028496870020893853,
+     "basis point value": -0.029434479163982837,
+     "bps": 0.03345455153774063,
      "convexity": 8.445003594012398,
      "macaulay duration": "error",
      "modified duration": 2.864343533278713,
@@ -1836,33 +1836,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.028503897512745947,
      "clean price": 102.78027179587966,
      "convexity": 8.397986049723562,
      "dirty price": 102.80218960409884,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
-     "simple duration": 2.85612435519652,
+     "modified duration": 2.856124355196521,
+     "simple duration": 2.856124355196521,
      "yield": 0.05027916118422476,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.02850389751274595,
      "convexity": 8.397986049723562,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
+     "modified duration": 2.856124355196521,
      "npv": 102.80218960409884,
-     "simple duration": 2.85612435519652,
+     "simple duration": 2.856124355196521,
      "yield": 0.026516652175225756,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -1883,10 +1883,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.02890021550282641,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
      "clean price": 102.3685368250253,
-     "convexity": 5.980638773151587,
+     "convexity": 5.980638773151588,
      "dirty price": 104.23155052365544,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
@@ -1900,14 +1900,14 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     },
@@ -1930,10 +1930,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00013693001625773063,
-     "bps": 0.0,
+     "basis point value": -0.00013692992340792444,
+     "bps": 0.0049842526259201115,
      "clean price": 100.01370707334141,
-     "convexity": 0.00018765246762994932,
+     "convexity": 0.0001876524676299493,
      "dirty price": 99.95891255279345,
      "macaulay duration": "error",
      "modified duration": 0.013698630136986302,
@@ -1947,9 +1947,9 @@
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.00013693001625773063,
-     "bps": 0.0,
-     "convexity": 0.00018765246762994932,
+     "basis point value": -0.00013692992340792444,
+     "bps": 0.0049842526259201115,
+     "convexity": 0.0001876524676299493,
      "macaulay duration": "error",
      "modified duration": 0.013698630136986302,
      "npv": 99.95891255279345,
@@ -2054,16 +2054,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.02850389751274595,
      "convexity": 8.397986049723562,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
+     "modified duration": 2.856124355196521,
      "npv": 102.80218960409884,
-     "simple duration": 2.85612435519652,
+     "simple duration": 2.856124355196521,
      "yield": 0.026516652175225756,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     }
    },
    "inputs": {
@@ -2079,16 +2079,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.03346280162233499,
      "convexity": 8.397986049723562,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
+     "modified duration": 2.856124355196521,
      "npv": 102.80218960409884,
-     "simple duration": 2.85612435519652,
+     "simple duration": 2.856124355196521,
      "yield": 0.026516652175225756,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     }
    },
    "inputs": {
@@ -2104,14 +2104,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     }
@@ -2129,14 +2129,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     }
@@ -2180,7 +2180,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": "error",
      "modified duration": -0.0,
@@ -2204,8 +2204,8 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029438775520536992,
-     "bps": 0.02849687002089385,
+     "basis point value": -0.029434479163982837,
+     "bps": 0.03345455153774063,
      "convexity": 8.445003594012398,
      "macaulay duration": "error",
      "modified duration": 2.864343533278713,
@@ -2234,16 +2234,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029490243328415933,
-     "bps": 0.028492185988903594,
-     "convexity": 8.476423684525345,
+     "basis point value": -0.029485931695855682,
+     "bps": 0.03344905261138458,
+     "convexity": 8.476423684525344,
      "macaulay duration": "error",
-     "modified duration": 2.8698229853335078,
+     "modified duration": 2.869822985333506,
      "npv": 102.75995080871809,
-     "simple duration": 2.8698229853335078,
-     "yield": 0.02653327453920491,
+     "simple duration": 2.869822985333507,
+     "yield": 0.026533274539204905,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.39094700590849e-05
+     "yield value of a basis point": -3.390947005908493e-05
     }
    },
    "inputs": {
@@ -2259,33 +2259,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.026106664608882515,
-     "bps": 0.03298092582989873,
+     "basis point value": -0.02866634359325645,
+     "bps": 0.03291798675204609,
      "clean price": 99.83927663453261,
-     "convexity": 13.795609734495876,
+     "convexity": 9.721862365799197,
      "dirty price": 101.69133142905316,
      "macaulay duration": "error",
-     "modified duration": 2.567252723187369,
-     "simple duration": 2.8767675368805796,
-     "yield": 0.05007557531459771,
+     "modified duration": 2.8194425558189535,
+     "simple duration": 2.8758355496289427,
+     "yield": 0.050075575323613744,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.830429233831795e-05
+     "yield value of a basis point": -3.487809979045603e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.026106664608882515,
-     "bps": 0.03298092582989873,
-     "convexity": 13.795609734495876,
+     "basis point value": -0.02866634359325645,
+     "bps": 0.03291798675204609,
+     "convexity": 9.721862365799197,
      "macaulay duration": "error",
-     "modified duration": 2.567252723187369,
+     "modified duration": 2.8194425558189535,
      "npv": 101.69133142905316,
-     "simple duration": 2.8767675368805796,
-     "yield": 0.03647472589881427,
+     "simple duration": 2.8758355496289427,
+     "yield": 0.03647472589147014,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.830429233831795e-05
+     "yield value of a basis point": -3.487809979045603e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -2306,33 +2306,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025960805827437757,
-     "bps": 0.02805011021669815,
+     "basis point value": -0.028487401513772877,
+     "bps": 0.03294356973275714,
      "clean price": 99.84313766554237,
-     "convexity": 13.906253350008507,
+     "convexity": 9.802614204162742,
      "dirty price": 99.78834314499441,
      "macaulay duration": "error",
-     "modified duration": 2.6015939731372386,
-     "simple duration": 2.913379733950349,
-     "yield": 0.05015323923715514,
+     "modified duration": 2.8552726249320153,
+     "simple duration": 2.912739222103376,
+     "yield": 0.05015323924524356,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8519502591946815e-05
+     "yield value of a basis point": -3.509721100409427e-05
     },
     "bond engine": {
      "npv": 102.74306015032114,
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.025960805827437757,
-     "bps": 0.02805011021669815,
-     "convexity": 13.906253350008507,
+     "basis point value": -0.028487401513772877,
+     "bps": 0.03294356973275714,
+     "convexity": 9.802614204162742,
      "macaulay duration": "error",
-     "modified duration": 2.6015939731372386,
+     "modified duration": 2.8552726249320153,
      "npv": 99.78834314499441,
-     "simple duration": 2.913379733950349,
-     "yield": 0.03651860837366976,
+     "simple duration": 2.912739222103376,
+     "yield": 0.03651860836688828,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8519502591946815e-05
+     "yield value of a basis point": -3.509721100409427e-05
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -2353,33 +2353,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025883199567918014,
-     "bps": 0.028061773051498838,
+     "basis point value": -0.02838928803499622,
+     "bps": 0.032958206440402475,
      "clean price": 99.84363764530302,
-     "convexity": 13.814114541816085,
+     "convexity": 9.739049222146724,
      "dirty price": 99.83267874119343,
      "macaulay duration": "error",
-     "modified duration": 2.5926649318927764,
-     "simple duration": 2.902264795201469,
-     "yield": 0.05019030553328628,
+     "modified duration": 2.8441738486719865,
+     "simple duration": 2.9016281109922644,
+     "yield": 0.050190305540834465,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8634996933036046e-05
+     "yield value of a basis point": -3.5218522854655385e-05
     },
     "bond engine": {
      "npv": 102.77684424388985,
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.025883199567918014,
-     "bps": 0.028061773051498838,
-     "convexity": 13.814114541816085,
+     "basis point value": -0.02838928803499622,
+     "bps": 0.032958206440402475,
+     "convexity": 9.739049222146724,
      "macaulay duration": "error",
-     "modified duration": 2.5926649318927764,
+     "modified duration": 2.8441738486719865,
      "npv": 99.83267874119343,
-     "simple duration": 2.902264795201469,
-     "yield": 0.03650504980662631,
+     "simple duration": 2.9016281109922644,
+     "yield": 0.036505049800077155,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8634996933036046e-05
+     "yield value of a basis point": -3.5218522854655385e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -2400,33 +2400,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.028010288399626895,
      "clean price": 99.84403849255465,
-     "convexity": 13.745172197428765,
+     "convexity": 9.691662120369449,
      "dirty price": 99.86595630077383,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.05021841722641313,
+     "modified duration": 2.8358432921908134,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.05021841723357196,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
-     "convexity": 13.745172197428765,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.0280102883996269,
+     "convexity": 9.691662120369449,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
+     "modified duration": 2.8358432921908134,
      "npv": 99.86595630077383,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.036494803802776546,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.03649480379639862,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -2447,33 +2447,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862232,
      "clean price": 99.86421181209823,
-     "convexity": 10.114819256028685,
+     "convexity": 7.065900965520788,
      "dirty price": 101.72722551072837,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
-     "simple duration": 2.427098054622206,
-     "yield": 0.05204699952375213,
+     "modified duration": 2.3791370393215985,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.052046999530320895,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     },
     "bond engine": {
      "npv": 104.23155052365547,
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     },
     "curve": {
      "atm rate": 0.039999999999999994,
@@ -2494,33 +2494,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.000138734694481063,
-     "bps": 0.0,
+     "basis point value": -0.0001387345038267745,
+     "bps": 0.004983532740562701,
      "clean price": 99.99926981205266,
-     "convexity": 0.0003853741566857332,
+     "convexity": 0.00038537415668573325,
      "dirty price": 99.9444752915047,
      "macaulay duration": "error",
-     "modified duration": 0.013881177123820103,
+     "modified duration": 0.013881177123820107,
      "simple duration": 0.013888888888888897,
      "yield": 2.2687579482831848,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007208002222222222
+     "yield value of a basis point": -0.0072080022222222205
     },
     "bond engine": {
      "npv": 99.95891255279345,
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.000138734694481063,
-     "bps": 0.0,
-     "convexity": 0.0003853741566857332,
+     "basis point value": -0.0001387345038267745,
+     "bps": 0.004983532740562701,
+     "convexity": 0.00038537415668573325,
      "macaulay duration": "error",
-     "modified duration": 0.013881177123820103,
+     "modified duration": 0.013881177123820107,
      "npv": 99.9444752915047,
      "simple duration": 0.013888888888888897,
      "yield": -0.6732673267326724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007208002222222222
+     "yield value of a basis point": -0.0072080022222222205
     },
     "curve": {
      "atm rate": 0.0,
@@ -2618,16 +2618,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
-     "convexity": 13.745172197428765,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.0280102883996269,
+     "convexity": 9.691662120369449,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
+     "modified duration": 2.8358432921908134,
      "npv": 99.86595630077383,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.036494803802776546,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.03649480379639862,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     }
    },
    "inputs": {
@@ -2643,16 +2643,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
-     "convexity": 13.745172197428765,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.032969192509215935,
+     "convexity": 9.691662120369449,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
+     "modified duration": 2.8358432921908134,
      "npv": 99.86595630077383,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.036494803802776546,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.03649480379639862,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     }
    },
    "inputs": {
@@ -2668,16 +2668,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     }
    },
    "inputs": {
@@ -2693,16 +2693,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     }
    },
    "inputs": {
@@ -2744,7 +2744,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": "error",
      "modified duration": -0.0,
@@ -2768,16 +2768,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025883199567918014,
-     "bps": 0.028062175074198878,
-     "convexity": 13.814114541816085,
+     "basis point value": -0.02838928803499622,
+     "bps": 0.032958206440402475,
+     "convexity": 9.739049222146724,
      "macaulay duration": "error",
-     "modified duration": 2.5926649318927764,
+     "modified duration": 2.8441738486719865,
      "npv": 99.83267874119343,
-     "simple duration": 2.902264795201469,
-     "yield": 0.03650504980662631,
+     "simple duration": 2.9016281109922644,
+     "yield": 0.036505049800077155,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8634996933036046e-05
+     "yield value of a basis point": -3.5218522854655385e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -2798,16 +2798,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025922020203376923,
-     "bps": 0.028055940420772044,
-     "convexity": 13.860153169484455,
+     "basis point value": -0.028438367998814728,
+     "bps": 0.03295088646118195,
+     "convexity": 9.77077718059473,
      "macaulay duration": "error",
-     "modified duration": 2.5971303429438737,
+     "modified duration": 2.8497244693146335,
      "npv": 99.81050601965181,
-     "simple duration": 2.907822264983824,
-     "yield": 0.03651184369310138,
+     "simple duration": 2.90718366654782,
+     "yield": 0.03651184368643635,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.857713726766369e-05
+     "yield value of a basis point": -3.515773360568302e-05
     }
    },
    "inputs": {
@@ -2823,33 +2823,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02682385072927805,
-     "bps": 0.031981699511888194,
+     "basis point value": -0.026824141176669307,
+     "bps": 0.031981308992594625,
      "clean price": 94.40078578495151,
-     "convexity": 8.852244365688264,
+     "convexity": 8.847227693191472,
      "dirty price": 96.25284057947206,
      "macaulay duration": "error",
-     "modified duration": 2.7868157625762677,
-     "simple duration": 2.8286080077287132,
-     "yield": 0.05045781206680848,
+     "modified duration": 2.7872838733005283,
+     "simple duration": 2.8286071790112377,
+     "yield": 0.05045781206680828,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.728019596649958e-05
+     "yield value of a basis point": -3.727393493951857e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.02682385072927805,
-     "bps": 0.031981699511888194,
-     "convexity": 8.852244365688264,
+     "basis point value": -0.026824141176669307,
+     "bps": 0.031981308992594625,
+     "convexity": 8.847227693191472,
      "macaulay duration": "error",
-     "modified duration": 2.7868157625762677,
+     "modified duration": 2.7872838733005283,
      "npv": 96.25284057947206,
-     "simple duration": 2.8286080077287132,
-     "yield": 0.05643255899154248,
+     "simple duration": 2.8286071790112377,
+     "yield": 0.056432558991541835,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.728019596649958e-05
+     "yield value of a basis point": -3.727393493951857e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -2870,33 +2870,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.026668759770548132,
-     "bps": 0.02706507593447536,
+     "basis point value": -0.026667057776925778,
+     "bps": 0.03201806710593513,
      "clean price": 94.43698268100457,
-     "convexity": 8.926218471156991,
+     "convexity": 8.923408740871277,
      "dirty price": 94.38218816045661,
      "macaulay duration": "error",
-     "modified duration": 2.8256180974540226,
+     "modified duration": 2.8258794748217473,
      "simple duration": 2.8680023689158327,
-     "yield": 0.05053338202298502,
+     "yield": 0.050533382022984914,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.749699757647791e-05
+     "yield value of a basis point": -3.74935293229266e-05
     },
     "bond engine": {
      "npv": 102.74306015032114,
      "settlement value": 102.7515051324513
     },
     "cash flows": {
-     "basis point value": -0.026668759770548132,
-     "bps": 0.02706507593447536,
-     "convexity": 8.926218471156991,
+     "basis point value": -0.026667057776925778,
+     "bps": 0.03201806710593513,
+     "convexity": 8.923408740871277,
      "macaulay duration": "error",
-     "modified duration": 2.8256180974540226,
+     "modified duration": 2.8258794748217473,
      "npv": 94.38218816045661,
      "simple duration": 2.8680023689158327,
-     "yield": 0.05648091033485649,
+     "yield": 0.05648091033485622,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.749699757647791e-05
+     "yield value of a basis point": -3.74935293229266e-05
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -2917,33 +2917,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.026584316102441066,
-     "bps": 0.02708274576255232,
+     "basis point value": -0.026581282327913822,
+     "bps": 0.03203910970439459,
      "clean price": 94.45517599593843,
-     "convexity": 8.862659584173898,
+     "convexity": 8.86139357684479,
      "dirty price": 94.44421709182885,
      "macaulay duration": "error",
-     "modified duration": 2.814821147592359,
-     "simple duration": 2.857043464806244,
-     "yield": 0.05056927003864565,
+     "modified duration": 2.814938561982901,
+     "simple duration": 2.8570434648062437,
+     "yield": 0.05056927003864643,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.76161049944596e-05
+     "yield value of a basis point": -3.761453598258058e-05
     },
     "bond engine": {
      "npv": 102.77684424388985,
      "settlement value": 102.77684424388985
     },
     "cash flows": {
-     "basis point value": -0.026584316102441066,
-     "bps": 0.02708274576255232,
-     "convexity": 8.862659584173898,
+     "basis point value": -0.026581282327913822,
+     "bps": 0.03203910970439459,
+     "convexity": 8.86139357684479,
      "macaulay duration": "error",
-     "modified duration": 2.814821147592359,
+     "modified duration": 2.814938561982901,
      "npv": 94.44421709182885,
-     "simple duration": 2.857043464806244,
-     "yield": 0.05646724796291945,
+     "simple duration": 2.8570434648062437,
+     "yield": 0.056467247962919465,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.76161049944596e-05
+     "yield value of a basis point": -3.761453598258058e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -2964,33 +2964,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "clean price": 94.46887451395632,
-     "convexity": 8.815143422477364,
-     "dirty price": 94.49079232217551,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "clean price": 94.48934743761136,
+     "convexity": 8.88864732502968,
+     "dirty price": 94.51126524583054,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.050596488626322225,
+     "modified duration": 2.7996077793761156,
+     "simple duration": 2.848824286724052,
+     "yield": 0.05065157623234691,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "convexity": 8.815143422477364,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "convexity": 8.88864732502968,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "npv": 94.49079232217551,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.05645691984633855,
+     "modified duration": 2.7996077793761156,
+     "npv": 94.51126524583054,
+     "simple duration": 2.848824286724052,
+     "yield": 0.0564481808552976,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -3011,33 +3011,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.02784894489615384,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.02784861526067849,
      "clean price": 95.25232314592657,
-     "convexity": 6.363387390462405,
+     "convexity": 6.357957508585294,
      "dirty price": 97.1153368445567,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.05243224404178133,
+     "modified duration": 2.3537303118326207,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05243224404178114,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     },
     "bond engine": {
      "npv": 104.23155052365547,
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     },
     "curve": {
      "atm rate": 0.039999999999999994,
@@ -3058,8 +3058,8 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00013676139385569876,
-     "bps": 0.0,
+     "basis point value": -0.00013676120853708148,
+     "bps": 0.004982206405693951,
      "clean price": 99.97267023913544,
      "convexity": 0.00037468875541809307,
      "dirty price": 99.91787571858748,
@@ -3075,8 +3075,8 @@
      "settlement value": 99.95891255279345
     },
     "cash flows": {
-     "basis point value": -0.00013676139385569876,
-     "bps": 0.0,
+     "basis point value": -0.00013676120853708148,
+     "bps": 0.004982206405693951,
      "convexity": 0.00037468875541809307,
      "macaulay duration": "error",
      "modified duration": 0.013687380235422939,
@@ -3182,16 +3182,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "convexity": 8.815143422477364,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "convexity": 8.88864732502968,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "npv": 94.49079232217551,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.05645691984633855,
+     "modified duration": 2.7996077793761156,
+     "npv": 94.51126524583054,
+     "simple duration": 2.848824286724052,
+     "yield": 0.0564481808552976,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     }
    },
    "inputs": {
@@ -3207,16 +3207,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "convexity": 8.815143422477364,
+     "basis point value": -0.02651678737265776,
+     "bps": 0.032054909813289914,
+     "convexity": 8.81514342247736,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
+     "modified duration": 2.806723435196111,
      "npv": 94.49079232217551,
-     "simple duration": 2.8488242867240516,
+     "simple duration": 2.848824286724052,
      "yield": 0.05645691984633855,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.770603692493673e-05
     }
    },
    "inputs": {
@@ -3232,16 +3232,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     }
    },
    "inputs": {
@@ -3257,16 +3257,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     }
    },
    "inputs": {
@@ -3308,7 +3308,7 @@
    "expected": {
     "cash flows": {
      "basis point value": 0.0,
-     "bps": 0.0,
+     "bps": 0.004986301369863015,
      "convexity": 0.0,
      "macaulay duration": "error",
      "modified duration": -0.0,
@@ -3332,16 +3332,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026584316102441066,
-     "bps": 0.02708281041829575,
-     "convexity": 8.862659584173898,
+     "basis point value": -0.026581282327913822,
+     "bps": 0.03203910970439459,
+     "convexity": 8.86139357684479,
      "macaulay duration": "error",
-     "modified duration": 2.814821147592359,
+     "modified duration": 2.814938561982901,
      "npv": 94.44421709182885,
-     "simple duration": 2.857043464806244,
-     "yield": 0.05646724796291945,
+     "simple duration": 2.8570434648062437,
+     "yield": 0.056467247962919465,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.76161049944596e-05
+     "yield value of a basis point": -3.761453598258058e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -3362,16 +3362,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026626551806383302,
-     "bps": 0.027073909406983867,
-     "convexity": 8.894409884133866,
+     "basis point value": -0.02662420113068606,
+     "bps": 0.032028584948948315,
+     "convexity": 8.892351492979184,
      "macaulay duration": "error",
-     "modified duration": 2.8202196225231906,
+     "modified duration": 2.8204108154315337,
      "npv": 94.4131924379799,
      "simple duration": 2.8625229168610384,
-     "yield": 0.05647409455477602,
+     "yield": 0.056474094554776866,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.755643728753666e-05
+     "yield value of a basis point": -3.755389137314975e-05
     }
    },
    "inputs": {
@@ -3387,14 +3387,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027360005096095746,
-     "bps": 0.032470446248713265,
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
      "clean price": 97.22397799039402,
-     "convexity": 9.356547054300762,
+     "convexity": 9.356547054300764,
      "dirty price": 99.07603278491457,
-     "macaulay duration": 2.830558707737059,
-     "modified duration": 2.7615206904751797,
-     "simple duration": 2.830558707737058,
+     "macaulay duration": 2.8305587077370586,
+     "modified duration": 2.7615206904751792,
+     "simple duration": 2.8305587077370578,
      "yield": 0.05081976871975995,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.654963887596138e-05
@@ -3404,13 +3404,13 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.027360005096095746,
-     "bps": 0.032470446248713265,
-     "convexity": 9.356547054300762,
-     "macaulay duration": 2.830558707737059,
-     "modified duration": 2.7615206904751797,
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "convexity": 9.356547054300764,
+     "macaulay duration": 2.8305587077370586,
+     "modified duration": 2.7615206904751792,
      "npv": 99.07603278491456,
-     "simple duration": 2.830558707737058,
+     "simple duration": 2.8305587077370578,
      "yield": 0.046400854921736484,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.654963887596138e-05
@@ -3434,7 +3434,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02719816154104969,
+     "basis point value": -0.027193624234079613,
      "bps": 0.03250164156341259,
      "clean price": 97.24245092635076,
      "convexity": 9.242880028595936,
@@ -3451,7 +3451,7 @@
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.02719816154104969,
+     "basis point value": -0.027193624234079613,
      "bps": 0.03250164156341259,
      "convexity": 9.242880028595936,
      "macaulay duration": 2.811114263292614,
@@ -3481,7 +3481,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027105528579846147,
+     "basis point value": -0.02710102052630625,
      "bps": 0.03251948091171463,
      "clean price": 97.25304794208797,
      "convexity": 9.1782505893418,
@@ -3498,7 +3498,7 @@
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.027105528579846147,
+     "basis point value": -0.02710102052630625,
      "bps": 0.03251948091171463,
      "convexity": 9.1782505893418,
      "macaulay duration": 2.800003152181503,
@@ -3528,7 +3528,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "clean price": 97.26101530959666,
      "convexity": 9.316088561198132,
@@ -3545,7 +3545,7 @@
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "convexity": 9.316088561198132,
      "macaulay duration": 2.848590894287112,
@@ -3575,14 +3575,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
      "clean price": 97.63336840640895,
-     "convexity": 6.826494530620931,
+     "convexity": 6.8264945306209315,
      "dirty price": 99.49638210503909,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.05273753733414575,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -3592,13 +3592,13 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -3622,15 +3622,15 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.0001381091603534312,
+     "basis point value": -0.00013810573288743397,
      "bps": 0.004982882408984649,
      "clean price": 99.98485986363598,
-     "convexity": 0.006793428367888017,
+     "convexity": 0.0067934283678880185,
      "dirty price": 101.92458589103325,
      "macaulay duration": 0.013888888888888893,
      "modified duration": 0.01355013550135502,
      "simple duration": 0.013888888888888895,
-     "yield": 3.9765552734795806,
+     "yield": 3.976555273479581,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -0.007240647519421757
     },
@@ -3639,14 +3639,14 @@
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.0001381091603534312,
+     "basis point value": -0.00013810573288743397,
      "bps": 0.004982882408984649,
-     "convexity": 0.006793428367888017,
+     "convexity": 0.0067934283678880185,
      "macaulay duration": 0.013888888888888893,
      "modified duration": 0.01355013550135502,
      "npv": 101.92458589103325,
      "simple duration": 0.013888888888888895,
-     "yield": -0.5672038532641221,
+     "yield": -0.567203853264122,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -0.007240647519421757
     },
@@ -3746,7 +3746,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.02757396273878111,
      "convexity": 9.316088561198132,
      "macaulay duration": 2.848590894287112,
@@ -3771,7 +3771,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027035981753369454,
+     "basis point value": -0.027031495586088382,
      "bps": 0.03253286684837016,
      "convexity": 9.129932739085763,
      "macaulay duration": 2.79166981884817,
@@ -3796,13 +3796,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -3821,13 +3821,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02322907418120962,
-     "bps": 0.02820134472595835,
-     "convexity": 6.826494530620931,
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
      "macaulay duration": 2.3930353387315564,
      "modified duration": 2.334668623152738,
      "npv": 99.49638210503907,
-     "simple duration": 2.3930353387315564,
+     "simple duration": 2.393035338731556,
      "yield": 0.0457433560077789,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.3049435815453374e-05
@@ -3896,7 +3896,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027105528579846147,
+     "basis point value": -0.02710102052630625,
      "bps": 0.03251948091171463,
      "convexity": 9.1782505893418,
      "macaulay duration": 2.800003152181503,
@@ -3926,16 +3926,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027151858790016387,
-     "bps": 0.03251056001395218,
+     "basis point value": -0.02714733612000321,
+     "bps": 0.03251056001395219,
      "convexity": 9.210535931981331,
-     "macaulay duration": 2.8055587077370583,
-     "modified duration": 2.73713044657274,
+     "macaulay duration": 2.8055587077370587,
+     "modified duration": 2.7371304465727406,
      "npv": 99.19843063215987,
      "simple duration": 2.8055587077370587,
      "yield": 0.04636882796535917,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.682982904473902e-05
+     "yield value of a basis point": -3.682982904473901e-05
     }
    },
    "inputs": {
@@ -3951,33 +3951,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03380720655685466,
-     "bps": 0.03553226236222857,
+     "basis point value": -0.033800482332843385,
+     "bps": 0.03553226236222856,
      "clean price": 115.45639774112736,
-     "convexity": 11.579976240611465,
+     "convexity": 11.57997624061146,
      "dirty price": 117.30845253564792,
-     "macaulay duration": 2.853093789073344,
-     "modified duration": 2.881912918255903,
+     "macaulay duration": 2.8530937890733434,
+     "modified duration": 2.8819129182559027,
      "simple duration": 2.8530937890733443,
      "yield": 0.05146543094294254,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9579432694037436e-05
+     "yield value of a basis point": -2.957943269403744e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.03380720655685466,
-     "bps": 0.03553226236222857,
-     "convexity": 11.579976240611465,
-     "macaulay duration": 2.853093789073344,
-     "modified duration": 2.881912918255903,
+     "basis point value": -0.033800482332843385,
+     "bps": 0.03553226236222856,
+     "convexity": 11.57997624061146,
+     "macaulay duration": 2.8530937890733434,
+     "modified duration": 2.8819129182559027,
      "npv": 117.30845253564792,
      "simple duration": 2.8530937890733443,
-     "yield": -0.013445921845133693,
+     "yield": -0.013445921845133683,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9579432694037436e-05
+     "yield value of a basis point": -2.957943269403744e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -3998,33 +3998,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03357024248288857,
-     "bps": 0.03552531921236409,
+     "basis point value": -0.03356359659031949,
+     "bps": 0.035525319212364084,
      "clean price": 115.35676285938507,
-     "convexity": 11.447316302464804,
+     "convexity": 11.447316302464802,
      "dirty price": 117.28552998267274,
-     "macaulay duration": 2.8336493446288995,
-     "modified duration": 2.862272065281717,
+     "macaulay duration": 2.8336493446289004,
+     "modified duration": 2.8622720652817177,
      "simple duration": 2.8336493446289,
      "yield": 0.05154028231672754,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.978822690420709e-05
+     "yield value of a basis point": -2.978822690420708e-05
     },
     "bond engine": {
      "npv": 104.72548089514491,
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.03357024248288857,
-     "bps": 0.03552531921236409,
-     "convexity": 11.447316302464804,
-     "macaulay duration": 2.8336493446288995,
-     "modified duration": 2.862272065281717,
+     "basis point value": -0.03356359659031949,
+     "bps": 0.035525319212364084,
+     "convexity": 11.447316302464802,
+     "macaulay duration": 2.8336493446289004,
+     "modified duration": 2.8622720652817177,
      "npv": 117.28552998267274,
      "simple duration": 2.8336493446289,
      "yield": -0.013469515866610555,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.978822690420709e-05
+     "yield value of a basis point": -2.978822690420708e-05
     },
     "curve": {
      "atm rate": 0.04,
@@ -4045,33 +4045,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03343487543961312,
-     "bps": 0.0355213523073124,
+     "basis point value": -0.03342827409315399,
+     "bps": 0.035521352307312404,
      "clean price": 115.29983065235461,
-     "convexity": 11.371857023047209,
+     "convexity": 11.371857023047207,
      "dirty price": 117.27243339208066,
-     "macaulay duration": 2.822538233517788,
-     "modified duration": 2.8510487207250383,
+     "macaulay duration": 2.8225382335177884,
+     "modified duration": 2.851048720725039,
      "simple duration": 2.8225382335177884,
      "yield": 0.05158362555057506,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.990883000229275e-05
+     "yield value of a basis point": -2.9908830002292748e-05
     },
     "bond engine": {
      "npv": 104.75991685062857,
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.03343487543961312,
-     "bps": 0.0355213523073124,
-     "convexity": 11.371857023047209,
-     "macaulay duration": 2.822538233517788,
-     "modified duration": 2.8510487207250383,
+     "basis point value": -0.03342827409315399,
+     "bps": 0.035521352307312404,
+     "convexity": 11.371857023047207,
+     "macaulay duration": 2.8225382335177884,
+     "modified duration": 2.851048720725039,
      "npv": 117.27243339208066,
      "simple duration": 2.8225382335177884,
      "yield": -0.013483143764520639,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.990883000229275e-05
+     "yield value of a basis point": -2.9908830002292748e-05
     },
     "curve": {
      "atm rate": 0.04000000000000003,
@@ -4092,33 +4092,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.03333336972105114,
+     "basis point value": -0.03332680168173604,
      "bps": 0.030559473309630533,
      "clean price": 115.25713245680369,
      "convexity": 11.510128043728303,
      "dirty price": 115.27905026502287,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "simple duration": 2.8626278259898554,
      "yield": 0.05161640928415525,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.03333336972105114,
-     "bps": 0.030559473309630533,
+     "basis point value": -0.03332680168173604,
+     "bps": 0.03055947330963053,
      "convexity": 11.510128043728303,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "npv": 115.27905026502287,
      "simple duration": 2.8626278259898554,
-     "yield": -0.013434744836733858,
+     "yield": -0.01343474483673385,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -4139,7 +4139,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.03041987699250344,
      "clean price": 112.88943943901901,
      "convexity": 8.595938970579414,
@@ -4156,14 +4156,14 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     },
@@ -4186,33 +4186,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.0001431098576283183,
+     "basis point value": -0.00014310260274987636,
      "bps": 0.004986997446269311,
      "clean price": 100.06903272519277,
      "convexity": 0.014367707502761756,
      "dirty price": 102.00875875259004,
-     "macaulay duration": 0.013888888888888893,
-     "modified duration": 0.014029180695847366,
+     "macaulay duration": 0.013888888888888895,
+     "modified duration": 0.014029180695847368,
      "simple duration": 0.013888888888888895,
      "yield": 7.929803234239038,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.006987635265014942
+     "yield value of a basis point": -0.006987635265014941
     },
     "bond engine": {
      "npv": 101.9526136031615,
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.0001431098576283183,
+     "basis point value": -0.00014310260274987636,
      "bps": 0.004986997446269311,
      "convexity": 0.014367707502761756,
-     "macaulay duration": 0.013888888888888893,
-     "modified duration": 0.014029180695847366,
+     "macaulay duration": 0.013888888888888895,
+     "modified duration": 0.014029180695847368,
      "npv": 102.00875875259004,
      "simple duration": 0.013888888888888895,
      "yield": -0.5163888756406553,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.006987635265014942
+     "yield value of a basis point": -0.006987635265014941
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -4310,16 +4310,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03333336972105114,
-     "bps": 0.030559473309630533,
+     "basis point value": -0.03332680168173604,
+     "bps": 0.03055947330963053,
      "convexity": 11.510128043728303,
-     "macaulay duration": 2.8626278259898554,
-     "modified duration": 2.8915432585756116,
+     "macaulay duration": 2.8626278259898545,
+     "modified duration": 2.8915432585756107,
      "npv": 115.27905026502287,
      "simple duration": 2.8626278259898554,
-     "yield": -0.013434744836733858,
+     "yield": -0.01343474483673385,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     }
    },
    "inputs": {
@@ -4335,16 +4335,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03333336972105114,
+     "basis point value": -0.03332680168173604,
      "bps": 0.03551837741921958,
      "convexity": 11.315427890529248,
-     "macaulay duration": 2.814204900184456,
-     "modified duration": 2.8426312123075315,
+     "macaulay duration": 2.8142049001844547,
+     "modified duration": 2.84263121230753,
      "npv": 117.26261190885849,
      "simple duration": 2.814204900184456,
      "yield": -0.013493435136557983,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.9999907541890615e-05
+     "yield value of a basis point": -2.9999907541890625e-05
     }
    },
    "inputs": {
@@ -4360,14 +4360,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     }
@@ -4385,14 +4385,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027900702994083867,
+     "basis point value": -0.027895820288918582,
      "bps": 0.030419876992503442,
      "convexity": 8.595938970579414,
      "macaulay duration": 2.4070722704343,
      "modified duration": 2.431386131751818,
      "npv": 114.75245313764916,
      "simple duration": 2.4070722704342997,
-     "yield": -0.01408322388755949,
+     "yield": -0.014083223887559488,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.584132745718491e-05
     }
@@ -4460,16 +4460,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03343487543961312,
-     "bps": 0.03552135230731239,
-     "convexity": 11.371857023047209,
-     "macaulay duration": 2.822538233517788,
-     "modified duration": 2.8510487207250383,
+     "basis point value": -0.03342827409315399,
+     "bps": 0.035521352307312404,
+     "convexity": 11.371857023047207,
+     "macaulay duration": 2.8225382335177884,
+     "modified duration": 2.851048720725039,
      "npv": 117.27243339208066,
      "simple duration": 2.8225382335177884,
      "yield": -0.013483143764520639,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -2.990883000229275e-05
+     "yield value of a basis point": -2.9908830002292748e-05
     },
     "curve": {
      "atm rate": 0.03999999999999998,
@@ -4490,7 +4490,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03350255523453587,
+     "basis point value": -0.03349593163453648,
      "bps": 0.035523335704465,
      "convexity": 11.409555171890245,
      "macaulay duration": 2.8280937890733444,
@@ -4515,10 +4515,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02782644768241904,
-     "bps": 0.03274934369470856,
+     "basis point value": -0.027821768987526963,
+     "bps": 0.03270774272506665,
      "clean price": 98.60448295682885,
-     "convexity": 9.408953448382851,
+     "convexity": 9.40895344838285,
      "dirty price": 100.4565377513494,
      "macaulay duration": 2.832328459157491,
      "modified duration": 2.770003383039111,
@@ -4532,9 +4532,9 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.02782644768241904,
-     "bps": 0.03274934369470856,
-     "convexity": 9.408953448382851,
+     "basis point value": -0.027821768987526963,
+     "bps": 0.03270774272506665,
+     "convexity": 9.40895344838285,
      "macaulay duration": 2.832328459157491,
      "modified duration": 2.770003383039111,
      "npv": 100.4565377513494,
@@ -4562,10 +4562,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02766026178710767,
-     "bps": 0.03275357044726532,
+     "basis point value": -0.027655635631539142,
+     "bps": 0.03273590053104602,
      "clean price": 98.61425277154497,
-     "convexity": 9.295293532149845,
+     "convexity": 9.295293532149843,
      "dirty price": 100.54301989483264,
      "macaulay duration": 2.8129914425829057,
      "modified duration": 2.751091875386705,
@@ -4579,9 +4579,9 @@
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.02766026178710767,
-     "bps": 0.03275357044726532,
-     "convexity": 9.295293532149845,
+     "basis point value": -0.027655635631539142,
+     "bps": 0.03273590053104602,
+     "convexity": 9.295293532149843,
      "macaulay duration": 2.8129914425829057,
      "modified duration": 2.751091875386705,
      "npv": 100.54301989483264,
@@ -4609,10 +4609,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027565160714158772,
-     "bps": 0.03275598735454453,
+     "basis point value": -0.027560564463313633,
+     "bps": 0.03275200158818034,
      "clean price": 98.61986894600047,
-     "convexity": 9.230666159309639,
+     "convexity": 9.230666159309642,
      "dirty price": 100.59247168572651,
      "macaulay duration": 2.8019417188259994,
      "modified duration": 2.7402852995853295,
@@ -4626,9 +4626,9 @@
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.027565160714158772,
-     "bps": 0.03275598735454453,
-     "convexity": 9.230666159309639,
+     "basis point value": -0.027560564463313633,
+     "bps": 0.03275200158818034,
+     "convexity": 9.230666159309642,
      "macaulay duration": 2.8019417188259994,
      "modified duration": 2.7402852995853295,
      "npv": 100.59247168572651,
@@ -4656,13 +4656,13 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.027805047129184805,
      "clean price": 98.6236936513162,
-     "convexity": 9.367522204163691,
+     "convexity": 9.36752220416369,
      "dirty price": 98.64561145953539,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "simple duration": 2.849920997687162,
      "yield": 0.0509648335133802,
      "yield for a price of the wrong sign": "error",
@@ -4673,11 +4673,11 @@
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
-     "convexity": 9.367522204163691,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.0278050471291848,
+     "convexity": 9.36752220416369,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "npv": 98.64561145953539,
      "simple duration": 2.849920997687162,
      "yield": 0.04143365339982506,
@@ -4703,14 +4703,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
      "clean price": 98.80715524065636,
-     "convexity": 6.859693530960145,
+     "convexity": 6.859693530960144,
      "dirty price": 100.6701689392865,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.05275645029864736,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -4720,13 +4720,13 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -4750,33 +4750,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00013693566019364552,
-     "bps": 0.004983262618319426,
+     "basis point value": -0.00013693225455336229,
+     "bps": 0.0049832542726521885,
      "clean price": 99.99246631452343,
      "convexity": 0.00674966487246161,
      "dirty price": 101.9321923419207,
-     "macaulay duration": 0.013736263736263743,
-     "modified duration": 0.01343399876407212,
+     "macaulay duration": 0.013736263736263741,
+     "modified duration": 0.013433998764072119,
      "simple duration": 0.013736263736263743,
      "yield": 4.049693821618342,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007302697831741479
+     "yield value of a basis point": -0.007302697831741481
     },
     "bond engine": {
      "npv": 101.9526136031615,
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.00013693566019364552,
-     "bps": 0.004983262618319426,
+     "basis point value": -0.00013693225455336229,
+     "bps": 0.0049832542726521885,
      "convexity": 0.00674966487246161,
-     "macaulay duration": 0.013736263736263743,
-     "modified duration": 0.01343399876407212,
+     "macaulay duration": 0.013736263736263741,
+     "modified duration": 0.013433998764072119,
      "npv": 101.93219234192068,
      "simple duration": 0.013736263736263743,
      "yield": -0.5763759811234762,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007302697831741479
+     "yield value of a basis point": -0.007302697831741481
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -4874,11 +4874,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.02779889669908637,
-     "convexity": 9.367522204163691,
-     "macaulay duration": 2.8499209976871622,
-     "modified duration": 2.7872087996940462,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.0278050471291848,
+     "convexity": 9.36752220416369,
+     "macaulay duration": 2.8499209976871627,
+     "modified duration": 2.7872087996940467,
      "npv": 98.64561145953539,
      "simple duration": 2.849920997687162,
      "yield": 0.04143365339982506,
@@ -4899,11 +4899,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027494545427873905,
-     "bps": 0.03275780080867541,
-     "convexity": 9.182873387434668,
-     "macaulay duration": 2.793744505278078,
-     "modified duration": 2.732268464819636,
+     "basis point value": -0.027489971306343244,
+     "bps": 0.03276395123877384,
+     "convexity": 9.182873387434666,
+     "macaulay duration": 2.7937445052780783,
+     "modified duration": 2.7322684648196365,
      "npv": 100.629173103371,
      "simple duration": 2.7937445052780774,
      "yield": 0.04136237859468577,
@@ -4924,13 +4924,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -4949,13 +4949,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023564161823564037,
-     "bps": 0.028415774587689294,
-     "convexity": 6.859693530960145,
+     "basis point value": -0.0235607435193562,
+     "bps": 0.028375705218351942,
+     "convexity": 6.859693530960144,
      "macaulay duration": 2.3933992585567267,
      "modified duration": 2.340732771204623,
      "npv": 100.6701689392865,
-     "simple duration": 2.393399258556727,
+     "simple duration": 2.3933992585567267,
      "yield": 0.04075437484540829,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.243726308619986e-05
@@ -5024,9 +5024,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027565160714158772,
-     "bps": 0.032762766727682024,
-     "convexity": 9.230666159309639,
+     "basis point value": -0.027560564463313633,
+     "bps": 0.03275200158818034,
+     "convexity": 9.230666159309642,
      "macaulay duration": 2.8019417188259994,
      "modified duration": 2.7402852995853295,
      "npv": 100.59247168572651,
@@ -5054,9 +5054,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.027612723776277232,
-     "bps": 0.03275477875356888,
-     "convexity": 9.262950650209605,
+     "basis point value": -0.027608112583788622,
+     "bps": 0.032743950069949304,
+     "convexity": 9.262950650209604,
      "macaulay duration": 2.8074665807044523,
      "modified duration": 2.745688587486017,
      "npv": 100.56774275068716,
@@ -5079,14 +5079,14 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.029729228734140932,
-     "bps": 0.033424318625890445,
+     "basis point value": -0.029724848030979096,
+     "bps": 0.03342431862589042,
      "clean price": 102.81319041395474,
-     "convexity": 8.455438440734772,
+     "convexity": 8.45543844073477,
      "dirty price": 104.6652452084753,
      "macaulay duration": "error",
      "modified duration": 2.840414974851698,
-     "simple duration": 2.840414974851698,
+     "simple duration": 2.8404149748516976,
      "yield": 0.05014582788580766,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.3636880409062265e-05
@@ -5096,13 +5096,13 @@
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.029729228734140932,
-     "bps": 0.033424318625890445,
-     "convexity": 8.455438440734772,
+     "basis point value": -0.029724848030979096,
+     "bps": 0.03342431862589042,
+     "convexity": 8.45543844073477,
      "macaulay duration": "error",
      "modified duration": 2.840414974851698,
      "npv": 104.6652452084753,
-     "simple duration": 2.840414974851698,
+     "simple duration": 2.8404149748516976,
      "yield": 0.026497708880467114,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.3636880409062265e-05
@@ -5126,7 +5126,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02954549532385324,
+     "basis point value": -0.02954116838627613,
      "bps": 0.03344355458888735,
      "clean price": 102.79671377185723,
      "convexity": 8.346858815878383,
@@ -5143,14 +5143,14 @@
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.02954549532385324,
+     "basis point value": -0.02954116838627613,
      "bps": 0.03344355458888735,
      "convexity": 8.346858815878383,
      "macaulay duration": "error",
      "modified duration": 2.8212368926599174,
      "npv": 104.7254808951449,
      "simple duration": 2.8212368926599174,
-     "yield": 0.026473912601088077,
+     "yield": 0.02647391260108808,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -3.384605706379861e-05
     },
@@ -5173,7 +5173,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02944040544322076,
+     "basis point value": -0.029436109086003474,
      "bps": 0.03345455153774063,
      "clean price": 102.78731411090254,
      "convexity": 8.285143584303476,
@@ -5190,7 +5190,7 @@
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.02944040544322076,
+     "basis point value": -0.029436109086003474,
      "bps": 0.03345455153774063,
      "convexity": 8.285143584303476,
      "macaulay duration": "error",
@@ -5220,33 +5220,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.028503897512745947,
      "clean price": 102.78027179587966,
      "convexity": 8.397986049723562,
      "dirty price": 102.80218960409884,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
-     "simple duration": 2.85612435519652,
+     "modified duration": 2.856124355196521,
+     "simple duration": 2.856124355196521,
      "yield": 0.05027916118422476,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.02850389751274595,
      "convexity": 8.397986049723562,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
+     "modified duration": 2.856124355196521,
      "npv": 102.80218960409884,
-     "simple duration": 2.85612435519652,
+     "simple duration": 2.856124355196521,
      "yield": 0.026516652175225756,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -5267,10 +5267,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.02890021550282641,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
      "clean price": 102.3685368250253,
-     "convexity": 5.980638773151587,
+     "convexity": 5.980638773151588,
      "dirty price": 104.23155052365544,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
@@ -5284,14 +5284,14 @@
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     },
@@ -5314,10 +5314,10 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00013966111356829576,
+     "basis point value": -0.00013966101886658114,
      "bps": 0.0049842526259201115,
      "clean price": 100.01288757576422,
-     "convexity": 0.00018765246762994932,
+     "convexity": 0.00018765246762994926,
      "dirty price": 101.9526136031615,
      "macaulay duration": "error",
      "modified duration": 0.0136986301369863,
@@ -5331,9 +5331,9 @@
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.00013966111356829576,
+     "basis point value": -0.00013966101886658114,
      "bps": 0.0049842526259201115,
-     "convexity": 0.00018765246762994932,
+     "convexity": 0.00018765246762994926,
      "macaulay duration": "error",
      "modified duration": 0.0136986301369863,
      "npv": 101.9526136031615,
@@ -5438,16 +5438,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029361540583012026,
-     "bps": 0.028503897512745954,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.02850389751274595,
      "convexity": 8.397986049723562,
      "macaulay duration": "error",
-     "modified duration": 2.8561243551965214,
+     "modified duration": 2.856124355196521,
      "npv": 102.80218960409884,
-     "simple duration": 2.85612435519652,
+     "simple duration": 2.856124355196521,
      "yield": 0.026516652175225756,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.4058108327154306e-05
+     "yield value of a basis point": -3.405810832715431e-05
     }
    },
    "inputs": {
@@ -5463,16 +5463,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029361540583012033,
-     "bps": 0.033462801622334996,
-     "convexity": 8.239014788695107,
+     "basis point value": -0.029357267092808847,
+     "bps": 0.03346280162233499,
+     "convexity": 8.239014788695105,
      "macaulay duration": "error",
-     "modified duration": 2.802058810468137,
+     "modified duration": 2.8020588104681363,
      "npv": 104.78575124793447,
-     "simple duration": 2.802058810468136,
+     "simple duration": 2.8020588104681363,
      "yield": 0.026449790821736114,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.40581083271543e-05
+     "yield value of a basis point": -3.405810832715431e-05
     }
    },
    "inputs": {
@@ -5488,14 +5488,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     }
@@ -5513,14 +5513,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02497228885148167,
-     "bps": 0.028900215502826405,
-     "convexity": 5.980638773151587,
+     "basis point value": -0.024969203163782053,
+     "bps": 0.0289002155028264,
+     "convexity": 5.980638773151588,
      "macaulay duration": "error",
      "modified duration": 2.395850382593781,
      "npv": 104.23155052365544,
      "simple duration": 2.395850382593781,
-     "yield": 0.025847711352205656,
+     "yield": 0.02584771135220566,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.004433705788408e-05
     }
@@ -5588,8 +5588,8 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02944040544322076,
-     "bps": 0.03345455153774062,
+     "basis point value": -0.029436109086003474,
+     "bps": 0.03345455153774063,
      "convexity": 8.285143584303476,
      "macaulay duration": "error",
      "modified duration": 2.810277988550328,
@@ -5618,16 +5618,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.029492959419697318,
-     "bps": 0.03344905261138459,
+     "basis point value": -0.02948864778529534,
+     "bps": 0.03344905261138458,
      "convexity": 8.315971175696111,
      "macaulay duration": "error",
-     "modified duration": 2.8157574406051236,
+     "modified duration": 2.8157574406051222,
      "npv": 104.74269745771048,
-     "simple duration": 2.8157574406051236,
-     "yield": 0.026467054168989625,
+     "simple duration": 2.815757440605123,
+     "yield": 0.02646705416898962,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.3906347243252846e-05
+     "yield value of a basis point": -3.390634724325286e-05
     }
    },
    "inputs": {
@@ -5643,33 +5643,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.026106664608882515,
-     "bps": 0.03298092582989873,
+     "basis point value": -0.02866634359325645,
+     "bps": 0.03291798675204609,
      "clean price": 99.83927663453261,
-     "convexity": 13.795609734495876,
+     "convexity": 9.721862365799197,
      "dirty price": 101.69133142905316,
      "macaulay duration": "error",
-     "modified duration": 2.567252723187369,
-     "simple duration": 2.8767675368805796,
-     "yield": 0.05007557531459771,
+     "modified duration": 2.8194425558189535,
+     "simple duration": 2.8758355496289427,
+     "yield": 0.050075575323613744,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.830429233831795e-05
+     "yield value of a basis point": -3.487809979045603e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.026106664608882515,
-     "bps": 0.03298092582989873,
-     "convexity": 13.795609734495876,
+     "basis point value": -0.02866634359325645,
+     "bps": 0.03291798675204609,
+     "convexity": 9.721862365799197,
      "macaulay duration": "error",
-     "modified duration": 2.567252723187369,
+     "modified duration": 2.8194425558189535,
      "npv": 101.69133142905316,
-     "simple duration": 2.8767675368805796,
-     "yield": 0.03647472589881427,
+     "simple duration": 2.8758355496289427,
+     "yield": 0.03647472589147014,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.830429233831795e-05
+     "yield value of a basis point": -3.487809979045603e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -5690,33 +5690,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025967317155795037,
-     "bps": 0.033005160398368115,
+     "basis point value": -0.028491252439039928,
+     "bps": 0.03294356973275714,
      "clean price": 99.84159609437475,
-     "convexity": 13.636845757146272,
+     "convexity": 9.611718926972415,
      "dirty price": 101.77036321766242,
      "macaulay duration": "error",
-     "modified duration": 2.551566657141069,
-     "simple duration": 2.857312118068825,
-     "yield": 0.05014621785968027,
+     "modified duration": 2.80004339954307,
+     "simple duration": 2.856391105184498,
+     "yield": 0.05014621786768278,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8509843806766674e-05
+     "yield value of a basis point": -3.509246801142123e-05
     },
     "bond engine": {
      "npv": 104.72548089514491,
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.025967317155795037,
-     "bps": 0.033005160398368115,
-     "convexity": 13.636845757146272,
+     "basis point value": -0.028491252439039928,
+     "bps": 0.03294356973275714,
+     "convexity": 9.611718926972415,
      "macaulay duration": "error",
-     "modified duration": 2.551566657141069,
+     "modified duration": 2.80004339954307,
      "npv": 101.7703632176624,
-     "simple duration": 2.857312118068825,
-     "yield": 0.03645035432421374,
+     "simple duration": 2.856391105184498,
+     "yield": 0.03645035431728842,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8509843806766674e-05
+     "yield value of a basis point": -3.509246801142123e-05
     },
     "curve": {
      "atm rate": 0.04,
@@ -5737,33 +5737,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025887492290309785,
-     "bps": 0.033019024743857095,
+     "basis point value": -0.028390939900228708,
+     "bps": 0.032958206440402475,
      "clean price": 99.8429766784107,
-     "convexity": 13.546468071079035,
+     "convexity": 9.54937989858761,
      "dirty price": 101.81557941813674,
      "macaulay duration": "error",
-     "modified duration": 2.542593324158123,
-     "simple duration": 2.846194728437545,
-     "yield": 0.050187281688029696,
+     "modified duration": 2.788944623283042,
+     "simple duration": 2.8452799940733873,
+     "yield": 0.05018728169548652,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.862859039716951e-05
+     "yield value of a basis point": -3.521647409042659e-05
     },
     "bond engine": {
      "npv": 104.75991685062857,
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.025887492290309785,
-     "bps": 0.033019024743857095,
-     "convexity": 13.546468071079035,
+     "basis point value": -0.028390939900228708,
+     "bps": 0.032958206440402475,
+     "convexity": 9.54937989858761,
      "macaulay duration": "error",
-     "modified duration": 2.542593324158123,
+     "modified duration": 2.788944623283042,
      "npv": 101.81557941813674,
-     "simple duration": 2.846194728437545,
-     "yield": 0.03643625946869574,
+     "simple duration": 2.8452799940733873,
+     "yield": 0.0364362594620041,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.862859039716951e-05
+     "yield value of a basis point": -3.521647409042659e-05
     },
     "curve": {
      "atm rate": 0.04000000000000003,
@@ -5784,33 +5784,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.028010288399626895,
      "clean price": 99.84403849255465,
-     "convexity": 13.745172197428765,
+     "convexity": 9.691662120369449,
      "dirty price": 99.86595630077383,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.05021841722641313,
+     "modified duration": 2.8358432921908134,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.05021841723357196,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
-     "convexity": 13.745172197428765,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.0280102883996269,
+     "convexity": 9.691662120369449,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
+     "modified duration": 2.8358432921908134,
      "npv": 99.86595630077383,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.036494803802776546,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.03649480379639862,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -5831,33 +5831,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862232,
      "clean price": 99.86421181209823,
-     "convexity": 10.114819256028685,
+     "convexity": 7.065900965520788,
      "dirty price": 101.72722551072837,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
-     "simple duration": 2.427098054622206,
-     "yield": 0.05204699952375213,
+     "modified duration": 2.3791370393215985,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.052046999530320895,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     },
     "bond engine": {
      "npv": 104.23155052365547,
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     },
     "curve": {
      "atm rate": 0.039999999999999994,
@@ -5878,33 +5878,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00014150178646961677,
+     "basis point value": -0.00014150159201268935,
      "bps": 0.004983532740562701,
      "clean price": 99.99816236033249,
-     "convexity": 0.0003853741566857332,
+     "convexity": 0.00038537415668573325,
      "dirty price": 101.93788838772976,
      "macaulay duration": "error",
-     "modified duration": 0.013881177123820105,
+     "modified duration": 0.013881177123820108,
      "simple duration": 0.013888888888888899,
      "yield": 2.22302218037824,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007067048487995893
+     "yield value of a basis point": -0.007067048487995892
     },
     "bond engine": {
      "npv": 101.9526136031615,
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.00014150178646961677,
+     "basis point value": -0.00014150159201268935,
      "bps": 0.004983532740562701,
-     "convexity": 0.0003853741566857332,
+     "convexity": 0.00038537415668573325,
      "macaulay duration": "error",
-     "modified duration": 0.013881177123820105,
+     "modified duration": 0.013881177123820108,
      "npv": 101.93788838772977,
      "simple duration": 0.013888888888888899,
      "yield": -0.6732673267326568,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -0.007067048487995893
+     "yield value of a basis point": -0.007067048487995892
     },
     "curve": {
      "atm rate": 0.040000000000000015,
@@ -6002,16 +6002,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025824902893988783,
-     "bps": 0.028070526550881835,
-     "convexity": 13.745172197428765,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.0280102883996269,
+     "convexity": 9.691662120369449,
      "macaulay duration": "error",
-     "modified duration": 2.585963473873726,
+     "modified duration": 2.8358432921908134,
      "npv": 99.86595630077383,
-     "simple duration": 2.8939285889971083,
-     "yield": 0.036494803802776546,
+     "simple duration": 2.8932947776589306,
+     "yield": 0.03649480379639862,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.8722211132986e-05
+     "yield value of a basis point": -3.53102105089066e-05
     }
    },
    "inputs": {
@@ -6027,16 +6027,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025827529046650418,
-     "bps": 0.03302943066047088,
-     "convexity": 13.478849797115055,
+     "basis point value": -0.02831558089384807,
+     "bps": 0.032969192509215935,
+     "convexity": 9.502912977173361,
      "macaulay duration": "error",
-     "modified duration": 2.5358586087186383,
+     "modified duration": 2.7806140668018684,
      "npv": 101.84951794460946,
-     "simple duration": 2.8378566826515224,
-     "yield": 0.03642560679751934,
+     "simple duration": 2.836946660740053,
+     "yield": 0.03642560679099995,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.871827384430276e-05
+     "yield value of a basis point": -3.53102105089066e-05
     }
    },
    "inputs": {
@@ -6052,16 +6052,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     }
    },
    "inputs": {
@@ -6077,16 +6077,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022422356858265515,
-     "bps": 0.02856960298171685,
-     "convexity": 10.114819256028685,
+     "basis point value": -0.024198707039494706,
+     "bps": 0.028532335043862236,
+     "convexity": 7.065900965520788,
      "macaulay duration": "error",
-     "modified duration": 2.204169846697114,
+     "modified duration": 2.3791370393215985,
      "npv": 101.72722551072836,
-     "simple duration": 2.427098054622206,
-     "yield": 0.03582283221227072,
+     "simple duration": 2.4266281109922643,
+     "yield": 0.03582283221059724,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.459824236352411e-05
+     "yield value of a basis point": -4.131838536774667e-05
     }
    },
    "inputs": {
@@ -6152,16 +6152,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025887492290309785,
-     "bps": 0.03301942713355707,
-     "convexity": 13.546468071079035,
+     "basis point value": -0.028390939900228708,
+     "bps": 0.032958206440402475,
+     "convexity": 9.54937989858761,
      "macaulay duration": "error",
-     "modified duration": 2.542593324158123,
+     "modified duration": 2.788944623283042,
      "npv": 101.81557941813674,
-     "simple duration": 2.846194728437545,
-     "yield": 0.03643625946869574,
+     "simple duration": 2.8452799940733873,
+     "yield": 0.0364362594620041,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.862859039716951e-05
+     "yield value of a basis point": -3.521647409042659e-05
     },
     "curve": {
      "atm rate": 0.03999999999999998,
@@ -6182,16 +6182,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025927422726475483,
-     "bps": 0.033012091113309674,
-     "convexity": 13.591625523354487,
+     "basis point value": -0.028441119883219405,
+     "bps": 0.03295088646118195,
+     "convexity": 9.580494744078573,
      "macaulay duration": "error",
-     "modified duration": 2.547080888428575,
+     "modified duration": 2.794495243925689,
      "npv": 101.79296629666686,
-     "simple duration": 2.851753423931401,
-     "yield": 0.036443322341230024,
+     "simple duration": 2.8508355496289424,
+     "yield": 0.036443322334421824,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.856909892165911e-05
+     "yield value of a basis point": -3.5154332418638896e-05
     }
    },
    "inputs": {
@@ -6207,33 +6207,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02682385072927805,
-     "bps": 0.031981699511888194,
+     "basis point value": -0.026824141176669307,
+     "bps": 0.031981308992594625,
      "clean price": 94.40078578495151,
-     "convexity": 8.852244365688264,
+     "convexity": 8.847227693191472,
      "dirty price": 96.25284057947206,
      "macaulay duration": "error",
-     "modified duration": 2.7868157625762677,
-     "simple duration": 2.8286080077287132,
-     "yield": 0.05045781206680848,
+     "modified duration": 2.7872838733005283,
+     "simple duration": 2.8286071790112377,
+     "yield": 0.05045781206680828,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.728019596649958e-05
+     "yield value of a basis point": -3.727393493951857e-05
     },
     "bond engine": {
      "npv": 104.66524520847534,
      "settlement value": 104.67384818491132
     },
     "cash flows": {
-     "basis point value": -0.02682385072927805,
-     "bps": 0.031981699511888194,
-     "convexity": 8.852244365688264,
+     "basis point value": -0.026824141176669307,
+     "bps": 0.031981308992594625,
+     "convexity": 8.847227693191472,
      "macaulay duration": "error",
-     "modified duration": 2.7868157625762677,
+     "modified duration": 2.7872838733005283,
      "npv": 96.25284057947206,
-     "simple duration": 2.8286080077287132,
-     "yield": 0.05643255899154248,
+     "simple duration": 2.8286071790112377,
+     "yield": 0.056432558991541835,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.728019596649958e-05
+     "yield value of a basis point": -3.727393493951857e-05
     },
     "curve": {
      "atm rate": 0.04000000000000001,
@@ -6254,33 +6254,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02667255941502302,
-     "bps": 0.032018280466247016,
+     "basis point value": -0.02667085312094677,
+     "bps": 0.03201806710593513,
      "clean price": 94.43470284987761,
-     "convexity": 8.742707398963077,
+     "convexity": 8.739954021229257,
      "dirty price": 96.36346997316528,
      "macaulay duration": "error",
-     "modified duration": 2.7679162597955163,
-     "simple duration": 2.80942954907256,
-     "yield": 0.050526394859655564,
+     "modified duration": 2.768171817583939,
+     "simple duration": 2.8094290968194566,
+     "yield": 0.05052639485965499,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.749165594295031e-05
+     "yield value of a basis point": -3.748819471102235e-05
     },
     "bond engine": {
      "npv": 104.72548089514491,
      "settlement value": 104.73408882266273
     },
     "cash flows": {
-     "basis point value": -0.02667255941502302,
-     "bps": 0.032018280466247016,
-     "convexity": 8.742707398963077,
+     "basis point value": -0.02667085312094677,
+     "bps": 0.03201806710593513,
+     "convexity": 8.739954021229257,
      "macaulay duration": "error",
-     "modified duration": 2.7679162597955163,
+     "modified duration": 2.768171817583939,
      "npv": 96.36346997316528,
-     "simple duration": 2.80942954907256,
-     "yield": 0.05640796034105553,
+     "simple duration": 2.8094290968194566,
+     "yield": 0.05640796034105569,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.749165594295031e-05
+     "yield value of a basis point": -3.748819471102235e-05
     },
     "curve": {
      "atm rate": 0.04,
@@ -6301,33 +6301,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.026585946749801793,
-     "bps": 0.032039205590582334,
+     "basis point value": -0.026582911044411846,
+     "bps": 0.03203910970439459,
      "clean price": 94.4541982833148,
-     "convexity": 8.6804422155517,
+     "convexity": 8.679201606098717,
      "dirty price": 96.42680102304084,
      "macaulay duration": "error",
-     "modified duration": 2.7571161045582,
-     "simple duration": 2.7984703958241637,
-     "yield": 0.05056626120441798,
+     "modified duration": 2.7572309047450925,
+     "simple duration": 2.7984701927098685,
+     "yield": 0.05056626120441939,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.7613797816649964e-05
+     "yield value of a basis point": -3.761223172691419e-05
     },
     "bond engine": {
      "npv": 104.75991685062857,
      "settlement value": 104.75991685062857
     },
     "cash flows": {
-     "basis point value": -0.026585946749801793,
-     "bps": 0.032039205590582334,
-     "convexity": 8.6804422155517,
+     "basis point value": -0.026582911044411846,
+     "bps": 0.03203910970439459,
+     "convexity": 8.679201606098717,
      "macaulay duration": "error",
-     "modified duration": 2.7571161045582,
+     "modified duration": 2.7572309047450925,
      "npv": 96.42680102304085,
-     "simple duration": 2.7984703958241637,
-     "yield": 0.05639372614269078,
+     "simple duration": 2.7984701927098685,
+     "yield": 0.056393726142690004,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.7613797816649964e-05
+     "yield value of a basis point": -3.761223172691419e-05
     },
     "curve": {
      "atm rate": 0.04000000000000003,
@@ -6348,33 +6348,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "clean price": 94.46887451395632,
-     "convexity": 8.815143422477364,
-     "dirty price": 94.49079232217551,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "clean price": 94.48934743761136,
+     "convexity": 8.88864732502968,
+     "dirty price": 94.51126524583054,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.050596488626322225,
+     "modified duration": 2.7996077793761156,
+     "simple duration": 2.848824286724052,
+     "yield": 0.05065157623234691,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     },
     "bond engine": {
      "npv": 102.80218960409888,
      "settlement value": 102.81063944638387
     },
     "cash flows": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "convexity": 8.815143422477364,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "convexity": 8.88864732502968,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "npv": 94.49079232217551,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.05645691984633855,
+     "modified duration": 2.7996077793761156,
+     "npv": 94.51126524583054,
+     "simple duration": 2.848824286724052,
+     "yield": 0.0564481808552976,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     },
     "curve": {
      "atm rate": 0.040000000000000036,
@@ -6395,33 +6395,33 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.02784894489615384,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.02784861526067849,
      "clean price": 95.25232314592657,
-     "convexity": 6.363387390462405,
+     "convexity": 6.357957508585294,
      "dirty price": 97.1153368445567,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.05243224404178133,
+     "modified duration": 2.3537303118326207,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05243224404178114,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     },
     "bond engine": {
      "npv": 104.23155052365547,
      "settlement value": 104.24011785248803
     },
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     },
     "curve": {
      "atm rate": 0.039999999999999994,
@@ -6442,7 +6442,7 @@
   {
    "expected": {
     "bond": {
-     "basis point value": -0.00013948912795780694,
+     "basis point value": -0.00013948893894297177,
      "bps": 0.004982206405693951,
      "clean price": 99.97103225346778,
      "convexity": 0.00037468875541809307,
@@ -6459,7 +6459,7 @@
      "settlement value": 101.9526136031615
     },
     "cash flows": {
-     "basis point value": -0.00013948912795780694,
+     "basis point value": -0.00013948893894297177,
      "bps": 0.004982206405693951,
      "convexity": 0.00037468875541809307,
      "macaulay duration": "error",
@@ -6566,16 +6566,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02652091047459555,
-     "bps": 0.02709600570370087,
-     "convexity": 8.815143422477364,
+     "basis point value": -0.02645524695556561,
+     "bps": 0.02710187648160944,
+     "convexity": 8.88864732502968,
      "macaulay duration": "error",
-     "modified duration": 2.80672343519611,
-     "npv": 94.49079232217551,
-     "simple duration": 2.8488242867240516,
-     "yield": 0.05645691984633855,
+     "modified duration": 2.7996077793761156,
+     "npv": 94.51126524583054,
+     "simple duration": 2.848824286724052,
+     "yield": 0.0564481808552976,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.77936843151383e-05
     }
    },
    "inputs": {
@@ -6591,16 +6591,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02652091047459555,
+     "basis point value": -0.02651678737265776,
      "bps": 0.032054909813289914,
-     "convexity": 8.633899603172845,
+     "convexity": 8.633899603172843,
      "macaulay duration": "error",
-     "modified duration": 2.749015777958302,
+     "modified duration": 2.749015777958303,
      "npv": 96.47435396601112,
-     "simple duration": 2.7902510146276764,
+     "simple duration": 2.790251014627677,
      "yield": 0.05638296425661859,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.770603692493674e-05
+     "yield value of a basis point": -3.770603692493673e-05
     }
    },
    "inputs": {
@@ -6616,16 +6616,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     }
    },
    "inputs": {
@@ -6641,16 +6641,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.022853753756559573,
-     "bps": 0.027848944896153836,
-     "convexity": 6.363387390462405,
+     "basis point value": -0.022855243931561395,
+     "bps": 0.027848615260678493,
+     "convexity": 6.357957508585294,
      "macaulay duration": "error",
-     "modified duration": 2.353262151812844,
+     "modified duration": 2.3537303118326207,
      "npv": 97.1153368445567,
-     "simple duration": 2.3885510174072704,
-     "yield": 0.055775627959905816,
+     "simple duration": 2.388550314121312,
+     "yield": 0.05577562795990587,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.375642875199849e-05
+     "yield value of a basis point": -4.374772554141956e-05
     }
    },
    "inputs": {
@@ -6716,16 +6716,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026585946749801793,
-     "bps": 0.032039271049265225,
-     "convexity": 8.6804422155517,
+     "basis point value": -0.026582911044411846,
+     "bps": 0.03203910970439459,
+     "convexity": 8.679201606098717,
      "macaulay duration": "error",
-     "modified duration": 2.7571161045582,
+     "modified duration": 2.7572309047450925,
      "npv": 96.42680102304085,
-     "simple duration": 2.7984703958241637,
-     "yield": 0.05639372614269078,
+     "simple duration": 2.7984701927098685,
+     "yield": 0.056393726142690004,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.7613797816649964e-05
+     "yield value of a basis point": -3.761223172691419e-05
     },
     "curve": {
      "atm rate": 0.03999999999999998,
@@ -6746,16 +6746,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026629267694144903,
-     "bps": 0.03202874105220697,
-     "convexity": 8.711545042662312,
+     "basis point value": -0.026626913873562245,
+     "bps": 0.032028584948948315,
+     "convexity": 8.709527940380445,
      "macaulay duration": "error",
-     "modified duration": 2.7625162221771435,
+     "modified duration": 2.7627031581937254,
      "npv": 96.39512509606915,
-     "simple duration": 2.803949975543828,
-     "yield": 0.056400859574183886,
+     "simple duration": 2.8039496447646632,
+     "yield": 0.05640085957418403,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -3.755260695655177e-05
+     "yield value of a basis point": -3.7550065990564926e-05
     }
    },
    "inputs": {
@@ -6771,9 +6771,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025202095818037548,
+     "basis point value": -0.025198235837416944,
      "bps": 0.0,
-     "convexity": 7.331658646965893,
+     "convexity": 7.331658646965894,
      "macaulay duration": 2.4287538772309967,
      "modified duration": 2.3695159777863384,
      "npv": 106.35984329291273,
@@ -6801,13 +6801,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025024348256601565,
+     "basis point value": -0.025020536630855465,
      "bps": 0.0,
      "convexity": 7.232864428788559,
      "macaulay duration": 2.4093094327865523,
      "modified duration": 2.3505457880844416,
      "npv": 106.4620263290644,
-     "simple duration": 2.4093094327865523,
+     "simple duration": 2.4093094327865527,
      "yield": 0.045773300275434047,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.9961019212006774e-05
@@ -6831,7 +6831,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024922614468142694,
+     "basis point value": -0.024918830346671916,
      "bps": 0.0,
      "convexity": 7.176733736692985,
      "macaulay duration": 2.3981983216754412,
@@ -6861,14 +6861,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02484623589512611,
+     "basis point value": -0.02484247234107315,
      "bps": 0.0,
      "convexity": 7.134789946805874,
      "macaulay duration": 2.389864988342108,
      "modified duration": 2.3315755983825444,
      "npv": 106.5643075354705,
      "simple duration": 2.389864988342108,
-     "yield": 0.04573898181560749,
+     "yield": 0.04573898181560748,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.0247483529688405e-05
     },
@@ -6891,9 +6891,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02056761357275533,
+     "basis point value": -0.020564892894597436,
      "bps": 0.0,
-     "convexity": 4.261078366247235,
+     "convexity": 4.261078366247234,
      "macaulay duration": 1.6343907668015465,
      "modified duration": 1.5945275773673626,
      "npv": 128.98893281175478,
@@ -6921,14 +6921,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00010832672940582866,
+     "basis point value": -0.00010832404105278475,
      "bps": 0.0,
-     "convexity": 0.006793428367888014,
+     "convexity": 0.006793428367888015,
      "macaulay duration": 0.013888888888888886,
      "modified duration": 0.013550135501355013,
      "npv": 79.94514634195151,
      "simple duration": 0.013888888888888888,
-     "yield": -0.5672038532641172,
+     "yield": -0.567203853264117,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -0.00923132965250114
     },
@@ -7011,14 +7011,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02484623589512611,
+     "basis point value": -0.02484247234107315,
      "bps": 0.0,
      "convexity": 7.134789946805874,
      "macaulay duration": 2.389864988342108,
      "modified duration": 2.3315755983825444,
      "npv": 106.5643075354705,
      "simple duration": 2.389864988342108,
-     "yield": 0.04573898181560749,
+     "yield": 0.04573898181560748,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.0247483529688405e-05
     }
@@ -7036,14 +7036,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02484623589512611,
+     "basis point value": -0.02484247234107315,
      "bps": 0.0,
      "convexity": 7.134789946805874,
      "macaulay duration": 2.389864988342108,
      "modified duration": 2.3315755983825444,
      "npv": 106.5643075354705,
      "simple duration": 2.389864988342108,
-     "yield": 0.04573898181560749,
+     "yield": 0.04573898181560748,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.0247483529688405e-05
     }
@@ -7061,9 +7061,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02056761357275533,
+     "basis point value": -0.020564892894597436,
      "bps": 0.0,
-     "convexity": 4.261078366247235,
+     "convexity": 4.261078366247234,
      "macaulay duration": 1.6343907668015465,
      "modified duration": 1.5945275773673626,
      "npv": 128.98893281175478,
@@ -7086,9 +7086,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02056761357275533,
+     "basis point value": -0.020564892894597436,
      "bps": 0.0,
-     "convexity": 5.043006999975019,
+     "convexity": 5.0430069999750184,
      "macaulay duration": 1.9343094327865522,
      "modified duration": 1.8871311539381,
      "npv": 108.98893281175478,
@@ -7161,7 +7161,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024922614468142694,
+     "basis point value": -0.024918830346671916,
      "bps": 0.0,
      "convexity": 7.176733736692985,
      "macaulay duration": 2.3981983216754412,
@@ -7191,9 +7191,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024973496258425716,
+     "basis point value": -0.024969698396386804,
      "bps": 0.0,
-     "convexity": 7.204769705753234,
+     "convexity": 7.204769705753237,
      "macaulay duration": 2.403753877230997,
      "modified duration": 2.3451257338838998,
      "npv": 106.49123950939892,
@@ -7216,14 +7216,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03061184006409452,
+     "basis point value": -0.030606172869129138,
      "bps": 0.0,
-     "convexity": 9.307663382743852,
+     "convexity": 9.307663382743856,
      "macaulay duration": 2.4637869807801382,
      "modified duration": 2.4886737179597356,
      "npv": 123.00486434832587,
      "simple duration": 2.4637869807801382,
-     "yield": -0.01398826529406261,
+     "yield": -0.013988265294062614,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.266703758746501e-05
     },
@@ -7246,16 +7246,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03036431426818305,
+     "basis point value": -0.030358719534520018,
      "bps": 0.0,
-     "convexity": 9.1904505512306,
-     "macaulay duration": 2.444342536335694,
-     "modified duration": 2.4690328649855493,
+     "convexity": 9.190450551230597,
+     "macaulay duration": 2.4443425363356934,
+     "modified duration": 2.469032864985549,
      "npv": 122.98082869310855,
-     "simple duration": 2.4443425363356934,
-     "yield": -0.014019896103604086,
+     "simple duration": 2.444342536335694,
+     "yield": -0.014019896103604084,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.293333516522095e-05
+     "yield value of a basis point": -3.2933335165220953e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -7276,13 +7276,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03022291386319719,
+     "basis point value": -0.030217360312525938,
      "bps": 0.0,
-     "convexity": 9.123818189889237,
+     "convexity": 9.123818189889235,
      "macaulay duration": 2.4332314252245824,
      "modified duration": 2.4578095204288712,
      "npv": 122.96709614175028,
-     "simple duration": 2.4332314252245824,
+     "simple duration": 2.433231425224583,
      "yield": -0.01403819702996012,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.308741666799992e-05
@@ -7306,9 +7306,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.030116884033796074,
+     "basis point value": -0.03011136126375458,
      "bps": 0.0,
-     "convexity": 9.074009245928451,
+     "convexity": 9.07400924592845,
      "macaulay duration": 2.4248980918912495,
      "modified duration": 2.449392012011363,
      "npv": 122.95679773455687,
@@ -7336,16 +7336,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024347225751124624,
+     "basis point value": -0.024343247254093252,
      "bps": 0.0,
-     "convexity": 5.644412014016311,
-     "macaulay duration": 1.692740020905917,
-     "modified duration": 1.7098384049554716,
+     "convexity": 5.644412014016312,
+     "macaulay duration": 1.6927400209059171,
+     "modified duration": 1.7098384049554718,
      "npv": 142.39512849518306,
      "simple duration": 1.6927400209059171,
-     "yield": -0.015792641234697178,
+     "yield": -0.015792641234697175,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.107237348735557e-05
+     "yield value of a basis point": -4.107237348735556e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -7366,7 +7366,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00011224905562337203,
+     "basis point value": -0.00011224336521694393,
      "bps": 0.0,
      "convexity": 0.014367707502761748,
      "macaulay duration": 0.013888888888888892,
@@ -7456,9 +7456,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.030116884033796074,
+     "basis point value": -0.03011136126375458,
      "bps": 0.0,
-     "convexity": 9.074009245928451,
+     "convexity": 9.07400924592845,
      "macaulay duration": 2.4248980918912495,
      "modified duration": 2.449392012011363,
      "npv": 122.95679773455687,
@@ -7481,9 +7481,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.030116884033796074,
+     "basis point value": -0.03011136126375458,
      "bps": 0.0,
-     "convexity": 9.074009245928451,
+     "convexity": 9.07400924592845,
      "macaulay duration": 2.4248980918912495,
      "modified duration": 2.449392012011363,
      "npv": 122.95679773455687,
@@ -7506,16 +7506,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024347225751124624,
+     "basis point value": -0.024343247254093252,
      "bps": 0.0,
-     "convexity": 5.644412014016311,
-     "macaulay duration": 1.692740020905917,
-     "modified duration": 1.7098384049554716,
+     "convexity": 5.644412014016312,
+     "macaulay duration": 1.6927400209059171,
+     "modified duration": 1.7098384049554718,
      "npv": 142.39512849518306,
      "simple duration": 1.6927400209059171,
-     "yield": -0.015792641234697178,
+     "yield": -0.015792641234697175,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.107237348735557e-05
+     "yield value of a basis point": -4.107237348735556e-05
     }
    },
    "inputs": {
@@ -7531,16 +7531,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024347225751124624,
+     "basis point value": -0.024343247254093252,
      "bps": 0.0,
-     "convexity": 6.566738267260687,
-     "macaulay duration": 1.9693425363356933,
-     "modified duration": 1.989234885187569,
+     "convexity": 6.566738267260688,
+     "macaulay duration": 1.9693425363356936,
+     "modified duration": 1.9892348851875692,
      "npv": 122.39512849518306,
      "simple duration": 1.9693425363356936,
      "yield": -0.014985723591657453,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.107237348735557e-05
+     "yield value of a basis point": -4.107237348735556e-05
     }
    },
    "inputs": {
@@ -7606,13 +7606,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03022291386319719,
+     "basis point value": -0.030217360312525938,
      "bps": 0.0,
-     "convexity": 9.123818189889237,
+     "convexity": 9.123818189889235,
      "macaulay duration": 2.4332314252245824,
      "modified duration": 2.4578095204288712,
      "npv": 122.96709614175028,
-     "simple duration": 2.4332314252245824,
+     "simple duration": 2.433231425224583,
      "yield": -0.01403819702996012,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.308741666799992e-05
@@ -7636,16 +7636,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.03029361016554506,
+     "basis point value": -0.030288036043688134,
      "bps": 0.0,
-     "convexity": 9.157102879694154,
-     "macaulay duration": 2.4387869807801374,
-     "modified duration": 2.4634211927072096,
+     "convexity": 9.15710287969416,
+     "macaulay duration": 2.438786980780139,
+     "modified duration": 2.463421192707211,
      "npv": 122.97396222573943,
-     "simple duration": 2.4387869807801374,
+     "simple duration": 2.4387869807801383,
      "yield": -0.014029025795206797,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.301020036636048e-05
+     "yield value of a basis point": -3.3010200366360464e-05
     }
    },
    "inputs": {
@@ -7661,16 +7661,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.025181606521232525,
+     "basis point value": -0.02517776872891258,
      "bps": 0.0,
-     "convexity": 7.189656702096647,
-     "macaulay duration": 2.387697485633309,
-     "modified duration": 2.33515646516705,
+     "convexity": 7.189656702096648,
+     "macaulay duration": 2.3876974856333093,
+     "modified duration": 2.3351564651670507,
      "npv": 107.83707928115255,
-     "simple duration": 2.387697485633309,
-     "yield": 0.04074564301892629,
+     "simple duration": 2.3876974856333097,
+     "yield": 0.040745643018926296,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.9711463989357914e-05
+     "yield value of a basis point": -3.971146398935791e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -7691,13 +7691,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02500067472770113,
+     "basis point value": -0.02499688516912894,
      "bps": 0.0,
-     "convexity": 7.093240100554088,
+     "convexity": 7.09324010055409,
      "macaulay duration": 2.3685194034415282,
      "modified duration": 2.316400394563842,
      "npv": 107.92915190630488,
-     "simple duration": 2.3685194034415282,
+     "simple duration": 2.3685194034415287,
      "yield": 0.04071126904866763,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.999885922282237e-05
@@ -7721,13 +7721,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024897138196685206,
+     "basis point value": -0.02489337606963586,
      "bps": 0.0,
-     "convexity": 7.038460792899502,
+     "convexity": 7.038460792899503,
      "macaulay duration": 2.3575604993319392,
      "modified duration": 2.305682639933437,
      "npv": 107.98180012617561,
-     "simple duration": 2.3575604993319392,
+     "simple duration": 2.3575604993319397,
      "yield": 0.04069137637085369,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.016519753278665e-05
@@ -7751,16 +7751,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024819415609509926,
+     "basis point value": -0.024815673993640115,
      "bps": 0.0,
-     "convexity": 6.997527079380477,
-     "macaulay duration": 2.349341321249747,
-     "modified duration": 2.297644323960633,
+     "convexity": 6.997527079380478,
+     "macaulay duration": 2.3493413212497476,
+     "modified duration": 2.2976443239606335,
      "npv": 108.02130314419746,
      "simple duration": 2.349341321249747,
      "yield": 0.040676335404242966,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.029097594286927e-05
+     "yield value of a basis point": -4.0290975942869266e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -7781,13 +7781,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020806776000486048,
+     "basis point value": -0.020804014808162748,
      "bps": 0.0,
-     "convexity": 4.289495674708807,
+     "convexity": 4.289495674708806,
      "macaulay duration": 1.6360006294878817,
      "modified duration": 1.6000006156360702,
      "npv": 130.04247428396133,
-     "simple duration": 1.6360006294878817,
+     "simple duration": 1.6360006294878815,
      "yield": 0.03880185763890912,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.80612017695465e-05
@@ -7811,14 +7811,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00010681972488911124,
+     "basis point value": -0.0001068170686313868,
      "bps": 0.0,
      "convexity": 0.006711800659304785,
      "macaulay duration": 0.01366120218579235,
      "modified duration": 0.013360588934760245,
      "npv": 79.9513795698664,
      "simple duration": 0.01366120218579235,
-     "yield": -0.5792062699580305,
+     "yield": -0.5792062699580304,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -0.009361564541183946
     },
@@ -7901,16 +7901,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024819415609509926,
+     "basis point value": -0.024815673993640115,
      "bps": 0.0,
-     "convexity": 6.997527079380477,
-     "macaulay duration": 2.349341321249747,
-     "modified duration": 2.297644323960633,
+     "convexity": 6.997527079380478,
+     "macaulay duration": 2.3493413212497476,
+     "modified duration": 2.2976443239606335,
      "npv": 108.02130314419746,
      "simple duration": 2.349341321249747,
      "yield": 0.040676335404242966,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.029097594286927e-05
+     "yield value of a basis point": -4.0290975942869266e-05
     }
    },
    "inputs": {
@@ -7926,16 +7926,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024819415609509926,
+     "basis point value": -0.024815673993640115,
      "bps": 0.0,
-     "convexity": 6.997527079380477,
-     "macaulay duration": 2.349341321249747,
-     "modified duration": 2.297644323960633,
+     "convexity": 6.997527079380478,
+     "macaulay duration": 2.3493413212497476,
+     "modified duration": 2.2976443239606335,
      "npv": 108.02130314419746,
      "simple duration": 2.349341321249747,
      "yield": 0.040676335404242966,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.029097594286927e-05
+     "yield value of a basis point": -4.0290975942869266e-05
     }
    },
    "inputs": {
@@ -7951,13 +7951,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020806776000486048,
+     "basis point value": -0.020804014808162748,
      "bps": 0.0,
-     "convexity": 4.289495674708807,
+     "convexity": 4.289495674708806,
      "macaulay duration": 1.6360006294878817,
      "modified duration": 1.6000006156360702,
      "npv": 130.04247428396133,
-     "simple duration": 1.6360006294878817,
+     "simple duration": 1.6360006294878815,
      "yield": 0.03880185763890912,
      "yield for a price of the wrong sign": "error",
      "yield value of a basis point": -4.80612017695465e-05
@@ -7976,16 +7976,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020806776000486044,
+     "basis point value": -0.020804014808162748,
      "bps": 0.0,
      "convexity": 5.0691029495579505,
-     "macaulay duration": 1.9333404776025709,
-     "modified duration": 1.8907975331076488,
+     "macaulay duration": 1.933340477602571,
+     "modified duration": 1.890797533107649,
      "npv": 110.04247428396131,
      "simple duration": 1.9333404776025707,
      "yield": 0.0397484132892166,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.8061201769546505e-05
+     "yield value of a basis point": -4.80612017695465e-05
     }
    },
    "inputs": {
@@ -8051,13 +8051,13 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024897138196685206,
+     "basis point value": -0.02489337606963586,
      "bps": 0.0,
-     "convexity": 7.038460792899502,
+     "convexity": 7.038460792899503,
      "macaulay duration": 2.3575604993319392,
      "modified duration": 2.305682639933437,
      "npv": 107.98180012617561,
-     "simple duration": 2.3575604993319392,
+     "simple duration": 2.3575604993319397,
      "yield": 0.04069137637085369,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.016519753278665e-05
@@ -8081,14 +8081,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024948919827359993,
+     "basis point value": -0.024945143996438573,
      "bps": 0.0,
      "convexity": 7.065821729160717,
      "macaulay duration": 2.3630399513867335,
      "modified duration": 2.3110415172486394,
      "npv": 107.95547280677465,
      "simple duration": 2.363039951386734,
-     "yield": 0.04070134571098956,
+     "yield": 0.04070134571098955,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -4.008183433232138e-05
     }
@@ -8106,14 +8106,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02721218050386311,
+     "basis point value": -0.027208564474848828,
      "bps": 0.0,
-     "convexity": 6.551789823371787,
+     "convexity": 6.551789823371789,
      "macaulay duration": "error",
-     "modified duration": 2.4406031954052136,
+     "modified duration": 2.440603195405214,
      "npv": 111.49791609156136,
-     "simple duration": 2.440603195405214,
-     "yield": 0.02592502832600238,
+     "simple duration": 2.4406031954052145,
+     "yield": 0.025925028326002332,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.674820022636461e-05
     },
@@ -8136,16 +8136,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.0270138871700462,
+     "basis point value": -0.027010320552537378,
      "bps": 0.0,
-     "convexity": 6.458545444850332,
+     "convexity": 6.4585454448503326,
      "macaulay duration": "error",
-     "modified duration": 2.421425113213433,
+     "modified duration": 2.4214251132134335,
      "npv": 111.56208403503322,
      "simple duration": 2.421425113213433,
      "yield": 0.025892786308772116,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.701794784587575e-05
+     "yield value of a basis point": -3.7017947845875736e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8166,16 +8166,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02690047018384883,
+     "basis point value": -0.02689693164511064,
      "bps": 0.0,
      "convexity": 6.405593211181104,
      "macaulay duration": "error",
-     "modified duration": 2.4104662091038445,
+     "modified duration": 2.4104662091038436,
      "npv": 111.59876801038149,
-     "simple duration": 2.4104662091038445,
-     "yield": 0.025874132301286445,
+     "simple duration": 2.410466209103844,
+     "yield": 0.025874132301286448,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.7174022032380376e-05
+     "yield value of a basis point": -3.717402203238039e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8196,9 +8196,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026815356580389228,
+     "basis point value": -0.026811839026002357,
      "bps": 0.0,
-     "convexity": 6.366036664001989,
+     "convexity": 6.36603666400199,
      "macaulay duration": "error",
      "modified duration": 2.4022470310216524,
      "npv": 111.6262889076703,
@@ -8226,11 +8226,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02197890400607245,
+     "basis point value": -0.021976457746697035,
      "bps": 0.0,
-     "convexity": 3.710767179251694,
+     "convexity": 3.710767179251693,
      "macaulay duration": "error",
-     "modified duration": 1.6503380886767927,
+     "modified duration": 1.6503380886767924,
      "npv": 133.17834004173875,
      "simple duration": 1.6503380886767924,
      "yield": 0.023981559872956755,
@@ -8256,9 +8256,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00010954401300618452,
+     "basis point value": -0.00010954393872633957,
      "bps": 0.0,
-     "convexity": 0.00018765246762994932,
+     "convexity": 0.0001876524676299493,
      "macaulay duration": "error",
      "modified duration": 0.013698630136986302,
      "npv": 79.96713004223476,
@@ -8346,9 +8346,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026815356580389228,
+     "basis point value": -0.026811839026002357,
      "bps": 0.0,
-     "convexity": 6.366036664001989,
+     "convexity": 6.36603666400199,
      "macaulay duration": "error",
      "modified duration": 2.4022470310216524,
      "npv": 111.6262889076703,
@@ -8371,9 +8371,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026815356580389228,
+     "basis point value": -0.026811839026002357,
      "bps": 0.0,
-     "convexity": 6.366036664001989,
+     "convexity": 6.36603666400199,
      "macaulay duration": "error",
      "modified duration": 2.4022470310216524,
      "npv": 111.6262889076703,
@@ -8396,11 +8396,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02197890400607245,
+     "basis point value": -0.021976457746697035,
      "bps": 0.0,
-     "convexity": 3.710767179251694,
+     "convexity": 3.710767179251693,
      "macaulay duration": "error",
-     "modified duration": 1.6503380886767927,
+     "modified duration": 1.6503380886767924,
      "npv": 133.17834004173875,
      "simple duration": 1.6503380886767924,
      "yield": 0.023981559872956755,
@@ -8421,11 +8421,11 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02197890400607245,
+     "basis point value": -0.021976457746697035,
      "bps": 0.0,
-     "convexity": 4.366505225574552,
+     "convexity": 4.366505225574551,
      "macaulay duration": "error",
-     "modified duration": 1.9419730584189128,
+     "modified duration": 1.9419730584189125,
      "npv": 113.17834004173875,
      "simple duration": 1.9419730584189125,
      "yield": 0.024880191691383297,
@@ -8496,16 +8496,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02690047018384883,
+     "basis point value": -0.02689693164511064,
      "bps": 0.0,
      "convexity": 6.405593211181104,
      "macaulay duration": "error",
-     "modified duration": 2.4104662091038445,
+     "modified duration": 2.4104662091038436,
      "npv": 111.59876801038149,
-     "simple duration": 2.4104662091038445,
-     "yield": 0.025874132301286445,
+     "simple duration": 2.410466209103844,
+     "yield": 0.025874132301286448,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -3.7174022032380376e-05
+     "yield value of a basis point": -3.717402203238039e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8526,14 +8526,14 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.026957188363276974,
+     "basis point value": -0.026953635799380794,
      "bps": 0.0,
      "convexity": 6.432039303620898,
      "macaulay duration": "error",
      "modified duration": 2.4159456611586387,
      "npv": 111.58042451514673,
-     "simple duration": 2.4159456611586387,
-     "yield": 0.025883480426873925,
+     "simple duration": 2.415945661158639,
+     "yield": 0.025883480426873932,
      "yield for a price of the wrong sign": "no root",
      "yield value of a basis point": -3.7095807446980225e-05
     }
@@ -8551,16 +8551,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024290826782682618,
+     "basis point value": -0.025557035686070907,
      "bps": 0.0,
-     "convexity": 10.779078434051277,
+     "convexity": 8.882703619974512,
      "macaulay duration": "error",
-     "modified duration": 2.2297699535586926,
+     "modified duration": 2.3464397261918646,
      "npv": 108.93897577641498,
-     "simple duration": 2.470336376190723,
-     "yield": 0.035772322502062914,
+     "simple duration": 2.4692851493242056,
+     "yield": 0.03577232250344118,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.116770465918606e-05
+     "yield value of a basis point": -3.91207623538698e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8581,16 +8581,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024133092361202778,
+     "basis point value": -0.025372769485656862,
      "bps": 0.0,
-     "convexity": 10.637756746965,
+     "convexity": 8.777138368991993,
      "macaulay duration": "error",
-     "modified duration": 2.2136018813114884,
+     "modified duration": 2.327744221362786,
      "npv": 109.02208998136702,
-     "simple duration": 2.4508761821836784,
-     "yield": 0.03573850635616329,
+     "simple duration": 2.4498407048797612,
+     "yield": 0.035738506357421276,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.143677827179211e-05
+     "yield value of a basis point": -3.9404900889078605e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8611,16 +8611,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024042737632623278,
+     "basis point value": -0.025267208157549306,
      "bps": 0.0,
-     "convexity": 10.557383619773804,
+     "convexity": 8.717371754844214,
      "macaulay duration": "error",
-     "modified duration": 2.2043526535459677,
+     "modified duration": 2.3170482620288237,
      "npv": 109.06964077843662,
-     "simple duration": 2.4397560613324907,
-     "yield": 0.0357189167594831,
+     "simple duration": 2.4387295937686506,
+     "yield": 0.035718916760675457,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.159250167815946e-05
+     "yield value of a basis point": -3.956954326086686e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8641,16 +8641,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023974865979456157,
+     "basis point value": -0.02518790974031363,
      "bps": 0.0,
-     "convexity": 10.497286732551284,
+     "convexity": 8.67281320618762,
      "macaulay duration": "error",
-     "modified duration": 2.197410795782214,
+     "modified duration": 2.309020167551639,
      "npv": 109.10533110591648,
-     "simple duration": 2.431415965919415,
-     "yield": 0.03570409534458333,
+     "simple duration": 2.4303962604353173,
+     "yield": 0.03570409534572779,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.1710248236581754e-05
+     "yield value of a basis point": -3.969413132801103e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8671,16 +8671,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.0200285977154353,
+     "basis point value": -0.020567677593769627,
      "bps": 0.0,
-     "convexity": 6.2659942594254785,
+     "convexity": 5.557200417390469,
      "macaulay duration": "error",
-     "modified duration": 1.527248654695943,
+     "modified duration": 1.5686299704944697,
      "npv": 131.14196395322693,
-     "simple duration": 1.6650504625595517,
-     "yield": 0.03369622761401572,
+     "simple duration": 1.6642480953111416,
+     "yield": 0.03369622761303632,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.992850537059e-05
+     "yield value of a basis point": -4.861136411551278e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8701,7 +8701,7 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00011098775558485034,
+     "basis point value": -0.00011098760306141954,
      "bps": 0.0,
      "convexity": 0.00038537415668573287,
      "macaulay duration": "error",
@@ -8791,16 +8791,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023974865979456157,
+     "basis point value": -0.02518790974031363,
      "bps": 0.0,
-     "convexity": 10.497286732551284,
+     "convexity": 8.67281320618762,
      "macaulay duration": "error",
-     "modified duration": 2.197410795782214,
+     "modified duration": 2.309020167551639,
      "npv": 109.10533110591648,
-     "simple duration": 2.431415965919415,
-     "yield": 0.03570409534458333,
+     "simple duration": 2.4303962604353173,
+     "yield": 0.03570409534572779,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.1710248236581754e-05
+     "yield value of a basis point": -3.969413132801103e-05
     }
    },
    "inputs": {
@@ -8816,16 +8816,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.023974865979456157,
+     "basis point value": -0.02518790974031363,
      "bps": 0.0,
-     "convexity": 10.497286732551284,
+     "convexity": 8.67281320618762,
      "macaulay duration": "error",
-     "modified duration": 2.197410795782214,
+     "modified duration": 2.309020167551639,
      "npv": 109.10533110591648,
-     "simple duration": 2.431415965919415,
-     "yield": 0.03570409534458333,
+     "simple duration": 2.4303962604353173,
+     "yield": 0.03570409534572779,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.1710248236581754e-05
+     "yield value of a basis point": -3.969413132801103e-05
     }
    },
    "inputs": {
@@ -8841,16 +8841,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.0200285977154353,
+     "basis point value": -0.020567677593769627,
      "bps": 0.0,
-     "convexity": 6.2659942594254785,
+     "convexity": 5.557200417390469,
      "macaulay duration": "error",
-     "modified duration": 1.527248654695943,
+     "modified duration": 1.5686299704944697,
      "npv": 131.14196395322693,
-     "simple duration": 1.6650504625595517,
-     "yield": 0.03369622761401572,
+     "simple duration": 1.6642480953111416,
+     "yield": 0.03369622761303632,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.992850537059e-05
+     "yield value of a basis point": -4.861136411551278e-05
     }
    },
    "inputs": {
@@ -8866,16 +8866,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020025413274953333,
+     "basis point value": -0.020567677593769627,
      "bps": 0.0,
-     "convexity": 7.392384591890696,
+     "convexity": 6.557218811834024,
      "macaulay duration": "error",
-     "modified duration": 1.8017905787221786,
+     "modified duration": 1.8509049843055654,
      "npv": 111.14196395322692,
-     "simple duration": 1.964363973942465,
-     "yield": 0.034648472810685074,
+     "simple duration": 1.9637295937686507,
+     "yield": 0.034648472809827774,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.9936444999676455e-05
+     "yield value of a basis point": -4.861136411551278e-05
     }
    },
    "inputs": {
@@ -8941,16 +8941,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024042737632623278,
+     "basis point value": -0.025267208157549306,
      "bps": 0.0,
-     "convexity": 10.557383619773804,
+     "convexity": 8.717371754844214,
      "macaulay duration": "error",
-     "modified duration": 2.2043526535459677,
+     "modified duration": 2.3170482620288237,
      "npv": 109.06964077843662,
-     "simple duration": 2.4397560613324907,
-     "yield": 0.0357189167594831,
+     "simple duration": 2.4387295937686506,
+     "yield": 0.035718916760675457,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.159250167815946e-05
+     "yield value of a basis point": -3.956954326086686e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -8971,16 +8971,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02408793509629812,
+     "basis point value": -0.025320013072103298,
      "bps": 0.0,
-     "convexity": 10.597535373807368,
+     "convexity": 8.747204375640443,
      "macaulay duration": "error",
-     "modified duration": 2.2089782073196425,
+     "modified duration": 2.322397407722114,
      "npv": 109.04586019612366,
-     "simple duration": 2.4453161226670908,
-     "yield": 0.03572873601779412,
+     "simple duration": 2.4442851493242057,
+     "yield": 0.035728736019019054,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.15144593034123e-05
+     "yield value of a basis point": -3.948701268136658e-05
     }
    },
    "inputs": {
@@ -8996,16 +8996,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024770936085433976,
+     "basis point value": -0.02469888324027718,
      "bps": 0.0,
-     "convexity": 6.864292473548304,
+     "convexity": 6.943766702780572,
      "macaulay duration": "error",
-     "modified duration": 2.3872029559191064,
-     "npv": 103.76567119234566,
-     "simple duration": 2.4230110002578926,
-     "yield": 0.05583604009923132,
+     "modified duration": 2.3800873000991105,
+     "npv": 103.7881536651044,
+     "simple duration": 2.423011000257892,
+     "yield": 0.05582403210064031,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.036983337343433e-05
+     "yield value of a basis point": -4.048175450574473e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9026,16 +9026,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02460295883043235,
+     "basis point value": -0.024538492992406527,
      "bps": 0.0,
-     "convexity": 6.7697848369247895,
+     "convexity": 6.840735053354779,
      "macaulay duration": "error",
-     "modified duration": 2.368308293661193,
-     "npv": 103.88425383631385,
+     "modified duration": 2.3619870101827645,
+     "npv": 103.90424161327842,
      "simple duration": 2.4038329180661107,
-     "yield": 0.05580287051736809,
+     "yield": 0.05579203911251132,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.0645459663909164e-05
+     "yield value of a basis point": -4.074639756420106e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9056,16 +9056,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024506784973156576,
+     "basis point value": -0.02444649084020889,
      "bps": 0.0,
-     "convexity": 6.716101051987292,
+     "convexity": 6.7823460679626955,
      "macaulay duration": "error",
-     "modified duration": 2.3575113437995294,
-     "npv": 103.9520761808598,
+     "modified duration": 2.3516257962657803,
+     "npv": 103.97069425407996,
      "simple duration": 2.392874013956522,
-     "yield": 0.0557836782457746,
+     "yield": 0.055773504582718424,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.080496795848673e-05
+     "yield value of a basis point": -4.089976762167385e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9086,16 +9086,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02443456529515776,
+     "basis point value": -0.02437732132526219,
      "bps": 0.0,
-     "convexity": 6.675991216824956,
+     "convexity": 6.73878754980602,
      "macaulay duration": "error",
-     "modified duration": 2.349413631403281,
-     "npv": 104.00297199565323,
+     "modified duration": 2.343846184264686,
+     "npv": 104.02058954299363,
      "simple duration": 2.38465483587433,
-     "yield": 0.055769168519813235,
+     "yield": 0.055759480895229904,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.092557273445736e-05
+     "yield value of a basis point": -4.10158372922742e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9116,16 +9116,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020266315979204152,
+     "basis point value": -0.02015722038044496,
      "bps": 0.0,
-     "convexity": 3.907960100161844,
+     "convexity": 4.020173498036646,
      "macaulay duration": "error",
-     "modified duration": 1.597117099633715,
-     "npv": 126.89326774187958,
+     "modified duration": 1.5882916333842527,
+     "npv": 126.92739360597946,
      "simple duration": 1.6210738561282205,
-     "yield": 0.05378624131509364,
+     "yield": 0.05375361722341589,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.934289870858537e-05
+     "yield value of a basis point": -4.9603736259280864e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9146,9 +9146,9 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.00010940911508455901,
+     "basis point value": -0.0001094089668296652,
      "bps": 0.0,
-     "convexity": 0.00037468875541809307,
+     "convexity": 0.000374688755418093,
      "macaulay duration": "error",
      "modified duration": 0.013687380235422939,
      "npv": 79.93430057486998,
@@ -9236,16 +9236,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02443456529515776,
+     "basis point value": -0.02437732132526219,
      "bps": 0.0,
-     "convexity": 6.675991216824956,
+     "convexity": 6.73878754980602,
      "macaulay duration": "error",
-     "modified duration": 2.349413631403281,
-     "npv": 104.00297199565323,
+     "modified duration": 2.343846184264686,
+     "npv": 104.02058954299363,
      "simple duration": 2.38465483587433,
-     "yield": 0.055769168519813235,
+     "yield": 0.055759480895229904,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.092557273445736e-05
+     "yield value of a basis point": -4.10158372922742e-05
     }
    },
    "inputs": {
@@ -9261,16 +9261,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.02443456529515776,
+     "basis point value": -0.02437732132526219,
      "bps": 0.0,
-     "convexity": 6.675991216824956,
+     "convexity": 6.73878754980602,
      "macaulay duration": "error",
-     "modified duration": 2.349413631403281,
-     "npv": 104.00297199565323,
+     "modified duration": 2.343846184264686,
+     "npv": 104.02058954299363,
      "simple duration": 2.38465483587433,
-     "yield": 0.055769168519813235,
+     "yield": 0.055759480895229904,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.092557273445736e-05
+     "yield value of a basis point": -4.10158372922742e-05
     }
    },
    "inputs": {
@@ -9286,16 +9286,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020266315979204152,
+     "basis point value": -0.02015722038044496,
      "bps": 0.0,
-     "convexity": 3.907960100161844,
+     "convexity": 4.020173498036646,
      "macaulay duration": "error",
-     "modified duration": 1.597117099633715,
-     "npv": 126.89326774187958,
+     "modified duration": 1.5882916333842527,
+     "npv": 126.92739360597946,
      "simple duration": 1.6210738561282205,
-     "yield": 0.05378624131509364,
+     "yield": 0.05375361722341589,
      "yield for a price of the wrong sign": "error",
-     "yield value of a basis point": -4.934289870858537e-05
+     "yield value of a basis point": -4.9603736259280864e-05
     }
    },
    "inputs": {
@@ -9311,16 +9311,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.020266315979204152,
+     "basis point value": -0.02026386130475895,
      "bps": 0.0,
      "convexity": 4.639149291533294,
      "macaulay duration": "error",
-     "modified duration": 1.8959417372133895,
+     "modified duration": 1.89594173721339,
      "npv": 106.89326774187958,
      "simple duration": 1.9243808632715904,
      "yield": 0.05475934823933081,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.934289870858537e-05
+     "yield value of a basis point": -4.9342898708585364e-05
     }
    },
    "inputs": {
@@ -9386,16 +9386,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024506784973156576,
+     "basis point value": -0.02444649084020889,
      "bps": 0.0,
-     "convexity": 6.716101051987292,
+     "convexity": 6.7823460679626955,
      "macaulay duration": "error",
-     "modified duration": 2.3575113437995294,
-     "npv": 103.9520761808598,
+     "modified duration": 2.3516257962657803,
+     "npv": 103.97069425407996,
      "simple duration": 2.392874013956522,
-     "yield": 0.0557836782457746,
+     "yield": 0.055773504582718424,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.080496795848673e-05
+     "yield value of a basis point": -4.089976762167385e-05
     },
     "curve": {
      "atm rate": 0.0,
@@ -9416,16 +9416,16 @@
   {
    "expected": {
     "cash flows": {
-     "basis point value": -0.024554888901355102,
+     "basis point value": -0.02449252385804477,
      "bps": 0.0,
-     "convexity": 6.7429138009244625,
+     "convexity": 6.811496216067751,
      "macaulay duration": "error",
-     "modified duration": 2.3629098187303614,
-     "npv": 103.91815947554247,
+     "modified duration": 2.356808059340301,
+     "npv": 103.93745731201994,
      "simple duration": 2.398353466011317,
-     "yield": 0.05579329626045564,
+     "yield": 0.05578279509003761,
      "yield for a price of the wrong sign": "no root",
-     "yield value of a basis point": -4.072502943072238e-05
+     "yield value of a basis point": -4.08228853419339e-05
     }
    },
    "inputs": {
@@ -9619,6 +9619,6 @@
    "name": "empty/act/365 simple then quarterly/45719/45721/0/-1"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/cash_flows_yield"
 }

@@ -1045,6 +1045,6 @@
    "name": "PoissonSobol/custom"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "math/randomnumbers/rng_traits"
 }

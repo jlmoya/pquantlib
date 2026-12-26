@@ -161,8 +161,8 @@
   },
   {
    "expected": {
-    "another_curve": true,
-    "curve": true,
+    "another_curve": false,
+    "curve": false,
     "curve_moves": false,
     "discount": false,
     "evaluation_date": true,
@@ -304,6 +304,6 @@
    "name": "xccy_swap"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "termstructures/yield/rate_helper_notifications"
 }

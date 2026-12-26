@@ -219,6 +219,6 @@
    "name": "CPI leg, a cap for a rate that is not zero"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/some_caps"
 }

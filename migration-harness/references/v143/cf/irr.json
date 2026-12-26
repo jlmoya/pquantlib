@@ -97,7 +97,7 @@
       {"date_serial": 48014, "amount": 100}
     ],
     "raises": false,
-    "yield": 0.014025630824400084,
+    "yield": 0.014025630824400085,
     "objective_at_root": 8.5265128291212022e-14,
     "npv_at_root": 112.50000000000009,
     "modified_duration_at_root": 4.5779685062615973,
@@ -126,8 +126,8 @@
     "yield": 0.070716976620193953,
     "objective_at_root": 1.4210854715202004e-14,
     "npv_at_root": 87.250000000000014,
-    "modified_duration_at_root": 4.3894138295102758,
-    "derivative_at_root": -382.97635662477165
+    "modified_duration_at_root": 4.3894138295102767,
+    "derivative_at_root": -382.97635662477171
   },
   "par_10y_annual_compounded": {
     "target_npv": 100,
@@ -152,7 +152,7 @@
     "yield": 0.054999999999999924,
     "objective_at_root": -2.8421709430404007e-14,
     "npv_at_root": 99.999999999999972,
-    "modified_duration_at_root": 7.5376258285889666,
+    "modified_duration_at_root": 7.5376258285889657,
     "derivative_at_root": -753.76258285889639
   },
   "par_10y_annual_continuous": {
@@ -178,8 +178,8 @@
     "yield": 0.053497810420779786,
     "objective_at_root": 0,
     "npv_at_root": 100,
-    "modified_duration_at_root": 7.9585670487300799,
-    "derivative_at_root": -795.85670487300797
+    "modified_duration_at_root": 7.9585670487300808,
+    "derivative_at_root": -795.85670487300808
   },
   "par_10y_annual_simple": {
     "target_npv": 100,
@@ -201,11 +201,11 @@
       {"date_serial": 49841, "amount": 100}
     ],
     "raises": false,
-    "yield": 0.05495587496449264,
-    "objective_at_root": -9.4514689408242702e-09,
-    "npv_at_root": 99.999999990548531,
-    "modified_duration_at_root": 5.3958225003858873,
-    "derivative_at_root": -539.58224998759033
+    "yield": 0.054955874951963746,
+    "objective_at_root": -8.5265128291212022e-14,
+    "npv_at_root": 99.999999999999915,
+    "modified_duration_at_root": 7.5436651915316242,
+    "derivative_at_root": -754.36651915316179
   },
   "par_10y_simple_then_comp": {
     "target_npv": 100,
@@ -230,8 +230,8 @@
     "yield": 0.054954681858212652,
     "objective_at_root": 0,
     "npv_at_root": 100,
-    "modified_duration_at_root": 7.5439895055129211,
-    "derivative_at_root": -754.39895055129216
+    "modified_duration_at_root": 7.5439895055129229,
+    "derivative_at_root": -754.39895055129227
   },
   "par_10y_comp_then_simple": {
     "target_npv": 100,
@@ -253,11 +253,11 @@
       {"date_serial": 49841, "amount": 100}
     ],
     "raises": false,
-    "yield": 0.05495587496449264,
-    "objective_at_root": -9.4514689408242702e-09,
-    "npv_at_root": 99.999999990548531,
-    "modified_duration_at_root": 5.3958225003858873,
-    "derivative_at_root": -539.58224998759033
+    "yield": 0.054954998022721066,
+    "objective_at_root": 5.6843418860808015e-14,
+    "npv_at_root": 100.00000000000006,
+    "modified_duration_at_root": 7.5439054627301134,
+    "derivative_at_root": -754.39054627301175
   },
   "check_sign_negative_target": {
     "target_npv": -100,

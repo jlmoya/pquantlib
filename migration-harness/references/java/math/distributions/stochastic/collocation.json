@@ -829,6 +829,6 @@
    "name": "exponential/20/min"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "math/distributions/stochastic_collocation"
 }

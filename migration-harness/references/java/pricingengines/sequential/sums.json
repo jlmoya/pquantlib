@@ -297,6 +297,6 @@
    "name": "initial guess"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/sequential_sums"
 }

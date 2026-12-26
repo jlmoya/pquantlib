@@ -1825,7 +1825,7 @@
    "name": "114"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": true,
@@ -2239,7 +2239,7 @@
    "name": "139"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -2249,13 +2249,13 @@
     "guess": null,
     "max_iterations": 100,
     "omega": 1.0,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "140"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-11,
     "call": false,
@@ -2265,13 +2265,13 @@
     "guess": null,
     "max_iterations": 100,
     "omega": 0.5,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "141"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -2281,13 +2281,13 @@
     "guess": 0.4,
     "max_iterations": 100,
     "omega": 1.0,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "142"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -2303,7 +2303,7 @@
    "name": "143"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-11,
     "call": false,
@@ -2319,7 +2319,7 @@
    "name": "144"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -3709,6 +3709,6 @@
    "name": "defaults/put"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/blackformula/implied_std_dev_li_rs"
 }

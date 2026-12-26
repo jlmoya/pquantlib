@@ -789,7 +789,7 @@
    "name": "approximation/57"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.9,
@@ -886,7 +886,7 @@
    "name": "approximation/64"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.9,
@@ -3990,7 +3990,7 @@
    "name": "approximation/288"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -4087,7 +4087,7 @@
    "name": "approximation/295"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -4281,7 +4281,7 @@
    "name": "approximation/309"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -4378,7 +4378,7 @@
    "name": "approximation/316"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -4572,7 +4572,7 @@
    "name": "approximation/330"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -4669,7 +4669,7 @@
    "name": "approximation/337"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": true,
     "discount": 0.95,
@@ -6239,25 +6239,25 @@
    "name": "exact/450"
   },
   {
-   "expected": 0.2892263393804999,
+   "expected": 0.2892263393805,
    "inputs": {
     "call": false,
     "discount": 0.9,
     "displacement": 0.0,
     "forward": 100.0,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "approximation/451"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.9,
     "displacement": 0.0,
     "forward": 100.0,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "rs/452"
@@ -6270,13 +6270,13 @@
     "discount": 0.9,
     "displacement": 0.0,
     "forward": 100.0,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "chambers/453"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -6285,13 +6285,13 @@
     "forward": 100.0,
     "guess": null,
     "max_iterations": 100,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "exact/454"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-12,
     "call": false,
@@ -6300,13 +6300,13 @@
     "forward": 100.0,
     "guess": null,
     "max_iterations": 100,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "exact/455"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-06,
     "call": false,
@@ -6315,13 +6315,13 @@
     "forward": 100.0,
     "guess": 0.3,
     "max_iterations": 100,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "exact/456"
   },
   {
-   "expected": "throws",
+   "expected": 0.0,
    "inputs": {
     "accuracy": 1e-12,
     "call": false,
@@ -6330,7 +6330,7 @@
     "forward": 100.0,
     "guess": 0.3,
     "max_iterations": 100,
-    "price": 53.999999999999986,
+    "price": 54.0,
     "strike": 160.0
    },
    "name": "exact/457"
@@ -6348,7 +6348,7 @@
    "name": "approximation/458"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.9,
@@ -9452,7 +9452,7 @@
    "name": "approximation/682"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -9549,7 +9549,7 @@
    "name": "approximation/689"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -9743,7 +9743,7 @@
    "name": "approximation/703"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -9840,7 +9840,7 @@
    "name": "approximation/710"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -10034,7 +10034,7 @@
    "name": "approximation/724"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -10131,7 +10131,7 @@
    "name": "approximation/731"
   },
   {
-   "expected": "NaN",
+   "expected": 0.0,
    "inputs": {
     "call": false,
     "discount": 0.95,
@@ -13037,6 +13037,6 @@
    "name": "second-derivative/980"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/blackformula/implied_std_dev"
 }

@@ -46,6 +46,6 @@
    "name": "no single nominal"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "models/shortrate/g2_swaption"
 }

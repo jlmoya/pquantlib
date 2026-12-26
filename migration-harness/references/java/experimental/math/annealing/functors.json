@@ -1159,12 +1159,12 @@
   {
    "expected": {
     "point": [
-     0.4779530989463534,
-     0.41306683938517014,
-     0.3689446693682783
+     0.4166536736329771,
+     0.47626376725200664,
+     0.4263772538050958
     ],
-    "type": 1,
-    "value": -0.016355778076537212
+    "type": 0,
+    "value": 0.011182160199185345
    },
    "inputs": {
     "optimization": "GaussianSimulatedAnnealing"
@@ -1189,12 +1189,12 @@
   {
    "expected": {
     "point": [
-     0.47007809384091426,
-     0.4270761109749349,
-     0.3958388925729607
+     0.4014880140288062,
+     0.33356447285324353,
+     0.4435869726384124
     ],
-    "type": 1,
-    "value": -0.01911339353239052
+    "type": 0,
+    "value": 0.042625876763713155
    },
    "inputs": {
     "optimization": "VeryFastSimulatedReAnnealing"
@@ -1202,6 +1202,6 @@
    "name": "VeryFastSimulatedReAnnealing"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/math/annealing_functors"
 }

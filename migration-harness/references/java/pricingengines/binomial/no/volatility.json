@@ -1,12 +1,7 @@
 {
  "cases": [
   {
-   "expected": [
-    10.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -46,12 +41,7 @@
    "name": "Derman-Kani, JarrowRudd, no drift, 90"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -91,12 +81,7 @@
    "name": "Derman-Kani, JarrowRudd, no drift, 100"
   },
   {
-   "expected": [
-    12.533933851173414,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -136,12 +121,7 @@
    "name": "Derman-Kani, JarrowRudd, drift, 90"
   },
   {
-   "expected": [
-    2.9260394596501857,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -301,12 +281,7 @@
    "name": "Derman-Kani, CoxRossRubinstein, drift, 100"
   },
   {
-   "expected": [
-    10.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -346,12 +321,7 @@
    "name": "Derman-Kani, AdditiveEQPBinomialTree, no drift, 90"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "delta not provided",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -391,12 +361,7 @@
    "name": "Derman-Kani, AdditiveEQPBinomialTree, no drift, 100"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -406,12 +371,7 @@
    "name": "vanilla, AdditiveEQPBinomialTree, drift, 90"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    0.0
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -421,12 +381,7 @@
    "name": "barrier, AdditiveEQPBinomialTree, drift, 90"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    0.0
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -436,12 +391,7 @@
    "name": "Derman-Kani, AdditiveEQPBinomialTree, drift, 90"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -451,12 +401,7 @@
    "name": "vanilla, AdditiveEQPBinomialTree, drift, 100"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    0.0
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -466,12 +411,7 @@
    "name": "barrier, AdditiveEQPBinomialTree, drift, 100"
   },
   {
-   "expected": [
-    0.0,
-    null,
-    null,
-    0.0
-   ],
+   "expected": "drift per step too large for the additive EQP tree: more steps are needed",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -751,12 +691,7 @@
    "name": "Derman-Kani, Tian, drift, 100"
   },
   {
-   "expected": [
-    10.0,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -766,12 +701,7 @@
    "name": "vanilla, LeisenReimer, no drift, 90"
   },
   {
-   "expected": [
-    10.0,
-    null,
-    null,
-    -55.0
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -781,12 +711,7 @@
    "name": "barrier, LeisenReimer, no drift, 90"
   },
   {
-   "expected": [
-    10.0,
-    null,
-    null,
-    -55.0
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -796,12 +721,7 @@
    "name": "Derman-Kani, LeisenReimer, no drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -811,12 +731,7 @@
    "name": "vanilla, LeisenReimer, no drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -826,12 +741,7 @@
    "name": "barrier, LeisenReimer, no drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -841,12 +751,7 @@
    "name": "Derman-Kani, LeisenReimer, no drift, 100"
   },
   {
-   "expected": [
-    12.533933851173414,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -856,12 +761,7 @@
    "name": "vanilla, LeisenReimer, drift, 90"
   },
   {
-   "expected": [
-    12.533933851173414,
-    null,
-    null,
-    -68.93663618145378
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -871,12 +771,7 @@
    "name": "barrier, LeisenReimer, drift, 90"
   },
   {
-   "expected": [
-    12.533933851173414,
-    null,
-    null,
-    -68.93663618145378
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -886,12 +781,7 @@
    "name": "Derman-Kani, LeisenReimer, drift, 90"
   },
   {
-   "expected": [
-    2.9260394596501857,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -901,12 +791,7 @@
    "name": "vanilla, LeisenReimer, drift, 100"
   },
   {
-   "expected": [
-    2.9260394596501857,
-    null,
-    null,
-    -16.093217028076023
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -916,12 +801,7 @@
    "name": "barrier, LeisenReimer, drift, 100"
   },
   {
-   "expected": [
-    2.9260394596501857,
-    null,
-    null,
-    -16.093217028076023
-   ],
+   "expected": "invalid up probability: 1",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -931,12 +811,7 @@
    "name": "Derman-Kani, LeisenReimer, drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -946,12 +821,7 @@
    "name": "vanilla, Joshi4, no drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -961,12 +831,7 @@
    "name": "barrier, Joshi4, no drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -976,12 +841,7 @@
    "name": "Derman-Kani, Joshi4, no drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -991,12 +851,7 @@
    "name": "vanilla, Joshi4, no drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -1006,12 +861,7 @@
    "name": "barrier, Joshi4, no drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -1021,12 +871,7 @@
    "name": "Derman-Kani, Joshi4, no drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1036,12 +881,7 @@
    "name": "vanilla, Joshi4, drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1051,12 +891,7 @@
    "name": "barrier, Joshi4, drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1066,12 +901,7 @@
    "name": "Derman-Kani, Joshi4, drift, 90"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1081,12 +911,7 @@
    "name": "vanilla, Joshi4, drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1096,12 +921,7 @@
    "name": "barrier, Joshi4, drift, 100"
   },
   {
-   "expected": [
-    null,
-    null,
-    null,
-    null
-   ],
+   "expected": "invalid up probability: nan",
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -1111,6 +931,6 @@
    "name": "Derman-Kani, Joshi4, drift, 100"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/binomial_no_volatility"
 }

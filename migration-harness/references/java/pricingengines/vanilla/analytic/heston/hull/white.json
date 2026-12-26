@@ -178,6 +178,6 @@
    "name": "a_0.000001"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/vanilla/analytic_heston_hull_white"
 }

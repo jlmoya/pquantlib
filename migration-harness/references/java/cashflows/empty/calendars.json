@@ -435,6 +435,6 @@
    "name": "CPI leg: ex-coupon period of no months"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/empty_calendars"
 }

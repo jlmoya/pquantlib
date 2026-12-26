@@ -8,7 +8,7 @@
    "loose": 0.0001,
    "normal": false,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 0
   },
@@ -32,7 +32,7 @@
    "loose": 0.0001,
    "normal": false,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 2
   },
@@ -44,7 +44,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 0
   },
@@ -68,20 +68,20 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 2
   },
   {
-   "defaults": 0.10688229705878874,
+   "defaults": 0.10689010781614158,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.05000295362725775,
+   "loose": 0.05000343463432759,
    "normal": false,
    "strike": 0.01,
-   "target": 6.002310698779646,
-   "tight": 0.050001239312197646,
+   "target": 6.002310698779648,
+   "tight": 0.05000457727546756,
    "type": 0
   },
   {
@@ -97,15 +97,15 @@
    "type": 1
   },
   {
-   "defaults": 0.1068834773615178,
+   "defaults": 0.10689206109507378,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.050002517014019886,
+   "loose": 0.050009040923636484,
    "normal": false,
    "strike": 0.01,
-   "target": 6.002310698779646,
-   "tight": 0.0500021913822996,
+   "target": 6.002310698779648,
+   "tight": 0.05000208018375906,
    "type": 2
   },
   {
@@ -116,7 +116,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 0
   },
@@ -140,7 +140,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.01,
-   "target": 6.002310698779372,
+   "target": 6.002310698779373,
    "tight": 1e-07,
    "type": 2
   },
@@ -185,11 +185,11 @@
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000037768880101,
+   "loose": 0.0060000377688801225,
    "normal": true,
    "strike": 0.01,
    "target": 6.00567511066117,
-   "tight": 0.005999999999999976,
+   "tight": 0.0059999999999999975,
    "type": 0
   },
   {
@@ -209,23 +209,23 @@
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000437802017582,
+   "loose": 0.006000437802017294,
    "normal": true,
    "strike": 0.01,
    "target": 6.004830703875784,
-   "tight": 0.005999999999999658,
+   "tight": 0.005999999999999666,
    "type": 2
   },
   {
-   "defaults": 0.43258969729209634,
+   "defaults": 0.43258969729209745,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.200000000002344,
+   "loose": 0.20000000000234325,
    "normal": false,
    "strike": 0.01,
-   "target": 6.022842149717478,
-   "tight": 0.2000000000000005,
+   "target": 6.022842149717479,
+   "tight": 0.20000000000000132,
    "type": 0
   },
   {
@@ -241,15 +241,15 @@
    "type": 1
   },
   {
-   "defaults": 0.41657622685182794,
+   "defaults": 0.41657622685183554,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.20000000176755697,
+   "loose": 0.20000000176755584,
    "normal": false,
    "strike": 0.01,
-   "target": 6.017745616267313,
-   "tight": 0.2000000000000005,
+   "target": 6.017745616267314,
+   "tight": 0.19999999999999707,
    "type": 2
   },
   {
@@ -257,11 +257,11 @@
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000037768880101,
+   "loose": 0.0060000377688801225,
    "normal": true,
    "strike": 0.01,
    "target": 6.00567511066117,
-   "tight": 0.005999999999999976,
+   "tight": 0.0059999999999999975,
    "type": 0
   },
   {
@@ -281,11 +281,11 @@
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000437802017582,
+   "loose": 0.006000437802017294,
    "normal": true,
    "strike": 0.01,
    "target": 6.004830703875784,
-   "tight": 0.005999999999999658,
+   "tight": 0.005999999999999666,
    "type": 2
   },
   {
@@ -329,7 +329,7 @@
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.027000000777142343,
+   "loose": 0.027000000777142333,
    "normal": true,
    "strike": 0.01,
    "target": 7.215538915242016,
@@ -361,15 +361,15 @@
    "type": 2
   },
   {
-   "defaults": 2.718022654895485,
+   "defaults": 2.7180226548954867,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
    "loose": 0.8999999999210563,
    "normal": false,
    "strike": 0.01,
-   "target": 7.834862105842846,
-   "tight": 0.9,
+   "target": 7.834862105842847,
+   "tight": 0.9000000000000002,
    "type": 0
   },
   {
@@ -385,15 +385,15 @@
    "type": 1
   },
   {
-   "defaults": 1.3795987137800407,
+   "defaults": 1.379598713780044,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.8999999999977326,
+   "loose": 0.8999999999977352,
    "normal": false,
    "strike": 0.01,
-   "target": 6.451904075867441,
-   "tight": 0.8999999999999987,
+   "target": 6.451904075867443,
+   "tight": 0.8999999999999992,
    "type": 2
   },
   {
@@ -401,7 +401,7 @@
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.027000000777142343,
+   "loose": 0.027000000777142333,
    "normal": true,
    "strike": 0.01,
    "target": 7.215538915242016,
@@ -877,27 +877,27 @@
    "type": 0
   },
   {
-   "defaults": 0.050387437123168496,
+   "defaults": 1e-07,
    "displacement": 0.0,
-   "four_evaluations": "maximum number of function evaluations (4) exceeded",
+   "four_evaluations": 1e-07,
    "guess": 0.3,
-   "loose": 0.05025297393870866,
+   "loose": 0.0001,
    "normal": false,
    "strike": 0.06,
-   "target": 7.263231044603084,
-   "tight": 0.050387437123168496,
+   "target": 7.263231044603085,
+   "tight": 1e-07,
    "type": 1
   },
   {
-   "defaults": 0.04757376947274498,
+   "defaults": 1e-07,
    "displacement": 0.0,
-   "four_evaluations": "maximum number of function evaluations (4) exceeded",
+   "four_evaluations": 1e-07,
    "guess": 0.3,
-   "loose": 0.0474304232975002,
+   "loose": 0.0001,
    "normal": false,
    "strike": 0.06,
-   "target": -7.263231044603084,
-   "tight": 0.04757376947274498,
+   "target": -7.263231044603085,
+   "tight": 1e-07,
    "type": 2
   },
   {
@@ -920,7 +920,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.06,
-   "target": 7.263231044603083,
+   "target": 7.263231044603085,
    "tight": 1e-07,
    "type": 1
   },
@@ -932,7 +932,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.06,
-   "target": -7.263231044603083,
+   "target": -7.263231044603085,
    "tight": 1e-07,
    "type": 2
   },
@@ -949,27 +949,27 @@
    "type": 0
   },
   {
-   "defaults": 0.07422118194487759,
+   "defaults": 0.07422118227732714,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.05000016037822721,
+   "loose": 0.050000160551980595,
    "normal": false,
    "strike": 0.06,
-   "target": 7.263231052217195,
-   "tight": 0.050000000024854746,
+   "target": 7.263231052217196,
+   "tight": 0.05000000004806002,
    "type": 1
   },
   {
-   "defaults": 0.07425178285845425,
+   "defaults": 0.07425178285835596,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.05000000322767887,
+   "loose": 0.05000000325086633,
    "normal": false,
    "strike": 0.06,
    "target": -7.263231052033319,
-   "tight": 0.049999999930414596,
+   "tight": 0.05000000006204966,
    "type": 2
   },
   {
@@ -992,7 +992,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.06,
-   "target": 7.263231044603083,
+   "target": 7.263231044603085,
    "tight": 1e-07,
    "type": 1
   },
@@ -1004,7 +1004,7 @@
    "loose": 0.0001,
    "normal": true,
    "strike": 0.06,
-   "target": -7.263231044603083,
+   "target": -7.263231044603085,
    "tight": 1e-07,
    "type": 2
   },
@@ -1021,27 +1021,27 @@
    "type": 0
   },
   {
-   "defaults": 0.2000000002625836,
+   "defaults": 0.20000000026257891,
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.2000000002625836,
+   "loose": 0.20000000026257891,
    "normal": false,
    "strike": 0.06,
    "target": 7.274826705973268,
-   "tight": 0.20000000000000076,
+   "tight": 0.2000000000000008,
    "type": 1
   },
   {
-   "defaults": 0.2000000019219996,
+   "defaults": 0.20000000192199793,
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.3,
-   "loose": 0.2000000019219996,
+   "loose": 0.20000000192199793,
    "normal": false,
    "strike": 0.06,
-   "target": -7.268579422616354,
-   "tight": 0.20000000000000126,
+   "target": -7.268579422616355,
+   "tight": 0.20000000000000578,
    "type": 2
   },
   {
@@ -1057,7 +1057,7 @@
    "type": 0
   },
   {
-   "defaults": 0.14259328410600325,
+   "defaults": 0.1425932841060175,
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
@@ -1073,11 +1073,11 @@
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000181568334249,
+   "loose": 0.006000181568334837,
    "normal": true,
    "strike": 0.06,
    "target": -7.263808059597501,
-   "tight": 0.006000000000000462,
+   "tight": 0.006000000000000079,
    "type": 2
   },
   {
@@ -1109,10 +1109,10 @@
    "displacement": 0.02,
    "four_evaluations": "root not bracketed: f[1e-07,4] -> [2.986308e-02,1.014824e-02]",
    "guess": 0.3,
-   "loose": 0.2000000000000003,
+   "loose": 0.1999999999999983,
    "normal": false,
    "strike": 0.06,
-   "target": -7.293094125165577,
+   "target": -7.293094125165578,
    "tight": "root not bracketed: f[1e-07,4] -> [2.986308e-02,1.014824e-02]",
    "type": 2
   },
@@ -1129,7 +1129,7 @@
    "type": 0
   },
   {
-   "defaults": 0.14259328410600325,
+   "defaults": 0.1425932841060175,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
@@ -1145,11 +1145,11 @@
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.006000181568334249,
+   "loose": 0.006000181568334837,
    "normal": true,
    "strike": 0.06,
    "target": -7.263808059597501,
-   "tight": 0.006000000000000462,
+   "tight": 0.006000000000000079,
    "type": 2
   },
   {
@@ -1201,15 +1201,15 @@
    "type": 0
   },
   {
-   "defaults": 0.6611041732014479,
+   "defaults": 0.6611041732014487,
    "displacement": 0.0,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.027000053876688846,
+   "loose": 0.027000053876688867,
    "normal": true,
    "strike": 0.06,
-   "target": 8.243349193770758,
-   "tight": 0.02699999999999997,
+   "target": 8.24334919377076,
+   "tight": 0.02699999999999999,
    "type": 1
   },
   {
@@ -1256,7 +1256,7 @@
    "loose": "root not bracketed: f[0.0001,3] -> [1.589885e-01,1.197463e-01]",
    "normal": false,
    "strike": 0.06,
-   "target": -7.422219550907761,
+   "target": -7.422219550907763,
    "tight": "root not bracketed: f[1e-07,4] -> [1.589885e-01,1.392737e-01]",
    "type": 2
   },
@@ -1273,15 +1273,15 @@
    "type": 0
   },
   {
-   "defaults": 0.6611041732014479,
+   "defaults": 0.6611041732014487,
    "displacement": 0.02,
    "four_evaluations": "maximum number of function evaluations (4) exceeded",
    "guess": 0.01,
-   "loose": 0.027000053876688846,
+   "loose": 0.027000053876688867,
    "normal": true,
    "strike": 0.06,
-   "target": 8.243349193770758,
-   "tight": 0.02699999999999997,
+   "target": 8.24334919377076,
+   "tight": 0.02699999999999999,
    "type": 1
   },
   {

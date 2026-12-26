@@ -4824,17 +4824,17 @@
      1,
      1
     ],
-    "last value": 2.748421508282263,
+    "last value": 2.7484215082822634,
     "never calculated": [
      0,
      0
     ],
-    "next value": 1.9762695289911418,
+    "next value": 1.9762695289911423,
     "not calculated since": [
      0,
      0
     ],
-    "value": 0.7505163440394664,
+    "value": 0.7505163440394667,
     "value seen": [
      0,
      0
@@ -5588,6 +5588,6 @@
    "name": "calculated"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/lazy_cash_flows"
 }

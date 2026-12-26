@@ -524,7 +524,7 @@
     ]
   },
   "swaption_cash_par_yield": {
-    "settlement_type": 1, "settlement_method": 3, "swap_type": 1, "exercise_date": 47133, "strike": 0.029999999999999999, "nominal": 1, "npv": 0.033202001615948024,
+    "settlement_type": 1, "settlement_method": 3, "swap_type": 1, "exercise_date": 47133, "strike": 0.029999999999999999, "nominal": 1, "npv": 0.033202001615948031,
     "fixed_leg": [
       {"type": "FixedRateCoupon", "payment_date": 47500, "amount": 0.030000000000000027, "nominal": 1, "accrual_start": 47135, "accrual_end": 47500, "accrual_period": 1, "fixing_date": null, "rate": 0.029999999999999999},
       {"type": "FixedRateCoupon", "payment_date": 47865, "amount": 0.030000000000000027, "nominal": 1, "accrual_start": 47500, "accrual_end": 47865, "accrual_period": 1, "fixing_date": null, "rate": 0.029999999999999999},

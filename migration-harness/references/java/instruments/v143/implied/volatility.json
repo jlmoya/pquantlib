@@ -506,7 +506,7 @@
   },
   {
    "expected": {
-    "volatility": 0.3591657286182696
+    "volatility": 0.3591657286182852
    },
    "inputs": {
     "target": 0.4
@@ -533,7 +533,7 @@
   },
   {
    "expected": {
-    "volatility": 0.2648251791682805
+    "volatility": 0.26482517916828036
    },
    "inputs": {
     "target": 7.0
@@ -542,7 +542,7 @@
   },
   {
    "expected": {
-    "volatility": 0.2648009733304886
+    "volatility": 0.2648009733304892
    },
    "inputs": {
     "target": 7.0
@@ -1351,6 +1351,6 @@
    "name": "soft_barrier/down_out/expired"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "instruments/v143_implied_volatility"
 }

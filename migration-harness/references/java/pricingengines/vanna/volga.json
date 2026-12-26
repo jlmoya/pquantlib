@@ -46,11 +46,11 @@
     },
     "two barriers": {
      "in": {
-      "BarrierInPrice": 0.01040306317652892,
-      "BarrierOutPrice": 0.0807824368234711,
+      "BarrierInPrice": 0.010403063180268943,
+      "BarrierOutPrice": 0.08078243681973107,
       "VanillaPrice": 0.06429651841492376,
-      "lambda": 0.9470683763848402,
-      "value": 0.01040306317652892
+      "lambda": 0.9470683763848403,
+      "value": 0.010403063180268943
      },
      "in, passed": {
       "BarrierInPrice": 0.09118550000000002,
@@ -59,11 +59,11 @@
       "value": 0.09118550000000002
      },
      "out": {
-      "BarrierInPrice": 0.01040306317652892,
-      "BarrierOutPrice": 0.0807824368234711,
+      "BarrierInPrice": 0.010403063180268943,
+      "BarrierOutPrice": 0.08078243681973107,
       "VanillaPrice": 0.06429651841492376,
-      "lambda": 0.9470683763848402,
-      "value": 0.0807824368234711
+      "lambda": 0.9470683763848403,
+      "value": 0.08078243681973107
      }
     }
    },
@@ -131,7 +131,7 @@
       "BarrierInPrice": 0.01832371731745834,
       "BarrierOutPrice": 0.07286178268254168,
       "VanillaPrice": 0.03438805800789265,
-      "lambda": 0.9470683763848402,
+      "lambda": 0.9470683763848403,
       "value": 0.01832371731745834
      },
      "in, passed": {
@@ -144,7 +144,7 @@
       "BarrierInPrice": 0.01832371731745834,
       "BarrierOutPrice": 0.07286178268254168,
       "VanillaPrice": 0.03438805800789265,
-      "lambda": 0.9470683763848402,
+      "lambda": 0.9470683763848403,
       "value": 0.07286178268254168
      }
     }
@@ -210,11 +210,11 @@
     },
     "two barriers": {
      "in": {
-      "BarrierInPrice": 0.026882551339810472,
-      "BarrierOutPrice": 0.030939437049317346,
+      "BarrierInPrice": 0.026882551337938057,
+      "BarrierOutPrice": 0.03093943705118976,
       "VanillaPrice": 0.05782198838912782,
       "lambda": 0.9562079432448204,
-      "value": 0.026882551339810472
+      "value": 0.026882551337938057
      },
      "in, passed": {
       "BarrierInPrice": 0.05782198838912782,
@@ -223,11 +223,11 @@
       "value": 0.05782198838912782
      },
      "out": {
-      "BarrierInPrice": 0.026882551339810472,
-      "BarrierOutPrice": 0.030939437049317346,
+      "BarrierInPrice": 0.026882551337938057,
+      "BarrierOutPrice": 0.03093943705118976,
       "VanillaPrice": 0.05782198838912782,
       "lambda": 0.9562079432448204,
-      "value": 0.030939437049317346
+      "value": 0.03093943705118976
      }
     }
    },
@@ -374,11 +374,11 @@
     },
     "two barriers": {
      "in": {
-      "BarrierInPrice": 6.749626305859812,
-      "BarrierOutPrice": 0.25037369414018873,
+      "BarrierInPrice": 6.749626305853991,
+      "BarrierOutPrice": 0.25037369414600996,
       "VanillaPrice": 8.82269714722351,
-      "lambda": 0.11044180465786395,
-      "value": 6.749626305859812
+      "lambda": 0.11044180465786627,
+      "value": 6.749626305853991
      },
      "in, passed": {
       "BarrierInPrice": 7.000000000000001,
@@ -387,11 +387,11 @@
       "value": 7.000000000000001
      },
      "out": {
-      "BarrierInPrice": 6.749626305859812,
-      "BarrierOutPrice": 0.25037369414018873,
+      "BarrierInPrice": 6.749626305853991,
+      "BarrierOutPrice": 0.25037369414600996,
       "VanillaPrice": 8.82269714722351,
-      "lambda": 0.11044180465786395,
-      "value": 0.25037369414018873
+      "lambda": 0.11044180465786627,
+      "value": 0.25037369414600996
      }
     }
    },
@@ -459,7 +459,7 @@
       "BarrierInPrice": 7.000000000000001,
       "BarrierOutPrice": 0.0,
       "VanillaPrice": 12.570532492621949,
-      "lambda": 0.11044180465786395,
+      "lambda": 0.11044180465786627,
       "value": 7.000000000000001
      },
      "in, passed": {
@@ -472,7 +472,7 @@
       "BarrierInPrice": 7.000000000000001,
       "BarrierOutPrice": 0.0,
       "VanillaPrice": 12.570532492621949,
-      "lambda": 0.11044180465786395,
+      "lambda": 0.11044180465786627,
       "value": 0.0
      }
     }
@@ -541,7 +541,7 @@
       "BarrierInPrice": 0.021270516257269376,
       "BarrierOutPrice": 0.050723755036849116,
       "VanillaPrice": 0.07199427129411849,
-      "lambda": 0.9023585013198129,
+      "lambda": 0.902358501319813,
       "value": 0.021270516257269376
      },
      "in, passed": {
@@ -554,7 +554,7 @@
       "BarrierInPrice": 0.021270516257269376,
       "BarrierOutPrice": 0.050723755036849116,
       "VanillaPrice": 0.07199427129411849,
-      "lambda": 0.9023585013198129,
+      "lambda": 0.902358501319813,
       "value": 0.050723755036849116
      }
     }
@@ -620,11 +620,11 @@
     },
     "two barriers": {
      "in": {
-      "BarrierInPrice": 0.0052074786091207415,
-      "BarrierOutPrice": 0.028495118603885483,
+      "BarrierInPrice": 0.005207478609121019,
+      "BarrierOutPrice": 0.028495118603885206,
       "VanillaPrice": 0.033702597213006225,
-      "lambda": 0.9023585013198129,
-      "value": 0.0052074786091207415
+      "lambda": 0.902358501319813,
+      "value": 0.005207478609121019
      },
      "in, passed": {
       "BarrierInPrice": 0.033702597213006225,
@@ -633,11 +633,11 @@
       "value": 0.033702597213006225
      },
      "out": {
-      "BarrierInPrice": 0.0052074786091207415,
-      "BarrierOutPrice": 0.028495118603885483,
+      "BarrierInPrice": 0.005207478609121019,
+      "BarrierOutPrice": 0.028495118603885206,
       "VanillaPrice": 0.033702597213006225,
-      "lambda": 0.9023585013198129,
-      "value": 0.028495118603885483
+      "lambda": 0.902358501319813,
+      "value": 0.028495118603885206
      }
     }
    },
@@ -719,6 +719,6 @@
    "name": "no volatility, put"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/vanna_volga"
 }

@@ -163,6 +163,6 @@
    "name": "range accrual coupon"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/fixing_days"
 }

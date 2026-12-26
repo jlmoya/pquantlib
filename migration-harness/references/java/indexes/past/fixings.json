@@ -764,7 +764,7 @@
     "averaged in the past": 0.01,
     "averaged in the past, capped each day": 0.008,
     "averaged over today": 0.015434038155942882,
-    "averaged over today, capped each day": 0.008000663311608104,
+    "averaged over today, capped each day": 0.008000663311608102,
     "compounded in the past": 0.010000595252427198,
     "compounded in the past, capped each day": 0.008000380959704805,
     "compounded over today": 0.015440437514365241,
@@ -810,6 +810,6 @@
    "name": "overnight coupon/fixings until today/own source out of order"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "indexes/past_fixings"
 }

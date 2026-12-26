@@ -48,6 +48,6 @@
    "name": "last day, with reference date events"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/credit/risky_asset_swap"
 }

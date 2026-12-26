@@ -2136,7 +2136,7 @@
   },
   {
    "expected": {
-    "implied_quote": -0.004922035414017615
+    "implied_quote": -0.0049220051737904605
    },
    "inputs": {
     "end_of_month": true,
@@ -2149,7 +2149,7 @@
   },
   {
    "expected": {
-    "implied_quote": -0.0049219520506177976
+    "implied_quote": -0.004928297058907434
    },
    "inputs": {
     "end_of_month": true,
@@ -2188,7 +2188,7 @@
   },
   {
    "expected": {
-    "implied_quote": -0.004382110567880774
+    "implied_quote": -0.00438209235082818
    },
    "inputs": {
     "end_of_month": true,
@@ -2201,7 +2201,7 @@
   },
   {
    "expected": {
-    "implied_quote": -0.0043820916229772525
+    "implied_quote": -0.0043844890712061695
    },
    "inputs": {
     "end_of_month": true,
@@ -2292,7 +2292,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004713792333059335
+    "implied_quote": 0.004713831375212215
    },
    "inputs": {
     "end_of_month": true,
@@ -2305,7 +2305,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004713906039153151
+    "implied_quote": 0.00470686548613912
    },
    "inputs": {
     "end_of_month": true,
@@ -2344,7 +2344,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004140877814780879
+    "implied_quote": 0.0041408944160102115
    },
    "inputs": {
     "end_of_month": true,
@@ -2357,7 +2357,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.00414090032330645
+    "implied_quote": 0.004138301045253017
    },
    "inputs": {
     "end_of_month": true,
@@ -2526,7 +2526,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.00485467540902284
+    "implied_quote": 0.004854681684982504
    },
    "inputs": {
     "end_of_month": true,
@@ -2539,7 +2539,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004854882625178535
+    "implied_quote": 0.0048494048092673
    },
    "inputs": {
     "end_of_month": true,
@@ -2552,7 +2552,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004877389179729315
+    "implied_quote": 0.004877381662917
    },
    "inputs": {
     "end_of_month": true,
@@ -2565,7 +2565,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004877610840680476
+    "implied_quote": 0.00487192969186352
    },
    "inputs": {
     "end_of_month": true,
@@ -2630,7 +2630,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004296160809794757
+    "implied_quote": 0.004296159441720286
    },
    "inputs": {
     "end_of_month": true,
@@ -2643,7 +2643,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004296203378849597
+    "implied_quote": 0.004294549916126584
    },
    "inputs": {
     "end_of_month": true,
@@ -2656,7 +2656,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004212698534987987
+    "implied_quote": 0.004212693175844919
    },
    "inputs": {
     "end_of_month": true,
@@ -2669,7 +2669,7 @@
   },
   {
    "expected": {
-    "implied_quote": 0.004212757170761619
+    "implied_quote": 0.004211401039908623
    },
    "inputs": {
     "end_of_month": true,
@@ -2681,6 +2681,6 @@
    "name": "quote/overnight_ibor/240M/eom/no_discount_curve/indexed"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "experimental/termstructures/basis_swap_rate_helpers"
 }

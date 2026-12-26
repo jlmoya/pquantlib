@@ -675,14 +675,14 @@
         "maturity_serial": 45672
       },
       "european": {
-        "value": 88.640553262815672,
-        "delta1": 0.740209579154405,
-        "delta2": -0.99002270946775572,
+        "value": 88.6405532628157,
+        "delta1": 0.74020957915440522,
+        "delta2": -0.99002270946775583,
         "gamma1": 1.0325343962941485e-42,
         "gamma2": 1.1472604403268369e-41,
         "delta": {"raises": true},
         "gamma": {"raises": true},
-        "theta": 43.81856112358367,
+        "theta": 43.818561123583684,
         "vega": {"raises": true},
         "rho": 0,
         "dividend_rho": {"raises": true}

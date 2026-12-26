@@ -8549,7 +8549,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 112.56997430345689,
+    "loss": 112.5699743034569,
     "nth": [
      [
       0.0,
@@ -8579,8 +8579,8 @@
     "remaining_tranche": 87.5,
     "remaining_tranche_at": 87.5,
     "shortfall": [
-     0.8746787932111836,
-     1.7493575864223647
+     0.8746787932112859,
+     1.7493575864225694
     ]
    },
    "today": 40714,
@@ -8599,7 +8599,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 112.56997430345689,
+    "loss": 112.5699743034569,
     "nth": [
      [
       0.0,
@@ -8629,8 +8629,8 @@
     "remaining_tranche": 87.5,
     "remaining_tranche_at": 87.5,
     "shortfall": [
-     0.8746787932111836,
-     1.7493575864223647
+     0.8746787932112859,
+     1.7493575864225694
     ]
    }
   },
@@ -10729,7 +10729,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 113.07466611229582,
+    "loss": 113.07466611229583,
     "nth": [
      [
       0.0,
@@ -11236,7 +11236,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 0.0007489137061123599,
+    "loss": 0.0007489137061134966,
     "nth": [
      {
       "error": "probsBeingNthEvent Not implemented for this model."
@@ -11260,8 +11260,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     0.009361421326404504,
-     0.01872284265280898
+     0.009361421326418711,
+     0.0187228426528374
     ]
    },
    "today": 40344,
@@ -11280,7 +11280,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 0.0007489137061123599,
+    "loss": 0.0007489137061134966,
     "nth": [
      {
       "error": "probsBeingNthEvent Not implemented for this model."
@@ -11304,8 +11304,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     0.009361421326404504,
-     0.01872284265280898
+     0.009361421326418711,
+     0.0187228426528374
     ]
    }
   },
@@ -11356,8 +11356,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     1.6264869284285144,
-     3.252973856857024
+     1.6264869284285899,
+     3.2529738568571753
     ]
    },
    "today": 40533,
@@ -11403,8 +11403,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     1.6264869284285144,
-     3.252973856857024
+     1.6264869284285899,
+     3.2529738568571753
     ]
    }
   },
@@ -11455,8 +11455,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     1.6264869284285144,
-     3.252973856857024
+     1.6264869284285899,
+     3.2529738568571753
     ]
    },
    "today": 40623,
@@ -11502,8 +11502,8 @@
     "remaining_tranche": 350.0,
     "remaining_tranche_at": 350.0,
     "shortfall": [
-     1.6264869284285144,
-     3.252973856857024
+     1.6264869284285899,
+     3.2529738568571753
     ]
    }
   },
@@ -13254,7 +13254,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 0.0005827654845074193,
+    "loss": 0.0005827654845091956,
     "nth": [
      {
       "error": "probsBeingNthEvent Not implemented for this model."
@@ -13312,7 +13312,7 @@
     "correlation": {
      "error": "defaultCorrelation Not implemented for this model."
     },
-    "loss": 0.0005827654845074193,
+    "loss": 0.0005827654845091956,
     "nth": [
      {
       "error": "probsBeingNthEvent Not implemented for this model."

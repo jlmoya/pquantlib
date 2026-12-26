@@ -381,6 +381,6 @@
    "name": "swaption keeps its results"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/engine_observers"
 }

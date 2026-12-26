@@ -58,7 +58,7 @@
   {
    "engine": "analytic_digital_american",
    "extrapolate": true,
-   "npv": 8.743398565940192
+   "npv": 8.743398565940193
   },
   {
    "engine": "analytic_dividend_european",

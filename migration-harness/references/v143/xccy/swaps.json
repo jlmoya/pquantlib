@@ -306,24 +306,24 @@
     ]
   },
   "basis_overnight": {
-    "npv": -124847.77648940263,
+    "npv": -101829.49059773237,
     "valuation_date_serial": 43354,
     "start_date_serial": 43356,
-    "maturity_date_serial": 45182,
-    "fair_pay_spread": 0.00078877447305097633,
-    "fair_rec_spread": 0.0026988782343921125,
+    "maturity_date_serial": 45180,
+    "fair_pay_spread": 0.00082771829490866093,
+    "fair_rec_spread": 0.0026622108928855792,
     "legs": [
       {
         "currency": "USD",
-        "leg_npv": -2385906.7115408927,
+        "leg_npv": -2369752.8545650346,
         "leg_bps": -59106.386568292415,
-        "in_ccy_leg_npv": -2385906.7115408927,
+        "in_ccy_leg_npv": -2369752.8545650346,
         "in_ccy_leg_bps": -59106.386568292415,
         "npv_date_discounts": 1,
         "start_discounts": 0.9998699540882624,
-        "end_discounts": 0.87456918976594977,
+        "end_discounts": 0.87470000000000003,
         "cashflows": [
-          {"date_serial": 43360, "amount": -125000000, "is_coupon": false},
+          {"date_serial": 43356, "amount": -125000000, "is_coupon": false},
           {"date_serial": 43451, "amount": 849449.80653371813, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 43356, "accrual_end_serial": 43447, "accrual_period": 0.25277777777777777, "rate": 0.026883686184803388},
           {"date_serial": 43539, "amount": 843732.87869914446, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 43447, "accrual_end_serial": 43537, "accrual_period": 0.25, "rate": 0.026999452118372624},
           {"date_serial": 43633, "amount": 953804.7256495835, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 43537, "accrual_end_serial": 43629, "accrual_period": 0.25555555555555554, "rate": 0.029858234889900009},
@@ -343,21 +343,21 @@
           {"date_serial": 44910, "amount": 967777.26987910934, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 44817, "accrual_end_serial": 44908, "accrual_period": 0.25277777777777777, "rate": 0.030628555354415769},
           {"date_serial": 45000, "amount": 957104.34944456036, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 44908, "accrual_end_serial": 44998, "accrual_period": 0.25, "rate": 0.030627339182225932},
           {"date_serial": 45092, "amount": 978451.03700271051, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 44998, "accrual_end_serial": 45090, "accrual_period": 0.25555555555555554, "rate": 0.030629771593128331},
-          {"date_serial": 45182, "amount": 957104.34944456036, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 45090, "accrual_end_serial": 45180, "accrual_period": 0.25, "rate": 0.030627339182225932},
-          {"date_serial": 45182, "amount": 125000000, "is_coupon": false}
+          {"date_serial": 45180, "amount": 125000000, "is_coupon": false},
+          {"date_serial": 45182, "amount": 957104.34944456036, "is_coupon": true, "nominal": 125000000, "accrual_start_serial": 45090, "accrual_end_serial": 45180, "accrual_period": 0.25, "rate": 0.030627339182225932}
         ]
       },
       {
         "currency": "EUR",
-        "leg_npv": 2261058.9350514901,
+        "leg_npv": 2267923.3639673023,
         "leg_bps": 62775.987966209628,
-        "in_ccy_leg_npv": 1853326.9959438443,
+        "in_ccy_leg_npv": 1858953.577022379,
         "in_ccy_leg_bps": 51455.727841155436,
         "npv_date_discounts": 1,
         "start_discounts": 0.99999560396564791,
-        "end_discounts": 0.97743629255794473,
+        "end_discounts": 0.97750000000000004,
         "cashflows": [
-          {"date_serial": 43360, "amount": -102459016.39344263, "is_coupon": false},
+          {"date_serial": 43356, "amount": -102459016.39344263, "is_coupon": false},
           {"date_serial": 43451, "amount": 105986.7635713218, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 43356, "accrual_end_serial": 43447, "accrual_period": 0.25277777777777777, "rate": 0.0040922537635625965},
           {"date_serial": 43539, "amount": 115623.56178769929, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 43447, "accrual_end_serial": 43537, "accrual_period": 0.25, "rate": 0.0045139438521917801},
           {"date_serial": 43633, "amount": 132183.40136877744, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 43537, "accrual_end_serial": 43629, "accrual_period": 0.25555555555555554, "rate": 0.005048256511405831},
@@ -377,8 +377,8 @@
           {"date_serial": 44910, "amount": 295868.33662033826, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 44817, "accrual_end_serial": 44908, "accrual_period": 0.25277777777777777, "rate": 0.011423769093947477},
           {"date_serial": 45000, "amount": 292614.20531840966, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 44908, "accrual_end_serial": 44998, "accrual_period": 0.25, "rate": 0.011423658575630711},
           {"date_serial": 45092, "amount": 299122.53087891941, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 44998, "accrual_end_serial": 45090, "accrual_period": 0.25555555555555554, "rate": 0.011423879614088819},
-          {"date_serial": 45182, "amount": 292614.2053183869, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 45090, "accrual_end_serial": 45180, "accrual_period": 0.25, "rate": 0.011423658575629823},
-          {"date_serial": 45182, "amount": 102459016.39344263, "is_coupon": false}
+          {"date_serial": 45180, "amount": 102459016.39344263, "is_coupon": false},
+          {"date_serial": 45182, "amount": 292614.2053183869, "is_coupon": true, "nominal": 102459016.39344263, "accrual_start_serial": 45090, "accrual_end_serial": 45180, "accrual_period": 0.25, "rate": 0.011423658575629823}
         ]
       }
     ]

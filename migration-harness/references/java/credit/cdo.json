@@ -666,6 +666,6 @@
    "name": "equity_0_3_corr30_buyer_lgd"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "credit/cdo"
 }

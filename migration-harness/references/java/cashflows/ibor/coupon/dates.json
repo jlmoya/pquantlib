@@ -11009,6 +11009,6 @@
    "name": "GBPLibor6M/indexed/arrears/fixing2"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "cashflows/ibor_coupon_dates"
 }

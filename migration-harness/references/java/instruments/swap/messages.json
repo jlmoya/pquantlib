@@ -888,7 +888,7 @@
   },
   {
    "expected": {
-    "convention": 1,
+    "convention": 0,
     "dates": [
      42635,
      42999,
@@ -980,6 +980,6 @@
    "name": "makers/multiple resets without a curve and a rate"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "instruments/swap_messages"
 }

@@ -1071,6 +1071,6 @@
    "name": "partial up-out, end B2, put 110, barrier 120"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/engine_messages"
 }

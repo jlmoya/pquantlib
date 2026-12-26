@@ -4862,16 +4862,16 @@
   },
   {
    "expected": {
-    "delta": 0.43453117213965614,
+    "delta": 0.4345311721396566,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 5.4229945373435635,
+    "npv": 5.42299453734357,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476008,
+    "theta": -11.214532897476007,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -4889,16 +4889,16 @@
   },
   {
    "expected": {
-    "delta": 0.4837557032131647,
+    "delta": 0.4837557032131632,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589899023,
+    "gamma": 0.013906878589898955,
     "itm_cash_probability": "absent",
-    "npv": 9.01097446266132,
+    "npv": 9.010974462661295,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.36003396579432,
+    "theta": -6.360033965794291,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -4916,16 +4916,16 @@
   },
   {
    "expected": {
-    "delta": 0.47947308730216825,
+    "delta": 0.47947308730217697,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962190817432,
+    "gamma": 0.014141962190817559,
     "itm_cash_probability": "absent",
-    "npv": 8.76442349554027,
+    "npv": 8.76442349554043,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.442632091687644,
+    "theta": -6.442632091687713,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -4943,16 +4943,16 @@
   },
   {
    "expected": {
-    "delta": -0.5509890674801009,
+    "delta": -0.5509890674801007,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 12.147058617581855,
+    "npv": 12.14705861758185,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.330436935567742,
+    "theta": -7.3304369355677395,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -4970,16 +4970,16 @@
   },
   {
    "expected": {
-    "delta": -0.5031165064598269,
+    "delta": -0.5031165064598251,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589899335,
+    "gamma": 0.01390687858989923,
     "itm_cash_probability": "absent",
-    "npv": 14.358390461893432,
+    "npv": 14.358390461893402,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -2.5399038349081975,
+    "theta": -2.539903834908166,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -4997,16 +4997,16 @@
   },
   {
    "expected": {
-    "delta": -0.5064519161055565,
+    "delta": -0.5064519161055525,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962190817028,
+    "gamma": 0.014141962190817621,
     "itm_cash_probability": "absent",
-    "npv": 14.193415640866299,
+    "npv": 14.193415640865894,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -2.6218330804591883,
+    "theta": -2.6218330804594387,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5024,16 +5024,16 @@
   },
   {
    "expected": {
-    "delta": 0.43453117213965614,
+    "delta": 0.4345311721396566,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 5.4229945373435635,
+    "npv": 5.42299453734357,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476008,
+    "theta": -11.214532897476007,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5051,16 +5051,16 @@
   },
   {
    "expected": {
-    "delta": 0.48375570328753353,
+    "delta": 0.48375570328753226,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878603736433,
+    "gamma": 0.013906878603736458,
     "itm_cash_probability": "absent",
-    "npv": 9.010974463032548,
+    "npv": 9.01097446303252,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.360033971087224,
+    "theta": -6.36003397108723,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5078,16 +5078,16 @@
   },
   {
    "expected": {
-    "delta": 0.4794730876993755,
+    "delta": 0.47947308769938357,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962263006437,
+    "gamma": 0.014141962263006439,
     "itm_cash_probability": "absent",
-    "npv": 8.764423497560863,
+    "npv": 8.764423497561028,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.442632119329458,
+    "theta": -6.44263211932948,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5105,16 +5105,16 @@
   },
   {
    "expected": {
-    "delta": -0.609571619044678,
+    "delta": -0.6095716190446779,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 13.199771271471134,
+    "npv": 13.199771271471132,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.066902677115083,
+    "theta": -7.066902677115079,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5132,16 +5132,16 @@
   },
   {
    "expected": {
-    "delta": -0.5527722687322522,
+    "delta": -0.5527722687322526,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.016716983418913898,
+    "gamma": 0.01671698341891395,
     "itm_cash_probability": "absent",
-    "npv": 15.256160823308582,
+    "npv": 15.256160823308567,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.3405365599959347,
+    "theta": -3.3405365599959524,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5159,16 +5159,16 @@
   },
   {
    "expected": {
-    "delta": -0.5568827661091934,
+    "delta": -0.5568827661091953,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.016940679954125848,
+    "gamma": 0.016940679954126677,
     "itm_cash_probability": "absent",
-    "npv": 15.124241694226505,
+    "npv": 15.124241694226212,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.4138720930716087,
+    "theta": -3.4138720930719195,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5186,16 +5186,16 @@
   },
   {
    "expected": {
-    "delta": 0.43453117213965614,
+    "delta": 0.4345311721396566,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 5.4229945373435635,
+    "npv": 5.42299453734357,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476008,
+    "theta": -11.214532897476007,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5213,16 +5213,16 @@
   },
   {
    "expected": {
-    "delta": 0.4837557032131647,
+    "delta": 0.4837557032131632,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589899023,
+    "gamma": 0.013906878589898955,
     "itm_cash_probability": "absent",
-    "npv": 9.01097446266132,
+    "npv": 9.010974462661295,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.36003396579432,
+    "theta": -6.360033965794291,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5240,16 +5240,16 @@
   },
   {
    "expected": {
-    "delta": 0.47947308730216825,
+    "delta": 0.47947308730217697,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962190817432,
+    "gamma": 0.014141962190817559,
     "itm_cash_probability": "absent",
-    "npv": 8.76442349554027,
+    "npv": 8.76442349554043,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.442632091687644,
+    "theta": -6.442632091687713,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5267,16 +5267,16 @@
   },
   {
    "expected": {
-    "delta": -0.609571619044678,
+    "delta": -0.6095716190446779,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.027219108202568475,
+    "gamma": 0.027219108202568464,
     "itm_cash_probability": "absent",
-    "npv": 13.199771271471134,
+    "npv": 13.199771271471132,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.066902677115083,
+    "theta": -7.066902677115079,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5294,16 +5294,16 @@
   },
   {
    "expected": {
-    "delta": -0.5468553079291365,
+    "delta": -0.5468553079291363,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.016899023677082098,
+    "gamma": 0.016899023677082122,
     "itm_cash_probability": "absent",
-    "npv": 14.995559051932966,
+    "npv": 14.995559051932954,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.441221587845592,
+    "theta": -3.441221587845602,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -5321,16 +5321,16 @@
   },
   {
    "expected": {
-    "delta": -0.5507349697802708,
+    "delta": -0.5507349697802738,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.017248156561160962,
+    "gamma": 0.017248156561161847,
     "itm_cash_probability": "absent",
-    "npv": 14.816893395485659,
+    "npv": 14.81689339548535,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.5634470268158074,
+    "theta": -3.5634470268161347,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11666,7 +11666,7 @@
   },
   {
    "expected": {
-    "delta": 0.4345311721396911,
+    "delta": 0.4345311721396913,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -11675,7 +11675,7 @@
     "npv": 5.4229945373435395,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476175,
+    "theta": -11.214532897476177,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11693,16 +11693,16 @@
   },
   {
    "expected": {
-    "delta": 0.48375570321320965,
+    "delta": 0.4837557032132175,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589898919,
+    "gamma": 0.013906878589899084,
     "itm_cash_probability": "absent",
-    "npv": 9.010974462662466,
+    "npv": 9.01097446266265,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.360033965794386,
+    "theta": -6.360033965794466,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11720,16 +11720,16 @@
   },
   {
    "expected": {
-    "delta": 0.4794730873021233,
+    "delta": 0.47947308730212385,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962190825681,
+    "gamma": 0.014141962190825802,
     "itm_cash_probability": "absent",
-    "npv": 8.764423495539658,
+    "npv": 8.764423495539626,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.44263209169052,
+    "theta": -6.442632091690567,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11747,7 +11747,7 @@
   },
   {
    "expected": {
-    "delta": -0.5509890674801459,
+    "delta": -0.5509890674801461,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -11756,7 +11756,7 @@
     "npv": 12.147058617581807,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.330436935567624,
+    "theta": -7.330436935567623,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11774,16 +11774,16 @@
   },
   {
    "expected": {
-    "delta": -0.503116506459803,
+    "delta": -0.5031165064597994,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589899044,
+    "gamma": 0.013906878589899065,
     "itm_cash_probability": "absent",
-    "npv": 14.3583904618921,
+    "npv": 14.358390461891911,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -2.5399038349082432,
+    "theta": -2.5399038349082734,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11801,16 +11801,16 @@
   },
   {
    "expected": {
-    "delta": -0.5064519161054908,
+    "delta": -0.5064519161054913,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.01414196219082362,
+    "gamma": 0.014141962190823741,
     "itm_cash_probability": "absent",
-    "npv": 14.193415640863696,
+    "npv": 14.193415640863616,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -2.6218330804619576,
+    "theta": -2.621833080462004,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11828,7 +11828,7 @@
   },
   {
    "expected": {
-    "delta": 0.4345311721396911,
+    "delta": 0.4345311721396913,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -11837,7 +11837,7 @@
     "npv": 5.4229945373435395,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476175,
+    "theta": -11.214532897476177,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11855,16 +11855,16 @@
   },
   {
    "expected": {
-    "delta": 0.4837557032875788,
+    "delta": 0.48375570328758616,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878603736428,
+    "gamma": 0.013906878603736662,
     "itm_cash_probability": "absent",
-    "npv": 9.010974463033692,
+    "npv": 9.010974463033875,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.3600339710873275,
+    "theta": -6.3600339710874305,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11882,16 +11882,16 @@
   },
   {
    "expected": {
-    "delta": 0.4794730876993303,
+    "delta": 0.4794730876993305,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962263014589,
+    "gamma": 0.014141962263014668,
     "itm_cash_probability": "absent",
-    "npv": 8.764423497560257,
+    "npv": 8.764423497560223,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.442632119332298,
+    "theta": -6.442632119332329,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11909,7 +11909,7 @@
   },
   {
    "expected": {
-    "delta": -0.609571619044315,
+    "delta": -0.6095716190443152,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -11918,7 +11918,7 @@
     "npv": 13.199771271463664,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.066902677116804,
+    "theta": -7.066902677116803,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11936,16 +11936,16 @@
   },
   {
    "expected": {
-    "delta": -0.5527722687322422,
+    "delta": -0.5527722687322429,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.01671698341891381,
+    "gamma": 0.016716983418914044,
     "itm_cash_probability": "absent",
-    "npv": 15.256160823307866,
+    "npv": 15.256160823307816,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.340536559995974,
+    "theta": -3.340536559996059,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11963,16 +11963,16 @@
   },
   {
    "expected": {
-    "delta": -0.5568827661091188,
+    "delta": -0.55688276610912,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.016940679954127832,
+    "gamma": 0.01694067995412796,
     "itm_cash_probability": "absent",
-    "npv": 15.12424169422502,
+    "npv": 15.12424169422495,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.4138720930726754,
+    "theta": -3.4138720930727215,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -11990,7 +11990,7 @@
   },
   {
    "expected": {
-    "delta": 0.4345311721396911,
+    "delta": 0.4345311721396913,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -11999,7 +11999,7 @@
     "npv": 5.4229945373435395,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -11.214532897476175,
+    "theta": -11.214532897476177,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -12017,16 +12017,16 @@
   },
   {
    "expected": {
-    "delta": 0.48375570321320965,
+    "delta": 0.4837557032132175,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.013906878589898919,
+    "gamma": 0.013906878589899084,
     "itm_cash_probability": "absent",
-    "npv": 9.010974462662466,
+    "npv": 9.01097446266265,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.360033965794386,
+    "theta": -6.360033965794466,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -12044,16 +12044,16 @@
   },
   {
    "expected": {
-    "delta": 0.4794730873021233,
+    "delta": 0.47947308730212385,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.014141962190825681,
+    "gamma": 0.014141962190825802,
     "itm_cash_probability": "absent",
-    "npv": 8.764423495539658,
+    "npv": 8.764423495539626,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -6.44263209169052,
+    "theta": -6.442632091690567,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -12071,7 +12071,7 @@
   },
   {
    "expected": {
-    "delta": -0.609571619044315,
+    "delta": -0.6095716190443152,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
@@ -12080,7 +12080,7 @@
     "npv": 13.199771271463664,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -7.066902677116804,
+    "theta": -7.066902677116803,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -12098,16 +12098,16 @@
   },
   {
    "expected": {
-    "delta": -0.5468553079291317,
+    "delta": -0.5468553079291335,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.0168990236770822,
+    "gamma": 0.01689902367708232,
     "itm_cash_probability": "absent",
-    "npv": 14.995559051931998,
+    "npv": 14.995559051931913,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.4412215878456944,
+    "theta": -3.441221587845737,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -12125,16 +12125,16 @@
   },
   {
    "expected": {
-    "delta": -0.5507349697802725,
+    "delta": -0.5507349697802763,
     "delta_forward": "absent",
     "dividend_rho": "absent",
     "elasticity": "absent",
-    "gamma": 0.0172481565611718,
+    "gamma": 0.017248156561172238,
     "itm_cash_probability": "absent",
-    "npv": 14.816893395484206,
+    "npv": 14.81689339548418,
     "rho": "absent",
     "strike_sensitivity": "absent",
-    "theta": -3.5634470268198246,
+    "theta": -3.563447026819972,
     "theta_per_day": "absent",
     "vega": "absent"
    },
@@ -13654,6 +13654,6 @@
    "name": "payoff/plain"
   }
  ],
- "cpp_version": "1.43",
+ "cpp_version": "1.44.1",
  "test_group": "pricingengines/vanilla/binomial_vanilla_engine"
 }
