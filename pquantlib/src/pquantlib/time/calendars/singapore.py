@@ -1,6 +1,6 @@
 """Singapore (SGX) calendar.
 
-# C++ parity: ql/time/calendars/singapore.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/singapore.hpp + .cpp (v1.44.1).
 
 Sat+Sun weekend (C++ ``WesternImpl``). The calendar contains the
 standard SGX trading-holiday set plus year-by-year tables of
@@ -202,6 +202,14 @@ def _is_sgx_calendar_override(day: int, m: Month, y: int) -> bool:
             or (day == 27 and m == Month.May)
             or (day == 1 and m == Month.June)
             or (day == 9 and m == Month.November)
+        )
+    if y == 2027:
+        return (
+            (day == 8 and m == Month.February)
+            or (day == 10 and m == Month.March)
+            or (day == 17 and m == Month.May)
+            or (day == 20 and m == Month.May)
+            or (day == 28 and m == Month.October)
         )
     return False
 

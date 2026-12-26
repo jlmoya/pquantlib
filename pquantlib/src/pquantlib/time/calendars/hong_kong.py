@@ -1,6 +1,6 @@
 """Hong Kong calendar — HKEx stock exchange.
 
-# C++ parity: ql/time/calendars/hongkong.hpp + hongkong.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/hongkong.hpp + hongkong.cpp (v1.44.1).
 """
 
 from __future__ import annotations
@@ -258,5 +258,13 @@ def _is_year_specific_hkex_holiday(day: int, m: Month, y: int) -> bool:
             or (day == 5 and m == Month.May)
             or (day == 7 and m == Month.October)
             or (day == 29 and m == Month.October)
+        )
+    if y == 2026:
+        return (
+            (17 <= day <= 19 and m == Month.February)
+            or (day == 7 and m == Month.April)
+            or (day == 25 and m == Month.May)
+            or (day == 19 and m == Month.June)
+            or (day == 19 and m == Month.October)
         )
     return False

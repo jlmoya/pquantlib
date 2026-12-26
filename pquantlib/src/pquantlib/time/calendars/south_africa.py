@@ -1,6 +1,6 @@
 """South African calendar.
 
-# C++ parity: ql/time/calendars/southafrica.hpp + southafrica.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/southafrica.hpp + southafrica.cpp (v1.44.1).
 """
 
 from __future__ import annotations
@@ -37,8 +37,6 @@ class SouthAfrica(WesternCalendar):
             or ((day == 21 or (day == 22 and w == Weekday.Monday)) and m == Month.March)
             # Freedom Day, April 27th (possibly moved to Monday)
             or ((day == 27 or (day == 28 and w == Weekday.Monday)) and m == Month.April)
-            # Election Day, April 14th 2004
-            or (day == 14 and m == Month.April and y == 2004)
             # Workers Day, May 1st (possibly moved to Monday)
             or ((day == 1 or (day == 2 and w == Weekday.Monday)) and m == Month.May)
             # Youth Day, June 16th (possibly moved to Monday)
@@ -53,16 +51,15 @@ class SouthAfrica(WesternCalendar):
             or (day == 25 and m == Month.December)
             # Day of Goodwill (possibly moved to Monday)
             or ((day == 26 or (day == 27 and w == Weekday.Monday)) and m == Month.December)
-            # one-shot: Election day 2009
+            # Election Days
+            or (day == 14 and m == Month.April and y == 2004)
             or (day == 22 and m == Month.April and y == 2009)
-            # one-shot: Election day 2016
             or (day == 3 and m == Month.August and y == 2016)
-            # one-shot: Election day 2021
             or (day == 1 and m == Month.November and y == 2021)
+            or (day == 29 and m == Month.May and y == 2024)
+            or (day == 4 and m == Month.November and y == 2026)
             # one-shot: In lieu of Christmas falling on Sunday in 2022
             or (day == 27 and m == Month.December and y == 2022)
             # one-shot: Special holiday for Rugby World Cup 2023 win
             or (day == 15 and m == Month.December and y == 2023)
-            # one-shot: Election day 2024
-            or (day == 29 and m == Month.May and y == 2024)
         )

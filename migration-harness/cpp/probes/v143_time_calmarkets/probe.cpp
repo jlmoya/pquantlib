@@ -59,11 +59,13 @@
 #include <ql/time/calendars/india.hpp>
 #include <ql/time/calendars/indonesia.hpp>
 #include <ql/time/calendars/italy.hpp>
+#include <ql/time/calendars/malaysia.hpp>
 #include <ql/time/calendars/malta.hpp>
 #include <ql/time/calendars/mexico.hpp>
 #include <ql/time/calendars/montenegro.hpp>
 #include <ql/time/calendars/newzealand.hpp>
 #include <ql/time/calendars/northmacedonia.hpp>
+#include <ql/time/calendars/philippines.hpp>
 #include <ql/time/calendars/poland.hpp>
 #include <ql/time/calendars/romania.hpp>
 #include <ql/time/calendars/russia.hpp>
@@ -72,6 +74,7 @@
 #include <ql/time/calendars/singapore.hpp>
 #include <ql/time/calendars/slovakia.hpp>
 #include <ql/time/calendars/slovenia.hpp>
+#include <ql/time/calendars/southafrica.hpp>
 #include <ql/time/calendars/southkorea.hpp>
 #include <ql/time/calendars/taiwan.hpp>
 #include <ql/time/calendars/thailand.hpp>
@@ -262,6 +265,15 @@ int main() {
     emit("united_states_libor_impact", UnitedStates(UnitedStates::LiborImpact));
     emit("united_states_federal_reserve", UnitedStates(UnitedStates::FederalReserve));
     emit("united_states_sofr", UnitedStates(UnitedStates::SOFR));
+
+    // --- Malaysia::KlseImpl -----------------------------------------------
+    emit("malaysia_klse", Malaysia(Malaysia::KLSE));
+
+    // --- Philippines::PseImpl ---------------------------------------------
+    emit("philippines_pse", Philippines(Philippines::PSE));
+
+    // --- Calendars without a market ---------------------------------------
+    emit("south_africa", SouthAfrica());
 
     std::cout << "\n}\n";
     return 0;

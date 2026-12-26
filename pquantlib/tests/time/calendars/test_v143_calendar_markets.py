@@ -52,11 +52,13 @@ from pquantlib.time.calendars.iceland import Market as IcelandMarket
 from pquantlib.time.calendars.india import India
 from pquantlib.time.calendars.indonesia import Indonesia
 from pquantlib.time.calendars.italy import Italy, ItalyMarket
+from pquantlib.time.calendars.malaysia import Malaysia
 from pquantlib.time.calendars.malta import Malta, MaltaMarket
 from pquantlib.time.calendars.mexico import Mexico, MexicoMarket
 from pquantlib.time.calendars.montenegro import Montenegro, MontenegroMarket
 from pquantlib.time.calendars.new_zealand import NewZealand
 from pquantlib.time.calendars.north_macedonia import NorthMacedonia, NorthMacedoniaMarket
+from pquantlib.time.calendars.philippines import Philippines
 from pquantlib.time.calendars.poland import Poland, PolandMarket
 from pquantlib.time.calendars.romania import Romania, RomaniaMarket
 from pquantlib.time.calendars.russia import Russia, RussiaMarket
@@ -65,6 +67,7 @@ from pquantlib.time.calendars.serbia import Serbia, SerbiaMarket
 from pquantlib.time.calendars.singapore import Singapore, SingaporeMarket
 from pquantlib.time.calendars.slovakia import Slovakia, SlovakiaMarket
 from pquantlib.time.calendars.slovenia import Slovenia, SloveniaMarket
+from pquantlib.time.calendars.south_africa import SouthAfrica
 from pquantlib.time.calendars.south_korea import SouthKorea
 from pquantlib.time.calendars.taiwan import Taiwan, TaiwanMarket
 from pquantlib.time.calendars.thailand import Thailand
@@ -177,6 +180,12 @@ CASES: dict[str, Callable[[], Calendar]] = {
     "united_states_libor_impact": lambda: UnitedStates(UnitedStates.Market.LiborImpact),
     "united_states_federal_reserve": lambda: UnitedStates(UnitedStates.Market.FederalReserve),
     "united_states_sofr": lambda: UnitedStates(UnitedStates.Market.SOFR),
+    # Malaysia::KlseImpl
+    "malaysia_klse": lambda: Malaysia(Malaysia.Market.KLSE),
+    # Philippines::PseImpl
+    "philippines_pse": lambda: Philippines(Philippines.Market.PSE),
+    # Calendars without a market
+    "south_africa": SouthAfrica,
 }
 
 _WEEKDAYS: tuple[Weekday, ...] = (

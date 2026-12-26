@@ -309,7 +309,11 @@ ALLOWLIST: dict[str, str] = {
         "nested Impl (croatia.hpp:57); Python Croatia(CroatiaMarket.ZSE), pinned in "
         "test_v143_calendar_markets.py",
     "PseImpl":
-        "nested Impl (czechrepublic.hpp:54); Python CzechRepublic(Market.PSE), pinned in "
+        "nested Impl at two sites: czechrepublic.hpp:54 and philippines.hpp:113; Python "
+        "CzechRepublic(Market.PSE) and Philippines(Market.PSE), both pinned in "
+        "test_v143_calendar_markets.py",
+    "KlseImpl":
+        "nested Impl (malaysia.hpp:84); Python Malaysia(Market.KLSE), pinned in "
         "test_v143_calendar_markets.py",
     "FrankfurtStockExchangeImpl":
         "nested Impl (germany.hpp:119); Python Germany(GermanyMarket.FrankfurtStockExchange), "
