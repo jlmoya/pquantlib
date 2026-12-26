@@ -23,8 +23,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
 from pquantlib.experimental.credit.random_default_latent_model import (
+    FactorSamplerFactory,
     RandomLM,
     Root,
+    SobolFactorSampler,
     factor_inverters,
 )
 from pquantlib.math.array import total
@@ -101,7 +103,8 @@ class RandomLossLM(RandomLM[LossSimEvent]):
         default and the recovery latent variables (``2N`` variables).
     :param n_sims: number of Monte-Carlo paths.
     :param accuracy: accuracy of the Brent time inversion.
-    :param seed: Sobol seed.
+    :param seed: seed of the generator.
+    :param factor_sampler: how the factors are drawn, the template argument ``USNG``.
     """
 
     def __init__(
@@ -110,9 +113,10 @@ class RandomLossLM(RandomLM[LossSimEvent]):
         n_sims: int = 0,
         accuracy: float = 1.0e-6,
         seed: int = 2863311530,
+        factor_sampler: FactorSamplerFactory = SobolFactorSampler,
     ) -> None:
         super().__init__(
-            copula.num_factors(), copula.size(), copula.copula(), n_sims, seed
+            copula.num_factors(), copula.size(), copula.copula(), n_sims, seed, factor_sampler
         )
         self._spot_model = copula
         self._accuracy = accuracy
@@ -235,7 +239,7 @@ class RandomLossLatentModel:
        recovery draw.
 
        The faithful port of C++ ``RandomLossLM<copulaPolicy, USNG>`` is
-       :class:`RandomLossLM`, above: Sobol-driven, ``Basket``-coupled, and
+       :class:`RandomLossLM`, above: ``Basket``-coupled, and
        drawing its recoveries from a
        :class:`~pquantlib.experimental.credit.spot_loss_latent_model.SpotRecoveryLatentModel`.
 
