@@ -67,14 +67,9 @@ class UniformGridMesher(FdmMesher):
         """Per-flat-index locations along ``direction``.
 
         # C++ parity: ``UniformGridMesher::locations(d)`` builds an
-        # ``Array`` of length ``layout.size()`` and fills it by
-        # iterating the layout.
+        # ``Array`` of length ``layout.size()``.
         """
-        ret = np.empty(self._layout.size(), dtype=np.float64)
-        positions = self._locations_per_dir[direction]
-        for iter_ in self._layout.iter():
-            ret[iter_.index] = positions[iter_.coordinates[direction]]
-        return ret
+        return self._locations_per_dir[direction][self._layout.coordinates(direction)]
 
 
 __all__ = ["UniformGridMesher"]

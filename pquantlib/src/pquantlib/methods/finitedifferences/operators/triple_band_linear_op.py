@@ -15,14 +15,15 @@ the reverse-index permutation is the identity.
 
 The Python implementation is built directly on numpy / scipy.sparse:
 ``apply`` uses numpy fancy-indexing, and ``solve_splitting`` uses the
-classic Thomas tridiagonal algorithm driven along ``reverse_index``, so
-it solves along any direction of a multi-D layout exactly as C++ does.
+classic Thomas tridiagonal algorithm along any direction of a multi-D
+layout, exactly as C++ does.
 """
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
-import numpy.typing as npt
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
 )
@@ -33,10 +34,21 @@ from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op import FdmLinearOp
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import (
     FdmLinearOpLayout,
+    IntArray,
 )
 
-# Integer index array (separate from the float-Array alias).
-_IntArray = npt.NDArray[np.int64]
+# From so many lines on it is quicker to solve all of them at once.
+_MANY_LINES = 16
+
+
+class _LineFactors(NamedTuple):
+    a: float
+    b: float
+    bands: tuple[Array, Array, Array]
+    connected: bool
+    a_lower: list[Array]
+    temp: list[Array]
+    beta: list[Array]
 
 
 class TripleBandLinearOp(FdmLinearOp):
@@ -45,14 +57,16 @@ class TripleBandLinearOp(FdmLinearOp):
     # C++ parity: ``class TripleBandLinearOp : public FdmLinearOp``.
     """
 
+    _factors: _LineFactors | None = None
+
     def __init__(self, direction: int, mesher: FdmMesher) -> None:
         self._direction: int = direction
         self._mesher: FdmMesher = mesher
         layout = mesher.layout()
         n = layout.size()
-        self._i0: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i2: _IntArray = np.zeros(n, dtype=np.int64)
-        self._reverse_index: _IntArray = np.zeros(n, dtype=np.int64)
+        self._i0: IntArray = layout.neighbours((direction, -1))
+        self._i2: IntArray = layout.neighbours((direction, +1))
+        self._reverse_index: IntArray = np.empty(n, dtype=np.int64)
         self._lower: Array = np.zeros(n, dtype=np.float64)
         self._diag: Array = np.zeros(n, dtype=np.float64)
         self._upper: Array = np.zeros(n, dtype=np.float64)
@@ -71,12 +85,10 @@ class TripleBandLinearOp(FdmLinearOp):
         new_spacing = list(FdmLinearOpLayout(tuple(new_dim)).spacing())
         new_spacing[0], new_spacing[direction] = new_spacing[direction], new_spacing[0]
 
-        for iter_ in layout.iter():
-            i = iter_.index
-            self._i0[i] = layout.neighbourhood(iter_, direction, -1)
-            self._i2[i] = layout.neighbourhood(iter_, direction, +1)
-            new_index = sum(c * s for c, s in zip(iter_.coordinates, new_spacing, strict=True))
-            self._reverse_index[new_index] = i
+        new_index = np.zeros(n, dtype=np.int64)
+        for d, spacing in enumerate(new_spacing):
+            new_index += layout.coordinates(d) * spacing
+        self._reverse_index[new_index] = np.arange(n, dtype=np.int64)
 
     def _like(self) -> TripleBandLinearOp:
         """A zero-banded operator sharing this one's structural arrays.
@@ -248,42 +260,100 @@ class TripleBandLinearOp(FdmLinearOp):
 
         # C++ parity: ``TripleBandLinearOp::solve_splitting(r, a, b)``.
 
-        The Thomas algorithm is a classical tridiagonal direct solver
-        in O(N) time. This is the C++ in-place variant: the sweep runs
-        along ``reverse_index``, which is the identity in 1-D and the
-        direction-ordered permutation of the layout otherwise, so the
-        same code solves along any direction.
+        C++ walks through the whole grid, one line along the direction of the
+        operator after the other. The coefficients that would connect two lines
+        are zero, so here many lines are solved at the same time, with the same
+        operations on each number. Where the result is not finite the order
+        matters, for the numbers and for the error.
         """
-        qassert.require(
-            r.size == self._mesher.layout().size(),
-            "inconsistent size of rhs",
+        layout = self._mesher.layout()
+        qassert.require(r.size == layout.size(), "inconsistent size of rhs")
+        if layout.size() >= _MANY_LINES * layout.dim()[self._direction]:
+            solved = self._solve_lines(r, a, b)
+            if solved is not None:
+                return solved
+        return self._solve_in_order(r, a, b)
+
+    def _across(self, x: Array) -> Array:
+        """A row with one number of each line for every point along the direction."""
+        layout = self._mesher.layout()
+        points, spacing = layout.dim()[self._direction], layout.spacing()[self._direction]
+        return x.reshape(-1, points, spacing).swapaxes(0, 1).reshape(points, -1)
+
+    def _line_factors(self, a: float, b: float) -> _LineFactors:
+        """The part of the algorithm without the right-hand side, which many steps have in common."""
+        bands = (self._lower, self._diag, self._upper)
+        factors = self._factors
+        if (
+            factors is not None
+            and (factors.a, factors.b) == (a, b)
+            and all(np.array_equal(x, y) for x, y in zip(factors.bands, bands, strict=True))
+        ):
+            return factors
+        lower, diag, upper = (self._across(band) for band in bands)
+        a_lower, a_upper = a * lower, a * upper
+        temp, beta = np.zeros_like(diag), np.empty_like(diag)
+        beta[0] = 1.0 / (a * diag[0] + b)
+        for j in range(1, diag.shape[0]):
+            temp[j] = a_upper[j - 1] * beta[j - 1]
+            beta[j] = 1.0 / (b + a * (diag[j] - temp[j] * lower[j]))
+        self._factors = _LineFactors(
+            a=a,
+            b=b,
+            bands=(self._lower.copy(), self._diag.copy(), self._upper.copy()),
+            connected=bool(lower[0].any() or upper[-1].any()),
+            a_lower=list(a_lower),
+            temp=list(temp),
+            beta=list(beta),
         )
+        return self._factors
 
-        n = r.size
-        ret_val: Array = np.zeros(n, dtype=np.float64)
-        tmp: Array = np.zeros(n, dtype=np.float64)
+    def _solve_lines(self, r: Array, a: float, b: float) -> Array | None:
+        """All lines at once; ``None`` if they are connected or the result is not finite."""
+        with np.errstate(all="ignore"):
+            factors = self._line_factors(a, b)
+            if factors.connected:
+                return None
+            rhs = self._across(r)
+            x = np.empty_like(rhs)
+            rows = list(x)
+            np.multiply(rhs[0], factors.beta[0], out=rows[0])
+            for j in range(1, len(rows)):
+                row = rows[j]
+                np.multiply(factors.a_lower[j], rows[j - 1], out=row)
+                np.subtract(rhs[j], row, out=row)
+                row *= factors.beta[j]
+            for j in range(len(rows) - 2, -1, -1):
+                rows[j] -= factors.temp[j + 1] * rows[j + 1]
+        if not np.isfinite(x).all():
+            return None
+        spacing = self._mesher.layout().spacing()[self._direction]
+        return x.reshape(len(rows), -1, spacing).swapaxes(0, 1).ravel()
 
-        rim1 = int(self._reverse_index[0])
-        bet = a * self._diag[rim1] + b
-        qassert.require(bet != 0.0, "division by zero")
-        bet = 1.0 / bet
-        ret_val[self._reverse_index[0]] = r[rim1] * bet
-
-        for j in range(1, n):
-            ri = int(self._reverse_index[j])
-            tmp[j] = a * self._upper[rim1] * bet
-            bet = b + a * (self._diag[ri] - tmp[j] * self._lower[ri])
-            qassert.require(bet != 0.0, "division by zero")
-            bet = 1.0 / bet
-            ret_val[ri] = (r[ri] - a * self._lower[ri] * ret_val[rim1]) * bet
-            rim1 = ri
-
-        # Back-substitution: indices n-2 down to 1, then 0.
-        for j in range(n - 2, 0, -1):
-            ret_val[self._reverse_index[j]] -= tmp[j + 1] * ret_val[self._reverse_index[j + 1]]
-        ret_val[self._reverse_index[0]] -= tmp[1] * ret_val[self._reverse_index[1]]
-
-        return ret_val
+    def _solve_in_order(self, r: Array, a: float, b: float) -> Array:
+        order = self._reverse_index
+        lower, diag, upper, rhs = (
+            np.asarray(x, dtype=np.float64)[order].tolist() for x in (self._lower, self._diag, self._upper, r)
+        )
+        x: list[float] = []
+        temp: list[float] = [0.0]
+        beta = a * diag[0] + b
+        if beta == 0.0:
+            qassert.fail("division by zero")
+        beta = 1.0 / beta
+        x.append(rhs[0] * beta)
+        for j in range(1, len(rhs)):
+            temp.append(a * upper[j - 1] * beta)
+            beta = b + a * (diag[j] - temp[j] * lower[j])
+            if beta == 0.0:
+                qassert.fail("division by zero")
+            beta = 1.0 / beta
+            x.append((rhs[j] - a * lower[j] * x[j - 1]) * beta)
+        for j in range(len(rhs) - 2, -1, -1):
+            x[j] -= temp[j + 1] * x[j + 1]
+        solved = np.empty(len(rhs), dtype=np.float64)
+        solved[order] = x
+        return solved
 
 
 __all__ = ["TripleBandLinearOp"]

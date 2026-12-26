@@ -21,7 +21,6 @@ Used by ``SecondOrderMixedDerivativeOp`` and ``FdmZabrOp``.
 from __future__ import annotations
 
 import numpy as np
-import numpy.typing as npt
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
 )
@@ -30,9 +29,7 @@ from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op import FdmLinearOp
-
-# Integer index array (separate from the float-Array alias).
-_IntArray = npt.NDArray[np.int64]
+from pquantlib.methods.finitedifferences.operators.fdm_linear_op_layout import IntArray
 
 
 class NinePointLinearOp(FdmLinearOp):
@@ -60,14 +57,14 @@ class NinePointLinearOp(FdmLinearOp):
         # row-offset along d1). a, b in {-1, 0, +1}. We index by
         # (a + 1, b + 1) → name pattern i00 / i01 / i02 / i10 / i12 /
         # i20 / i21 / i22 (i11 is the iter's own index).
-        self._i00: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i01: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i02: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i10: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i12: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i20: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i21: _IntArray = np.zeros(n, dtype=np.int64)
-        self._i22: _IntArray = np.zeros(n, dtype=np.int64)
+        self._i00: IntArray = layout.neighbours((d0, -1), (d1, -1))
+        self._i01: IntArray = layout.neighbours((d0, -1))
+        self._i02: IntArray = layout.neighbours((d0, -1), (d1, +1))
+        self._i10: IntArray = layout.neighbours((d1, -1))
+        self._i12: IntArray = layout.neighbours((d1, +1))
+        self._i20: IntArray = layout.neighbours((d0, +1), (d1, -1))
+        self._i21: IntArray = layout.neighbours((d0, +1))
+        self._i22: IntArray = layout.neighbours((d0, +1), (d1, +1))
 
         # Coefficient arrays.
         self._a00: Array = np.zeros(n, dtype=np.float64)
@@ -79,19 +76,6 @@ class NinePointLinearOp(FdmLinearOp):
         self._a20: Array = np.zeros(n, dtype=np.float64)
         self._a21: Array = np.zeros(n, dtype=np.float64)
         self._a22: Array = np.zeros(n, dtype=np.float64)
-
-        for iter_ in layout.iter():
-            i = iter_.index
-            # Single-direction neighbours along d0 and d1.
-            self._i10[i] = layout.neighbourhood(iter_, d1, -1)
-            self._i01[i] = layout.neighbourhood(iter_, d0, -1)
-            self._i21[i] = layout.neighbourhood(iter_, d0, +1)
-            self._i12[i] = layout.neighbourhood(iter_, d1, +1)
-            # Corner neighbours (both directions).
-            self._i00[i] = layout.neighbourhood2(iter_, d0, -1, d1, -1)
-            self._i20[i] = layout.neighbourhood2(iter_, d0, +1, d1, -1)
-            self._i02[i] = layout.neighbourhood2(iter_, d0, -1, d1, +1)
-            self._i22[i] = layout.neighbourhood2(iter_, d0, +1, d1, +1)
 
     @property
     def d0(self) -> int:
