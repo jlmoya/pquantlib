@@ -19,6 +19,7 @@
 #include <ql/termstructures/yield/flatforward.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/calendars/target.hpp>
+#include <ql/time/daycounters/actualactual.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <ql/time/daycounters/thirty360.hpp>
 #include <functional>
@@ -114,6 +115,25 @@ int main() {
                                 json{{"overnight", overnight}, {"settlement", i}, {"spread", spread}},
                                 results(swaption));
                 }
+            }
+        }
+    }
+
+    // the cash annuity compounds the par yield from coupon to coupon, which matters for irregular periods
+    for (const std::string rule : {"front", "back"}) {
+        const Schedule fixed(start, calendar.advance(start, 58 * Months), 6 * Months, calendar, ModifiedFollowing,
+                             ModifiedFollowing, rule == "front" ? DateGeneration::Backward : DateGeneration::Forward,
+                             false);
+        const std::vector<std::pair<std::string, DayCounter>> dayCounters = {
+            {"ISMA", ActualActual(ActualActual::ISMA)}, {"ISDA", ActualActual(ActualActual::ISDA)}};
+        for (const auto& [dayCounter, dc] : dayCounters) {
+            const auto underlying = ext::make_shared<VanillaSwap>(Swap::Payer, 1.0e6, fixed, 0.031, dc, fixed, euribor,
+                                                                  0.0, euribor->dayCounter());
+            for (const auto model : {Black::DiscountCurve, Black::SwapRate}) {
+                Swaption swaption(underlying, european, Settlement::Cash, Settlement::ParYieldCurve);
+                swaption.setPricingEngine(ext::make_shared<Black>(discount, 0.25, Actual365Fixed(), 0.0, model));
+                out.addCase("irregular/" + rule + "/" + dayCounter + "/" + std::to_string(model),
+                            json{{"rule", rule}, {"dayCounter", dayCounter}, {"model", int(model)}}, results(swaption));
             }
         }
     }

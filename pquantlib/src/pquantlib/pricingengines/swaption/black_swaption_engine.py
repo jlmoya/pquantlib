@@ -1,7 +1,7 @@
 """Black-style swaption engine (lognormal Black-76 + normal Bachelier).
 
 # C++ parity: ql/pricingengines/swaption/blackswaptionengine.{hpp,cpp}
-# @ v1.43 (6b57206e0).
+# @ v1.44.1.
 
 C++ uses a templated base ``detail::BlackStyleSwaptionEngine<Spec>``
 where ``Spec`` is one of ``detail::Black76Spec`` (shifted-lognormal) or
@@ -61,7 +61,6 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure 
     SwaptionVolatilityStructure,
 )
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
-from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.compounding import Compounding
@@ -84,7 +83,7 @@ class Black76Spec:
     """Shifted-lognormal policy for :class:`BlackStyleSwaptionEngine`.
 
     # C++ parity: ``struct detail::Black76Spec`` in
-    # blackswaptionengine.hpp:81-102 (v1.43).
+    # blackswaptionengine.hpp:81-102 (v1.44.1).
     """
 
     type: Final[VolatilityType] = VolatilityType.ShiftedLognormal
@@ -140,7 +139,7 @@ class BachelierSpec:
     """Normal policy for :class:`BlackStyleSwaptionEngine`.
 
     # C++ parity: ``struct detail::BachelierSpec`` in
-    # blackswaptionengine.hpp:105-125 (v1.43).
+    # blackswaptionengine.hpp:105-125 (v1.44.1).
 
     Every method takes a trailing displacement argument that C++ leaves
     unnamed and never uses; it is accepted and discarded here for the
@@ -201,7 +200,7 @@ class CashAnnuityModel(IntEnum):
     """Annuity-computation mode for cash-settled swaptions.
 
     # C++ parity: ``BlackStyleSwaptionEngine::CashAnnuityModel`` in
-    # blackswaptionengine.hpp:56 (v1.43).
+    # blackswaptionengine.hpp:56 (v1.44.1).
     """
 
     SwapRate = 0
@@ -212,7 +211,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     """Black-style swaption engine parameterised by a volatility Spec.
 
     # C++ parity: ``detail::BlackStyleSwaptionEngine<Spec>`` in
-    # blackswaptionengine.hpp:53-78 + 181-327 (v1.43).
+    # blackswaptionengine.hpp:53-78 + 181-327 (v1.44.1).
 
     ``vol`` accepts the three C++ constructor shapes:
 
@@ -279,7 +278,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
     # --- engine -------------------------------------------------------
 
     def calculate(self) -> None:  # noqa: PLR0915 (one-shot port of the C++ template body)
-        # # C++ parity: blackswaptionengine.hpp:220-327 (v1.43).
+        # # C++ parity: blackswaptionengine.hpp:220-327 (v1.44.1).
         args = self._arguments
         results = self._results
         results.reset()
@@ -360,26 +359,7 @@ class BlackStyleSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]
             if fixed_schedule.has_tenor():
                 freq = fixed_schedule.tenor.frequency()
             rate = InterestRate(atm_forward, day_count, Compounding.Compounded, freq)
-            # # C++ parity: CashFlows::bps(leg, InterestRate, ...) at
-            # # cashflows.cpp:870-890 builds
-            # # ``FlatForward(settlementDate, y.rate(), y.dayCounter(),
-            # #               y.compounding(), y.frequency())``
-            # # and delegates to the YieldTermStructure overload with
-            # # settlementDate == npvDate == discountDate.
-            flat_rate = FlatForward.from_rate(
-                discount_date,
-                rate.rate(),
-                rate.day_counter(),
-                rate.compounding(),
-                rate.frequency(),
-            )
-            fixed_leg_cash_bps = CashFlows.bps(
-                fixed_leg,
-                flat_rate,
-                False,
-                discount_date,
-                discount_date,
-            )
+            fixed_leg_cash_bps = CashFlows.bps_yield(fixed_leg, rate, False, discount_date)
             annuity = abs(fixed_leg_cash_bps / _BASIS_POINT) * discount_curve.discount(
                 discount_date
             )
@@ -430,7 +410,7 @@ class BlackSwaptionEngine(BlackStyleSwaptionEngine):
     """Shifted-lognormal (Black 76) swaption engine.
 
     # C++ parity: ``class BlackSwaptionEngine`` in
-    # blackswaptionengine.hpp:136-152 + blackswaptionengine.cpp:30-55 (v1.43).
+    # blackswaptionengine.hpp:136-152 + blackswaptionengine.cpp:30-55 (v1.44.1).
     """
 
     def __init__(

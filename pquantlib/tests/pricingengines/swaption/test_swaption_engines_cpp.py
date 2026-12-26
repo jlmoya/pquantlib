@@ -13,6 +13,8 @@ import pytest
 
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.actual_actual import ActualActual
+from pquantlib.daycounters.actual_actual import Convention as ActualActualConvention
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exercise import BermudanExercise, EuropeanExercise, Exercise
 from pquantlib.indexes.ibor.eonia import Eonia
@@ -148,6 +150,29 @@ def test_prices(case: dict[str, Any]) -> None:
     }
     check(seen, case["expected"], case["name"])
     assert set(swaption.additional_results()) == set(case["expected"]["additional"])
+
+
+@pytest.mark.parametrize("case", [c for c in _BLACK if c["name"].startswith("irregular/")], ids=lambda c: c["name"])
+def test_the_cash_annuity_compounds_the_par_yield_from_coupon_to_coupon(case: dict[str, Any]) -> None:
+    market, inputs = _Market(), case["inputs"]
+    following = BusinessDayConvention.ModifiedFollowing
+    fixed = Schedule.from_rule(
+        _START, _CALENDAR.advance(_START, 58, TimeUnit.Months), Period(6, TimeUnit.Months), _CALENDAR, following,
+        following, DateGeneration.Backward if inputs["rule"] == "front" else DateGeneration.Forward, False,
+    )
+    day_counter = ActualActual(ActualActualConvention[inputs["dayCounter"]])
+    swap = VanillaSwap(
+        _PAYER, 1.0e6, fixed, 0.031, day_counter, fixed, market.euribor, 0.0, market.euribor.day_counter()
+    )
+    swaption = Swaption(swap, _EUROPEAN, SettlementType.Cash, SettlementMethod.ParYieldCurve)
+    swaption.set_pricing_engine(
+        BlackSwaptionEngine(market.discount, 0.25, _DC, 0.0, CashAnnuityModel(inputs["model"]))
+    )
+    seen = {
+        "NPV": swaption.npv(), "valuationDate": swaption.valuation_date().serial_number(),
+        "additional": swaption.additional_results(),
+    }
+    check(seen, case["expected"], case["name"])
 
 
 def test_errors() -> None:

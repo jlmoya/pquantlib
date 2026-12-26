@@ -2401,6 +2401,206 @@
    "name": "price/bachelier surface/1/3/spread"
   },
   {
+   "expected": {
+    "NPV": 11727.480793690635,
+    "additional": {
+     "annuity": 4375693.540789651,
+     "atmForward": 0.030230441414106333,
+     "delta": 2231060.0885317097,
+     "forwardPrice": 11963.736055719566,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52827.792942021966
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISMA",
+    "model": 1,
+    "rule": "front"
+   },
+   "name": "irregular/front/ISMA/1"
+  },
+  {
+   "expected": {
+    "NPV": 11610.756379127077,
+    "additional": {
+     "annuity": 4332141.965149212,
+     "atmForward": 0.030230441414106333,
+     "delta": 2208854.1956147854,
+     "forwardPrice": 11844.66017645246,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52301.99432317794
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISMA",
+    "model": 0,
+    "rule": "front"
+   },
+   "name": "irregular/front/ISMA/0"
+  },
+  {
+   "expected": {
+    "NPV": 11748.936371073105,
+    "additional": {
+     "annuity": 4373763.535958558,
+     "atmForward": 0.03024237457504157,
+     "delta": 2232825.9125517868,
+     "forwardPrice": 11985.623865151327,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52823.208650142915
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISDA",
+    "model": 1,
+    "rule": "front"
+   },
+   "name": "irregular/front/ISDA/1"
+  },
+  {
+   "expected": {
+    "NPV": 11631.57613962333,
+    "additional": {
+     "annuity": 4330073.972522801,
+     "atmForward": 0.03024237457504157,
+     "delta": 2210522.194359108,
+     "forwardPrice": 11865.899360187,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52295.55714218481
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISDA",
+    "model": 0,
+    "rule": "front"
+   },
+   "name": "irregular/front/ISDA/0"
+  },
+  {
+   "expected": {
+    "NPV": 11783.536272402616,
+    "additional": {
+     "annuity": 4370679.755561323,
+     "atmForward": 0.030261575106807038,
+     "delta": 2235670.577169511,
+     "forwardPrice": 12020.920796721057,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52815.78208971016
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISMA",
+    "model": 1,
+    "rule": "back"
+   },
+   "name": "irregular/back/ISMA/1"
+  },
+  {
+   "expected": {
+    "NPV": 11665.894192295762,
+    "additional": {
+     "annuity": 4327044.6492537735,
+     "atmForward": 0.030261575106807038,
+     "delta": 2213350.5425846563,
+     "forwardPrice": 11900.908765134407,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52288.490593857954
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISMA",
+    "model": 0,
+    "rule": "back"
+   },
+   "name": "irregular/back/ISMA/0"
+  },
+  {
+   "expected": {
+    "NPV": 11749.943937676077,
+    "additional": {
+     "annuity": 4373637.782823261,
+     "atmForward": 0.030242977114337412,
+     "delta": 2232900.528887287,
+     "forwardPrice": 11986.651729626961,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52822.63142328935
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISDA",
+    "model": 1,
+    "rule": "back"
+   },
+   "name": "irregular/back/ISDA/1"
+  },
+  {
+   "expected": {
+    "NPV": 11632.56669380423,
+    "additional": {
+     "annuity": 4329946.889371807,
+     "atmForward": 0.030242977114337412,
+     "delta": 2210594.74502049,
+     "forwardPrice": 11866.909869517833,
+     "impliedVolatility": 0.25,
+     "spreadCorrection": 0.0,
+     "stdDev": 0.2503422315086137,
+     "strike": 0.031,
+     "swapLength": 4.833333333333333,
+     "timeToExpiry": 1.0027397260273974,
+     "vega": 52294.95444683644
+    },
+    "valuationDate": 42265
+   },
+   "inputs": {
+    "dayCounter": "ISDA",
+    "model": 0,
+    "rule": "back"
+   },
+   "name": "irregular/back/ISDA/0"
+  },
+  {
    "expected": "swap start (September 20th, 2016) before exercise date (September 21st, 2016) not supported in Black swaption engine",
    "inputs": {},
    "name": "error/exercise after start"
