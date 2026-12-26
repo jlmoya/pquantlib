@@ -24,6 +24,7 @@ from pquantlib.pricingengines.asian.continuous_arithmetic_asian_levy_engine impo
 )
 from pquantlib.pricingengines.bachelier_calculator import BachelierCalculator
 from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
+from pquantlib.pricingengines.black_formula import black_formula_std_dev_second_derivative
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
 )
@@ -204,3 +205,8 @@ def test_bachelier_zero_spot(subtests: pytest.Subtests) -> None:
         assert math.isnan(calculator.theta(0.0, 1.0))
     with subtests.test("elasticity"):
         assert math.isnan(calculator.elasticity(0.0))
+
+
+def test_black_second_derivative_underflow() -> None:
+    assert math.isnan(black_formula_std_dev_second_derivative(100.0, 100.0, 1e-200, 1.0, 0.0))
+    exact(black_formula_std_dev_second_derivative(100.0, 100.0, 0.0, 1.0, 0.0), 0.0)

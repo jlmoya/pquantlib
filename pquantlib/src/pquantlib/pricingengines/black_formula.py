@@ -183,7 +183,7 @@ def black_formula_std_dev_second_derivative(
         return 0.0
 
     d1 = ieee.log(forward / strike) / std_dev + 0.5 * std_dev
-    d1p = -ieee.log(forward / strike) / (std_dev * std_dev) + 0.5
+    d1p = divide(-ieee.log(forward / strike), std_dev * std_dev) + 0.5
     return discount * forward * NormalDistribution().derivative(d1) * d1p
 
 
