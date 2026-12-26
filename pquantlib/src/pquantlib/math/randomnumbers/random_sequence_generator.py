@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable
-from typing import Final, cast
+from typing import Final, TypeGuard, cast
 
 import numpy as np
 
@@ -28,6 +28,11 @@ from pquantlib.math.randomnumbers.random_number_generator import (
 
 # Up to this many numbers are faster one by one than as an array.
 _FEW: Final[int] = 20
+
+
+def _can_batch(rng: RandomNumberGenerator) -> TypeGuard[MersenneTwisterUniformRng]:
+    # A subclass can override next() to change either the value or the weight.
+    return type(rng) is MersenneTwisterUniformRng
 
 
 class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUniformRng]:
@@ -86,9 +91,9 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
     def next_sequence(self) -> SequenceSample:
         """Next ``dimensionality``-vector and its accumulated weight.
 
-        # C++ parity: ``nextSequence`` (randomsequencegenerator.hpp:72-81).
+        # C++ parity: QuantLib v1.44.1 randomsequencegenerator.hpp:70-77.
         """
-        if self._dim > _FEW and isinstance(self._rng, MersenneTwisterUniformRng):
+        if self._dim > _FEW and _can_batch(self._rng):
             return self.next_sequences(1)[0]
         weight = 1.0
         seq = self._sequence
@@ -101,7 +106,7 @@ class RandomSequenceGenerator[Rng: RandomNumberGenerator = MersenneTwisterUnifor
 
     def next_sequences(self, count: int) -> list[SequenceSample]:
         """What ``count`` calls of ``next_sequence`` return."""
-        if not isinstance(self._rng, MersenneTwisterUniformRng):
+        if not _can_batch(self._rng):
             return [self.next_sequence() for _ in range(count)]
         draws = self._rng.next_reals(count * self._dim).reshape(count, self._dim)
         self._sequence = draws[-1].copy()

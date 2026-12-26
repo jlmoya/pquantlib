@@ -7,7 +7,9 @@ import pytest
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.random_number_generator import Sample
 from pquantlib.math.randomnumbers.random_sequence_generator import RandomSequenceGenerator
-from pquantlib.testing import tolerance
+from pquantlib.methods.montecarlo.path_generator import PathGenerator
+from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
+from pquantlib.testing import reference_reader, tolerance
 
 
 class _Weighted(MersenneTwisterUniformRng):
@@ -30,7 +32,9 @@ class _SlottedWeighted(_Weighted):
         return Sample(self.next_real(), self.weights[0])
 
 
-@pytest.mark.parametrize(("dimension", "weight"), [(3, 0.125), (20, 9.5367431640625e-7)])
+@pytest.mark.parametrize(
+    ("dimension", "weight"), [(3, 0.125), (20, 9.5367431640625e-7), (21, 4.76837158203125e-7)]
+)
 def test_copied_weighted_generator(dimension: int, weight: float) -> None:
     # QuantLib v1.44.1 randomsequencegenerator.hpp:53-59,70-77,85-87.
     source = _Weighted(42)
@@ -54,3 +58,29 @@ def test_copied_generator_across_twist() -> None:
     expected = [0.25086053309496492, 0.025350743089802563, 0.18433367309626192]
     assert sample.value.tolist() == expected
     assert [source.next_real() for _ in range(3)] == expected
+
+
+class _HalfWeight(MersenneTwisterUniformRng):
+    def next(self) -> Sample:
+        return Sample(self.next_real(), 0.5)
+
+
+def test_seeded_weighted_paths() -> None:
+    # QuantLib v1.44.1 pathgenerator.hpp:125-137 uses the last weight for the antithetic path.
+    generator = RandomSequenceGenerator.from_seed(21, 42, _HalfWeight)
+    process = OrnsteinUhlenbeckProcess(0.1, 0.2, 0.03, 0.05)
+    paths = PathGenerator(process, 1.0, 21, generator)
+    tolerance.exact(paths.next().weight, 4.76837158203125e-7)
+    tolerance.exact(paths.antithetic().weight, 4.76837158203125e-7)
+
+
+def test_weighted_batch() -> None:
+    cases = reference_reader.load("v143/math/randomnumbers")["random_sequence_generator"]
+    case = next(c for c in cases if c["dimension"] == 3 and c["seed"] == 42)
+    generator = RandomSequenceGenerator.from_seed(3, 42, _HalfWeight)
+    samples = generator.next_sequences(len(case["sequences"]))
+    for sample, expected in zip(samples, case["sequences"], strict=True):
+        assert sample.value.tolist() == expected["value"]
+        tolerance.exact(sample.weight, 0.125)
+    tolerance.exact(generator.last_sequence().weight, 0.125)
+    assert generator.last_sequence().value.tolist() == case["sequences"][-1]["value"]
