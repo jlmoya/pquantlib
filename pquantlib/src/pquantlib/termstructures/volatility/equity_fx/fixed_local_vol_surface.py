@@ -287,8 +287,6 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         return np.full(strikes.shape, self._matrix[self._matrix.shape[0] // 2, j])
 
     def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
-        if type(self)._local_vol_impl is not FixedLocalVolSurface._local_vol_impl:
-            return super()._local_vols_impl(t, underlying_levels, illegal)
         try:
             return self._interpolate_levels(t, underlying_levels)
         except LibraryException:

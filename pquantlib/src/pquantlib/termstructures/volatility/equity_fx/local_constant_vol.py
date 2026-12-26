@@ -78,8 +78,6 @@ class LocalConstantVol(LocalVolTermStructure):
         return self._volatility.value()
 
     def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
-        if type(self)._local_vol_impl is not LocalConstantVol._local_vol_impl:
-            return super()._local_vols_impl(t, underlying_levels, illegal)
         try:
             vol = self._volatility.value()
         except LibraryException:
