@@ -64,7 +64,7 @@ class PseudoRootFacade(MarketModel):
         displacements: list[float],
     ) -> None:
         super().__init__()
-        prs = [np.asarray(m, dtype=np.float64) for m in covariance_pseudo_roots]
+        prs = [np.array(m, dtype=np.float64) for m in covariance_pseudo_roots]
         self._covariance_pseudo_roots: list[Matrix] = prs
         self._number_of_factors = prs[0].shape[1]
         self._number_of_rates = prs[0].shape[0]

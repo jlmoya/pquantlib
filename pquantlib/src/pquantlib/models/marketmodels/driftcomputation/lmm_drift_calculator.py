@@ -46,7 +46,7 @@ class LMMDriftCalculator:
         numeraire: int,
         alive: int,
     ) -> None:
-        self._pseudo: Matrix = np.asarray(pseudo, dtype=np.float64)
+        self._pseudo: Matrix = np.array(pseudo, dtype=np.float64)
         self._number_of_rates = len(taus)
         self._number_of_factors = self._pseudo.shape[1]
         self._is_full_factor = self._number_of_factors == self._number_of_rates

@@ -43,7 +43,7 @@ class CMSMMDriftCalculator:
         alive: int,
         spanning_fwds: int,
     ) -> None:
-        self._pseudo: Matrix = np.asarray(pseudo, dtype=np.float64)
+        self._pseudo: Matrix = np.array(pseudo, dtype=np.float64)
         self._number_of_rates = len(taus)
         self._number_of_factors = self._pseudo.shape[1]
         self._numeraire = numeraire

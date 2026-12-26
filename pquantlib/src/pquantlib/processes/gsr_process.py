@@ -91,9 +91,9 @@ class GsrProcessCore:
         reversions: npt.NDArray[np.float64],
         T: float = 60.0,  # noqa: N803 — math symbol
     ) -> None:
-        self._times: npt.NDArray[np.float64] = np.asarray(times, dtype=np.float64)
-        self._vols: npt.NDArray[np.float64] = np.asarray(vols, dtype=np.float64)
-        self._reversions: npt.NDArray[np.float64] = np.asarray(reversions, dtype=np.float64)
+        self._times: npt.NDArray[np.float64] = np.array(times, dtype=np.float64)
+        self._vols: npt.NDArray[np.float64] = np.array(vols, dtype=np.float64)
+        self._reversions: npt.NDArray[np.float64] = np.array(reversions, dtype=np.float64)
         # Math-symbol slot name. C++ parity: ``T_`` in gsrprocesscore.hpp:96.
         self._T: float = float(T)  # pyright: ignore[reportConstantRedefinition]
         self._rev_zero: list[bool] = [False] * len(self._reversions)
@@ -110,17 +110,17 @@ class GsrProcessCore:
 
     def set_times(self, times: npt.NDArray[np.float64]) -> None:
         # C++ parity: gsrprocesscore.cpp:36-39.
-        self._times = np.asarray(times, dtype=np.float64)
+        self._times = np.array(times, dtype=np.float64)
         self._check_times_vols_reversions()
 
     def set_vols(self, vols: npt.NDArray[np.float64]) -> None:
         # C++ parity: gsrprocesscore.cpp:41-44.
-        self._vols = np.asarray(vols, dtype=np.float64)
+        self._vols = np.array(vols, dtype=np.float64)
         self._check_times_vols_reversions()
 
     def set_reversions(self, reversions: npt.NDArray[np.float64]) -> None:
         # C++ parity: gsrprocesscore.cpp:46-49.
-        self._reversions = np.asarray(reversions, dtype=np.float64)
+        self._reversions = np.array(reversions, dtype=np.float64)
         self._rev_zero = [False] * len(self._reversions)
         self._check_times_vols_reversions()
 
