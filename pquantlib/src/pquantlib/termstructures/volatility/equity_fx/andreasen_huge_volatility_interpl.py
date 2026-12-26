@@ -56,7 +56,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.math import elementwise, ieee
-from pquantlib.math.array import Array
+from pquantlib.math.array import Array, total
 from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.backward_flat import BackwardFlatInterpolation
@@ -628,7 +628,7 @@ class AndreasenHugeVolatilityInterpl(LazyObject):
                 qassert.fail("unknown calibration type")
                 raise AssertionError  # unreachable
 
-            self._avg_error += float(np.sum(vega_diffs))
+            self._avg_error += total(vega_diffs)
             self._min_error = min(self._min_error, float(np.min(vega_diffs)))
             self._max_error = max(self._max_error, float(np.max(vega_diffs)))
 

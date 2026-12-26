@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, inverse, matrix_product
 from pquantlib.models.marketmodels.curvestates.coterminal_swap_curve_state import (
     CoterminalSwapCurveState,
 )
@@ -70,12 +70,12 @@ class CotSwapToFwdAdapter(MarketModel):
         zed_matrix = SwapForwardMappings.coterminal_swap_zed_matrix(
             cs, displacements[0]
         )
-        inverted_zed_matrix = np.linalg.inv(np.asarray(zed_matrix, dtype=np.float64))
+        inverted_zed_matrix = inverse(np.asarray(zed_matrix, dtype=np.float64))
 
         alive = coterminal_model.evolution().first_alive_rate()
         self._pseudo_roots: list[Matrix] = []
         for k in range(self._number_of_steps):
-            pr = inverted_zed_matrix @ coterminal_model.pseudo_root(k)
+            pr = matrix_product(inverted_zed_matrix, coterminal_model.pseudo_root(k))
             for i in range(alive[k]):
                 pr[i, :] = 0.0
             self._pseudo_roots.append(np.asarray(pr, dtype=np.float64))
