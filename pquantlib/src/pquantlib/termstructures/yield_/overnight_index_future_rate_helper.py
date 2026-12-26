@@ -22,11 +22,13 @@ from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.overnight_index import OvernightIndex
-from pquantlib.patterns.observer import register_with_observables, unobserved
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
@@ -73,16 +75,11 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             OvernightIndexFuture,
         )
 
-        # On no curve: the curve under construction must not notify the helper.
-        self._index: OvernightIndex = overnight_index.clone(None)
-        self._averaging_method: RateAveraging = averaging_method
-        self._convexity_adjustment: Quote | None = convexity_adjustment
-        self._value_date: Date = value_date
-        self._future_maturity_date: Date = maturity_date
-        # C++ clones the index onto the (relinkable) curve handle; without
-        # handles the future is rebuilt in set_term_structure instead.
+        self._forecast = RelinkableYieldTermStructure()
+        index = overnight_index.clone(self._forecast)
+        self._forecast.unregister_with(index)
         self._future: OvernightIndexFuture = OvernightIndexFuture(
-            self._index, value_date, maturity_date, convexity_adjustment,
+            index, value_date, maturity_date, convexity_adjustment,
             averaging_method,
         )
         # C++ parity: overnightindexfutureratehelper.cpp:62.
@@ -116,24 +113,8 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
     # --- BootstrapHelper interface --------------------------------------
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        """Rebuild the future on an index cloned onto the curve.
-
-        # C++ parity: ``setTermStructure`` relinks a handle the cloned index
-        # already holds; without handles the index and future are rebuilt.
-        """
         super().set_term_structure(ts)
-        from pquantlib.instruments.overnight_index_future import (  # noqa: PLC0415
-            OvernightIndexFuture,
-        )
-
-        with unobserved(ts):
-            self._future = OvernightIndexFuture(
-                self._index.clone(ts),
-                self._value_date,
-                self._future_maturity_date,
-                self._convexity_adjustment,
-                self._averaging_method,
-            )
+        link_curves(ts, self._forecast)
 
     def implied_quote(self) -> float:
         # The curve may have changed without a notification.

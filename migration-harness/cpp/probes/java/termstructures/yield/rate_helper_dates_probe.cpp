@@ -1,5 +1,5 @@
 // migration-harness/cpp/probes/termstructures/yield/rate_helper_dates_probe.cpp
-// The dates of deposit, FRA, BMA, overnight-indexed and multiple-resets swap rate helpers for every evaluation date in
+// The dates of deposit, FRA, BMA, vanilla, overnight-indexed and multiple-resets swap rate helpers for every evaluation date in
 // 2026, as serial numbers, and what these helpers and the overnight future helper refuse.
 
 #include <ql/version.hpp>
@@ -51,6 +51,11 @@ int main() {
     const auto resets = [&](const ext::shared_ptr<IborIndex>& index, const Period& tenor, Size n) {
         return ext::make_shared<MultipleResetsSwapRateHelper>(2, tenor, quote, index, n);
     };
+    const auto swap = [&](Natural settlementDays) {
+        return ext::make_shared<SwapRateHelper>(quote, 2 * Years, euribor3m->fixingCalendar(), Annual, Following,
+                                                Actual360(), euribor3m, Handle<Quote>(), 0 * Days,
+                                                Handle<YieldTermStructure>(), settlementDays);
+    };
     const auto ois = [&](Natural settlementDays, const Period& tenor, const ext::shared_ptr<OvernightIndex>& index,
                          Integer lag) {
         return ext::make_shared<OISRateHelper>(settlementDays, tenor, quote, index, Handle<YieldTermStructure>(), true,
@@ -70,6 +75,8 @@ int main() {
         {"fra/imm", [&] { return ext::make_shared<FraRateHelper>(quote, 1, 2, euribor3m); }},
         {"bma/joint", [&] { return bma(joint, usdLibor3m); }},
         {"bma/US", [&] { return bma(us, usdLibor3m); }},
+        {"swap/Euribor3M/index", [&] { return swap(Null<Natural>()); }},
+        {"swap/Euribor3M/2days", [&] { return swap(2); }},
         {"ois/Estr", [&] { return ois(2, 1 * Years, ext::make_shared<Estr>(), 0); }},
         {"ois/Sofr", [&] { return ois(2, 2 * Years, ext::make_shared<Sofr>(), 2); }},
         {"ois/Sonia", [&] { return ois(Null<Natural>(), 6 * Months, ext::make_shared<Sonia>(), 0); }},

@@ -5,12 +5,16 @@ C++ probe: migration-harness/cpp/probes/v143_ts_movingflatforward/probe.cpp.
 
 from __future__ import annotations
 
+import pytest
+
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
 from pquantlib.testing.reference_reader import load
+from pquantlib.time.calendar import EmptyCalendar
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
@@ -66,3 +70,25 @@ def test_curve_follows_the_evaluation_date_and_its_rate() -> None:
         tolerance.tight(zero.rate(), step["zero_rate"])
         flag.up = False
     assert len(_STEPS) == 36
+
+
+def test_rejected_curve_releases_evaluation_date() -> None:
+    expected = load("v143/ts/movingflatforward")["rejected"]
+    settings = ObservableSettings()
+    today = Date.from_ymd(16, Month.September, 2015)
+    settings.evaluation_date = today
+
+    def curves() -> list[FlatForward]:
+        return [o for o in settings.observers() if isinstance(o, FlatForward)]
+
+    before = curves()
+    with pytest.raises(LibraryException) as caught:
+        FlatForward(None, 0.03, Actual365Fixed(), settlement_days=2, calendar=EmptyCalendar())
+    subscriptions = len(curves()) - len(before)
+    settings.evaluation_date = today + 1
+    # Keep the traceback alive through the date move.
+    assert {
+        "error": str(caught.value),
+        "subscriptions": subscriptions,
+        "after_move": len(curves()) - len(before),
+    } == expected

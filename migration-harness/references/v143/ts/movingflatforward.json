@@ -36,5 +36,6 @@
     {"step": "evaluation_date", "evaluation_date": 46022, "notified": true, "reference_date": 46030, "settlement_days": 5, "discount_2y": 0.934794585702449, "discount_fixed_date": 0.98405647423053066, "zero_rate": 0.033714234132845584},
     {"step": "rate", "evaluation_date": 46022, "notified": true, "reference_date": 46030, "settlement_days": 5, "discount_2y": 0.93295850555772986, "discount_fixed_date": 0.98359542536300715, "zero_rate": 0.034697276669226035},
     {"step": "constant", "evaluation_date": 46022, "notified": false, "reference_date": 46030, "settlement_days": 5, "discount_2y": 0.9512294245007139, "discount_fixed_date": 0.98815292757313555, "zero_rate": 0.02500000000000014}
-  ]
+  ],
+  "rejected": {"error": "no calendar implementation provided", "subscriptions": 0, "after_move": 0}
 }

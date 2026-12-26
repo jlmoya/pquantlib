@@ -1,6 +1,6 @@
 """SwapRateHelper — bootstrap from par-swap rate quote.
 
-# C++ parity: ql/termstructures/yield/ratehelpers.{hpp,cpp} class SwapRateHelper (v1.43).
+# C++ parity: ql/termstructures/yield/ratehelpers.{hpp,cpp} class SwapRateHelper (v1.44.1).
 
 The helper keeps a :class:`~pquantlib.instruments.vanilla_swap.VanillaSwap` with a zero
 fixed rate and reads its dates and its implied quote off it:
@@ -22,12 +22,13 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -110,10 +111,12 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         self._fixed_frequency: Frequency = fixed_frequency
         self._fixed_convention: BusinessDayConvention = fixed_convention
         self._fixed_day_count: DayCounter = fixed_day_count
-        self._ibor_index: IborIndex = ibor_index.clone(None)
+        self._forecast = RelinkableYieldTermStructure()
+        self._discount = RelinkableYieldTermStructure()
+        self._ibor_index: IborIndex = ibor_index.clone(self._forecast)
+        self._forecast.unregister_with(self._ibor_index)
         self._spread: Quote | None = spread
         self._fwd_start: Period = fwd_start
-        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
         self._discount_curve: YieldTermStructureProtocol | None = discount_curve
         self._end_of_month: bool = end_of_month
         self._use_indexed_coupons: bool | None = use_indexed_coupons
@@ -133,15 +136,10 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     # --- swap and dates --------------------------------------------------------
 
-    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
-        """The curve given for discounting if there is one, else the curve being bootstrapped."""
-        given = linked(self._discount_curve)
-        return self._term_structure if given is None else given
-
     def _make_swap(self) -> VanillaSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
 
-        # C++ parity: first half of ``initializeDates`` (ratehelpers.cpp:553-585).
+        # C++ parity: first half of ``initializeDates`` (ratehelpers.cpp:548-581).
         """
         # Local import: termstructures/ should not depend on instruments/.
         from pquantlib.instruments.make_vanilla_swap import make_vanilla_swap  # noqa: PLC0415
@@ -155,12 +153,10 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             if self._fixed_frequency == Frequency.Once
             else Period.from_frequency(self._fixed_frequency)
         )
-        curve = self._term_structure
-        self._swap_discounting_curve = self._discounting_curve()
         # The spread is left out: it may be a quote, and change.
         swap = make_vanilla_swap(
             swap_tenor=self._tenor,
-            ibor_index=self._ibor_index.clone(curve),
+            ibor_index=self._ibor_index,
             fixed_rate=0.0,
             forward_start=self._fwd_start,
             effective_date=self._start_date,
@@ -175,7 +171,7 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
             floating_leg_convention=self._float_convention,
             floating_leg_termination_convention=self._float_convention,
             floating_leg_end_of_month=self._end_of_month,
-            discount_curve=self._swap_discounting_curve,
+            discount_curve=self._discount,
             use_indexed_coupons=self._use_indexed_coupons,
             evaluation_date=self._evaluation_date,
             settlement_days=self._settlement_days if self._start_date is None else None,
@@ -186,9 +182,8 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         return swap
 
     def _initialize_dates(self) -> None:
-        """# C++ parity: ``SwapRateHelper::initializeDates`` (ratehelpers.cpp:553-624)."""
-        with unobserved(self._term_structure, self._discount_curve):
-            self._swap = self._make_swap()
+        """# C++ parity: ``SwapRateHelper::initializeDates`` (ratehelpers.cpp:548-614)."""
+        self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
         last_coupon = self._swap.floating_leg()[-1]
@@ -199,17 +194,14 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
     # --- BootstrapHelper interface --------------------------------------------
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        """# C++ parity: ``setTermStructure`` (ratehelpers.cpp:626-640)."""
-        relinked = ts is not self._term_structure
+        """# C++ parity: ``setTermStructure`` (ratehelpers.cpp:616-630)."""
         super().set_term_structure(ts)
-        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
-            with unobserved(self._term_structure, self._discount_curve):
-                self._swap = self._make_swap()
+        link_curves(ts, self._forecast, self._discount, self._discount_curve)
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.
 
-        # C++ parity: ``impliedQuote`` (ratehelpers.cpp:642-655).
+        # C++ parity: ``impliedQuote`` (ratehelpers.cpp:632-645).
         """
         qassert.require(self._term_structure is not None, "term structure not set")
         # The curve may have changed without a notification.

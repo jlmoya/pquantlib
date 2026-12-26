@@ -39,6 +39,7 @@ from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.yield_.bma_swap_rate_helper import BMASwapRateHelper
 from pquantlib.termstructures.yield_.bond_helper import BondHelper, FixedRateBondHelper
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
@@ -67,7 +68,11 @@ _REFERENCE: dict[str, dict[str, Any]] = {
     c["name"]: c["expected"] for c in load("java/termstructures/yield/rate/helper/notifications")["cases"]
 }
 _INSTRUMENT = "instrument of "
-_CASES: dict[str, dict[str, bool]] = {k: v for k, v in _REFERENCE.items() if not k.startswith(_INSTRUMENT)}
+_RELINK = "relink "
+_RELINKS = {k.removeprefix(_RELINK): v for k, v in _REFERENCE.items() if k.startswith(_RELINK)}
+_CASES: dict[str, dict[str, bool]] = {
+    k: v for k, v in _REFERENCE.items() if not k.startswith((_INSTRUMENT, _RELINK))
+}
 _INSTRUMENTS = {k.removeprefix(_INSTRUMENT): v for k, v in _REFERENCE.items() if k.startswith(_INSTRUMENT)}
 _TODAY = Date.from_ymd(16, Month.September, 2015)
 _FIXING_DATE = Date.from_ymd(9, Month.September, 2015)
@@ -90,8 +95,8 @@ class _Market:
         self.first, self.second = SimpleQuote(0.02), SimpleQuote(0.001)
         self.forwarding, self.other_forwarding, self.discount = _Curve(), _Curve(), _Curve()
 
-    def helper(self, name: str) -> BootstrapHelper[Any]:
-        quote, other, discount = self.first, self.second, self.discount.curve
+    def helper(self, name: str, handle: RelinkableYieldTermStructure | None = None) -> BootstrapHelper[Any]:
+        quote, other, discount = self.first, self.second, handle if handle is not None else self.discount.curve
         target, thirty360 = TARGET(), Thirty360(Convention.BondBasis)
         euribor6 = Euribor(_SIX_MONTHS, self.forwarding.curve)
         euribor3 = Euribor(_THREE_MONTHS, self.other_forwarding.curve)
@@ -141,8 +146,14 @@ class _Market:
             "overnight_overnight": lambda: OvernightOvernightBasisSwapRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Eonia(self.other_forwarding.curve), estr, discount
             ),
+            "overnight_ibor_base": lambda: OvernightIborBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, euribor3, None, True
+            ),
+            "overnight_overnight_base": lambda: OvernightOvernightBasisSwapRateHelper(
+                quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, Eonia(self.other_forwarding.curve), estr, None, True
+            ),
             "bond": self._bond,
-            "ibor_ibor_stub": self._ibor_ibor_stub,
+            "ibor_ibor_stub": lambda: self._ibor_ibor_stub(discount),
             "funding": lambda: OvernightIndexedFundingRateHelper(
                 quote, _FIVE_YEARS, 2, target, _FOLLOWING, False, estr, _THREE_MONTHS, Actual365Fixed()
             ),
@@ -167,7 +178,7 @@ class _Market:
         )
         return FixedRateBondHelper(self.first, 2, 100.0, schedule, [0.03], Thirty360(Convention.BondBasis))
 
-    def _ibor_ibor_stub(self) -> BootstrapHelper[Any]:
+    def _ibor_ibor_stub(self, discount: FlatForward | RelinkableYieldTermStructure) -> BootstrapHelper[Any]:
         """Only a candidate for the stubs has the forwarding curve and the new fixing."""
         euribor6 = Euribor(_SIX_MONTHS, self.other_forwarding.curve)
         stubs = StubIndexSelection(
@@ -175,7 +186,7 @@ class _Market:
         )
         return IborIborBasisSwapRateHelper(
             self.first, _FIVE_YEARS, 2, TARGET(), _FOLLOWING, False, Euribor(_THREE_MONTHS), euribor6,
-            self.discount.curve, True, True, DateGeneration.Backward, 0, None, stubs,
+            discount, True, True, DateGeneration.Backward, 0, None, stubs,
         )  # fmt: skip
 
 
@@ -288,3 +299,67 @@ def test_notifications_of_the_instrument(name: str) -> None:
     }
     assert events == expected["notified"]
     check(values, expected["values"], name)
+
+
+class _Counter:
+    count = 0
+
+    def update(self) -> None:
+        self.count += 1
+
+
+@pytest.mark.parametrize("name", _RELINKS)
+def test_relink_retained_instrument(name: str) -> None:
+    settings = ObservableSettings()
+    settings.evaluation_date = _TODAY
+    libor = USDLibor(_THREE_MONTHS)
+    libor.add_fixing(_TODAY - 1, 0.02)
+    libor.add_fixing(_TODAY, 0.02)
+    BMAIndex().add_fixing(_TODAY, 0.015)
+    Euribor(_THREE_MONTHS).add_fixing(_TODAY, 0.02)
+    Euribor(_SIX_MONTHS).add_fixing(_TODAY, 0.02)
+    market = _Market()
+    first, second = _Curve(), _Curve()
+    second.rate.set_value(0.035)
+    discount = RelinkableYieldTermStructure(market.discount.curve)
+    helper = market.helper(name, discount)
+    original = _instrument_of(helper)
+    of_helper, of_original = _Counter(), _Counter()
+    helper.register_with(of_helper)
+    original.register_with(of_original)
+
+    def step(event: str, change: Callable[[], object]) -> None:
+        expected = _RELINKS[name][event]
+        previous = _instrument_of(helper)
+        before = settings.observers()
+        of_helper.count = of_original.count = 0
+        change()
+        current = _instrument_of(helper)
+        assert (current is previous) == expected["same"], event
+        assert (current is original) == expected["original"], event
+        assert of_helper.count == expected["helper_updates"], event
+        assert of_original.count == expected["original_updates"], event
+        if current is previous:
+            assert len(settings.observers()) - len(before) == expected["date_observers_added"], event
+        assert first.curve.observers() == []
+        assert second.curve.observers() == ([discount] if discount.current_link() is second.curve else [])
+        # The index can be detached from the link. In that case the cached
+        # price survives the relink until the helper forces a recalculation.
+        check(current.npv(), expected["before_quote"], event)
+        check(helper.implied_quote(), expected["implied_quote"], event)
+        check(current.npv(), expected["after_quote"], event)
+        original.deep_update()
+        check(original.npv(), expected["original_npv"], event)
+
+    def link_first() -> None:
+        helper.set_term_structure(first.curve)
+
+    step("first", link_first)
+    step("again", link_first)
+    step("second", lambda: helper.set_term_structure(second.curve))
+    step("rate", lambda: second.rate.set_value(0.04))
+    step("date", _next_day)
+    step("back", link_first)
+    step("repeat", link_first)
+    step("discount", lambda: discount.link_to(second.curve))
+    step("refresh", link_first)

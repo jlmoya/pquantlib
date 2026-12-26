@@ -800,6 +800,1673 @@
    },
    "inputs": {},
    "name": "instrument of xccy_swap"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.19142953248264255,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021244272215445274,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.19142953248264255,
+     "before_quote": 0.19142953248264255,
+     "helper_updates": 2,
+     "implied_quote": 0.041671909307455755,
+     "original": false,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.021244272215445274,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.18152730062573968,
+     "before_quote": 0.15989923550472868,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.039562346767953255,
+     "original": true,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.09022075094551743,
+     "before_quote": 0.09022075094551743,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021352141823430173,
+     "original": false,
+     "original_npv": 0.0903372783394044,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021244272215445274,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.15989923550472868,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.034970234007905554,
+     "original": true,
+     "original_npv": 0.15989923550472868,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink swap"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020242566817270036,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.19142953248264255,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0202241441046706,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 1,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.18134927839712994,
+     "before_quote": 0.18134927839712994,
+     "helper_updates": 2,
+     "implied_quote": 0.04085819073712842,
+     "original": false,
+     "original_npv": 0.17157489058646724,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0202241441046706,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020242566817270036,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.17157489058646724,
+     "before_quote": 0.15331008337543114,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03864259495613975,
+     "original": true,
+     "original_npv": 0.17157489058646724,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0202241441046706,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0202241441046706,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.15331008337543114,
+     "before_quote": 0.09155546270143541,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03402603765609167,
+     "original": true,
+     "original_npv": 0.15331008337543114,
+     "original_updates": 1,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink swap_without_discount"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.18152730062573968,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.18152730062573968,
+     "before_quote": 0.18152730062573968,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.039562346767953255,
+     "original": true,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 1,
+     "same": true
+    },
+    "discount": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.18152730062573968,
+     "before_quote": 0.15989923550472868,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.039562346767953255,
+     "original": true,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.0903372783394044,
+     "before_quote": 0.0903372783394044,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021371313562370743,
+     "original": true,
+     "original_npv": 0.0903372783394044,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262684826596975,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.15989923550472868,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.034970234007905554,
+     "original": true,
+     "original_npv": 0.15989923550472868,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink swap_dates"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262442143734468,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.19142953248264255,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021243815536078497,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.19142953248264255,
+     "before_quote": 0.19142953248264255,
+     "helper_updates": 2,
+     "implied_quote": 0.04167101350359098,
+     "original": false,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.021243815536078497,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09533902502337196,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021262442143734468,
+     "original": true,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.18152730062573968,
+     "before_quote": 0.15989923550472868,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03956189522085845,
+     "original": true,
+     "original_npv": 0.18152730062573968,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.09022075094551743,
+     "before_quote": 0.09022075094551743,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021351252045794977,
+     "original": false,
+     "original_npv": 0.0903372783394044,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09523564126471201,
+     "before_quote": 0.09523564126471201,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.021243815536078497,
+     "original": false,
+     "original_npv": 0.09533902502337196,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.15989923550472868,
+     "before_quote": 0.09533902502337196,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.034969834873150904,
+     "original": true,
+     "original_npv": 0.15989923550472868,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink swap_index"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09523564126471203,
+     "before_quote": 0.19239735683711726,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924834285735824,
+     "original": false,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.19239735683711726,
+     "before_quote": 0.19239735683711726,
+     "helper_updates": 2,
+     "implied_quote": 0.04125263442430957,
+     "original": false,
+     "original_npv": 0.19242896769209303,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.09523564126471203,
+     "before_quote": 0.09523564126471203,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.020924834285735824,
+     "original": false,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.19242896769209303,
+     "before_quote": 0.16795183555113302,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.04125262662174966,
+     "original": true,
+     "original_npv": 0.19242896769209303,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.08976688366871304,
+     "before_quote": 0.08976688366871304,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0209248384940799,
+     "original": false,
+     "original_npv": 0.08979641660056932,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09523564126471203,
+     "before_quote": 0.09523564126471203,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924834285735824,
+     "original": false,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.16795183555113302,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03613245748787047,
+     "original": true,
+     "original_npv": 0.16795183555113302,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink ois"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.19242896769209303,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.19242896769209303,
+     "before_quote": 0.19242896769209303,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.04125262662174966,
+     "original": true,
+     "original_npv": 0.19242896769209303,
+     "original_updates": 1,
+     "same": true
+    },
+    "discount": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.19242896769209303,
+     "before_quote": 0.16795183555113302,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.04125262662174966,
+     "original": true,
+     "original_npv": 0.19242896769209303,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.08979641660056932,
+     "before_quote": 0.08979641660056932,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0209248350359776,
+     "original": true,
+     "original_npv": 0.08979641660056932,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09525129772541589,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.020924832360548092,
+     "original": true,
+     "original_npv": 0.09525129772541589,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.16795183555113302,
+     "before_quote": 0.09525129772541589,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03613245748787047,
+     "original": true,
+     "original_npv": 0.16795183555113302,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink ois_dates"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.09530834029893476,
+     "before_quote": 0.09530834029893476,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.019836971401356995,
+     "original": true,
+     "original_npv": 0.09530834029893476,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.09523589045843524,
+     "before_quote": 0.19143053759641782,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.01982515412484682,
+     "original": false,
+     "original_npv": 0.09530834029893476,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 0.19143053759641782,
+     "before_quote": 0.19143053759641782,
+     "helper_updates": 2,
+     "implied_quote": 0.039849891608958264,
+     "original": false,
+     "original_npv": 0.18649671030094778,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.09523589045843524,
+     "before_quote": 0.09523589045843524,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.01982515412484682,
+     "original": false,
+     "original_npv": 0.09530834029893476,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.09530834029893476,
+     "before_quote": 0.09530834029893476,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.019836971401356995,
+     "original": true,
+     "original_npv": 0.09530834029893476,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 0.18649671030094778,
+     "before_quote": 0.16361618158021823,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.038816434082090616,
+     "original": true,
+     "original_npv": 0.18649671030094778,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.09022097633885372,
+     "before_quote": 0.09022097633885372,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.019825150231153225,
+     "original": false,
+     "original_npv": 0.09030688604449584,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.09523589045843524,
+     "before_quote": 0.09523589045843524,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.01982515412484682,
+     "original": false,
+     "original_npv": 0.09530834029893476,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 0.16361618158021823,
+     "before_quote": 0.09530834029893476,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.03405420244047937,
+     "original": true,
+     "original_npv": 0.16361618158021823,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink multiple_resets"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 95.93505698007402,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 95.93505698007402,
+     "before_quote": 95.93505698007402,
+     "date_observers_added": 0,
+     "helper_updates": 2,
+     "implied_quote": 95.93505698007402,
+     "original": true,
+     "original_npv": 95.93505698007402,
+     "original_updates": 1,
+     "same": true
+    },
+    "discount": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 95.93505698007402,
+     "before_quote": 96.4328399387665,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 95.93505698007402,
+     "original": true,
+     "original_npv": 95.93505698007402,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 97.92247107999928,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 97.92247107999928,
+     "original": true,
+     "original_npv": 97.92247107999928,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 96.4328399387665,
+     "before_quote": 97.92247107999928,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 96.4328399387665,
+     "original": true,
+     "original_npv": 96.4328399387665,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink overnight_future"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": -2.3545538382235343,
+     "before_quote": -2.3545538382235343,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9970337743385775,
+     "original": true,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": -2.3558053596349895,
+     "before_quote": -2.3558053596349895,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9971786244313886,
+     "original": false,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 1,
+     "same": true
+    },
+    "date": {
+     "after_quote": -11.838795628120454,
+     "before_quote": -11.838795628120454,
+     "helper_updates": 3,
+     "implied_quote": 1.9921642587384865,
+     "original": false,
+     "original_npv": -11.83259210396859,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": -2.3558053596349895,
+     "before_quote": -2.3558053596349895,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9971786244313886,
+     "original": false,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": -2.3545538382235343,
+     "before_quote": -2.3545538382235343,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9970337743385775,
+     "original": true,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": -11.83259210396859,
+     "before_quote": -9.462742205762982,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.9914453389002122,
+     "original": true,
+     "original_npv": -11.83259210396859,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": -2.3558053596349895,
+     "before_quote": -2.3558053596349895,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9971786244313886,
+     "original": false,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": -2.3558053596349895,
+     "before_quote": -2.3558053596349895,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.9971786244313886,
+     "original": false,
+     "original_npv": -2.3545538382235343,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": -9.462742205762982,
+     "before_quote": -9.462742205762982,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.7428067410198922,
+     "original": true,
+     "original_npv": -9.462742205762982,
+     "original_updates": 1,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink bma_swap"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.0031214121264167005,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.480481824074414e-06,
+     "original": true,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 5.3290705182007514e-15,
+     "before_quote": -9.57135775122561,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.1065704312933834e-17,
+     "original": false,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": -9.57135775122561,
+     "before_quote": -9.57135775122561,
+     "helper_updates": 3,
+     "implied_quote": -0.019874725693089436,
+     "original": false,
+     "original_npv": -9.069988390442289,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": -0.02269374408882463,
+     "before_quote": -0.02269374408882463,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": -4.961760190009928e-05,
+     "original": false,
+     "original_npv": -0.019637926560752916,
+     "original_updates": 1,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.0031214121264167005,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.480481824074414e-06,
+     "original": true,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": -9.069988390442289,
+     "before_quote": -6.79745027887102,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.01883054608886353,
+     "original": true,
+     "original_npv": -9.069988390442289,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": -0.02269374408882463,
+     "before_quote": -0.02269374408882463,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -4.961760190009928e-05,
+     "original": false,
+     "original_npv": -0.019637926560752916,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 5.3290705182007514e-15,
+     "before_quote": 5.3290705182007514e-15,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.1065704312933834e-17,
+     "original": false,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": -6.79745027887102,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.014112443726821269,
+     "original": true,
+     "original_npv": -6.79745027887102,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink ibor_ibor_base"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.0031214121264167005,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.480481824074414e-06,
+     "original": true,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 5.3290705182007514e-15,
+     "before_quote": 9.619389121793056,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.1065704312933834e-17,
+     "original": false,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 9.619389121793056,
+     "before_quote": 9.619389121793056,
+     "helper_updates": 3,
+     "implied_quote": 0.019974461837062207,
+     "original": false,
+     "original_npv": 8.621948972363189,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": -0.02269374408882463,
+     "before_quote": -0.02269374408882463,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": -4.961760190009928e-05,
+     "original": false,
+     "original_npv": -0.019637926560752916,
+     "original_updates": 1,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.0031214121264167005,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.480481824074414e-06,
+     "original": true,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 8.621948972363189,
+     "before_quote": 6.4591424602620915,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.017900354500012483,
+     "original": true,
+     "original_npv": 8.621948972363189,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": -0.02269374408882463,
+     "before_quote": -0.02269374408882463,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -4.961760190009928e-05,
+     "original": false,
+     "original_npv": -0.019637926560752916,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 5.3290705182007514e-15,
+     "before_quote": 5.3290705182007514e-15,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.1065704312933834e-17,
+     "original": false,
+     "original_npv": 0.0031214121264167005,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 6.4591424602620915,
+     "before_quote": 0.0031214121264167005,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.013410070063669571,
+     "original": true,
+     "original_npv": 6.4591424602620915,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink ibor_ibor_other"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.0031474952580872184,
+     "before_quote": 0.0031474952580872184,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.534634000672695e-06,
+     "original": true,
+     "original_npv": 0.0031474952580872184,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 2.489958848173046e-05,
+     "before_quote": -9.571407756934445,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 5.1703478629438326e-08,
+     "original": false,
+     "original_npv": 0.0031474952580872184,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": -9.571407756934445,
+     "before_quote": -9.571407756934445,
+     "helper_updates": 4,
+     "implied_quote": -0.01987482952890584,
+     "original": false,
+     "original_npv": -9.070121428412712,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": -0.022671278983779075,
+     "before_quote": -0.022671278983779075,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": -4.956848419460161e-05,
+     "original": false,
+     "original_npv": -0.019613504130935766,
+     "original_updates": 1,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.0031474952580872184,
+     "before_quote": 0.0031474952580872184,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 6.534634000672695e-06,
+     "original": true,
+     "original_npv": 0.0031474952580872184,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": -9.070121428412712,
+     "before_quote": -6.797533511146469,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.018830822294027837,
+     "original": true,
+     "original_npv": -9.070121428412712,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": -0.022671278983779075,
+     "before_quote": -0.022671278983779075,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -4.956848419460161e-05,
+     "original": false,
+     "original_npv": -0.019613504130935766,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 2.489958848173046e-05,
+     "before_quote": 2.489958848173046e-05,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 5.1703478629438326e-08,
+     "original": false,
+     "original_npv": 0.0031474952580872184,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": -6.797533511146469,
+     "before_quote": 0.0031474952580872184,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.014112616528497683,
+     "original": true,
+     "original_npv": -6.797533511146469,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink ibor_ibor_stub"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.005651317669180145,
+     "before_quote": 0.005651317669180145,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.173291444831896e-05,
+     "original": true,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.0,
+     "before_quote": 9.571357751225616,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 9.571357751225616,
+     "before_quote": 9.571357751225616,
+     "helper_updates": 3,
+     "implied_quote": 0.01987472569308945,
+     "original": false,
+     "original_npv": 9.078761120237886,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.005651317669180145,
+     "before_quote": 0.005651317669180145,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.173291444831896e-05,
+     "original": true,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 9.078761120237886,
+     "before_quote": 6.806223008666617,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.018848759485135928,
+     "original": true,
+     "original_npv": 9.078761120237886,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005622592426165696,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 6.806223008666617,
+     "before_quote": 0.005651317669180145,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.014130657123093662,
+     "original": true,
+     "original_npv": 6.806223008666617,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink overnight_ibor"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": true,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.0,
+     "before_quote": 9.716171557240521,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "date": {
+     "after_quote": 9.716171557240521,
+     "before_quote": 9.716171557240521,
+     "helper_updates": 3,
+     "implied_quote": 0.020327800138573732,
+     "original": false,
+     "original_npv": 9.717766996667713,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 1,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": true,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": 9.717766996667713,
+     "before_quote": 7.270053782571715,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.02032779426120156,
+     "original": true,
+     "original_npv": 9.717766996667713,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 1,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": 7.270053782571715,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.015207625127322377,
+     "original": true,
+     "original_npv": 7.270053782571715,
+     "original_updates": 0,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink overnight_overnight"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.005651317669180145,
+     "before_quote": 0.005651317669180145,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.173291444831896e-05,
+     "original": true,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.0,
+     "before_quote": -9.571357751225616,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 1,
+     "same": true
+    },
+    "date": {
+     "after_quote": -9.090159001072466,
+     "before_quote": -9.090159001072466,
+     "helper_updates": 3,
+     "implied_quote": -0.019874723569564053,
+     "original": false,
+     "original_npv": -9.087525227458547,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.005651317669180145,
+     "before_quote": 0.005651317669180145,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 1.173291444831896e-05,
+     "original": true,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": -9.087525227458547,
+     "before_quote": -6.897600396676051,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.01986243294529154,
+     "original": true,
+     "original_npv": -9.087525227458547,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.005651317669180145,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": -6.897600396676051,
+     "before_quote": 0.005629760019562724,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.014884562134475915,
+     "original": true,
+     "original_npv": -6.897600396676051,
+     "original_updates": 1,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink overnight_ibor_base"
+  },
+  {
+   "expected": {
+    "again": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": true,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "back": {
+     "after_quote": 0.0,
+     "before_quote": -9.716171557240521,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 1,
+     "same": true
+    },
+    "date": {
+     "after_quote": -9.158239472841666,
+     "before_quote": -9.158239472841666,
+     "helper_updates": 3,
+     "implied_quote": -0.02032781298946631,
+     "original": false,
+     "original_npv": -9.161249327902791,
+     "original_updates": 1,
+     "same": false
+    },
+    "discount": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "first": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": true,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "rate": {
+     "after_quote": -9.161249327902791,
+     "before_quote": -6.954984859827626,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.020327802432682646,
+     "original": true,
+     "original_npv": -9.161249327902791,
+     "original_updates": 0,
+     "same": true
+    },
+    "refresh": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "repeat": {
+     "after_quote": 0.0,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": 0.0,
+     "original": false,
+     "original_npv": 0.0,
+     "original_updates": 0,
+     "same": true
+    },
+    "second": {
+     "after_quote": -6.954984859827626,
+     "before_quote": 0.0,
+     "date_observers_added": 0,
+     "helper_updates": 0,
+     "implied_quote": -0.015207629268072476,
+     "original": true,
+     "original_npv": -6.954984859827626,
+     "original_updates": 1,
+     "same": true
+    }
+   },
+   "inputs": {},
+   "name": "relink overnight_overnight_base"
   }
  ],
  "cpp_version": "1.44.1",

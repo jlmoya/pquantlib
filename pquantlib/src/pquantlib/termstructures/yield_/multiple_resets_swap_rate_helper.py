@@ -11,9 +11,6 @@ There is no ``Pillar::Choice`` in this helper: the pillar date is the latest
 relevant date. That one is the last of the two final payments and of the end
 of the last index fixing, which can be later than the end of the swap when the
 last reset date was adjusted.
-
-C++ links handles to the curve being bootstrapped; here the swap is built
-again on that curve, as in ``SwapRateHelper``.
 """
 
 from __future__ import annotations
@@ -23,11 +20,12 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import observe
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
-from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
+from pquantlib.termstructures.yield_._helper_curves import link_curves
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.frequency import Frequency
 
@@ -65,8 +63,10 @@ class MultipleResetsSwapRateHelper(
         super().__init__(fixed_rate)
         self._settlement_days: int = settlement_days
         self._tenor: Period = tenor
-        # On no curve: the curve under construction must not notify the helper.
-        self._ibor_index: IborIndex = ibor_index.clone(None)
+        self._forecast = RelinkableYieldTermStructure()
+        self._discount = RelinkableYieldTermStructure()
+        self._ibor_index: IborIndex = ibor_index.clone(self._forecast)
+        self._forecast.unregister_with(self._ibor_index)
         self._resets_per_coupon: int = resets_per_coupon
         self._averaging_method: RateAveraging = averaging_method
         self._spread: float = spread
@@ -77,7 +77,6 @@ class MultipleResetsSwapRateHelper(
             fixed_day_count if fixed_day_count is not None else ibor_index.day_counter()
         )
         self._fixed_convention: BusinessDayConvention = fixed_convention
-        self._swap_discounting_curve: YieldTermStructureProtocol | None = None
         self._discount_curve: YieldTermStructureProtocol | None = discounting_curve
         self._swap: MultipleResetsSwap
         observe(self, self._ibor_index)
@@ -85,11 +84,6 @@ class MultipleResetsSwapRateHelper(
         self._initialize_dates_at_construction()
 
     # --- swap and dates ----------------------------------------------------
-
-    def _discounting_curve(self) -> YieldTermStructureProtocol | None:
-        """The curve given for discounting if there is one, else the curve being bootstrapped."""
-        given = linked(self._discount_curve)
-        return self._term_structure if given is None else given
 
     def _make_swap(self) -> MultipleResetsSwap:
         """The swap on the curve being bootstrapped, or on none before there is one.
@@ -105,9 +99,8 @@ class MultipleResetsSwapRateHelper(
             simplify_notification_graph,
         )
 
-        curve = self._term_structure
         builder = (
-            MakeMultipleResetsSwap(self._tenor, self._ibor_index.clone(curve), self._resets_per_coupon)
+            MakeMultipleResetsSwap(self._tenor, self._ibor_index, self._resets_per_coupon)
             .with_fixed_rate(0.0)
             .with_settlement_days(self._settlement_days)
             .with_fixed_leg_frequency(self._fixed_frequency)
@@ -116,17 +109,14 @@ class MultipleResetsSwapRateHelper(
             .with_floating_leg_spread(self._spread)
             .with_averaging_method(self._averaging_method)
         )
-        self._swap_discounting_curve = discount = self._discounting_curve()
-        if discount is not None:
-            builder.with_discounting_term_structure(discount)
+        builder.with_discounting_term_structure(self._discount)
         swap = builder.build()
         simplify_notification_graph(swap, unregister_coupons=True)
         return swap
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (multipleresetsswaphelper.cpp:58-86)."""
-        with unobserved(self._term_structure, self._discount_curve):
-            self._swap = self._make_swap()
+        self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -143,11 +133,8 @@ class MultipleResetsSwapRateHelper(
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
         """# C++ parity: ``setTermStructure`` (multipleresetsswaphelper.cpp:88-97)."""
-        relinked = ts is not self._term_structure
         super().set_term_structure(ts)
-        if relinked or self._discounting_curve() is not self._swap_discounting_curve:
-            with unobserved(self._term_structure, self._discount_curve):
-                self._swap = self._make_swap()
+        link_curves(ts, self._forecast, self._discount, self._discount_curve)
 
     def implied_quote(self) -> float:
         """Fair fixed rate of the underlying swap.
