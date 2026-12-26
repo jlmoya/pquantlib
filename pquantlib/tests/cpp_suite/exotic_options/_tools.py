@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
+from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.instruments.one_asset_option import OneAssetOption
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
+from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.date import Date
 
@@ -57,6 +59,28 @@ class Market:
         self.q.set_value(q)
         self.r.set_value(r)
         self.vol.set_value(vol)
+
+
+def four_assets(today: Date, spots: tuple[float, float, float, float]) -> StochasticProcessArray:
+    """The correlated assets of the Everest, Himalaya and pagoda cases."""
+    dc = Actual360()
+    risk_free_curve = flat_rate(0.05, dc, today)
+    processes = [
+        BlackScholesMertonProcess(
+            x0=SimpleQuote(spot),
+            dividend_ts=flat_rate(q, dc, today),
+            risk_free_ts=risk_free_curve,
+            black_vol_ts=flat_vol(vol, dc, today),
+        )
+        for spot, q, vol in zip(spots, (0.01, 0.05, 0.04, 0.03), (0.30, 0.35, 0.25, 0.20), strict=True)
+    ]
+    correlation = [
+        [1.00, 0.50, 0.30, 0.10],
+        [0.50, 1.00, 0.20, 0.40],
+        [0.30, 0.20, 1.00, 0.60],
+        [0.10, 0.40, 0.60, 1.00],
+    ]
+    return StochasticProcessArray(processes, correlation)
 
 
 def slopes(
