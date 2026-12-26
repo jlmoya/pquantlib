@@ -1,6 +1,6 @@
 """The outputs of MarkovFunctional, calibrated to swaptions and to caplets, against C++.
 
-# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp (v1.43).
+# C++ parity: ql/models/shortrate/onefactormodels/markovfunctional.cpp (v1.44.1, lines 639-641, 760, 1355-1356).
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ def test_model_outputs(caplet: bool, adjustments: int) -> None:
                 tight(actual, expected, reason=f"{c['name']} {name}")
 
 
-def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str, *, sabr: bool) -> None:
+def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str) -> None:
     exact(model.get_numeraire_date().serial_number(), e["numeraire_date"])
     tight(model.numeraire_time(), e["numeraire_time"])
     assert [list(i) for i in model.arbitrage_indices()] == e["indices"], where
@@ -146,10 +146,6 @@ def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str, *, sabr
     for name in ("atm", "annuity"):
         for a, x in zip(getattr(o, name), e[name], strict=True):
             tight(a, x, reason=f"{where} {name}")
-    if sabr:
-        # The fit of a flat smile is ill conditioned: the last bit of the volatility moves the numeraires of C++
-        # by 1e-7. What does not depend on it is compared.
-        return
     grid = [(t, y) for t in (0.5, 1.0, 1.7, 2.4) for y in (-3.0, -0.4, 0.0, 1.3, 5.0)]
     for (t, y), numeraire, zerobond in zip(grid, e["numeraire"], e["zerobond"], strict=True):
         tight(model.numeraire(t, y), numeraire, reason=f"{where} numeraire({t}, {y})")
@@ -178,14 +174,13 @@ def test_adjustments(case: dict[str, Any]) -> None:
     market = _Market()
     step = TARGET().advance_period(_TODAY, _years(1))
     model = market.model(case["caplet"], settings, [step], [1.0, 1.1])
-    sabr = Adjustments.SabrSmile in adjustments
-    _check_state(model, case["initial"], "initial", sabr=sabr)
+    _check_state(model, case["initial"], "initial")
     model.set_params(np.array([1.0, 1.3]))
-    _check_state(model, case["new_volatilities"], "new volatilities", sabr=sabr)
+    _check_state(model, case["new_volatilities"], "new volatilities")
     if "forced" in case:
         model.force_arbitrage_indices([tuple(case["core"])])
-        _check_state(model, case["forced"], "forced", sabr=sabr)
+        _check_state(model, case["forced"], "forced")
         model.force_arbitrage_indices([])
     market.rate.set_value(0.04)
     market.vol.set_value(0.25)
-    _check_state(model, case["moved_quotes"], "moved quotes", sabr=sabr)
+    _check_state(model, case["moved_quotes"], "moved quotes")

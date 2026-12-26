@@ -4,8 +4,8 @@ The no-arb SABR fit evaluates the Doust terminal-density model per
 strike, so it is materially more expensive than the SABR/SVI fits. We
 exercise the well-determined sub-problem (fix beta + rho, free alpha +
 nu — the standard market convention for no-arb SABR fitting) and
-confirm synthetic-parameter recovery. The C++ values of the same fit,
-and of harder ones, are in ``test_xabr_fits_cpp.py``.
+confirm synthetic-parameter recovery. The unweighted fit and harder
+cases are in ``test_xabr_fits_cpp.py``.
 """
 
 from __future__ import annotations
@@ -47,7 +47,13 @@ def test_fit_recovers_alpha_nu_beta_rho_fixed() -> None:
         beta_is_fixed=True, rho_is_fixed=True,
     )
     assert fit.converged()
-    assert fit.rms_error() < 3e-12  # 2.9e-12 in C++
+    # v1.44.1 noarbsabrinterpolation.hpp:204,227 defaults to vega weighting.
+    # Moving each input vol by one ulp either way gives C++ RMS 2.88429e-12 to
+    # 2.88774e-12, |Δalpha| <= 7.502e-13, |Δnu| <= 1.651e-10 and max error 2.618e-11.
+    tolerance.tight(fit.rms_error(), 2.8868551472147182e-12)
+    tolerance.tight(fit.alpha(), 0.026000000000750124)
+    tolerance.tight(fit.nu(), 0.39999999983500439)
+    assert fit.rms_error() < 3e-12
     tolerance.custom(fit.alpha(), _ALPHA, abs_tol=8e-13, rel_tol=0.0, reason="C++ is off by 7.5e-13")
     tolerance.custom(fit.nu(), _NU, abs_tol=2e-10, rel_tol=0.0, reason="C++ is off by 1.7e-10")
     # beta / rho pinned at their fixed values.
