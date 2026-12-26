@@ -68,6 +68,10 @@ def test_exponential_recovers_the_analytic_solution(v143_tail: dict[str, Any]) -
         )
 
 
+def _growth(_x: float, y: float) -> float:
+    return y
+
+
 def test_ode_fct_wrapper_lifts_a_scalar_ode(v143_tail: dict[str, Any]) -> None:
     """The scalar entry point runs the vector controller over a length-1 state.
 
@@ -75,8 +79,8 @@ def test_ode_fct_wrapper_lifts_a_scalar_ode(v143_tail: dict[str, Any]) -> None:
     matching the scalar result bit for bit.
     """
     for x2, _ in v143_tail["adaptive_runge_kutta"]["exponential"]:
-        scalar = AdaptiveRungeKutta(1e-8, 1e-4, 1e-12).solve_1d(lambda _x, y: y, 1.0, 0.0, x2)
-        wrapped = AdaptiveRungeKutta(1e-8, 1e-4, 1e-12).solve(OdeFctWrapper(lambda _x, y: y), [1.0], 0.0, x2)
+        scalar = AdaptiveRungeKutta(1e-8, 1e-4, 1e-12).solve_1d(_growth, 1.0, 0.0, x2)
+        wrapped = AdaptiveRungeKutta(1e-8, 1e-4, 1e-12).solve(OdeFctWrapper(_growth), [1.0], 0.0, x2)
         tolerance.exact(wrapped[0], scalar)
 
 
