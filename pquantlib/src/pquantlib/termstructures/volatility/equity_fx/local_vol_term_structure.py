@@ -35,12 +35,14 @@ class LocalVolTermStructure(VolatilityTermStructure):
         reference_date: Date | None = None,
         calendar: Calendar | None = None,
         day_counter: DayCounter | None = None,
+        settlement_days: int | None = None,
     ) -> None:
         super().__init__(
             business_day_convention=business_day_convention,
             reference_date=reference_date,
             calendar=calendar,
             day_counter=day_counter,
+            settlement_days=settlement_days,
         )
 
     # --- subclass-implemented hook ----------------------------------------
