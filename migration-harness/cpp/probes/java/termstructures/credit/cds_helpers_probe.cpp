@@ -1,11 +1,13 @@
 // migration-harness/cpp/probes/termstructures/credit/cds_helpers_probe.cpp
 // Reference values for SpreadCdsHelper and UpfrontCdsHelper: schedules and pillars by date-generation rule, implied
-// quotes with both pricing models before and after the evaluation date moves, and the curves bootstrapped on them.
+// quotes with both pricing models before and after the evaluation date moves, and the curves bootstrapped on them. Also
+// whether the swap of a helper hears of its two curves.
 
 #include <ql/version.hpp>
 #include <ql/instruments/creditdefaultswap.hpp>
 #include <ql/math/interpolations/backwardflatinterpolation.hpp>
 #include <ql/math/interpolations/loginterpolation.hpp>
+#include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
 #include <ql/termstructures/credit/defaultprobabilityhelpers.hpp>
 #include <ql/termstructures/credit/flathazardrate.hpp>
@@ -156,6 +158,40 @@ namespace {
                              (t.isda ? "/isda" : "/midpoint") + (t.start == Date() ? "" : "/start");
             out.addCase(id, json{{"terms", describe(t)}, {"days", serials(days)}}, rows);
         }
+    }
+
+    struct Flag : public Observer {
+        bool up = false;
+        void update() override { up = true; }
+    };
+
+    // the swap of the helper when the curve under construction moves, and then the discount curve
+    void addNotifications(ReferenceWriter& out, const std::string& name, const Terms& t) {
+        Settings::instance().evaluationDate() = Date(12, February, 2026);
+        Settings::instance().includeTodaysCashFlows() = ext::nullopt;
+        const auto hazardRate = ext::make_shared<SimpleQuote>(0.025), yield = ext::make_shared<SimpleQuote>(0.03);
+        FlatHazardRate hazard(0, NullCalendar(), Handle<Quote>(hazardRate), Actual365Fixed());
+        const auto helper = makeHelper(t, 0.01, 0.01,
+                                       Handle<YieldTermStructure>(ext::make_shared<FlatForward>(
+                                           0, NullCalendar(), Handle<Quote>(yield), Actual365Fixed())));
+        helper->setTermStructure(&hazard);
+        const auto swap = helper->swap();
+        Flag flag;
+        flag.registerWith(swap);
+        json result;
+        helper->impliedQuote();
+        result["npv"] = swap->NPV();
+        flag.up = false;
+        hazardRate->setValue(0.026);
+        result["curve_moves"] = flag.up;
+        result["npv_when_the_curve_has_moved"] = swap->NPV();
+        helper->impliedQuote();
+        result["npv_after_implied_quote"] = swap->NPV();
+        flag.up = false;
+        yield->setValue(0.031);
+        result["discount_moves"] = flag.up;
+        result["npv_when_the_discount_curve_has_moved"] = swap->NPV();
+        out.addCase("swap/" + name, json{{"terms", describe(t)}}, result);
     }
 
     struct Market {
@@ -414,6 +450,14 @@ int main() {
         out.addCase("refused/trade_date", json{{"terms", describe(t)}, {"today", 46065}}, json{{"message", message}});
     }
 
+    for (bool upfront : {false, true}) {
+        for (bool isda : {false, true}) {
+            Terms t;
+            t.upfront = upfront;
+            t.isda = isda;
+            addNotifications(out, std::string(upfront ? "upfront" : "spread") + (isda ? "/isda" : "/midpoint"), t);
+        }
+    }
     out.write();
     return 0;
 }

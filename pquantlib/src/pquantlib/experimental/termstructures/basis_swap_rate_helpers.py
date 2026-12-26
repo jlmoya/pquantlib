@@ -31,7 +31,7 @@ from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
 from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.swap import BASIS_POINT, Leg, Swap
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
@@ -158,6 +158,10 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
             .build()
         )
 
+    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
+        """The curves that do not notify the swap."""
+        return (self._term_structure,)
+
     def _make_swap(self) -> Swap:
         swap = Swap.from_legs(*self._make_legs())
         swap.set_pricing_engine(DiscountingSwapEngine(self._discount_curve()))
@@ -167,7 +171,8 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         self._earliest_date = self._calendar.advance(
             self._today(), self._settlement_days, TimeUnit.Days, BusinessDayConvention.Following
         )
-        self._swap = self._make_swap()
+        with unobserved(*self._unobserved_curves()):
+            self._swap = self._make_swap()
         last_coupons = [leg[-1] for leg in self._swap.legs()]
         self._maturity_date = max(_accrual_end(c) for c in last_coupons)
         self._latest_relevant_date = max(
@@ -179,7 +184,8 @@ class _BasisSwapRateHelper(RelativeDateBootstrapHelper["YieldTermStructureProtoc
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(*self._unobserved_curves()):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         # The curve may have changed without a notification.
@@ -335,6 +341,10 @@ class OvernightIborBasisSwapRateHelper(_BasisSwapRateHelper):
             self._ibor_leg(other_index, self._use_indexed_coupons, self._ibor_stubs),
         )
 
+    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
+        """# C++ parity: ``setTermStructure`` (basisswapratehelpers.cpp:274-288) links the discount curve unobserved."""
+        return self._term_structure, self._discount_handle
+
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(OvernightIborBasisSwapRateHelper, self, visitor):
             super().accept(visitor)
@@ -400,6 +410,10 @@ class OvernightOvernightBasisSwapRateHelper(_BasisSwapRateHelper):
             self._overnight_leg(tenor, base_index, self._base_averaging_method, telescopic),
             self._overnight_leg(tenor, other_index, self._other_averaging_method, telescopic),
         )
+
+    def _unobserved_curves(self) -> tuple[YieldTermStructureProtocol | None, ...]:
+        """# C++ parity: ``setTermStructure`` (basisswapratehelpers.cpp:406-420) links the discount curve unobserved."""
+        return self._term_structure, self._discount_handle
 
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(OvernightOvernightBasisSwapRateHelper, self, visitor):

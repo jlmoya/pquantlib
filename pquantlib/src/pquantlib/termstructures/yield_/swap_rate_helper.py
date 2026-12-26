@@ -22,7 +22,7 @@ from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.indexes.ibor_index import IborIndex
 from pquantlib.indexes.swap_index import SwapIndex
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
@@ -179,7 +179,8 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``SwapRateHelper::initializeDates`` (ratehelpers.cpp:553-624)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
         last_coupon = self._swap.floating_leg()[-1]
@@ -194,7 +195,8 @@ class SwapRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.

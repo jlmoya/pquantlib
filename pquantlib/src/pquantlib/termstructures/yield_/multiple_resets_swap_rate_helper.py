@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.bootstrap_helper import RelativeDateBootstrapHelper
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
@@ -118,7 +118,8 @@ class MultipleResetsSwapRateHelper(
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (multipleresetsswaphelper.cpp:58-86)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -138,7 +139,8 @@ class MultipleResetsSwapRateHelper(
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """Fair fixed rate of the underlying swap.

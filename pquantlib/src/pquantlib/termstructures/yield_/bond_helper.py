@@ -1,15 +1,10 @@
 """BondHelper / FixedRateBondHelper — bootstrap from a bond price quote.
 
-# C++ parity: ql/termstructures/yield/bondhelpers.{hpp,cpp} (v1.43).
+# C++ parity: ql/termstructures/yield/bondhelpers.{hpp,cpp} (v1.44.1).
 
 ``BondHelper`` wraps a ``Bond``, prices it off the curve being bootstrapped
 with a ``DiscountingBondEngine``, and reports the resulting clean or dirty
 price as the implied quote.
-
-An earlier revision of this file left ``implied_quote`` raising, with a
-docstring saying the implementation waited on "L3 ``Bond`` +
-``DiscountingBondEngine``". Both landed; the helper was simply never
-finished, and the note outlived its premise. It is finished here.
 
 C++ takes a COPY of the bond (``ext::make_shared<Bond>(*bond)``, which also
 slices it to the base class) so that the helper owns it outright and external
@@ -28,6 +23,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.instruments.bond import BondPriceType as _BondPriceType
+from pquantlib.patterns.observer import unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
@@ -87,7 +83,8 @@ class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
             DiscountingBondEngine,
         )
 
-        self._bond.set_pricing_engine(DiscountingBondEngine(ts))  # type: ignore[arg-type]
+        with unobserved(ts):
+            self._bond.set_pricing_engine(DiscountingBondEngine(ts))  # type: ignore[arg-type]
 
     def implied_quote(self) -> float:
         """Clean or dirty price of the bond under the bootstrapped curve.

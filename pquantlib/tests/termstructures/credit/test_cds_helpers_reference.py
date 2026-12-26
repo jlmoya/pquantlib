@@ -1,4 +1,8 @@
-"""CDS helpers on many evaluation dates against C++: dates, implied quotes, swaps and bootstrapped curves."""
+"""CDS helpers on many evaluation dates against C++: dates, implied quotes, swaps and bootstrapped curves.
+
+The swap of a helper does not hear of the curve under construction, and keeps its value until the helper is asked for
+its quote.
+"""
 
 from __future__ import annotations
 
@@ -32,8 +36,10 @@ from pquantlib.time.calendars.weekends_only import WeekendsOnly
 from pquantlib.time.date import Date
 from pquantlib.time.date_generation import DateGeneration
 from pquantlib.time.frequency import Frequency
+from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from tests.outcomes import check
 
 _CASES: list[dict[str, Any]] = load("java/termstructures/credit/cds/helpers")["cases"]
 
@@ -46,7 +52,7 @@ def _cases(kind: str) -> Any:
 
 def test_every_case_is_read() -> None:
     kinds = Counter(c["name"].partition("/")[0] for c in _CASES)
-    assert set(kinds) == {"dates", "quotes", "curves", "refused"}
+    assert set(kinds) == {"dates", "quotes", "curves", "refused", "swap"}
 
 
 def _flat_yield() -> FlatForward:
@@ -141,6 +147,39 @@ def test_quotes(case: dict[str, Any]) -> None:
         tight(sum(c.amount() for c in coupons), step["total_coupons"], reason="coupons")
         compared = {*actual, "error", "implied", "quote_error", "include_todays_cash_flows", "total_coupons"}
         assert set(step) <= compared
+
+
+class _Flag:
+    up = False
+
+    def update(self) -> None:
+        self.up = True
+
+
+@_cases("swap")
+def test_notifications_of_the_swap(case: dict[str, Any]) -> None:
+    ObservableSettings().evaluation_date = Date.from_ymd(12, Month.February, 2026)
+    terms, hazard_rate, rate = case["inputs"]["terms"], SimpleQuote(0.025), SimpleQuote(0.03)
+    discount = FlatForward(None, rate, Actual365Fixed(), settlement_days=0, calendar=NullCalendar())
+    helper = _helper(terms, _tenor(terms), 0.01, 0.01, discount)
+    helper.set_term_structure(
+        FlatHazardRate.with_settlement_days(0, NullCalendar(), hazard_rate, Actual365Fixed())
+    )
+    swap = helper.swap()
+    assert swap is not None
+    flag = _Flag()
+    swap.register_with(flag)
+    helper.implied_quote()
+    actual: dict[str, object] = {"npv": swap.npv()}
+    flag.up = False
+    hazard_rate.set_value(0.026)
+    actual |= {"curve_moves": flag.up, "npv_when_the_curve_has_moved": swap.npv()}
+    helper.implied_quote()
+    actual["npv_after_implied_quote"] = swap.npv()
+    flag.up = False
+    rate.set_value(0.031)
+    actual |= {"discount_moves": flag.up, "npv_when_the_discount_curve_has_moved": swap.npv()}
+    check(actual, case["expected"])
 
 
 @_cases("refused")

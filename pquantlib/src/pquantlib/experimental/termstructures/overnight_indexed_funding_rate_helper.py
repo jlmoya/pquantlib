@@ -19,7 +19,7 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.instruments.swap import BASIS_POINT, Swap
 from pquantlib.math.ieee import divide
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.bootstrap_helper import PillarChoice, RelativeDateBootstrapHelper
@@ -216,9 +216,10 @@ class OvernightIndexedFundingRateHelper(RelativeDateBootstrapHelper["YieldTermSt
         self._latest_date = self._pillar_date
 
     def _set_engine(self) -> None:
-        self._swap.set_pricing_engine(
-            DiscountingSwapEngine(self._term_structure, include_settlement_date_flows=True)
-        )
+        with unobserved(self._term_structure):
+            self._swap.set_pricing_engine(
+                DiscountingSwapEngine(self._term_structure, include_settlement_date_flows=True)
+            )
 
     def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
         relinked = ts is not self._term_structure

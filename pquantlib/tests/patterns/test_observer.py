@@ -10,7 +10,7 @@ import pytest
 
 from pquantlib.exceptions import LibraryException
 from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import Observable, Observer
+from pquantlib.patterns.observer import Observable, Observer, unobserved
 from pquantlib.quotes.simple_quote import SimpleQuote
 
 
@@ -240,3 +240,25 @@ def test_an_observer_unregistered_by_an_earlier_one_is_not_updated(deferred: boo
     subject.notify_observers()
     settings.enable_updates()
     assert sum(observer.count for observer in observers) == 1
+
+
+def test_what_starts_to_observe_in_an_unobserved_block_does_not_go_on() -> None:
+    subject, other = Observable(), Observable()
+    old, new = _Counter(), _Counter()
+    subject.register_with(old)
+
+    @unobserved(subject, None)  # None is a curve that is not there
+    def register_and_fail() -> None:
+        for observable in (subject, other):
+            observable.register_with(old)
+            observable.register_with(new)
+        subject.notify_observers()
+        assert (old.count, new.count) == (1, 1)
+        raise LibraryException("the block ends early")
+
+    with pytest.raises(LibraryException, match="the block ends early"):
+        register_and_fail()
+    subject.notify_observers()
+    assert (old.count, new.count) == (2, 1)
+    other.notify_observers()
+    assert (old.count, new.count) == (3, 2)

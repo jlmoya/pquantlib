@@ -56,7 +56,7 @@ from pquantlib.instruments.const_notional_cross_currency_fixed_vs_floating_swap 
     ConstNotionalCrossCurrencyFixedVsFloatingSwap,
 )
 from pquantlib.instruments.swap import SwapType
-from pquantlib.patterns.observer import observe
+from pquantlib.patterns.observer import observe, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.pricingengines.swap.discounting_const_notional_cross_currency_swap_engine import (
     DiscountingConstNotionalCrossCurrencySwapEngine,
@@ -223,7 +223,8 @@ class CrossCurrencySwapRateHelperBase(
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._set_engine()
+            with unobserved(ts):
+                self._set_engine()
 
     def _curves(
         self, collateral_first: bool
@@ -342,7 +343,8 @@ class CrossCurrencyBasisSwapRateHelperBase(CrossCurrencySwapRateHelperBase):
         )
         self._initialize_dates_from_legs(self._base_ccy_ibor_leg, self._quote_ccy_ibor_leg)
         self._build_swap()
-        self._set_engine()
+        with unobserved(self._term_structure):
+            self._set_engine()
 
     @abstractmethod
     def _build_swap(self) -> None:
@@ -575,7 +577,8 @@ class ConstNotionalCrossCurrencySwapRateHelper(CrossCurrencySwapRateHelperBase):
             use_indexed_coupons=self._use_indexed_coupons,
             float_stub_index_selection=self._float_stubs,
         )
-        self._set_engine()
+        with unobserved(self._term_structure):
+            self._set_engine()
         self._initialize_dates_from_legs(self._swap.leg(0), self._swap.leg(1))
 
     def _set_engine(self) -> None:

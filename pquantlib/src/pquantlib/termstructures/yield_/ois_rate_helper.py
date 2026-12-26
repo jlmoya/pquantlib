@@ -20,6 +20,7 @@ from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.exceptions import LibraryException
 from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.patterns.observer import unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -265,7 +266,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
 
     def _initialize_dates(self) -> None:
         """# C++ parity: ``initializeDates`` (oisratehelper.cpp:128-209)."""
-        self._swap = self._make_swap()
+        with unobserved(self._term_structure, self._discount_curve):
+            self._swap = self._make_swap()
         self._earliest_date = self._swap.start_date()
         self._maturity_date = self._swap.maturity_date()
 
@@ -305,7 +307,8 @@ class OISRateHelper(RelativeDateBootstrapHelper[YieldTermStructureProtocol]):
         relinked = ts is not self._term_structure
         super().set_term_structure(ts)
         if relinked:
-            self._swap = self._make_swap()
+            with unobserved(self._term_structure, self._discount_curve):
+                self._swap = self._make_swap()
 
     def implied_quote(self) -> float:
         """The fixed rate that makes the swap worth nothing.

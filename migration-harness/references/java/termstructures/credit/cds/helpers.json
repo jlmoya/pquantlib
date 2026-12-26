@@ -22564,6 +22564,130 @@
     "today": 46065
    },
    "name": "refused/trade_date"
+  },
+  {
+   "expected": {
+    "curve_moves": false,
+    "discount_moves": true,
+    "npv": 2.090414087669051,
+    "npv_after_implied_quote": 2.340632286363008,
+    "npv_when_the_curve_has_moved": 2.090414087669051,
+    "npv_when_the_discount_curve_has_moved": 2.335766498027744
+   },
+   "inputs": {
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": null,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    }
+   },
+   "name": "swap/spread/midpoint"
+  },
+  {
+   "expected": {
+    "curve_moves": false,
+    "discount_moves": true,
+    "npv": 2.0898243265450662,
+    "npv_after_implied_quote": 2.3400218465009472,
+    "npv_when_the_curve_has_moved": 2.0898243265450662,
+    "npv_when_the_discount_curve_has_moved": 2.3351550925099174
+   },
+   "inputs": {
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": null,
+     "upfront": false,
+     "upfront_settlement_days": 3
+    }
+   },
+   "name": "swap/spread/isda"
+  },
+  {
+   "expected": {
+    "curve_moves": false,
+    "discount_moves": true,
+    "npv": 1.0908249621411168,
+    "npv_after_implied_quote": 1.3410431608350735,
+    "npv_when_the_curve_has_moved": 1.0908249621411168,
+    "npv_when_the_discount_curve_has_moved": 1.3361910654077416
+   },
+   "inputs": {
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": false,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": null,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    }
+   },
+   "name": "swap/upfront/midpoint"
+  },
+  {
+   "expected": {
+    "curve_moves": false,
+    "discount_moves": true,
+    "npv": 1.090235201017132,
+    "npv_after_implied_quote": 1.340432720973013,
+    "npv_when_the_curve_has_moved": 1.090235201017132,
+    "npv_when_the_discount_curve_has_moved": 1.335579659889915
+   },
+   "inputs": {
+    "terms": {
+     "convention": "Following",
+     "coupons_per_year": 4,
+     "isda": true,
+     "last_day_included": false,
+     "pays_at_default_time": true,
+     "rebates_accrual": true,
+     "rule": "CDS2015",
+     "settlement_days": 0,
+     "settles_accrual": true,
+     "start": null,
+     "target": false,
+     "tenor_in_months": false,
+     "tenor_length": 5,
+     "trade": null,
+     "upfront": true,
+     "upfront_settlement_days": 3
+    }
+   },
+   "name": "swap/upfront/isda"
   }
  ],
  "cpp_version": "1.44.1",
