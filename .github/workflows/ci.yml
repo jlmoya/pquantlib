@@ -45,7 +45,7 @@ jobs:
       matrix:
         # The port calls the C library of the system. The macOS references were made with the library of this machine.
         os: [ubuntu-latest, xcode-27]
-        # The first four shards together are exactly the root testpaths; the
+        # These shards together are exactly the root testpaths; the
         # shard-completeness job fails if a new test directory is left out.
         shard:
           - name: curves
@@ -62,6 +62,19 @@ jobs:
             paths: >-
               pquantlib/tests/experimental pquantlib/tests/models
               pquantlib-contrib/tests pquantlib-helpers/tests pquantlib-samples/tests
+          - name: suite-rates
+            paths: >-
+              pquantlib/tests/cpp_suite/basics pquantlib/tests/cpp_suite/cashflows pquantlib/tests/cpp_suite/curves
+              pquantlib/tests/cpp_suite/swaps pquantlib/tests/cpp_suite/bonds pquantlib/tests/cpp_suite/inflation_credit
+          - name: suite-maths
+            paths: >-
+              pquantlib/tests/cpp_suite/linear_algebra pquantlib/tests/cpp_suite/interpolation pquantlib/tests/cpp_suite/volatility
+          - name: suite-options
+            paths: >-
+              pquantlib/tests/cpp_suite/vanilla_options pquantlib/tests/cpp_suite/exotic_options pquantlib/tests/cpp_suite/baskets
+          - name: suite-models
+            paths: >-
+              pquantlib/tests/cpp_suite/finite_differences pquantlib/tests/cpp_suite/heston pquantlib/tests/cpp_suite/heston_hybrids pquantlib/tests/cpp_suite/short_rates
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -88,8 +101,9 @@ jobs:
       - name: Compare test directories with the shard list
         run: |
           missing=0
-          for d in pquantlib/tests/*/; do
+          for d in pquantlib/tests/*/ pquantlib/tests/cpp_suite/*/; do
             d="${d%/}"
+            [ "$d" != pquantlib/tests/cpp_suite ] || continue
             [ -n "$(find "$d" -name 'test_*.py' -print -quit)" ] || continue
             grep -qE "(^|[[:space:]])$d([[:space:]]|\$)" .github/workflows/ci.yml || { echo "not in any shard: $d"; missing=1; }
           done
