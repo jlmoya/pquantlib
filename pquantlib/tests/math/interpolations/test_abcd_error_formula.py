@@ -1,4 +1,4 @@
-"""Abcd helper classes + the XABR fit-error formula, against C++ v1.43.
+"""Abcd helper classes + the XABR fit-error formula, against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/ts/abcd.json``
 (probe ``migration-harness/cpp/probes/v143_ts_abcd/probe.cpp``).
@@ -57,8 +57,8 @@ from pquantlib.testing import reference_reader, tolerance
 CPP: dict[str, Any] = reference_reader.load("v143/ts/abcd")
 
 
-def test_reference_is_v143() -> None:
-    assert CPP["quantlib_version"] == "1.43"
+def test_reference_is_of_the_ported_version() -> None:
+    assert CPP["quantlib_version"] == "1.44.1"
 
 
 # --- AbcdSquared ------------------------------------------------------------
