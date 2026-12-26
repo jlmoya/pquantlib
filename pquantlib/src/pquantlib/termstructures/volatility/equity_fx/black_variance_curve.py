@@ -28,6 +28,7 @@ from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.linear import LinearInterpolation
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
 )
@@ -118,3 +119,7 @@ class BlackVarianceCurve(BlackVarianceTermStructure):
             self._times,
             lambda tt: float(self._variance_curve(tt, allow_extrapolation=True)),
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVarianceCurve, self, visitor):
+            super().accept(visitor)

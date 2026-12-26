@@ -31,7 +31,10 @@
 #include <ql/experimental/termstructures/overnightindexedfundingratehelper.hpp>
 #include <ql/experimental/volatility/abcdatmvolcurve.hpp>
 #include <ql/experimental/volatility/equityfxvolsurface.hpp>
+#include <ql/experimental/volatility/extendedblackvariancecurve.hpp>
+#include <ql/experimental/volatility/extendedblackvariancesurface.hpp>
 #include <ql/experimental/volatility/sabrvolsurface.hpp>
+#include <ql/experimental/volatility/sabrvoltermstructure.hpp>
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/equityindex.hpp>
 #include <ql/indexes/ibor/estr.hpp>
@@ -46,10 +49,28 @@
 #include <ql/instruments/forward.hpp>
 #include <ql/instruments/stickyratchet.hpp>
 #include <ql/instruments/vanillaswingoption.hpp>
+#include <ql/models/equity/hestonmodel.hpp>
+#include <ql/processes/hestonprocess.hpp>
 #include <ql/settings.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/termstructures/credit/defaultprobabilityhelpers.hpp>
 #include <ql/termstructures/inflation/inflationhelpers.hpp>
+#include <ql/termstructures/volatility/equityfx/andreasenhugelocalvoladapter.hpp>
+#include <ql/termstructures/volatility/equityfx/andreasenhugevolatilityadapter.hpp>
+#include <ql/termstructures/volatility/equityfx/andreasenhugevolatilityinterpl.hpp>
+#include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
+#include <ql/termstructures/volatility/equityfx/blackvariancecurve.hpp>
+#include <ql/termstructures/volatility/equityfx/blackvariancesurface.hpp>
+#include <ql/termstructures/volatility/equityfx/blackvolsurfacedelta.hpp>
+#include <ql/termstructures/volatility/equityfx/fixedlocalvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/gridmodellocalvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/hestonblackvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/impliedvoltermstructure.hpp>
+#include <ql/termstructures/volatility/equityfx/localconstantvol.hpp>
+#include <ql/termstructures/volatility/equityfx/localvolcurve.hpp>
+#include <ql/termstructures/volatility/equityfx/localvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/noexceptlocalvolsurface.hpp>
+#include <ql/termstructures/volatility/equityfx/piecewiseblackvariancesurface.hpp>
 #include <ql/termstructures/volatility/flatsmilesection.hpp>
 #include <ql/termstructures/yield/bondhelpers.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -224,7 +245,8 @@ int main() {
            CappedFlooredOvernightIndexedCoupon, StrippedCappedFlooredCoupon, DigitalCoupon, DigitalIborCoupon,
            DigitalCmsCoupon, DigitalCmsSpreadCoupon, InflationCoupon, CPICoupon, YoYInflationCoupon,
            CappedFlooredYoYInflationCoupon, StubIborCoupon,
-           DefaultEvent, FailureToPayEvent, BankruptcyEvent, CommodityCashFlow, FxResetCoupon, FxResetNotionalExchange>
+           DefaultEvent, FailureToPayEvent, BankruptcyEvent, DefaultEvent::DefaultSettlement, CommodityCashFlow,
+           FxResetCoupon, FxResetNotionalExchange>
         events(out, {"Event", "Callability", "SoftCallability", "CashFlow", "SimpleCashFlow", "Redemption",
                      "AmortizingPayment", "Dividend", "FixedDividend", "FractionalDividend", "IndexedCashFlow",
                      "EquityCashFlow", "ZeroInflationCashFlow", "CPICashFlow", "Coupon", "FixedRateCoupon",
@@ -234,7 +256,7 @@ int main() {
                      "CappedFlooredOvernightIndexedCoupon", "StrippedCappedFlooredCoupon", "DigitalCoupon",
                      "DigitalIborCoupon", "DigitalCmsCoupon", "DigitalCmsSpreadCoupon", "InflationCoupon", "CPICoupon",
                      "YoYInflationCoupon", "CappedFlooredYoYInflationCoupon", "StubIborCoupon", "DefaultEvent",
-                     "FailureToPayEvent", "BankruptcyEvent", "CommodityCashFlow", "FxResetCoupon",
+                     "FailureToPayEvent", "BankruptcyEvent", "DefaultSettlement", "CommodityCashFlow", "FxResetCoupon",
                      "FxResetNotionalExchange"});
     const auto event = [&](const std::string& name, Event&& e) { events.add(name, e); };
 
@@ -288,7 +310,9 @@ int main() {
     event("StubIborCoupon", StubIborCoupon(end, 100.0, start, end, 2, StubIndexSelection(StubIndexSelection::ClosestIndex, {ibor})));
     event("DefaultEvent", DefaultEvent(end, DefaultType(), EURCurrency(), SeniorSec));
     event("FailureToPayEvent", FailureToPayEvent(end, EURCurrency(), SeniorSec, 1.0, Date(), 0.4));
-    event("BankruptcyEvent", BankruptcyEvent(end, EURCurrency(), SeniorSec, Date(), 0.4));
+    BankruptcyEvent bankruptcy(end, EURCurrency(), SeniorSec, Date(), 0.4);
+    events.add("BankruptcyEvent", bankruptcy);
+    events.add("DefaultSettlement", const_cast<DefaultEvent::DefaultSettlement&>(bankruptcy.settlement()));
     const Money euro(1.0, EURCurrency());
     event("CommodityCashFlow", CommodityCashFlow(end, euro, euro, euro, euro, 1.0, 1.0, true));
     event("FxResetCoupon", FxResetCoupon(iborCoupon, 100.0, FxReset(start, start)));
@@ -370,6 +394,54 @@ int main() {
     SabrVolSurface sabr(ibor, Handle<BlackAtmVolCurve>(ext::make_shared<AtmCurve>()),
                         std::vector<Period>{1 * Years, 2 * Years}, {-0.01, 0.0, 0.01}, spreads);
     surfaces.add("SabrVolSurface", sabr);
+
+    Visits<BlackVolTermStructure, BlackVolatilityTermStructure, BlackVarianceTermStructure, BlackConstantVol,
+           BlackVarianceCurve, BlackVarianceSurface, BlackVolatilitySurfaceDelta, ImpliedVolTermStructure,
+           PiecewiseBlackVarianceSurface, ExtendedBlackVarianceCurve, ExtendedBlackVarianceSurface>
+        black(out, {"BlackVolTermStructure", "BlackVolatilityTermStructure", "BlackVarianceTermStructure",
+                    "BlackConstantVol", "BlackVarianceCurve", "BlackVarianceSurface", "BlackVolatilitySurfaceDelta",
+                    "ImpliedVolTermStructure", "PiecewiseBlackVarianceSurface", "ExtendedBlackVarianceCurve",
+                    "ExtendedBlackVarianceSurface"});
+    const auto blackVol = [&](const std::string& name, BlackVolTermStructure&& v) { black.add(name, v); };
+    const std::vector<Date> expiries = {end, end + 1 * Years};
+    const std::vector<Real> strikes = {90.0, 110.0};
+    const Matrix matrix(2, 2, 0.2);
+    const Handle<Quote> spot(ext::make_shared<SimpleQuote>(100.0)), vol(ext::make_shared<SimpleQuote>(0.2));
+    const Handle<BlackVolTermStructure> constant(ext::make_shared<BlackConstantVol>(today, TARGET(), 0.2, dc));
+    const auto smile = ext::make_shared<FlatSmileSection>(end, 0.2, dc, today, 100.0);
+    const auto andreasenHuge = ext::make_shared<AndreasenHugeVolatilityInterpl>(
+        AndreasenHugeVolatilityInterpl::CalibrationSet{
+            {ext::make_shared<VanillaOption>(call, ext::make_shared<EuropeanExercise>(end)), *vol}},
+        spot, curve, curve);
+    const Handle<HestonModel> heston(ext::make_shared<HestonModel>(
+        ext::make_shared<HestonProcess>(curve, curve, spot, 0.04, 1.0, 0.04, 0.3, -0.5)));
+    blackVol("BlackConstantVol", BlackConstantVol(today, TARGET(), 0.2, dc));
+    blackVol("BlackVarianceCurve", BlackVarianceCurve(today, expiries, {0.2, 0.2}, dc));
+    blackVol("BlackVarianceSurface", BlackVarianceSurface(today, TARGET(), expiries, strikes, matrix, dc));
+    blackVol("BlackVolatilitySurfaceDelta",
+             BlackVolatilitySurfaceDelta(today, expiries, {-0.25}, {0.25}, false, matrix, dc, TARGET(), spot, curve, curve));
+    blackVol("ImpliedVolTermStructure", ImpliedVolTermStructure(constant, start));
+    blackVol("PiecewiseBlackVarianceSurface", PiecewiseBlackVarianceSurface(today, end, smile, dc));
+    blackVol("ExtendedBlackVarianceCurve", ExtendedBlackVarianceCurve(today, expiries, {vol, vol}, dc));
+    blackVol("ExtendedBlackVarianceSurface",
+             ExtendedBlackVarianceSurface(today, TARGET(), expiries, strikes, {vol, vol, vol, vol}, dc));
+    blackVol("HestonBlackVolSurface", HestonBlackVolSurface(heston));
+    blackVol("AndreasenHugeVolatilityAdapter", AndreasenHugeVolatilityAdapter(andreasenHuge));
+    blackVol("SABRVolTermStructure", SABRVolTermStructure(0.2, 0.9, 0.3, -0.2, 100.0, 0.01, today, dc));
+
+    Visits<LocalVolTermStructure, LocalConstantVol, LocalVolCurve, LocalVolSurface> local(
+        out, {"LocalVolTermStructure", "LocalConstantVol", "LocalVolCurve", "LocalVolSurface"});
+    const auto localVol = [&](const std::string& name, LocalVolTermStructure&& v) { local.add(name, v); };
+    const auto levels = ext::make_shared<std::vector<Real>>(strikes);
+    localVol("LocalConstantVol", LocalConstantVol(today, 0.2, dc));
+    localVol("LocalVolCurve", LocalVolCurve(Handle<BlackVarianceCurve>(ext::make_shared<BlackVarianceCurve>(
+                                  today, expiries, std::vector<Volatility>{0.2, 0.2}, dc))));
+    localVol("LocalVolSurface", LocalVolSurface(constant, curve, curve, spot));
+    localVol("NoExceptLocalVolSurface", NoExceptLocalVolSurface(constant, curve, curve, spot, 0.1));
+    localVol("FixedLocalVolSurface",
+             FixedLocalVolSurface(today, expiries, strikes, ext::make_shared<Matrix>(matrix), dc));
+    localVol("GridModelLocalVolSurface", GridModelLocalVolSurface(today, expiries, {levels, levels}, dc));
+    localVol("AndreasenHugeLocalVolAdapter", AndreasenHugeLocalVolAdapter(andreasenHuge));
 
     Visits<PathPayoff, Payoff> paths(out, {"PathPayoff", "Payoff"});
     NoPathPayoff path;

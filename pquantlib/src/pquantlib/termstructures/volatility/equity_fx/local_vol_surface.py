@@ -43,6 +43,7 @@ from __future__ import annotations
 
 from pquantlib import qassert
 from pquantlib.math.ieee import divide, exp, log, sqrt
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
@@ -185,6 +186,10 @@ class LocalVolSurface(LocalVolTermStructure):
             "the black vol surface is not smooth enough",
         )
         return sqrt(result)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(LocalVolSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["LocalVolSurface"]

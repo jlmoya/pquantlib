@@ -16,40 +16,16 @@ nodes (this is exactly how ``FdmAffineModelSwapInnerValue`` drives it).
 
 from __future__ import annotations
 
-from typing import Protocol, final, runtime_checkable
+from typing import final
 
 import numpy as np
 
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
-from pquantlib.patterns.observer import Observer
+from pquantlib.models.model import AffineModel
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
-
-
-@runtime_checkable
-class AffineModelLike(Protocol):
-    """The slice of C++'s ``AffineModel`` this curve actually uses.
-
-    # C++ parity: the constructor takes ``ext::shared_ptr<AffineModel>``.
-
-    PQuantLib spells that ABC ``pquantlib.models.model.AffineModel``, but
-    its ``G2`` — unlike C++'s ``class G2 : public TwoFactorModel, public
-    AffineModel, public TermStructureConsistentModel`` — does not declare
-    ``AffineModel`` as a base even though it implements the whole surface.
-    Typing the parameter nominally would therefore reject ``G2``, which is
-    one of only two models C++ instantiates this curve with. A structural
-    type keeps both ``HullWhite`` (a real ``AffineModel``) and ``G2``
-    admissible without weakening the contract.
-
-    ``discount_bond`` is declared positional-only because the concretes
-    disagree on the third parameter's name (``factors`` vs ``x_or_factors``).
-    """
-
-    def discount_bond(self, now: float, maturity: float, factors: Array, /) -> float: ...
-
-    def register_with(self, observer: Observer, /) -> None: ...
 
 
 @final
@@ -67,7 +43,7 @@ class FdmAffineModelTermStructure(YieldTermStructure):
         day_counter: DayCounter,
         reference_date: Date,
         model_reference_date: Date,
-        model: AffineModelLike,
+        model: AffineModel,
     ) -> None:
         # ``cal`` is ``Calendar | None`` rather than ``Calendar`` because the
         # C++ callers pass ``discount->calendar()``, which is a *default
@@ -81,7 +57,7 @@ class FdmAffineModelTermStructure(YieldTermStructure):
         )
         self._r: Array = np.asarray(r, dtype=np.float64)
         self._t: float = day_counter.year_fraction(model_reference_date, reference_date)
-        self._model: AffineModelLike = model
+        self._model: AffineModel = model
         # C++ parity: ``registerWith(model_)`` — in PQuantLib the observable
         # owns the registration call, so the direction of the call is
         # inverted relative to C++'s Observer::registerWith.
@@ -104,4 +80,4 @@ class FdmAffineModelTermStructure(YieldTermStructure):
         return self._model.discount_bond(self._t, t + self._t, self._r)
 
 
-__all__ = ["AffineModelLike", "FdmAffineModelTermStructure"]
+__all__ = ["FdmAffineModelTermStructure"]

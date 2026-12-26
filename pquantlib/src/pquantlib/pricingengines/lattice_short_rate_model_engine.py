@@ -28,7 +28,7 @@ dispatches on it, which is the same contract with one fewer entry point.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from pquantlib import qassert
 from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
@@ -39,9 +39,7 @@ from pquantlib.pricingengines.pricing_engine import (
 from pquantlib.time.time_grid import TimeGrid
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
-    from pquantlib.methods.lattices.tree_lattice_1d import TreeLattice1D
+    from pquantlib.methods.lattices.lattice import Lattice
     from pquantlib.models.model import ShortRateModel
 
 
@@ -65,7 +63,7 @@ class LatticeShortRateModelEngine[
         super().__init__(arguments, results, model)
         self._time_grid: TimeGrid | None = None
         self._time_steps: int = 0
-        self._lattice: TreeLattice1D | None = None
+        self._lattice: Lattice | None = None
         if isinstance(time_steps_or_grid, TimeGrid):
             # C++ ctor #3 (hpp:78-86): timeGrid_(timeGrid), timeSteps_(0),
             # lattice_ = model_->tree(timeGrid).
@@ -79,18 +77,11 @@ class LatticeShortRateModelEngine[
             )
             self._time_steps = int(time_steps_or_grid)
 
-    def _build_lattice(self, grid: TimeGrid) -> TreeLattice1D:
+    def _build_lattice(self, grid: TimeGrid) -> Lattice:
         model = self.model()
         if model is None:
             qassert.fail("empty Handle cannot be dereferenced")
-        # C++ ``ShortRateModel`` declares ``virtual ext::shared_ptr<Lattice>
-        # tree(const TimeGrid&) const = 0`` (model.hpp:144). The Python
-        # ``pquantlib.models.model.ShortRateModel`` documents that abstract but
-        # does not declare it — ``OneFactorModel`` introduces it instead — so
-        # the attribute is invisible to the type checker here. Every concrete
-        # one-factor model returns a ``TreeLattice1D``.
-        tree = cast("Callable[[TimeGrid], TreeLattice1D]", model.tree)  # pyright: ignore[reportUnknownMemberType, reportAttributeAccessIssue]
-        return tree(grid)
+        return model.tree(grid)
 
     # --- inspectors ---------------------------------------------------------
 
@@ -102,7 +93,7 @@ class LatticeShortRateModelEngine[
         """C++ ``timeGrid_`` — empty (``None`` here) in the ``timeSteps`` flavour."""
         return self._time_grid
 
-    def lattice(self) -> TreeLattice1D | None:
+    def lattice(self) -> Lattice | None:
         """C++ ``lattice_`` — null in the ``timeSteps`` flavour until built."""
         return self._lattice
 

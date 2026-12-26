@@ -1,18 +1,16 @@
 """OneFactorModel abstract base + ShortRateDynamics.
 
-# C++ parity: ql/models/shortrate/onefactormodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/onefactormodel.{hpp,cpp} (v1.44.1).
 
 The abstract one-factor short-rate model. Concrete subclasses
 implement ``dynamics()`` (returning a ``ShortRateDynamics`` over a
 1-D stochastic process) and inherit ``tree(grid)`` from the parent
 ``ShortRateModel``.
 
-Trees: the C++ ``tree(grid)`` builds a TrinomialTree over the process
-and wraps it in a ``ShortRateTree`` lattice. The base implementation
-(landed in L5-B) returns a plain ``ShortRateTree`` over
-``dynamics().process``. Concrete short-rate models that need numerical
-curve-fitting (BlackKarasinski) override ``tree(grid)`` to install
-their ``phi`` fitter on the returned lattice.
+Trees: ``tree(grid)`` builds a TrinomialTree over ``dynamics().process``
+and wraps it in a ``ShortRateTree`` lattice. Models that fit the tree
+itself to the curve (HullWhite, BlackKarasinski,
+ExtendedCoxIngersollRoss) override it.
 
 Dynamics: ``ShortRateDynamics`` is a thin pair ``(variable(t, r),
 short_rate(t, x))`` plus a backing ``StochasticProcess1D``. It
@@ -82,17 +80,12 @@ class OneFactorModel(ShortRateModel):
     """Abstract single-factor short-rate model.
 
     # C++ parity: ``class OneFactorModel : public ShortRateModel`` in
-    # ql/models/shortrate/onefactormodel.hpp:38-51 (v1.42.1).
+    # ql/models/shortrate/onefactormodel.hpp:36-51 (v1.44.1).
 
     Adds the abstract ``dynamics()`` method (return the
     ``ShortRateDynamics`` describing this model's short-rate variable).
 
-    ``tree(grid)`` is declared as abstract on ``ShortRateModel``. In
-    the C++ port it builds a TrinomialTree from the dynamics' process
-    and wraps it in a ``ShortRateTree`` lattice. We override with a
-    raising stub here — concrete subclasses re-raise with their own
-    "not implemented in pquantlib" message. The lattice carry-over is
-    documented in the L4-B completion notes.
+    ``tree(grid)`` puts them on a trinomial tree.
     """
 
     @abstractmethod
@@ -107,12 +100,8 @@ class OneFactorModel(ShortRateModel):
         """Build a recombining trinomial-tree lattice over ``grid``.
 
         # C++ parity: ``OneFactorModel::tree(const TimeGrid&)`` in
-        # onefactormodel.cpp:89-95 — builds ``TrinomialTree`` over
+        # onefactormodel.cpp:92-98 — builds ``TrinomialTree`` over
         # ``dynamics()->process()`` and wraps it in a ShortRateTree.
-
-        Concrete short-rate models that need numerical curve-fitting
-        (e.g. BlackKarasinski) override this method to supply their
-        ``phi`` fitter to ``ShortRateTree``.
         """
         dyn = self.dynamics()
         trinomial = TrinomialTree(dyn.process, grid)

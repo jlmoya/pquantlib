@@ -6,6 +6,7 @@ Reference:    migration-harness/references/cluster/w3a.json
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -36,6 +37,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
+from tests.outcomes import check, outcome
 
 
 @pytest.fixture(scope="module")
@@ -68,7 +70,7 @@ def test_default_event_accessors_match_cpp(cpp_ref: dict[str, Any]) -> None:
     assert ev.is_restructuring() == ref["is_restructuring"]
     assert ev.is_default() == ref["is_default"]
     assert ev.has_settled() == ref["has_settled"]
-    assert ev.settlement().date.serial_number() == ref["settlement_date_serial"]
+    assert ev.settlement().date().serial_number() == ref["settlement_date_serial"]
     # TIGHT: closed-form recovery looked up by seniority key.
     rate = ev.recovery_rate(Seniority.SnrFor)
     assert rate is not None
@@ -240,7 +242,10 @@ def test_bankruptcy_event_matches_anything() -> None:
         assert bk_ev.matches_event_type(et) is True
 
 
-@pytest.mark.parametrize("case", reference_reader.load("java/experimental/credit/default/event")["cases"], ids=lambda c: c["name"])
+_CASES: dict[str, Any] = {c["name"]: c for c in reference_reader.load("java/experimental/credit/default/event")["cases"]}
+
+
+@pytest.mark.parametrize("case", [c for c in _CASES.values() if c["inputs"]], ids=lambda c: c["name"])
 def test_has_occurred(case: dict[str, Any]) -> None:
     day = Date.from_ymd(15, Month.January, 2024)
     event = DefaultEvent(
@@ -253,3 +258,73 @@ def test_has_occurred(case: dict[str, Any]) -> None:
         [event.has_occurred(ref, included) for ref in (None, day - 1, day, day + 1)] for included in (None, False, True)
     ]
     assert occurred == case["expected"]
+
+
+_DAY = Date.from_ymd(15, Month.January, 2024)
+_BANKRUPTCY = DefaultType(AtomicDefault.Bankruptcy, Restructuring.NoRestructuring)
+_EUR = EURCurrency()
+_SNR, _NONE = Seniority.SnrFor, Seniority.NoSeniority
+_SENIORITIES = [Seniority.SecDom, Seniority.SnrFor, Seniority.SubLT2, Seniority.JrSubT2, Seniority.PrefT1]
+
+
+def _compare_settlement(name: str, make: Callable[[], DefaultEvent]) -> None:
+    def values() -> dict[str, object]:
+        event = make()
+        settlement = event.settlement()
+        return {
+            "settled": event.has_settled(),
+            "date": settlement.date().serial_number(),
+            "occurred": settlement.has_occurred(_DAY),
+            "recovery rates": [event.recovery_rate(s) for s in _SENIORITIES],
+            "recovery rates of the settlement": [settlement.recovery_rate(s) for s in _SENIORITIES],
+        }
+
+    check(outcome(values), _CASES[name]["expected"], name)
+
+
+@pytest.mark.parametrize(
+    ("when", "settled"),
+    [(", settled before", _DAY - 5), (", settled", _DAY + 5), (", not settled", None), (", not settled", Date())],
+)
+def test_settlement(when: str, settled: Date | None) -> None:
+    ObservableSettings().evaluation_date = _DAY
+    rates_of = {
+        "no rates": {},
+        "two rates": {Seniority.SnrFor: 0.3, Seniority.SubLT2: 0.1},
+        "without the seniority": {Seniority.SubLT2: 0.1},
+        "no seniority": {Seniority.NoSeniority: 0.3},
+        "all rates": dict(zip(_SENIORITIES, [0.6, 0.3, 0.2, 0.1, 0.05], strict=True)),
+    }
+    for name, rates in rates_of.items():
+        case = name + when
+        _compare_settlement(
+            "default, " + case, lambda r=rates: DefaultEvent.from_map(_DAY, _BANKRUPTCY, _EUR, _SNR, settled, r)
+        )
+        _compare_settlement(
+            "failure to pay, " + case, lambda r=rates: FailureToPayEvent.from_map(_DAY, _EUR, _SNR, 1.0, settled, r)
+        )
+        _compare_settlement(
+            "bankruptcy, " + case, lambda r=rates: BankruptcyEvent.from_map(_DAY, _EUR, _SNR, settled, r)
+        )
+    for name, seniority in (("one rate", _SNR), ("one rate for all", _NONE)):
+        case = name + when
+        _compare_settlement(
+            "default, " + case,
+            lambda s=seniority: DefaultEvent.from_rate(_DAY, _BANKRUPTCY, _EUR, s, settled, 0.45),
+        )
+        _compare_settlement(
+            "failure to pay, " + case, lambda s=seniority: FailureToPayEvent.from_rate(_DAY, _EUR, s, 1.0, settled, 0.45)
+        )
+        _compare_settlement(
+            "bankruptcy, " + case, lambda s=seniority: BankruptcyEvent.from_rate(_DAY, _EUR, s, settled, 0.45)
+        )
+
+
+def test_events_without_settlement() -> None:
+    ObservableSettings().evaluation_date = _DAY
+    name = "default, without settlement"
+    _compare_settlement(name, lambda: DefaultEvent(_DAY, _BANKRUPTCY, _EUR, _SNR))
+    _compare_settlement(name, lambda: DefaultEvent.from_map(_DAY, _BANKRUPTCY, _EUR, _SNR))
+    settled = DefaultEvent.from_rate(_DAY, _BANKRUPTCY, _EUR, _SNR, _DAY, 0.4)
+    name = "default, recovery without a seniority"
+    check(outcome(lambda: settled.recovery_rate(_NONE)), _CASES[name]["expected"], name)

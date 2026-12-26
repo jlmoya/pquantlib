@@ -12,7 +12,7 @@ documented on ``test_rng_stream_matches_cpp``.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
 import pytest
@@ -31,7 +31,6 @@ from pquantlib.methods.montecarlo.path_generator import PathGenerator
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.capfloor.analytic_capfloor_engine import (
-    AffineModelLike,
     AnalyticCapFloorEngine,
 )
 from pquantlib.pricingengines.capfloor.mc_hull_white_engine import (
@@ -334,7 +333,7 @@ def test_mc_agrees_with_the_analytic_engine(cpp: dict[str, Any], is_cap: bool) -
     curve = _curve()
     instrument = _instrument(is_cap, curve)
     instrument.set_pricing_engine(
-        AnalyticCapFloorEngine(cast("AffineModelLike", _model(curve)), curve)
+        AnalyticCapFloorEngine(_model(curve), curve)
     )
     _MC_TOL(instrument.npv(), expected["npv"])
 

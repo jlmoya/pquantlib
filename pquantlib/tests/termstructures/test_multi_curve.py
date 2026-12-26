@@ -269,10 +269,9 @@ def test_cycle_members_stay_alive_through_any_member(cycle: _Cycle) -> None:
 def test_multi_curve_update_fans_out_without_recursing(cycle: _Cycle) -> None:
     """# C++ parity: multicurve.cpp:73-76.
 
-    C++ terminates because each member is a LazyObject that stops
-    re-notifying on the second lap; pquantlib's TermStructure notifies
-    unconditionally, so ``MultiCurve.update`` carries an explicit latch. If
-    the latch were missing this call would blow the stack.
+    It terminates because the MultiCurve observes what its members observe and
+    not the members: what they notify does not come back to it. The number of
+    notifications is compared in ``test_bootstrap_notifications.py``.
     """
     cycle.multi_curve.update()
 

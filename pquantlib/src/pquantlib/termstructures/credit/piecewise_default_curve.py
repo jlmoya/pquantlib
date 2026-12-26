@@ -33,6 +33,7 @@ from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.math.interpolations.log_linear import LogLinearInterpolation
 from pquantlib.patterns.lazy_object import LazyObject
+from pquantlib.patterns.observer import register_with_observables
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap.iterative_bootstrap import (
     BootstrapFactory,
@@ -155,8 +156,8 @@ class PiecewiseDefaultCurve(DefaultProbabilityTermStructure, LazyObject):
             bootstrap.setup(self)
         else:
             self._bootstrap = (bootstrap or IterativeBootstrap)(self, self._instruments, self._traits)
-        for helper in self._instruments:
-            helper.register_with(self)
+            for helper in self._instruments:
+                register_with_observables(self, helper)
 
     # ---- LazyObject and Observer ------------------------------------------
 

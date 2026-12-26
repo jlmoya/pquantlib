@@ -1,7 +1,7 @@
 """ShortRateTree — recombining trinomial lattice for 1-factor short-rate models.
 
 # C++ parity: nested ``OneFactorModel::ShortRateTree`` in
-# ql/models/shortrate/onefactormodel.{hpp,cpp} (v1.42.1).
+# ql/models/shortrate/onefactormodel.{hpp,cpp} (v1.44.1).
 
 The C++ class is a nested member of ``OneFactorModel`` and uses the
 ``TreeLattice1D<ShortRateTree>`` CRTP base.  PQuantLib promotes it
@@ -19,10 +19,11 @@ Two construction modes (matching C++):
   * **Plain**: ``ShortRateTree(trinomial, dynamics, grid)`` — assumes
     the dynamics already produces the correct discount-bond fit at
     every state (Vasicek / CIR / HullWhite — closed-form fitting).
-  * **Numerical fit**: ``ShortRateTree(trinomial, dynamics, phi, grid)``
+  * **Numerical fit**: ``ShortRateTree(trinomial, dynamics, grid, phi)``
     — calibrates a ``TermStructureFittingParameterImpl`` (``phi``) by
     Brent-solving for the theta(i) that makes the lattice reprice the
-    market discount at each grid point. Used by BlackKarasinski.
+    discount of ``phi``'s curve at each grid point. Used by
+    ExtendedCoxIngersollRoss.
 
 # C++ parity: there's an optional ``spread`` field that adds a
 # constant credit spread to the short rate. We carry it for parity.
@@ -32,6 +33,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.math.solvers1d.brent import Brent
@@ -43,7 +45,6 @@ if TYPE_CHECKING:
     from pquantlib.models.shortrate.onefactor.one_factor_model import (
         ShortRateDynamics,
     )
-    from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.time_grid import TimeGrid
 
 
@@ -62,28 +63,20 @@ class ShortRateTree(TreeLattice1D):
         dynamics: ShortRateDynamics,
         time_grid: TimeGrid,
         phi: TermStructureFittingParameterImpl | None = None,
-        term_structure: YieldTermStructure | None = None,
     ) -> None:
         """Construct the lattice — either plain or with numerical fitting.
 
         # C++ parity: two ctors in onefactormodel.{hpp,cpp}:
-        #   - plain: (tree, dynamics, timeGrid) — onefactormodel.cpp:79-83.
+        #   - plain: (tree, dynamics, timeGrid) — onefactormodel.cpp:83-87.
         #   - numerical-fit: (tree, dynamics, phi, timeGrid) —
-        #     onefactormodel.cpp:56-77.
-
-        Pass ``phi`` (and ``term_structure``) to enable numerical fitting.
-        The fitter calibrates ``phi(t_i)`` by Brent-solving for the
-        theta that makes the lattice reprice the curve's discount at
-        each ``t_{i+1}``.
+        #     onefactormodel.cpp:56-81.
         """
         super().__init__(time_grid=time_grid, n_branches=3)
         self._tree: TrinomialTree = tree
         self._dynamics: ShortRateDynamics = dynamics
         self._spread: float = 0.0
-        # # C++ parity: only numerically fit when both phi and curve
-        # # are supplied (the plain ctor doesn't touch the cache).
-        if phi is not None and term_structure is not None:
-            self._numerically_fit(phi, term_structure)
+        if phi is not None:
+            self._numerically_fit(phi)
 
     # --- inspectors -------------------------------------------------------
 
@@ -129,18 +122,17 @@ class ShortRateTree(TreeLattice1D):
         r = self._dynamics.short_rate(self._time_grid[i], x) + self._spread
         return ieee.exp(-r * self._time_grid.dt(i))
 
-    # --- numerical fitting machinery (BlackKarasinski-style) -------------
+    # --- numerical fitting machinery --------------------------------------
 
-    def _numerically_fit(
-        self,
-        phi: TermStructureFittingParameterImpl,
-        term_structure: YieldTermStructure,
-    ) -> None:
+    def _numerically_fit(self, phi: TermStructureFittingParameterImpl) -> None:
         """Solve for theta(t_i) at each grid time via Brent.
 
-        # C++ parity: onefactormodel.cpp:56-77 (the ``ShortRateTree``
+        # C++ parity: onefactormodel.cpp:56-81 (the ``ShortRateTree``
         # numerical-impl ctor body).
         """
+        term_structure = phi.term_structure
+        if term_structure is None:
+            qassert.fail("empty Handle cannot be dereferenced")
         phi.reset()
         value = 1.0
         v_min = -100.0

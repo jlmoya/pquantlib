@@ -18,7 +18,6 @@ This module hosts two classes:
 from __future__ import annotations
 
 from collections.abc import Sequence
-from enum import IntEnum
 from typing import TYPE_CHECKING
 
 from pquantlib import qassert
@@ -27,10 +26,8 @@ from pquantlib.experimental.math.latent_model import (
     CopulaFactory,
     CopulaPolicy,
     LatentModel,
+    LatentModelIntegrationType,
     LMIntegration,
-)
-from pquantlib.experimental.math.latent_model import (
-    LatentModelIntegrationType as CanonicalIntegrationType,
 )
 from pquantlib.math import ieee
 from pquantlib.math.ieee import divide
@@ -39,22 +36,6 @@ from pquantlib.quotes.quote import Quote
 if TYPE_CHECKING:
     from pquantlib.experimental.credit.basket import Basket
     from pquantlib.time.date import Date
-
-
-class LatentModelIntegrationType(IntEnum):
-    """Integration algorithm a latent model integrates its density with.
-
-    # C++ parity: ``namespace LatentModelIntegrationType`` in
-    # ql/experimental/math/latentmodel.hpp:98-107 (v1.43).
-
-    # Port note: this is the credit package's spelling of the enum. The
-    # canonical port lives next to ``LatentModel`` in
-    # ``pquantlib.experimental.math.latent_model``; the values are the same,
-    # and :func:`create_lm_integration` forwards to that module's factory.
-    """
-
-    GaussianQuadrature = 0
-    Trapezoid = 1
 
 
 def create_lm_integration(
@@ -70,9 +51,7 @@ def create_lm_integration(
     # the magic numbers (quadrature order 25; per-axis
     # ``TrapezoidIntegral<Default>(1e-4, 20)`` over ``[-35, 35]``) live there.
     """
-    return LatentModel.IntegrationFactory.create_lm_integration(
-        dimension, CanonicalIntegrationType(int(integral_type))
-    )
+    return LatentModel.IntegrationFactory.create_lm_integration(dimension, integral_type)
 
 
 class DefaultLatentModel(LatentModel):

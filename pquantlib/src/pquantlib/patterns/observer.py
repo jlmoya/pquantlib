@@ -122,20 +122,16 @@ class Observable:
 
 
 class KeepsObservables:
-    """An observer that says what it observes, and can stop observing all of it.
+    """An observer that can stop observing all that it observes.
 
-    # C++ parity: ``Observer::observables_`` and ``unregisterWithAll`` (ql/patterns/observable.hpp, v1.44.1), which every
-    # observer of C++ has. In the port only those have them that are asked for them, which are the cash flows.
+    # C++ parity: ``Observer::unregisterWithAll`` (ql/patterns/observable.hpp, v1.44.1), which every observer of C++ has.
+    # In the port only those have it that are asked for it, which are the cash flows.
     """
-
-    def observables(self) -> list[Observable]:
-        assert isinstance(self, Observer)
-        return list(_watched_by(self).values())
 
     def unregister_with_all(self) -> None:
         """Observe nothing any more; what was calculated stays until ``update`` is called."""
         assert isinstance(self, Observer)
-        for observable in self.observables():
+        for observable in list(_watched_by(self).values()):
             observable.unregister_with(self)
 
 
@@ -143,6 +139,16 @@ def observe(observer: Observer, subject: object) -> None:
     """Register ``observer`` with ``subject``; ``None``, the port's empty handle, notifies nobody."""
     if isinstance(subject, Observable):
         subject.register_with(observer)
+
+
+def register_with_observables(observer: Observer, other: object) -> None:
+    """Register ``observer`` with everything that ``other`` observes, but not with ``other`` itself.
+
+    # C++ parity: ``Observer::registerWithObservables`` (ql/patterns/observable.hpp:247-252, v1.44.1).
+    """
+    if isinstance(other, Observer):
+        for observable in list(_watched_by(other).values()):
+            observable.register_with(observer)
 
 
 def stop_observing(observer: Observer, subject: object) -> None:

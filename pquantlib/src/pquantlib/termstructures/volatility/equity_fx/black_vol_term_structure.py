@@ -40,6 +40,7 @@ from abc import abstractmethod
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.ieee import sqrt
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -249,6 +250,10 @@ class BlackVolTermStructure(VolatilityTermStructure):
         qassert.require(v2 >= v1, "variances must be non-decreasing")
         return v2 - v1
 
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVolTermStructure, self, visitor):
+            qassert.fail("not a Black-volatility term structure visitor")
+
 
 class BlackVolatilityTermStructure(BlackVolTermStructure):
     """Adapter: subclasses implement only ``_black_vol_impl``.
@@ -264,6 +269,10 @@ class BlackVolatilityTermStructure(BlackVolTermStructure):
     @abstractmethod
     def _black_vol_impl(self, t: float, strike: float) -> float:
         """Subclass: Black volatility at ``(t, strike)``."""
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVolatilityTermStructure, self, visitor):
+            super().accept(visitor)
 
 
 class BlackVarianceTermStructure(BlackVolTermStructure):
@@ -282,3 +291,7 @@ class BlackVarianceTermStructure(BlackVolTermStructure):
     @abstractmethod
     def _black_variance_impl(self, t: float, strike: float) -> float:
         """Subclass: Black variance at ``(t, strike)``."""
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVarianceTermStructure, self, visitor):
+            super().accept(visitor)

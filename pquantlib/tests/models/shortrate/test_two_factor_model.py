@@ -1,18 +1,14 @@
 """Tests for the abstract TwoFactorModel base + ShortRateModel.
 
 # C++ parity: ql/models/shortrate/twofactormodel.{hpp,cpp} +
-#             ql/models/model.hpp::ShortRateModel @ v1.42.1.
+#             ql/models/model.hpp::ShortRateModel @ v1.44.1.
 """
 
 from __future__ import annotations
 
 import math
 
-import pytest
-
-from pquantlib.exceptions import LibraryException
-from pquantlib.models.model import CalibratedModel
-from pquantlib.models.shortrate.short_rate_model import ShortRateModel
+from pquantlib.models.model import CalibratedModel, ShortRateModel
 from pquantlib.models.shortrate.two_factor_model import ShortRateDynamics, TwoFactorModel
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 
@@ -50,27 +46,3 @@ def test_short_rate_dynamics_exposes_processes_and_correlation() -> None:
     assert dyn.y_process is y_proc
     assert dyn.correlation == -0.5
     assert math.isclose(dyn.short_rate(0.0, 0.01, 0.02), 0.03, abs_tol=1e-14)
-
-
-def test_tree_raises_deferred_exception() -> None:
-    """tree(grid) on TwoFactorModel raises LibraryException pending Lattice2D port.
-
-    # C++ parity: twofactormodel.cpp:29-40 — builds TreeLattice2D from
-    # two TrinomialTrees. Both deferred per L4 carve-out.
-    """
-    # Minimal concrete subclass to exercise tree().
-    class _Stub(TwoFactorModel):
-        def dynamics(self) -> ShortRateDynamics:
-            class _D(ShortRateDynamics):
-                def short_rate(self, t: float, x: float, y: float) -> float:
-                    return 0.0
-
-            return _D(
-                OrnsteinUhlenbeckProcess(0.1, 0.01),
-                OrnsteinUhlenbeckProcess(0.1, 0.01),
-                0.0,
-            )
-
-    stub = _Stub(n_params=0)
-    with pytest.raises(LibraryException, match="Lattice"):
-        stub.tree(grid=None)  # type: ignore[arg-type]

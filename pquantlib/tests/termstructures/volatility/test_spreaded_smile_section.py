@@ -98,7 +98,7 @@ def test_spreaded_smile_section_propagates_spread_quote_updates() -> None:
         def update(self) -> None:
             counts[0] += 1
 
-    # Pin the listener strongly to defeat the WeakSet observer storage.
+    # The section has only a weak reference to it.
     listener = _Counter()
     section.register_with(listener)
     spread.set_value(0.010)

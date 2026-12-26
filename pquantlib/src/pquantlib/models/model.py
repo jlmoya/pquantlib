@@ -17,11 +17,6 @@ needs to MRO-multi-inherit from both ``OneFactorModel`` (CalibratedModel
 subclass) and ``AffineModel``, which Python only supports cleanly with
 a concrete (abstract) class.
 
-``ShortRateModel`` is added here in L4-B — it's the CalibratedModel
-subclass with the abstract ``tree(TimeGrid)`` method. The tree() impl
-itself is deferred per the cluster spec (TrinomialTree + lattice
-plumbing carry-overs).
-
 L4-A scope (this module): the three abstract bases required to define
 ``calibrate()`` semantics. Concrete models land in L4-B/C/D/E.
 
@@ -33,20 +28,14 @@ Calibrate() orchestration:
 2. Apply the constraint (model's own PrivateConstraint composed with
    any user-supplied extra constraint).
 3. Build the ``Problem(cost_function, constraint, current_params)``.
-4. Project away any fixed parameters via the inline ``Projection``
-   helper (so the optimizer only sees free parameters).
+4. Project away any fixed parameters via ``Projection``, so the
+   optimizer only sees free parameters.
 5. Call ``method.minimize(problem, end_criteria)``.
 6. Reconstruct the full param vector via ``Projection.include`` and
    set it on the model.
 
 Divergences from C++:
 
-- ``ProjectedConstraint`` is not separately ported in L4-A — its only
-  consumer was ``CalibratedModel::calibrate``, so its logic is inlined
-  here. The L4-B/C/D/E clusters won't need it independently.
-- ``CompositeConstraint`` is also inlined as ``_AndConstraint`` —
-  this matches the C++ ``CompositeConstraint`` semantics exactly (and
-  was carried over from L1-D).
 - ``null_deleter`` (used in C++ ``CalibrationFunction`` to break a
   shared_ptr cycle between model and cost function) is unneeded in
   Python — we just hold a regular reference, since Python's GC
@@ -63,18 +52,22 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
-from pquantlib.math.optimization.constraint import Constraint
+from pquantlib.math.optimization.constraint import CompositeConstraint, Constraint
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.end_criteria import Type
 from pquantlib.math.optimization.problem import Problem
+from pquantlib.math.optimization.projected_constraint import ProjectedConstraint
+from pquantlib.math.optimization.projection import Projection
 from pquantlib.models.parameter import Parameter
 from pquantlib.patterns.observer import Observable
 
 if TYPE_CHECKING:
     from pquantlib.math.optimization.end_criteria import EndCriteria
     from pquantlib.math.optimization.optimization_method import OptimizationMethod
+    from pquantlib.methods.lattices.lattice import Lattice
     from pquantlib.payoffs import OptionType
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+    from pquantlib.time.time_grid import TimeGrid
 
 
 @runtime_checkable
@@ -91,100 +84,8 @@ class _CalibrationHelperLike(Protocol):
 
 
 # ---------------------------------------------------------------------
-# Internal helpers (Projection + composite constraints)
+# Internal helpers
 # ---------------------------------------------------------------------
-
-
-class _Projection:
-    """Map between full-parameter and free-parameter vectors.
-
-    # C++ parity: ``class Projection`` in
-    # ql/math/optimization/projection.{hpp,cpp} (v1.42.1).
-
-    Given a full parameter vector ``p`` and a list of "fix" flags
-    indicating which entries are held constant, ``project(p)``
-    returns the subset of free entries; ``include(q)`` reconstructs
-    the full vector by re-injecting the fixed entries.
-
-    Inlined here rather than in ``math/optimization`` because L4-A
-    is its only consumer. If a later cluster needs it independently,
-    promote to ``pquantlib.math.optimization.projection``.
-    """
-
-    __slots__ = ("_fix_parameters", "_fixed_parameters", "_num_free_parameters")
-
-    def __init__(
-        self,
-        parameter_values: npt.NDArray[np.float64],
-        fix_parameters: list[bool] | None = None,
-    ) -> None:
-        n = int(parameter_values.size)
-        self._fixed_parameters: npt.NDArray[np.float64] = parameter_values.astype(np.float64, copy=True)
-        self._fix_parameters: list[bool] = (
-            list(fix_parameters) if fix_parameters is not None and len(fix_parameters) > 0 else [False] * n
-        )
-        qassert.require(
-            len(self._fix_parameters) == n,
-            f"fix_parameters.size ({len(self._fix_parameters)}) != parameters.size ({n})",
-        )
-        self._num_free_parameters: int = sum(1 for f in self._fix_parameters if not f)
-        qassert.require(self._num_free_parameters > 0, "numberOfFreeParameters==0")
-
-    def project(self, parameters: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        """Return the free entries of ``parameters``.
-
-        # C++ parity: ``Projection::project`` in projection.cpp:54-65.
-        """
-        qassert.require(
-            int(parameters.size) == len(self._fix_parameters),
-            f"parameters.size ({parameters.size}) != fix.size ({len(self._fix_parameters)})",
-        )
-        return np.array(
-            [parameters[j] for j in range(len(self._fix_parameters)) if not self._fix_parameters[j]],
-            dtype=np.float64,
-        )
-
-    def include(self, projected_parameters: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        """Reconstruct the full parameter vector from the free entries.
-
-        # C++ parity: ``Projection::include`` in projection.cpp:67-78.
-        """
-        qassert.require(
-            int(projected_parameters.size) == self._num_free_parameters,
-            f"projected.size ({projected_parameters.size}) != free count ({self._num_free_parameters})",
-        )
-        y = self._fixed_parameters.copy()
-        i = 0
-        for j in range(y.size):
-            if not self._fix_parameters[j]:
-                y[j] = projected_parameters[i]
-                i += 1
-        return y
-
-
-class _AndConstraint(Constraint):
-    """Conjunction of two constraints.
-
-    # C++ parity: ``class CompositeConstraint`` in
-    # ql/math/optimization/constraint.hpp:140-174 (v1.42.1).
-
-    Inlined here per the module docstring's divergence note.
-    """
-
-    __slots__ = ("_c1", "_c2")
-
-    def __init__(self, c1: Constraint, c2: Constraint) -> None:
-        self._c1: Constraint = c1
-        self._c2: Constraint = c2
-
-    def test(self, params: npt.NDArray[np.float64]) -> bool:
-        return self._c1.test(params) and self._c2.test(params)
-
-    def upper_bound(self, params: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        return np.minimum(self._c1.upper_bound(params), self._c2.upper_bound(params))
-
-    def lower_bound(self, params: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        return np.maximum(self._c1.lower_bound(params), self._c2.lower_bound(params))
 
 
 class _PrivateConstraint(Constraint):
@@ -376,12 +277,12 @@ class _CalibrationFunction(CostFunction):
         model: CalibratedModel,
         instruments: Sequence[_CalibrationHelperLike],
         weights: list[float],
-        projection: _Projection,
+        projection: Projection,
     ) -> None:
         self._model: CalibratedModel = model
         self._instruments: Sequence[_CalibrationHelperLike] = instruments
         self._weights: list[float] = weights
-        self._projection: _Projection = projection
+        self._projection: Projection = projection
 
     def value(self, x: npt.NDArray[np.float64]) -> float:
         # C++ parity: model.cpp:46-54.
@@ -523,7 +424,7 @@ class CalibratedModel(Model):
         # C++ parity: ``CalibratedModel::value`` in model.cpp:117-124.
         """
         weights = [1.0] * len(instruments)
-        projection = _Projection(params)
+        projection = Projection(params)
         cf = _CalibrationFunction(self, instruments, weights, projection)
         return cf.value(params)
 
@@ -550,7 +451,7 @@ class CalibratedModel(Model):
         qassert.require(len(instruments) > 0, "no instruments provided")
 
         # Compose model's private constraint with any extra constraint.
-        c: Constraint = self._constraint if constraint is None else _AndConstraint(self._constraint, constraint)
+        c = self._constraint if constraint is None else CompositeConstraint(self._constraint, constraint)
 
         # Resolve weights (default = 1.0 per instrument).
         if weights is None or len(weights) == 0:
@@ -570,15 +471,9 @@ class CalibratedModel(Model):
                 f"mismatch between number of parameters ({prms.size}) and fixed-parameter specs ({len(fix_parameters)})",
             )
 
-        projection = _Projection(prms, fix_parameters)
+        projection = Projection(prms, fix_parameters)
         cf = _CalibrationFunction(self, instruments, w, projection)
-        # The C++ code wraps ``c`` in a ProjectedConstraint here so the
-        # optimizer only tests free parameters. pquantlib inlines that
-        # by giving the optimizer a "projected" view of the constraint:
-        # a constraint whose ``test`` round-trips through include() so
-        # the per-Parameter constraint logic still operates on the full
-        # param vector.
-        projected_constraint = _ProjectedConstraintAdapter(c, projection)
+        projected_constraint = ProjectedConstraint(c, projection=projection)
         problem = Problem(cf, projected_constraint, projection.project(prms))
         self._end_criteria = method.minimize(problem, end_criteria)
         result = problem.current_value
@@ -586,36 +481,6 @@ class CalibratedModel(Model):
         self._problem_values = problem.values(result)
         self._function_evaluation = problem.function_evaluation
         self.notify_observers()
-
-
-class _ProjectedConstraintAdapter(Constraint):
-    """Constraint adapter that lifts a free-param vector to full-param.
-
-    # C++ parity: ``class ProjectedConstraint`` in
-    # ql/math/optimization/projectedconstraint.hpp (v1.42.1).
-
-    The optimizer sees the free parameters and tests this adapter,
-    which uses Projection.include to lift the free vector to the
-    full vector and forwards the test to the underlying constraint.
-    """
-
-    __slots__ = ("_constraint", "_projection")
-
-    def __init__(self, constraint: Constraint, projection: _Projection) -> None:
-        self._constraint: Constraint = constraint
-        self._projection: _Projection = projection
-
-    def test(self, params: npt.NDArray[np.float64]) -> bool:
-        return self._constraint.test(self._projection.include(params))
-
-    def upper_bound(self, params: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        full_ub = self._constraint.upper_bound(self._projection.include(params))
-        # Subset the upper bound by the projection mask.
-        return self._projection.project(full_ub)
-
-    def lower_bound(self, params: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        full_lb = self._constraint.lower_bound(self._projection.include(params))
-        return self._projection.project(full_lb)
 
 
 # ---------------------------------------------------------------------
@@ -698,16 +563,17 @@ class ShortRateModel(CalibratedModel):
     """Abstract one-/multi-factor short-rate model.
 
     # C++ parity: ``class ShortRateModel : public CalibratedModel`` in
-    # ql/models/model.hpp:141-145 (v1.42.1).
-
-    Has ``tree(TimeGrid) -> Lattice`` as the only added abstract — its
-    implementation depends on TrinomialTree / Lattice lattice machinery
-    that is deferred per the L1 carve-outs. Concrete short-rate models
-    in L4-B (Vasicek/HullWhite/CIR) declare the method but raise
-    ``LibraryException("tree not yet implemented")`` when called.
+    # ql/models/model.hpp:139-145 (v1.44.1).
     """
 
     def __init__(self, n_arguments: int) -> None:
         # C++ parity: model.cpp ShortRateModel ctor — forwards to
         # CalibratedModel(n_arguments).
         super().__init__(n_arguments)
+
+    @abstractmethod
+    def tree(self, grid: TimeGrid) -> Lattice:
+        """The lattice of this model on ``grid``.
+
+        # C++ parity: pure-virtual ``ShortRateModel::tree(const TimeGrid&)``.
+        """

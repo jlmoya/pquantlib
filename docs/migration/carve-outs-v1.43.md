@@ -84,14 +84,6 @@ Still deferred (covered elsewhere in Phase 11 plan):
 
 ## Category 2 — Engine-pair carry-overs
 
-### Tree/lattice multi-asset
-
-- **TreeLattice2D + G2.tree()**: 2-D lattice for G2 tree-based engines. G2 swaption is supported via `G2SwaptionEngine` (1-D analytic integration); the tree variant defers.
-- **TFLattice variants** (TF-lattice scheme): one-off specialty.
-- **Joshi4 / AdditiveEQP / Trigeorgis tree builders**: equity tree alternatives to CRR / JarrowRudd / Tian / LeisenReimer.
-
-**Why deferred:** TreeLattice2D needs care + 2-D backward induction; the analytic G2SwaptionEngine covers the common case.
-
 ### Multi-asset finite-difference — **CLOSED** (partially by Phase 11 W5-C, remainder by the v1.43 wave-9 finish)
 
 - **`ql/methods/finitedifferences/*`** beyond the 1-D Black-Scholes subset ported in L5-D (~110 of 120 files).

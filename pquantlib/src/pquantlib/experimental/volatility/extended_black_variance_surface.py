@@ -33,6 +33,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
@@ -190,6 +191,10 @@ class ExtendedBlackVarianceSurface(BlackVarianceTermStructure):
             return self._variance_surface(t, k, allow_extrapolation=True)
         # t > times[-1]: flat-variance-per-time extrapolation.
         return self._variance_surface(t_max, k, allow_extrapolation=True) * t / t_max
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(ExtendedBlackVarianceSurface, self, visitor):
+            super().accept(visitor)
 
 
 __all__ = ["ExtendedBlackVarianceSurface", "Extrapolation"]

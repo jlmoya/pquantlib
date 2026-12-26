@@ -1,13 +1,13 @@
 """CPIBondHelper — bootstrap from an inflation-linked bond price quote.
 
 # C++ parity: ql/termstructures/yield/bondhelpers.{hpp,cpp} class CPIBondHelper
-# (v1.43).
+# (v1.44.1).
 
 C++ declares this class in ``bondhelpers.hpp`` next to ``BondHelper`` and
 ``FixedRateBondHelper``; PQuantLib keeps it in its own module purely so that
 ``bond_helper.py`` does not have to import the whole inflation stack at
 module-load time.  It is the same class: a :class:`~pquantlib.termstructures.
-yield_.bond_helper.BondHelper` whose wrapped bond is a
+yield_.bond_helper.BondHelper` whose bond is a copy of a
 :class:`~pquantlib.instruments.bonds.cpi_bond.CPIBond`, so ``implied_quote``,
 ``set_term_structure`` and the date pair are all inherited unchanged.
 

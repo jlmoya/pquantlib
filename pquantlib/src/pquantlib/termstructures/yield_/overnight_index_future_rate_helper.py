@@ -22,8 +22,7 @@ from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.indexes.ibor.sofr import Sofr
 from pquantlib.indexes.overnight_index import OvernightIndex
-from pquantlib.patterns.observable_settings import ObservableSettings
-from pquantlib.patterns.observer import observe, unobserved
+from pquantlib.patterns.observer import register_with_observables, unobserved
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper, PillarChoice
@@ -76,9 +75,6 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
 
         # On no curve: the curve under construction must not notify the helper.
         self._index: OvernightIndex = overnight_index.clone(None)
-        observe(self, self._index)
-        observe(self, convexity_adjustment)
-        ObservableSettings().register_with(self)
         self._averaging_method: RateAveraging = averaging_method
         self._convexity_adjustment: Quote | None = convexity_adjustment
         self._value_date: Date = value_date
@@ -89,6 +85,8 @@ class OvernightIndexFutureRateHelper(BootstrapHelper[YieldTermStructureProtocol]
             self._index, value_date, maturity_date, convexity_adjustment,
             averaging_method,
         )
+        # C++ parity: overnightindexfutureratehelper.cpp:62.
+        register_with_observables(self, self._future)
         self._earliest_date = value_date
         self._latest_date = maturity_date
 

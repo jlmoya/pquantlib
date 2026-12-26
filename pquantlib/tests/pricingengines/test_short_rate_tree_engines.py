@@ -27,8 +27,10 @@ from pquantlib.instruments.cap_floor import Cap, CapFloor, Collar, Floor
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import Swaption
 from pquantlib.instruments.vanilla_swap import VanillaSwap
+from pquantlib.models.shortrate.onefactor.black_karasinski import BlackKarasinski
 from pquantlib.models.shortrate.onefactor.cox_ingersoll_ross import CoxIngersollRoss
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
+from pquantlib.models.shortrate.twofactor.g2 import G2
 from pquantlib.pricingengines.bond.tree_callable_bond_engine import (
     TreeCallableFixedRateBondEngine,
     TreeCallableZeroCouponBondEngine,
@@ -119,6 +121,8 @@ def test_swaptions(name: str) -> None:
     _compare(name + "second model", swaption.npv)
     second.set_params(_OTHER)
     _compare(name + "other parameters", swaption.npv)
+    engine.set_model(BlackKarasinski(market.curve, 0.1, 0.2))
+    _compare(name + "black-karasinski", swaption.npv)
     engine.set_model(_CIR)
     _compare(name + "cir without a curve", swaption.npv)
     swaption.set_pricing_engine(TreeSwaptionEngine(_CIR, 40, market.curve))
@@ -197,6 +201,8 @@ def test_callable_bonds(name: str) -> None:
     _compare(name + "cir without a curve", bond.npv)
     bond.set_pricing_engine(TreeCallableFixedRateBondEngine(None, 40))
     _compare(name + "without a model", bond.npv)
+    bond.set_pricing_engine(TreeCallableFixedRateBondEngine(G2(market.curve, 0.1, 0.01, 0.2, 0.012, -0.6), 12))
+    _compare(name + "g2 with a spread", with_spread)
 
 
 def test_swap() -> None:

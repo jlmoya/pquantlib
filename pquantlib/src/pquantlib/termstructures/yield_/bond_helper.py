@@ -6,24 +6,19 @@
 with a ``DiscountingBondEngine``, and reports the resulting clean or dirty
 price as the implied quote.
 
-C++ takes a COPY of the bond (``ext::make_shared<Bond>(*bond)``, which also
-slices it to the base class) so that the helper owns it outright and external
-code cannot attach a different pricing engine underneath the bootstrap. Python
-keeps the reference the caller passed — copying an instrument is not free here
-and the slicing has no Python analogue — so the C++ warning applies with more
-force: **discard the bond after building the helper, or at least never set a
-pricing engine on it.**
+The helper prices a copy of the bond (``ext::make_shared<Bond>(*bond)``), so
+the bond of the caller keeps its own engine. The copy is a plain ``Bond``: a
+callable bond, for instance, is priced without its rights.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.instruments.bond import BondPriceType as _BondPriceType
-from pquantlib.patterns.observer import unobserved
+from pquantlib.instruments.bond import Bond, BondPriceType
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
@@ -35,19 +30,7 @@ from pquantlib.time.period import Period
 from pquantlib.time.schedule import Schedule
 
 if TYPE_CHECKING:
-    from pquantlib.instruments.bond import Bond
-
-
-# C++ parity: ``Bond::Price::Type`` (ql/instruments/bond.hpp:64) is
-# ``enum Type { Dirty, Clean }``, i.e. Dirty == 0. This module used to declare
-# a SECOND enum of the same name with the values the other way round. Each was
-# internally consistent, so nothing broke until a value crossed between them --
-# which is exactly what ``FittingMethod::init()`` does
-# (fittedbonddiscountcurve.cpp:211: ``Bond::Price price(amount,
-# bondHelpers_[i]->priceType())``). Both call sites that needed it had to map
-# by NAME to stay correct. The duplicate is gone; this is a re-export of the
-# one definition, whose integers match C++.
-BondPriceType = _BondPriceType
+    from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
 class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
@@ -59,41 +42,39 @@ class BondHelper(BootstrapHelper[YieldTermStructureProtocol]):
         bond: Bond,
         price_type: BondPriceType = BondPriceType.Clean,
     ) -> None:
-        super().__init__(price)
-        self._bond: Bond = bond
-        self._price_type: BondPriceType = price_type
-        # C++ parity: bondhelpers.cpp:35-38. latestDate_ is the LAST CASHFLOW
-        # date, which can fall after the bond's maturity date because of
-        # payment-date adjustment; earliestDate_ is the next cashflow date.
-        self._latest_date = bond.cashflows()[-1].date()
-        self._earliest_date = bond.next_cash_flow_date()
-
-    # --- BootstrapHelper interface --------------------------------------
-
-    def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
-        """Attach the curve and re-engine the bond onto it.
-
-        # C++ parity: ``BondHelper::setTermStructure`` relinks a handle the
-        # engine already holds; without handles the engine is rebuilt instead.
-        """
-        super().set_term_structure(ts)
         # Local import: termstructures/ should not depend on pricingengines/
         # at module-load time.
         from pquantlib.pricingengines.bond.discounting_bond_engine import (  # noqa: PLC0415
             DiscountingBondEngine,
         )
 
-        with unobserved(ts):
-            self._bond.set_pricing_engine(DiscountingBondEngine(ts))  # type: ignore[arg-type]
+        super().__init__(price)
+        self._bond: Bond = Bond.copy_of(bond)
+        self._price_type: BondPriceType = price_type
+        # C++ parity: bondhelpers.cpp:35-38. latestDate_ is the LAST CASHFLOW
+        # date, which can fall after the bond's maturity date because of
+        # payment-date adjustment; earliestDate_ is the next cashflow date.
+        self._latest_date = self._bond.cashflows()[-1].date()
+        self._earliest_date = self._bond.next_cash_flow_date()
+        self._engine = DiscountingBondEngine(None)
+        self._bond.set_pricing_engine(self._engine)
+
+    # --- BootstrapHelper interface --------------------------------------
+
+    def set_term_structure(self, ts: YieldTermStructureProtocol) -> None:
+        """Discount the bond on the curve, without following its changes.
+
+        # C++ parity: ``BondHelper::setTermStructure`` (bondhelpers.cpp:44-51).
+        """
+        self._engine.set_discount_curve(cast("YieldTermStructure", ts), follow=False)
+        super().set_term_structure(ts)
 
     def implied_quote(self) -> float:
         """Clean or dirty price of the bond under the bootstrapped curve.
 
-        # C++ parity: ``BondHelper::impliedQuote`` (bondhelpers.cpp:53-69).
+        # C++ parity: ``BondHelper::impliedQuote`` (bondhelpers.cpp:53-70).
         """
-        qassert.require(
-            self._term_structure is not None, "BondHelper: term structure not set"
-        )
+        qassert.require(self._term_structure is not None, "term structure not set")
         # C++ forces a recalculation because the helper deliberately did not
         # register as an observer of the curve.
         self._bond.recalculate()

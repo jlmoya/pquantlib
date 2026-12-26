@@ -16,7 +16,9 @@ from __future__ import annotations
 
 from abc import abstractmethod
 
+from pquantlib import qassert
 from pquantlib.daycounters.day_counter import DayCounter
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility_term_structure import VolatilityTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
@@ -68,3 +70,7 @@ class LocalVolTermStructure(VolatilityTermStructure):
         self.check_time_range(t, extrapolate)
         self.check_strike(underlying_level, extrapolate)
         return self._local_vol_impl(t, underlying_level)
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(LocalVolTermStructure, self, visitor):
+            qassert.fail("not a local-volatility term structure visitor")

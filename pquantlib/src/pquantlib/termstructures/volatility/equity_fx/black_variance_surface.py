@@ -34,6 +34,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.matrix import Matrix
+from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.termstructures.volatility.equity_fx.black_vol_term_structure import (
     BlackVarianceTermStructure,
 )
@@ -143,3 +144,7 @@ class BlackVarianceSurface(BlackVarianceTermStructure):
             * t
             / float(self._times[-1])
         )
+
+    def accept(self, visitor: AcyclicVisitor) -> None:
+        if not visit_as(BlackVarianceSurface, self, visitor):
+            super().accept(visitor)
