@@ -65,6 +65,7 @@ from pquantlib.methods.finitedifferences.utilities.fdm_inner_value_calculator im
 )
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.models.shortrate.twofactor.g2 import G2
+from pquantlib.patterns.observer import Observable, observe, stop_observing
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -90,18 +91,18 @@ def _calendar_or_none(ts: YieldTermStructure) -> Calendar | None:
 
 
 @final
-class _RelinkableYieldTermStructure:
+class _RelinkableYieldTermStructure(Observable):
     """Stable curve object whose inner link can be swapped.
 
     # C++ parity: the ``RelinkableHandle<YieldTermStructure> disTs_, fwdTs_``
     # members. PQuantLib threads term structures directly, so the relinking
     # behaviour is provided by this tiny forwarder instead. It satisfies
-    # ``YieldTermStructureProtocol`` (the surface ``IborIndex`` needs).
+    # ``YieldTermStructureProtocol`` (the surface ``IborIndex`` needs), and
+    # like the handle it notifies of a new link and of what the curve says.
     """
 
-    __slots__ = ("_link",)
-
     def __init__(self) -> None:
+        super().__init__()
         self._link: FdmAffineModelTermStructure | None = None
 
     def empty(self) -> bool:
@@ -110,7 +111,15 @@ class _RelinkableYieldTermStructure:
 
     def link_to(self, ts: FdmAffineModelTermStructure) -> None:
         """# C++ parity: ``RelinkableHandle::linkTo``."""
+        if ts is self._link:
+            return
+        stop_observing(self, self._link)
         self._link = ts
+        observe(self, ts)
+        self.notify_observers()
+
+    def update(self) -> None:
+        self.notify_observers()
 
     def current_link(self) -> FdmAffineModelTermStructure:
         """# C++ parity: ``Handle::currentLink()``."""
