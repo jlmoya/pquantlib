@@ -1,0 +1,948 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "npv": 1.7922572866465625
+   },
+   "inputs": {},
+   "name": "standard/european/payer/plain"
+  },
+  {
+   "expected": {
+    "npv": 2.1009244860228917,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/plain"
+  },
+  {
+   "expected": {
+    "npv": 2.064514998503634
+   },
+   "inputs": {},
+   "name": "converted/payer/plain"
+  },
+  {
+   "expected": {
+    "npv": 2.154142094530179
+   },
+   "inputs": {},
+   "name": "standard/european/payer/spread"
+  },
+  {
+   "expected": {
+    "npv": 2.4168735737288976,
+    "probabilities": [
+     0.4124826515715609,
+     0.2898104499477468,
+     0.05995513450611375,
+     0.24626838927166786
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/spread"
+  },
+  {
+   "expected": {
+    "npv": 2.3749286019497564
+   },
+   "inputs": {},
+   "name": "converted/payer/spread"
+  },
+  {
+   "expected": {
+    "npv": 1.7920649655590688
+   },
+   "inputs": {},
+   "name": "standard/european/payer/lag"
+  },
+  {
+   "expected": {
+    "npv": 2.1006605964475935,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/lag"
+  },
+  {
+   "expected": {
+    "npv": 2.064207268398144
+   },
+   "inputs": {},
+   "name": "converted/payer/lag"
+  },
+  {
+   "expected": {
+    "npv": 1.7922572866465625
+   },
+   "inputs": {},
+   "name": "standard/european/payer/lookback"
+  },
+  {
+   "expected": {
+    "npv": 2.1009244860228917,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/lookback"
+  },
+  {
+   "expected": {
+    "npv": 2.064514998503634
+   },
+   "inputs": {},
+   "name": "converted/payer/lookback"
+  },
+  {
+   "expected": {
+    "npv": 1.779816952482779
+   },
+   "inputs": {},
+   "name": "standard/european/payer/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 2.0881570107166114,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 2.0519707814566135
+   },
+   "inputs": {},
+   "name": "converted/payer/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 1.7796283326090887
+   },
+   "inputs": {},
+   "name": "standard/european/payer/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 2.0878963992521355,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 2.0516670131349546
+   },
+   "inputs": {},
+   "name": "converted/payer/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 1.7922572866465625
+   },
+   "inputs": {},
+   "name": "standard/european/payer/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 2.1009244860228917,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 2.064514998503634
+   },
+   "inputs": {},
+   "name": "converted/payer/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 1.7922572866465625
+   },
+   "inputs": {},
+   "name": "standard/european/payer/averaged"
+  },
+  {
+   "expected": {
+    "npv": 2.1009244860228917,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/averaged"
+  },
+  {
+   "expected": {
+    "npv": 2.064514998503634
+   },
+   "inputs": {},
+   "name": "converted/payer/averaged"
+  },
+  {
+   "expected": {
+    "npv": 0.6474192400356695
+   },
+   "inputs": {},
+   "name": "standard/european/payer/other curve"
+  },
+  {
+   "expected": {
+    "npv": 0.984999263470842,
+    "probabilities": [
+     0.20013164620648774,
+     0.25664080551904517,
+     0.07065405858348055,
+     0.4861856098107165
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/other curve"
+  },
+  {
+   "expected": {
+    "npv": 0.9696032367741226
+   },
+   "inputs": {},
+   "name": "converted/payer/other curve"
+  },
+  {
+   "expected": {
+    "npv": 1.7920649655590688
+   },
+   "inputs": {},
+   "name": "standard/european/payer/no curve"
+  },
+  {
+   "expected": {
+    "npv": 2.1006605964475935,
+    "probabilities": [
+     0.4124826515715609,
+     0.12922296355353136,
+     0.18324514940685768,
+     0.28746884598293443
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/payer/no curve"
+  },
+  {
+   "expected": {
+    "npv": 2.064207268398144
+   },
+   "inputs": {},
+   "name": "converted/payer/no curve"
+  },
+  {
+   "expected": {
+    "npv": 0.9224593429837115
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/plain"
+  },
+  {
+   "expected": {
+    "npv": 1.2239242313004848,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/plain"
+  },
+  {
+   "expected": {
+    "npv": 1.189807142838787
+   },
+   "inputs": {},
+   "name": "converted/receiver/plain"
+  },
+  {
+   "expected": {
+    "npv": 0.7268551277348637
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/spread"
+  },
+  {
+   "expected": {
+    "npv": 1.0445337194945723,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/spread"
+  },
+  {
+   "expected": {
+    "npv": 1.0146602859427507
+   },
+   "inputs": {},
+   "name": "converted/receiver/spread"
+  },
+  {
+   "expected": {
+    "npv": 0.922197096523721
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/lag"
+  },
+  {
+   "expected": {
+    "npv": 1.2237715141558236,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/lag"
+  },
+  {
+   "expected": {
+    "npv": 1.1895199017353837
+   },
+   "inputs": {},
+   "name": "converted/receiver/lag"
+  },
+  {
+   "expected": {
+    "npv": 0.9224593429837115
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/lookback"
+  },
+  {
+   "expected": {
+    "npv": 1.2239242313004848,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/lookback"
+  },
+  {
+   "expected": {
+    "npv": 1.189807142838787
+   },
+   "inputs": {},
+   "name": "converted/receiver/lookback"
+  },
+  {
+   "expected": {
+    "npv": 0.9243189389696631
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 1.220108163787828,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 1.1860373728544253
+   },
+   "inputs": {},
+   "name": "converted/receiver/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 0.924056159206353
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 1.2199554255950846,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 1.1857501762241458
+   },
+   "inputs": {},
+   "name": "converted/receiver/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 0.9224593429837115
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 1.2239242313004848,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 1.189807142838787
+   },
+   "inputs": {},
+   "name": "converted/receiver/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 0.9224593429837115
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/averaged"
+  },
+  {
+   "expected": {
+    "npv": 1.2239242313004848,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/averaged"
+  },
+  {
+   "expected": {
+    "npv": 1.189807142838787
+   },
+   "inputs": {},
+   "name": "converted/receiver/averaged"
+  },
+  {
+   "expected": {
+    "npv": 2.2172973268398644
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/other curve"
+  },
+  {
+   "expected": {
+    "npv": 2.5301377342861677,
+    "probabilities": [
+     0.5873873812836611,
+     0.11424742820423743,
+     0.04039298250076113,
+     0.24536679445040027
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/other curve"
+  },
+  {
+   "expected": {
+    "npv": 2.4625822595995044
+   },
+   "inputs": {},
+   "name": "converted/receiver/other curve"
+  },
+  {
+   "expected": {
+    "npv": 0.922197096523721
+   },
+   "inputs": {},
+   "name": "standard/european/receiver/no curve"
+  },
+  {
+   "expected": {
+    "npv": 1.2237715141558236,
+    "probabilities": [
+     0.15352833700745508,
+     0.21230908654129563,
+     0.06146135159234748,
+     0.564699706229119
+    ]
+   },
+   "inputs": {},
+   "name": "standard/bermudan/receiver/no curve"
+  },
+  {
+   "expected": {
+    "npv": 1.1895199017353837
+   },
+   "inputs": {},
+   "name": "converted/receiver/no curve"
+  },
+  {
+   "expected": {
+    "npv": 2.1261137267405332,
+    "probabilities": [
+     0.6215218970936469,
+     0.03792405552029209,
+     0.10080737865152199,
+     0.2397009046139912
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/payer/simple/0"
+  },
+  {
+   "expected": {
+    "npv": 2.08032177747717,
+    "probabilities": [
+     0.6091815582363481,
+     0.03643104287689495,
+     0.09492120916861489,
+     0.2257047054404997
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/payer/exchanges/0"
+  },
+  {
+   "expected": {
+    "npv": 2.1257921213384026,
+    "probabilities": [
+     0.6215218970936469,
+     0.03792405552029209,
+     0.10080737865152199,
+     0.2397009046139912
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/payer/simple/2"
+  },
+  {
+   "expected": {
+    "npv": 2.079931488984762,
+    "probabilities": [
+     0.6091815582363481,
+     0.03643104287689495,
+     0.09492120916861489,
+     0.2257047054404997
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/payer/exchanges/2"
+  },
+  {
+   "expected": {
+    "npv": 0.727327690128063,
+    "probabilities": [
+     0.17658698570005582,
+     0.23609355434389473,
+     0.06753541663013617,
+     0.5244148349586835
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/receiver/simple/0"
+  },
+  {
+   "expected": {
+    "npv": 0.6973437486940223,
+    "probabilities": [
+     0.17308084496468068,
+     0.2267989085887366,
+     0.06359200580345442,
+     0.4937941141423164
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/receiver/exchanges/0"
+  },
+  {
+   "expected": {
+    "npv": 0.7271427896295525,
+    "probabilities": [
+     0.17658698570005582,
+     0.23609355434389473,
+     0.06753541663013617,
+     0.5244148349586835
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/receiver/simple/2"
+  },
+  {
+   "expected": {
+    "npv": 0.6970618407287344,
+    "probabilities": [
+     0.17308084496468068,
+     0.2267989085887366,
+     0.06359200580345442,
+     0.4937941141423164
+    ]
+   },
+   "inputs": {},
+   "name": "stepped/receiver/exchanges/2"
+  },
+  {
+   "expected": [
+    -2.6342194060638535,
+    1.4401714164138284,
+    6.583521070454991,
+    -3.0785711558389006,
+    0.31823869739107247,
+    4.5999664979819315,
+    -1.571648895048499,
+    0.2696440293532596,
+    2.644794959663015
+   ],
+   "inputs": {},
+   "name": "underlying/payer/simple"
+  },
+  {
+   "expected": [
+    -2.5642385481642123,
+    1.436554223095719,
+    6.488671409527207,
+    -3.0251431205260104,
+    0.3240129567229104,
+    4.546505303151434,
+    -1.5530506803542394,
+    0.2727935892843263,
+    2.6281205644237247
+   ],
+   "inputs": {},
+   "name": "underlying/payer/exchanges"
+  },
+  {
+   "expected": [
+    2.6342194060638535,
+    -1.4401714164138284,
+    -6.583521070454991,
+    3.0785711558389006,
+    -0.31823869739107247,
+    -4.5999664979819315,
+    1.571648895048499,
+    -0.2696440293532596,
+    -2.644794959663015
+   ],
+   "inputs": {},
+   "name": "underlying/receiver/simple"
+  },
+  {
+   "expected": [
+    2.5642385481642123,
+    -1.436554223095719,
+    -6.488671409527207,
+    3.0251431205260104,
+    -0.3240129567229104,
+    -4.546505303151434,
+    1.5530506803542394,
+    -0.2727935892843263,
+    -2.6281205644237247
+   ],
+   "inputs": {},
+   "name": "underlying/receiver/exchanges"
+  },
+  {
+   "expected": {
+    "npv": 1.7812218788071321
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/plain"
+  },
+  {
+   "expected": {
+    "error": "non zero spread (0.002) not allowed"
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/spread"
+  },
+  {
+   "expected": {
+    "npv": 1.7817523048568038
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/lag"
+  },
+  {
+   "expected": {
+    "npv": 1.7812218788071321
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/lookback"
+  },
+  {
+   "expected": {
+    "npv": 1.7812218788071321
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 1.7817523048568038
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 1.7812218788071321
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 1.7812218788071321
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/averaged"
+  },
+  {
+   "expected": {
+    "npv": 1.7817523048568038
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/other curve"
+  },
+  {
+   "expected": {
+    "npv": 1.7817523048568038
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/no curve"
+  },
+  {
+   "expected": {
+    "npv": 1.788802617662734
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/on a start"
+  },
+  {
+   "expected": {
+    "npv": 1.1631057979866068
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/in the first period"
+  },
+  {
+   "expected": {
+    "npv": 0.883506607520423
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/in the second period"
+  },
+  {
+   "expected": {
+    "npv": 1.4704150737259563
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/quarterly/0"
+  },
+  {
+   "expected": {
+    "npv": 1.4705650430586878
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/quarterly/3"
+  },
+  {
+   "expected": {
+    "npv": 1.852682038136006
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/ibor/unadjusted"
+  },
+  {
+   "expected": {
+    "npv": 1.8519539901586344
+   },
+   "inputs": {},
+   "name": "jamshidian/payer/ibor/following"
+  },
+  {
+   "expected": {
+    "npv": 0.9103671838578432
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/plain"
+  },
+  {
+   "expected": {
+    "error": "non zero spread (0.002) not allowed"
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/spread"
+  },
+  {
+   "expected": {
+    "npv": 0.9105584158411919
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/lag"
+  },
+  {
+   "expected": {
+    "npv": 0.9103671838578432
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/lookback"
+  },
+  {
+   "expected": {
+    "npv": 0.9103671838578432
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/lookback, shift"
+  },
+  {
+   "expected": {
+    "npv": 0.9105584158411919
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/lookback, shift, lockout, lag"
+  },
+  {
+   "expected": {
+    "npv": 0.9103671838578432
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/telescopic"
+  },
+  {
+   "expected": {
+    "npv": 0.9103671838578432
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/averaged"
+  },
+  {
+   "expected": {
+    "npv": 0.9105584158411919
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/other curve"
+  },
+  {
+   "expected": {
+    "npv": 0.9105584158411919
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/no curve"
+  },
+  {
+   "expected": {
+    "npv": 0.9176082709004494
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/on a start"
+  },
+  {
+   "expected": {
+    "npv": 0.5940210073183049
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/in the first period"
+  },
+  {
+   "expected": {
+    "npv": 0.4885509121327176
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/in the second period"
+  },
+  {
+   "expected": {
+    "npv": 0.9538622373514739
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/quarterly/0"
+  },
+  {
+   "expected": {
+    "npv": 0.9545236921726803
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/quarterly/3"
+  },
+  {
+   "expected": {
+    "npv": 0.8646209314076435
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/ibor/unadjusted"
+  },
+  {
+   "expected": {
+    "npv": 0.8631178048734784
+   },
+   "inputs": {},
+   "name": "jamshidian/receiver/ibor/following"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/swaption/gaussian1d_overnight"
+}

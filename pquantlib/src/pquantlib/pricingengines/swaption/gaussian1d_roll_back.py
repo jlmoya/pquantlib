@@ -1,8 +1,11 @@
-"""What the Gaussian1d swaption engines do with the values on the grid of states between two dates.
+"""What the Gaussian1d swaption engines share.
+
+That is what they do with the values on the grid of states between two dates, and the rate of a coupon of the
+floating leg.
 
 # C++ parity: the engines have these statements each for itself, once for the values of the option and once
-# more for the probabilities (ql/pricingengines/swaption/gaussian1dswaptionengine.cpp:117-257,
-# gaussian1dnonstandardswaptionengine.cpp:199-343, gaussian1dfloatfloatswaptionengine.cpp:212-424).
+# more for the probabilities (ql/pricingengines/swaption/gaussian1dswaptionengine.cpp:136-268,
+# gaussian1dnonstandardswaptionengine.cpp:226-379, gaussian1dfloatfloatswaptionengine.cpp:224-422).
 """
 
 from __future__ import annotations
@@ -13,6 +16,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from pquantlib.cashflows.overnight_indexed_coupon import OvernightIndexedCoupon
 from pquantlib.math import ieee
 from pquantlib.math.array import Array
 from pquantlib.models.shortrate.gaussian1d_model import (
@@ -23,19 +27,37 @@ from pquantlib.models.shortrate.gaussian1d_model import (
 from pquantlib.payoffs import OptionType
 
 if TYPE_CHECKING:
+    from pquantlib.cashflows.cash_flow import CashFlow
+    from pquantlib.indexes.ibor_index import IborIndex
     from pquantlib.quotes.quote import Quote
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+    from pquantlib.time.date import Date
 
 
 class Probabilities(IntEnum):
     """Which probabilities of exercise an engine gives, if any.
 
-    # C++ parity: the ``Probabilities`` enumeration of each engine (gaussian1dswaptionengine.hpp:48-52).
+    # C++ parity: the ``Probabilities`` enumeration of each engine (gaussian1dswaptionengine.hpp:62-67).
     """
 
     None_ = 0
     Naive = 1
     Digital = 2
+
+
+def floating_rate(
+    model: Gaussian1dModel, coupon: CashFlow, fixing: Date, index: IborIndex, expiry: Date, y: float
+) -> float:
+    """The rate of ``coupon`` at ``expiry`` in the state ``y``, without its gearing and spread.
+
+    That of an overnight coupon is compounded over the whole period. What counts is the coupon and not the
+    index: a leg of Ibor coupons on an overnight index has one fixing for each period.
+
+    # C++ parity: gaussian1dswaptionengine.cpp:274-280, gaussian1dnonstandardswaptionengine.cpp:78-83.
+    """
+    if isinstance(coupon, OvernightIndexedCoupon):
+        return model.compounded_rate(coupon, expiry, y, index.forecast_term_structure())
+    return model.forward_rate(fixing, expiry, y, index)
 
 
 class RollBack:
@@ -153,4 +175,4 @@ class ExerciseProbabilities:
         return [float(v) * scale for v in values]
 
 
-__all__ = ["ExerciseProbabilities", "Probabilities", "RollBack"]
+__all__ = ["ExerciseProbabilities", "Probabilities", "RollBack", "floating_rate"]
