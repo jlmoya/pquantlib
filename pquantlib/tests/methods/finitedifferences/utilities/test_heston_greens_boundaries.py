@@ -15,7 +15,7 @@ from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 
 
-def _greens(leverage: float) -> FdmHestonGreensFct:
+def _greens(leverage: float, sigma: float = 0.3) -> FdmHestonGreensFct:
     today = Date.from_ymd(2, Month.January, 2025)
     dc = Actual365Fixed()
     process = HestonProcess(
@@ -25,7 +25,7 @@ def _greens(leverage: float) -> FdmHestonGreensFct:
         v0=0.04,
         kappa=1.0,
         theta=0.04,
-        sigma=0.3,
+        sigma=sigma,
         rho=-0.5,
     )
     grid = FdmMesherComposite(Uniform1dMesher(4.0, 5.0, 3), Uniform1dMesher(0.01, 0.07, 3))
@@ -45,3 +45,9 @@ def test_greens_gaussian_one_year() -> None:
 def test_greens_gaussian_zero_time() -> None:
     values = _greens(1.0).get(0.0, FdmHestonGreensFct.Algorithm.Gaussian)
     assert math.isnan(values[0])
+
+
+def test_greens_gaussian_zero_sigma() -> None:
+    values = _greens(1.0, sigma=0.0).get(1.0, FdmHestonGreensFct.Algorithm.Gaussian)
+    assert len(values) == 9
+    assert all(math.isnan(value) for value in values)

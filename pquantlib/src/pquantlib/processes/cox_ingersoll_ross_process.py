@@ -27,6 +27,8 @@ trees and Monte-Carlo wrappers).
 
 from __future__ import annotations
 
+import math
+
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.distributions.cumulative_normal_distribution import (
@@ -45,7 +47,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
     ``CoxIngersollRossProcess(speed, vol, x0=0.0, level=0.0)``.
     """
 
-    __slots__ = ("_level", "_speed", "_volatility", "_x0")
+    __slots__ = ("_level", "_speed", "_variance_fraction", "_volatility", "_x0")
 
     def __init__(
         self,
@@ -67,6 +69,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         self._speed: float = float(speed)
         self._level: float = float(level)
         self._volatility: float = float(vol)
+        self._variance_fraction = ieee.divide(self._volatility * self._volatility, self._speed)
 
     # --- inspectors -----------------------------------------------------
 
@@ -113,7 +116,7 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         # argument. This idiosyncrasy is preserved for parity.
         exponent1 = ieee.exp(-self._speed * dt)
         exponent2 = ieee.exp(-2.0 * self._speed * dt)
-        fraction = ieee.divide(self._volatility * self._volatility, self._speed)
+        fraction = self._variance_fraction
         return (
             self._x0 * fraction * (exponent1 - exponent2)
             + self._level * fraction * (1.0 - exponent1) * (1.0 - exponent1)
@@ -131,16 +134,18 @@ class CoxIngersollRossProcess(StochasticProcess1D):
         Reference: Leif Andersen, "Efficient Simulation of the Heston
         Stochastic Volatility Model".
         """
-        ex = ieee.exp(-self._speed * dt)
-        m = self._level + (x0 - self._level) * ex
-        s2 = (
-            x0 * self._volatility * self._volatility * ex / self._speed * (1.0 - ex)
-            + self._level * self._volatility * self._volatility / (2.0 * self._speed) * (1.0 - ex) * (1.0 - ex)
-        )
+        speed, vol, level = self._speed, self._volatility, self._level
+        if speed == 0.0:
+            # Both variance terms divide by zero and multiply by 1 - exp(0).
+            return math.nan
+        ex = ieee.exp(-speed * dt)
+        m = level + (x0 - level) * ex
+        decay = 1.0 - ex
+        s2 = x0 * vol * vol * ex / speed * decay + level * vol * vol / (2.0 * speed) * decay * decay
         psi = s2 / (m * m)
 
         if psi <= 1.5:
-            two_over_psi = ieee.divide(2.0, psi)
+            two_over_psi = 2.0 / psi if psi else ieee.divide(2.0, psi)
             b2 = two_over_psi - 1.0 + ieee.sqrt(two_over_psi * (two_over_psi - 1.0))
             b = ieee.sqrt(b2)
             a = m / (1.0 + b2)

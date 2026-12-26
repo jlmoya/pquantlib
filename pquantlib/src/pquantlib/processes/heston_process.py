@@ -263,32 +263,33 @@ def _evolve_quadratic_exponential(
     """See L. Andersen, Efficient Simulation of the Heston Stochastic Volatility Model."""
     martingale, sigma, kappa, theta, ex, s2, k0, k1, k2, k3, k4, a_coef, drift = step
     m = theta + (v0 - theta) * ex
-    s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + s2
+    # QuantLib v1.44.1 hestonprocess.cpp:409-412,444. At zero kappa the cached
+    # variance term is already NaN, which fails the martingale check.
+    if kappa != 0.0:
+        s2 = v0 * sigma * sigma * ex / kappa * (1.0 - ex) + s2
     psi = s2 / (m * m)
 
     if psi < 1.5:
         two_over_psi = ieee.divide(2.0, psi)
-        b2 = two_over_psi - 1 + ieee.sqrt(two_over_psi * (two_over_psi - 1))
+        offset = two_over_psi - 1.0
+        b2 = offset + ieee.sqrt(two_over_psi * offset)
         b = ieee.sqrt(b2)
-        a = m / (1 + b2)
+        a = m / (1.0 + b2)
         if martingale:
-            if not a_coef < ieee.divide(1.0, 2 * a):
+            if not a_coef < ieee.divide(1.0, 2.0 * a):
                 qassert.fail("illegal value")
-            k0 = (
-                -a_coef * b2 * a / (1 - 2 * a_coef * a)
-                + 0.5 * ieee.log(1 - 2 * a_coef * a)
-                - (k1 + 0.5 * k3) * v0
-            )
+            denominator = 1.0 - 2.0 * a_coef * a
+            k0 = -a_coef * b2 * a / denominator + 0.5 * ieee.log(denominator) - (k1 + 0.5 * k3) * v0
         v1 = a * (b + dw1) * (b + dw1)
     else:
-        p = (psi - 1) / (psi + 1)
-        beta = (1 - p) / m
+        p = (psi - 1.0) / (psi + 1.0)
+        beta = (1.0 - p) / m
         u = _NORMAL_DISTRIBUTION(dw1)
         if martingale:
             if not a_coef < beta:
                 qassert.fail("illegal value")
-            k0 = -ieee.log(p + beta * (1 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
-        v1 = 0.0 if u <= p else ieee.log(ieee.divide(1 - p, 1 - u)) / beta
+            k0 = -ieee.log(p + beta * (1.0 - p) / (beta - a_coef)) - (k1 + 0.5 * k3) * v0
+        v1 = 0.0 if u <= p else ieee.log(ieee.divide(1.0 - p, 1.0 - u)) / beta
 
     return s0 * ieee.exp(drift + k0 + k1 * v0 + k2 * v1 + ieee.sqrt(k3 * v0 + k4 * v1) * dw0), v1
 
@@ -603,8 +604,11 @@ class HestonProcess(StochasticProcess):
         ex = ieee.exp(-kappa * dt)
         g1 = 0.5
         g2 = 0.5
-        k1 = g1 * dt * (kappa * rho / sigma - 0.5) - rho / sigma
-        k2 = g2 * dt * (kappa * rho / sigma - 0.5) + rho / sigma
+        # QuantLib v1.44.1 hestonprocess.cpp:416-421,430. The sign of A matters even at zero sigma.
+        rho_over_sigma = ieee.divide(rho, sigma)
+        kappa_rho_over_sigma = ieee.divide(kappa * rho, sigma)
+        k1 = g1 * dt * (kappa_rho_over_sigma - 0.5) - rho_over_sigma
+        k2 = g2 * dt * (kappa_rho_over_sigma - 0.5) + rho_over_sigma
         k3 = g1 * dt * (1 - rho * rho)
         k4 = g2 * dt * (1 - rho * rho)
         step = _QuadraticExponentialStep(
@@ -613,8 +617,8 @@ class HestonProcess(StochasticProcess):
             kappa=kappa,
             theta=theta,
             ex=ex,
-            s2=theta * sigma * sigma / (2 * kappa) * (1 - ex) * (1 - ex),
-            k0=-rho * kappa * theta * dt / sigma,
+            s2=ieee.divide(theta * sigma * sigma, 2.0 * kappa) * (1.0 - ex) * (1.0 - ex),
+            k0=ieee.divide(-rho * kappa * theta * dt, sigma),
             k1=k1,
             k2=k2,
             k3=k3,
