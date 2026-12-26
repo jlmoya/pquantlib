@@ -23,6 +23,6 @@ jobs:
         env:
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          tests=$(sed -n 's/^try: //p' <<< "$MESSAGE")
+          tests=$(sed -n 's/^try: //p' <<< "$MESSAGE" | tail -1)
           test -n "$tests"
           eval "uv run --no-sync pytest -q --no-showlocals -rP $tests"
