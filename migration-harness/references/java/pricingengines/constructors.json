@@ -1,0 +1,309 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "delta": [
+     0.7338508828000617,
+     0.772474613473749
+    ],
+    "elasticity": [
+     4.395837056613012,
+     4.395837056613012
+    ],
+    "gamma": [
+     0.01248775962741378,
+     0.013836852772757655
+    ],
+    "strike sensitivity": -0.6298984925323705,
+    "theta": [
+     -3.551805744421245,
+     -6.061247702289737
+    ],
+    "theta per day": [
+     -0.009730974642249986,
+     -0.016606158088465033
+    ],
+    "value": 16.694223952092823,
+    "vega": 38.23579889711493
+   },
+   "inputs": {
+    "strike": 90.0,
+    "type": 1
+   },
+   "name": "Black-Scholes, type and strike"
+  },
+  {
+   "expected": {
+    "delta": [
+     1.9826268455414398,
+     2.0869756268857262
+    ],
+    "elasticity": [
+     2.7016753566836105,
+     2.701675356683611
+    ],
+    "gamma": [
+     -0.02101961733446958,
+     -0.02329043471963388
+    ],
+    "strike sensitivity": -1.38752884749042,
+    "theta": [
+     2.779126731303832,
+     -4.000570765297348
+    ],
+    "theta per day": [
+     0.0076140458391885804,
+     -0.01096046785012972
+    ],
+    "value": 73.38508828000619,
+    "vega": -64.35917132251336
+   },
+   "inputs": {
+    "strike": 90.0,
+    "type": 1
+   },
+   "name": "Black-Scholes, payoff"
+  },
+  {
+   "expected": {
+    "delta": [
+     0.4385894433732346,
+     0.46167309828761544
+    ],
+    "elasticity": [
+     6.133582738700254,
+     6.133582738700255
+    ],
+    "gamma": [
+     0.01550313499523915,
+     0.017177988914392407
+    ],
+    "strike sensitivity": -0.33371200247373395,
+    "theta": [
+     -3.8943672989998537,
+     -5.394147127947536
+    ],
+    "theta per day": [
+     -0.010669499449314668,
+     -0.014778485282048046
+    ],
+    "value": 7.150624065212733,
+    "vega": 47.46846268977652
+   },
+   "inputs": {
+    "strike": 110.0,
+    "type": 1
+   },
+   "name": "Black-Scholes, type and strike"
+  },
+  {
+   "expected": {
+    "delta": [
+     1.9889029428971492,
+     2.093582045154894
+    ],
+    "elasticity": [
+     4.534771579544417,
+     4.534771579544418
+    ],
+    "gamma": [
+     0.02368124774560414,
+     0.0262396096904201
+    ],
+    "strike sensitivity": -1.4093759086581044,
+    "theta": [
+     -7.556224126052183,
+     -14.357383069938118
+    ],
+    "theta per day": [
+     -0.020701983906992284,
+     -0.03933529608202224
+    ],
+    "value": 43.85894433732344,
+    "vega": 72.50871681145576
+   },
+   "inputs": {
+    "strike": 110.0,
+    "type": 1
+   },
+   "name": "Black-Scholes, payoff"
+  },
+  {
+   "expected": {
+    "delta": [
+     -0.24614911719993832,
+     -0.2591043338946718
+    ],
+    "elasticity": [
+     -5.868764281819416,
+     -5.868764281819414
+    ],
+    "gamma": [
+     0.01248775962741378,
+     0.013836852772757655
+    ],
+    "strike sensitivity": 0.32010150746762944,
+    "theta": [
+     -1.9479981757421294,
+     -1.10627823362399
+    ],
+    "theta per day": [
+     -0.0053369813034030945,
+     -0.0030308992702027123
+    ],
+    "value": 4.194223952092823,
+    "vega": 38.23579889711493
+   },
+   "inputs": {
+    "strike": 90.0,
+    "type": -1
+   },
+   "name": "Black-Scholes, type and strike"
+  },
+  {
+   "expected": {
+    "delta": [
+     -1.0026268455414398,
+     -1.055396679517305
+    ],
+    "elasticity": [
+     -4.073249812742745,
+     -4.073249812742746
+    ],
+    "gamma": [
+     0.02101961733446958,
+     0.02329043471963388
+    ],
+    "strike sensitivity": 1.38752884749042,
+    "theta": [
+     -1.4592165198925653,
+     1.9693190767219815
+    ],
+    "theta per day": [
+     -0.0039978534791577135,
+     0.005395394730745155
+    ],
+    "value": 24.614911719993806,
+    "vega": 64.35917132251336
+   },
+   "inputs": {
+    "strike": 90.0,
+    "type": -1
+   },
+   "name": "Black-Scholes, payoff"
+  },
+  {
+   "expected": {
+    "delta": [
+     -0.5414105566267654,
+     -0.5699058490808054
+    ],
+    "elasticity": [
+     -3.9661963734427106,
+     -3.966196373442709
+    ],
+    "gamma": [
+     0.01550313499523915,
+     0.017177988914392407
+    ],
+    "strike sensitivity": 0.616287997526266,
+    "theta": [
+     -1.6408446680784303,
+     0.2105374029605193
+    ],
+    "theta per day": [
+     -0.004495464844050494,
+     0.0005768148026315597
+    ],
+    "value": 13.650624065212735,
+    "vega": 47.46846268977652
+   },
+   "inputs": {
+    "strike": 110.0,
+    "type": -1
+   },
+   "name": "Black-Scholes, type and strike"
+  },
+  {
+   "expected": {
+    "delta": [
+     -1.0089029428971492,
+     -1.062003097786473
+    ],
+    "elasticity": [
+     -1.8634711321165853,
+     -1.863471132116585
+    ],
+    "gamma": [
+     -0.02368124774560414,
+     -0.0262396096904201
+    ],
+    "strike sensitivity": 1.4093759086581044,
+    "theta": [
+     8.87613433746345,
+     12.326131381362751
+    ],
+    "theta per day": [
+     0.02431817626702315,
+     0.033770222962637673
+    ],
+    "value": 54.14105566267655,
+    "vega": -72.50871681145576
+   },
+   "inputs": {
+    "strike": 110.0,
+    "type": -1
+   },
+   "name": "Black-Scholes, payoff"
+  },
+  {
+   "expected": [
+    "forward (-1.54737) must be positive",
+    "forward (0) must be positive",
+    "strike (-100) must be non-negative"
+   ],
+   "inputs": {},
+   "name": "Black-Scholes, refused"
+  },
+  {
+   "expected": {
+    "DiscountingBondEngine": "discounting term structure handle is empty",
+    "DiscountingSwapEngine": "discounting term structure handle is empty",
+    "MonteCarloCatBondEngine": "discounting term structure handle is empty"
+   },
+   "inputs": {},
+   "name": "no curve"
+  },
+  {
+   "expected": {
+    "black price": 4.594846855412804,
+    "market value": 2.169053830426728,
+    "maturity": 1.4986301369863013
+   },
+   "inputs": {
+    "strike": 80.0
+   },
+   "name": "Heston helper"
+  },
+  {
+   "expected": {
+    "black price": 8.727632836612312,
+    "market value": 5.0801004501642915,
+    "maturity": 1.4986301369863013
+   },
+   "inputs": {
+    "strike": 120.0
+   },
+   "name": "Heston helper"
+  },
+  {
+   "expected": 0.18341686588603057,
+   "inputs": {
+    "tolerance": 1e-10
+   },
+   "name": "adaptive integral"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/constructors"
+}

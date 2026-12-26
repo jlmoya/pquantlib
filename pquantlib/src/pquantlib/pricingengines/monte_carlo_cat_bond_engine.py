@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from pquantlib import qassert
 from pquantlib.instruments.cat_bond import CatBondArguments, CatBondResults
 from pquantlib.instruments.risky_notional import NotionalPath
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -46,26 +47,29 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
     def __init__(
         self,
         cat_risk: CatRisk,
-        discount_curve: YieldTermStructure,
+        discount_curve: YieldTermStructure | None = None,
         include_settlement_date_flows: bool | None = None,
     ) -> None:
         super().__init__(CatBondArguments(), CatBondResults())
         self._cat_risk: CatRisk = cat_risk
-        self._discount_curve: YieldTermStructure = discount_curve
+        self._discount_curve: YieldTermStructure | None = discount_curve
         self._include_settlement_date_flows: bool | None = include_settlement_date_flows
         observe(self, discount_curve)
 
-    def discount_curve(self) -> YieldTermStructure:
+    def discount_curve(self) -> YieldTermStructure | None:
         return self._discount_curve
+
+    def _curve(self) -> YieldTermStructure:
+        curve = self._discount_curve
+        if curve is None:
+            qassert.fail("discounting term structure handle is empty")
+        return curve
 
     def calculate(self) -> None:
         # C++ parity: montecarlocatbondengine.cpp:37-73.
         results = self._results
         results.reset()
-        # C++ checks ``discountCurve_.empty()``; PQuantLib requires a concrete
-        # curve at construction, so the empty-handle guard has no analogue.
-
-        results.valuation_date = self._discount_curve.reference_date()
+        results.valuation_date = self._curve().reference_date()
 
         include_ref_date_flows = (
             self._include_settlement_date_flows
@@ -139,7 +143,7 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
             loss_probability /= path_count
             exhaustion_probability /= path_count
             expected_loss /= path_count
-            total_npv = total_npv / (path_count * self._discount_curve.discount(npv_d))
+            total_npv = total_npv / (path_count * self._curve().discount(npv_d))
         return total_npv, loss_probability, exhaustion_probability, expected_loss
 
     def _path_npv(
@@ -153,7 +157,7 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
         for cashflow in self._arguments.cashflows:
             if not cashflow.has_occurred(settlement_date, include_settlement_date_flows):
                 amount = self._cash_flow_risky_value(cashflow, notional_path)
-                total_npv += amount * self._discount_curve.discount(cashflow.date())
+                total_npv += amount * self._curve().discount(cashflow.date())
         return total_npv
 
     def _cash_flow_risky_value(self, cf: CashFlow, notional_path: NotionalPath) -> float:
