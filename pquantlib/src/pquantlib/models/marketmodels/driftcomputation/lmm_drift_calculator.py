@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import inner_product
+from pquantlib.math.array import Array, inner_product
 from pquantlib.math.matrix import Matrix, matrix_product
 
 if TYPE_CHECKING:
@@ -75,6 +75,9 @@ class LMMDriftCalculator:
 
         # Precompute 1/taus
         self._one_over_taus = [1.0 / t for t in taus]
+
+        self._one_over_taus_column = np.array(self._one_over_taus, dtype=np.float64)[:, np.newaxis]
+        self._displacements_column = np.array(self._displacements, dtype=np.float64)[:, np.newaxis]
 
         # Compute covariance matrix from pseudoroot
         self._c: Matrix = matrix_product(self._pseudo, self._pseudo.T)
@@ -159,6 +162,45 @@ class LMMDriftCalculator:
             factor = self._tmp[i]
             e = [x + factor * p for x, p in zip(e, rows[i], strict=True)]
             drifts[i] = inner_product(e, rows[i])
+
+    def compute_paths(self, forwards: Array) -> Array:
+        """``compute`` for many paths: ``forwards`` and the drifts have a row for each rate, a column for each path."""
+        return self.compute_plain_paths(forwards) if self._is_full_factor else self.compute_reduced_paths(forwards)
+
+    def compute_plain_paths(self, forwards: Array) -> Array:
+        """``compute_plain`` for many paths, with the same order of the additions."""
+        drifts = np.zeros_like(forwards)
+        factors = self._forwards_factors(forwards)
+        for i in range(self._alive, self._number_of_rates):
+            down = self._downs[i]
+            up = self._ups[i]
+            if down == up:
+                continue
+            total = np.add.accumulate(factors[down:up] * self._c[i, down:up, np.newaxis], axis=0)[-1]
+            drifts[i] = -total if self._numeraire > i + 1 else total
+        return drifts
+
+    def compute_reduced_paths(self, forwards: Array) -> Array:
+        """``compute_reduced`` for many paths, with the same order of the additions."""
+        drifts = np.zeros_like(forwards)
+        factors = self._forwards_factors(forwards)
+        columns = self._pseudo[:, :, np.newaxis]
+        for rates, shift, sign in (
+            (range(self._numeraire - 2, self._alive - 1, -1), 1, -1.0),
+            (range(self._numeraire, self._number_of_rates), 0, 1.0),
+        ):
+            e = np.zeros((self._number_of_factors, forwards.shape[1]))
+            for i in rates:
+                e += factors[i + shift] * columns[i + shift]
+                drifts[i] = sign * np.add.accumulate(e * columns[i], axis=0)[-1]
+        return drifts
+
+    def _forwards_factors(self, forwards: Array) -> Array:
+        result = np.zeros_like(forwards)
+        a = self._alive
+        taus = self._one_over_taus_column[a:]
+        result[a:] = (forwards[a:] + self._displacements_column[a:]) / (taus + forwards[a:])
+        return result
 
     @staticmethod
     def _forwards(arg: LMMCurveState | list[float]) -> list[float]:

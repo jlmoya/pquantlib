@@ -181,6 +181,9 @@ class SobolBrownianGeneratorBase(BrownianGenerator):
     def number_of_steps(self) -> int:
         return self._steps
 
+    def paths_in_advance(self) -> int:
+        return _PATHS_AT_ONCE
+
     # -- test interface (C++ parity) --------------------------------------
 
     def ordered_indices(self) -> list[list[int]]:
