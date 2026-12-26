@@ -2,7 +2,8 @@
 """Every case of the C++ test suite must have a test in this port.
 
 A C++ case ``testFooBar`` of ``test-suite/swap.cpp`` counts as ported when a function ``test_foo_bar`` stands in a
-test file that names ``test-suite/swap.cpp``. Most of these files are in ``pquantlib/tests/cpp_suite``.
+test file that names ``test-suite/swap.cpp``. Most of these files are in ``pquantlib/tests/cpp_suite``. The case
+``test`` of ``optimizers.cpp`` is a function ``test``.
 
 A case that cannot have a counterpart stands in ``cases-without-a-test.csv`` with the reason. A line there for a case
 that is ported, or that C++ does not have, is an error too.
@@ -26,7 +27,7 @@ REASONS = HARNESS / "cases-without-a-test.csv"
 
 CASE = re.compile(r"BOOST_(?:AUTO|FIXTURE|DATA)_TEST_CASE\s*\(\s*(\w+)")
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
-TEST = re.compile(r"^\s*def (test_\w+)\s*\(", re.MULTILINE)
+TEST = re.compile(r"^\s*def (test|test_\w+)\s*\(", re.MULTILINE)
 SOURCE = re.compile(r"test-suite/(\w+)\.cpp")
 
 

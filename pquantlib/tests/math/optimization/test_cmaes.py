@@ -349,52 +349,45 @@ def _solve(name: str) -> tuple[Problem, Type]:
     return problem, reason
 
 
-@pytest.mark.parametrize("n", [2, 10])
-def test_cmaes_convex(n: int) -> None:
-    problem, _ = _solve(f"convex {n}")
-    assert problem.function_value <= 1e-8
+def test_cmaes() -> None:
+    """# C++ parity: test-suite/optimizers.cpp, testCMAES."""
+    failures: list[str] = []
+    for name, limit in (
+        ("convex 2", 1e-8),
+        ("convex 10", 1e-8),
+        ("rosenbrock 2", 1e-8),
+        ("rosenbrock 10", 1e-8),
+        ("rastrigin", 1e-4),
+        ("ill-conditioned", 1e-8),
+        ("rank-deficient", 1e-8),
+        ("rotated ill-conditioned", 1e-8),
+    ):
+        problem, reason = _solve(name)
+        if not problem.function_value <= limit:
+            failures.append(f"{name}: value {problem.function_value}")
+        if name.startswith("rosenbrock") and not np.max(np.abs(problem.current_value - 1.0)) <= 1e-4:
+            failures.append(f"{name}: x {problem.current_value}")
+        if name == "rank-deficient" and reason == Type.None_:
+            failures.append(f"{name}: did not terminate on a criterion")
 
-
-@pytest.mark.parametrize("n", [2, 10])
-def test_cmaes_rosenbrock(n: int) -> None:
-    problem, _ = _solve(f"rosenbrock {n}")
-    assert problem.function_value <= 1e-8
-    assert np.max(np.abs(problem.current_value - 1.0)) <= 1e-4
-
-
-def test_cmaes_multimodal() -> None:
-    problem, _ = _solve("rastrigin")
-    assert problem.function_value <= 1e-4
-
-
-def test_cmaes_rotational_invariance() -> None:
+    # an ill-conditioned quadratic and its rotation must be solved in a comparable number of evaluations
     problem, _ = _solve("quadratic form")
     rotated, _ = _solve("rotated quadratic form")
-    assert problem.function_value <= 1e-8
-    assert rotated.function_value <= 1e-8
     evaluations = (problem.function_evaluation, rotated.function_evaluation)
-    assert max(evaluations) / min(evaluations) <= 2.0
+    if not (problem.function_value <= 1e-8 and rotated.function_value <= 1e-8):
+        failures.append(f"rotational invariance: values {problem.function_value} and {rotated.function_value}")
+    if not max(evaluations) / min(evaluations) <= 2.0:
+        failures.append(f"rotational invariance: evaluations {evaluations}")
 
-
-def test_cmaes_determinism() -> None:
     first, _ = _solve("determinism")
     second, _ = _solve("determinism")
-    tolerance.exact(first.function_value, second.function_value)
+    if first.function_value != second.function_value:
+        failures.append(f"not reproducible: {first.function_value} and {second.function_value}")
 
-
-def test_cmaes_box_bounds() -> None:
+    # the unconstrained minimum (3,-2) lies outside [0, 1] ^ 2
     problem, _ = _solve("box")
-    assert SETUPS["box"].constraint.test(problem.current_value)
-    assert np.max(np.abs(problem.current_value - np.array([1.0, 0.0]))) <= 1e-5
-
-
-@pytest.mark.parametrize("name", ["ill-conditioned", "rotated ill-conditioned"])
-def test_cmaes_ill_conditioned(name: str) -> None:
-    problem, _ = _solve(name)
-    assert problem.function_value <= 1e-8
-
-
-def test_cmaes_rank_deficient() -> None:
-    problem, reason = _solve("rank-deficient")
-    assert problem.function_value <= 1e-8
-    assert reason != Type.None_
+    if not SETUPS["box"].constraint.test(problem.current_value):
+        failures.append(f"infeasible point {problem.current_value}")
+    if not np.max(np.abs(problem.current_value - np.array([1.0, 0.0]))) <= 1e-5:
+        failures.append(f"box: x {problem.current_value}")
+    assert not failures, "\n".join(failures)
