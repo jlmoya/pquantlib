@@ -283,6 +283,7 @@ def test_an_explicit_seed_makes_the_run_reproducible() -> None:
     for a, b in zip(values[0], values[1], strict=True):
         tolerance.exact(float(a), float(b))
 
+
 def test_candidate_defaults() -> None:
     """# C++ parity: differentialevolution.hpp:76-80."""
     c = Candidate.of_size(3)

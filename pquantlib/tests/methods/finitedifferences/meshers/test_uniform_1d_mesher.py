@@ -43,8 +43,6 @@ def test_locations_match_reference(reference_data: dict[str, Any]) -> None:
 
 def test_dplus_at_5(reference_data: dict[str, Any]) -> None:
     m = Uniform1dMesher(-2.0, 2.0, 11)
-    # TIGHT: dx = (end-start)/(size-1) = 0.4; reuses the same IEEE-754
-    # division in both ports, so the ULP-level pattern matches.
     tight(m.dplus(5), float(reference_data["uniform_1d_mesher"]["dplus_at_5"]))
 
 
@@ -69,8 +67,6 @@ def test_invalid_range_raises() -> None:
 
 
 def test_last_location_is_exactly_end() -> None:
-    """The C++ Uniform1dMesher assigns ``locations_.back() = end`` after
-    the loop — TIGHT-tier confirms the exact endpoint.
-    """
+    """The C++ Uniform1dMesher assigns ``locations_.back() = end`` after the loop."""
     m = Uniform1dMesher(-2.0, 2.0, 11)
-    tight(m.location(10), 2.0)
+    exact(m.location(10), 2.0)

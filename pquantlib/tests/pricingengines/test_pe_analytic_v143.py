@@ -39,7 +39,6 @@ caller learns the closed form does not cover that corner.
 from __future__ import annotations
 
 import math
-import sys
 from collections.abc import Iterator
 from typing import Any
 
@@ -124,8 +123,6 @@ TODAY = Date.from_ymd(1, Month.March, 2025)
 CPP: dict[str, Any] = reference_reader.load("v143/pe/analytic")
 
 GREEKS = ("value", "delta", "gamma", "theta", "vega", "rho", "dividendRho")
-
-_EPS = sys.float_info.epsilon
 
 
 @pytest.fixture(autouse=True)

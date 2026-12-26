@@ -134,7 +134,6 @@ def test_black_callable_via_vol_structure(cpp_ref: dict[str, Any]) -> None:
 # ----------------------------------------------------------------------
 
 
-
 def test_tree_callable_npv(cpp_ref: dict[str, Any]) -> None:
     """TreeCallableFixedRateBondEngine NPV under HullWhite vs C++ probe."""
     bond = _bond()
