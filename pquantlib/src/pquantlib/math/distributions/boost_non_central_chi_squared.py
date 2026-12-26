@@ -21,6 +21,9 @@ from pquantlib.math.distributions.boost_root_finding import generic_quantile
 
 _EPSILON: Final = sys.float_info.epsilon
 _MAX_TERMS: Final = 1000000
+# Boost check_non_centrality converts LLONG_MAX to double before subtracting
+# the default 200 root iterations. Both operations round to 2**63.
+_MAX_NCP: Final = float((1 << 63) - 1) - 200
 _CONSTRUCTOR_ERROR: Final = (
     "Error in function boost::math::non_central_chi_squared_distribution<double>::"
     "non_central_chi_squared_distribution(double,double): "
@@ -47,11 +50,11 @@ class BoostNonCentralChiSquared:
             if df == math.inf:
                 qassert.fail(_CONSTRUCTOR_ERROR + "Degrees of freedom argument is inf, but must be > 0 !")
             qassert.fail("degrees of freedom must be positive")
-        if not 0.0 <= ncp < math.inf:
-            if ncp == math.inf:
+        if not 0.0 <= ncp <= _MAX_NCP:
+            if ncp > _MAX_NCP:
                 qassert.fail(
                     _CONSTRUCTOR_ERROR
-                    + "Non centrality parameter is inf, but must be > 0, and a countable value such that x+1 != x"
+                    + f"Non centrality parameter is {ncp:.17g}, but must be > 0, and a countable value such that x+1 != x"
                 )
             qassert.fail("non-centrality must not be negative")
         self._k: float = df

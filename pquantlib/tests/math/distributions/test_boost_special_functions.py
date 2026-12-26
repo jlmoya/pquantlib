@@ -6,6 +6,7 @@ Probe:     migration-harness/cpp/probes/java/math/distributions/boost_special_fu
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -68,6 +69,27 @@ def test_matches_boost(name: str) -> None:
         for x, e in zip(inputs[argument], expected[what], strict=True):
             compare(what, x, f(x), e)
     assert not different, "\n".join(different)
+
+
+def test_non_centrality_upper_limit_is_inclusive() -> None:
+    # Boost's default root iteration allowance rounds away at this double.
+    limit = 2.0**63
+    BoostNonCentralChiSquared(1.0, math.nextafter(limit, 0.0))
+    BoostNonCentralChiSquared(1.0, limit)
+
+
+@pytest.mark.parametrize(
+    ("ncp", "value"),
+    [(math.nextafter(2.0**63, math.inf), "9.2233720368547779e+18"), (1e20, "1e+20")],
+)
+def test_rejects_finite_non_centrality_above_limit(ncp: float, value: str) -> None:
+    with pytest.raises(LibraryException) as error:
+        BoostNonCentralChiSquared(1.0, ncp)
+    assert str(error.value) == (
+        "Error in function boost::math::non_central_chi_squared_distribution<double>::"
+        "non_central_chi_squared_distribution(double,double): "
+        f"Non centrality parameter is {value}, but must be > 0, and a countable value such that x+1 != x"
+    )
 
 
 def test_arguments_must_be_in_range() -> None:
