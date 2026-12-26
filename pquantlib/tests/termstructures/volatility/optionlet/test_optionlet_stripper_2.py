@@ -42,8 +42,8 @@ def _pinned_evaluation_date() -> Iterator[None]:  # pyright: ignore[reportUnused
     """Pin the global evaluation date to this module's surface reference date.
 
     The caps that OptionletStripper2 prices are built off
-    ``Settings::instance().evaluationDate()`` (makevanillaswap.cpp:67, reached
-    through ``MakeCapFloor``), NOT off the term-vol surface's reference date.
+    ``Settings::instance().evaluationDate()`` (optionletstripper.cpp:225-226 for
+    an Ibor index), NOT off the term-vol surface's reference date.
     Without this pin the whole module was wall-clock dependent — it happened to
     pass only because the two dates coincided on the day it was written. The
     same fixture already guards ``test_optionlet_stripper_1.py:46-64``. No

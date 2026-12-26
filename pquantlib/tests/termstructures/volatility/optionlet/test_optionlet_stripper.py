@@ -1,7 +1,7 @@
-"""Cross-validation of the abstract ``OptionletStripper`` base against v1.43.
+"""Cross-validation of the abstract ``OptionletStripper`` base against v1.44.1.
 
 # C++ parity: ql/termstructures/volatility/optionlet/optionletstripper.{hpp,cpp}
-# (v1.43).
+# (v1.44.1).
 
 Reference: ``migration-harness/references/v143/ts/optionletstripper.json``,
 emitted verbatim by
@@ -11,21 +11,21 @@ consecutive runs byte-identical).
 What the base actually owns, and therefore what is pinned here:
 
 * the optionlet-tenor / cap-floor-length walk and ``optionletMaturities()``
-  (optionletstripper.cpp:58-73) — closed-form, EXACT;
-* the ``ext::optional<Period>`` ``optionletFrequency()`` accessor, with the
-  ``nullopt`` and the engaged branch pinned separately (…:173-175);
+  (optionletstripper.cpp:68-94) — closed-form, EXACT;
+* the ``std::optional<Period>`` ``optionletFrequency()`` accessor, with the
+  ``nullopt`` and the engaged branch pinned separately (…:195-197);
 * the metadata forwards to the term-vol surface — dayCounter / calendar /
-  settlementDays / businessDayConvention (…:140-154) — EXACT;
-* the constructor guard rails (…:43-51, 64-66);
+  settlementDays / businessDayConvention (…:162-176) — EXACT;
+* the constructor guard rails (…:53-61, 85-87);
 * the lazy-recalculation contract: reading strikes / vols / dates / times /
   payment dates / accrual periods / ATM rates runs ``performCalculations``
   first, while ``optionletFixingTenors()`` and ``optionletMaturities()`` do
-  NOT (…:87-137 vs :106-122).
+  NOT (…:109-159 vs :128-144).
 
 The date grid itself (fixing dates, payment dates, accrual periods, fixing
 times, ATM rates) is filled by ``OptionletStripper1::performCalculations``
-(optionletstripper1.cpp:61-84) and copied from stripper1 by
-``OptionletStripper2::performCalculations`` (optionletstripper2.cpp:60-68) —
+(optionletstripper1.cpp:62-104) and copied from stripper1 by
+``OptionletStripper2::performCalculations`` (optionletstripper2.cpp:61-70) —
 the base only sizes it. It is pinned here anyway because it is what the base's
 accessors return, and because a date bug is invisible without it. Dates are
 compared as serial number AND ISO string.
@@ -341,7 +341,7 @@ def test_base_owns_the_whole_read_interface() -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_tenor_walk_matches_cpp(key: str) -> None:
-    """# C++ parity: optionletstripper.cpp:58-73 — EXACT (integer arithmetic)."""
+    """# C++ parity: optionletstripper.cpp:68-94 — EXACT (integer arithmetic)."""
     expected, stripper = _GRID_SCENARIOS[key]()
     assert stripper.optionlet_maturities() == expected["optionlet_maturities"]
     assert [
@@ -351,7 +351,7 @@ def test_tenor_walk_matches_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_metadata_forwards_match_cpp(key: str) -> None:
-    """# C++ parity: optionletstripper.cpp:140-154 — EXACT."""
+    """# C++ parity: optionletstripper.cpp:162-176 — EXACT."""
     expected, stripper = _GRID_SCENARIOS[key]()
     assert stripper.day_counter().name() == expected["day_counter"]
     assert stripper.calendar().name() == expected["calendar"]
@@ -361,7 +361,7 @@ def test_metadata_forwards_match_cpp(key: str) -> None:
 
 
 def test_optionlet_frequency_is_none_when_not_supplied() -> None:
-    """``ext::nullopt`` is NOT a zero Period — optionletstripper.cpp:173-175."""
+    """``std::nullopt`` is NOT a zero Period — optionletstripper.cpp:195-197."""
     expected, stripper = _euribor3m_flat18()
     assert expected["optionlet_frequency"] is None
     assert stripper.optionlet_frequency() is None
@@ -378,7 +378,7 @@ def test_optionlet_frequency_round_trips_the_supplied_period() -> None:
 
 
 def test_settlement_days_forwards_from_a_moving_reference_surface() -> None:
-    """# C++ parity: optionletstripper.cpp:148-150."""
+    """# C++ parity: optionletstripper.cpp:170-172."""
     expected, stripper = _euribor3m_moving()
     assert expected["settlement_days_throws"] is False
     assert stripper.settlement_days() == expected["settlement_days"] == 2
@@ -389,7 +389,7 @@ def test_settlement_days_forwards_from_a_moving_reference_surface() -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_settlement_days_throw_on_a_fixed_reference_surface(key: str) -> None:
-    """# C++ parity: optionletstripper.cpp:148-150, ql/termstructure.hpp:127-131."""
+    """# C++ parity: optionletstripper.cpp:170-172, ql/termstructure.hpp:127-131."""
     expected, stripper = _GRID_SCENARIOS[key]()
     if expected["settlement_days_throws"]:
         with pytest.raises(LibraryException, match="settlement days not provided for this instance"):
@@ -456,7 +456,7 @@ def test_strippers_and_adapter_need_settlement_days(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_fixing_dates_match_cpp(key: str) -> None:
-    """EXACT, as serial number AND ISO string. # C++: optionletstripper.cpp:110-113."""
+    """EXACT, as serial number AND ISO string. # C++: optionletstripper.cpp:132-135."""
     expected, stripper = _GRID_SCENARIOS[key]()
     dates = stripper.optionlet_fixing_dates()
     assert [d.serial_number() for d in dates] == expected["optionlet_fixing_dates_serial"]
@@ -465,7 +465,7 @@ def test_optionlet_fixing_dates_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_payment_dates_match_cpp(key: str) -> None:
-    """EXACT, serial AND ISO. # C++: optionletstripper.cpp:124-127."""
+    """EXACT, serial AND ISO. # C++: optionletstripper.cpp:146-149."""
     expected, stripper = _GRID_SCENARIOS[key]()
     dates = stripper.optionlet_payment_dates()
     assert [d.serial_number() for d in dates] == (
@@ -476,7 +476,7 @@ def test_optionlet_payment_dates_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_fixing_times_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:115-118."""
+    """TIGHT. # C++: optionletstripper.cpp:137-140."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.optionlet_fixing_times()
     assert len(actual) == len(expected["optionlet_fixing_times"])
@@ -486,7 +486,7 @@ def test_optionlet_fixing_times_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_optionlet_accrual_periods_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:129-132."""
+    """TIGHT. # C++: optionletstripper.cpp:151-154."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.optionlet_accrual_periods()
     for got, want in zip(actual, expected["optionlet_accrual_periods"], strict=True):
@@ -495,7 +495,7 @@ def test_optionlet_accrual_periods_match_cpp(key: str) -> None:
 
 @pytest.mark.parametrize("key", sorted(_GRID_SCENARIOS))
 def test_atm_optionlet_rates_match_cpp(key: str) -> None:
-    """TIGHT. # C++: optionletstripper.cpp:134-137."""
+    """TIGHT. # C++: optionletstripper.cpp:156-159."""
     expected, stripper = _GRID_SCENARIOS[key]()
     actual = stripper.atm_optionlet_rates()
     for got, want in zip(actual, expected["atm_optionlet_rates"], strict=True):
@@ -507,7 +507,7 @@ def test_optionlet_strikes_rows_match_cpp(key: str) -> None:
     """Every row is a copy of the surface's strike vector — EXACT.
 
     # C++: ``optionletStrikes_ = vector<vector<Rate>>(nOptionletTenors_,
-    # termVolSurface->strikes())`` (optionletstripper.cpp:78-79).
+    # termVolSurface->strikes())`` (optionletstripper.cpp:100-101).
     """
     expected, stripper = _GRID_SCENARIOS[key]()
     for i in range(stripper.optionlet_maturities()):
@@ -530,7 +530,7 @@ def test_stripped_optionlet_volatilities_match_cpp(key: str) -> None:
     "key", ["euribor3m_flat18", "euribor6m_holiday_evaldate", "euribor3m_moving_settlement"]
 )
 def test_switch_strike_matches_cpp(key: str) -> None:
-    """TIGHT — the mean of the ATM forwards. # C++: optionletstripper1.cpp:86-92."""
+    """TIGHT — the mean of the ATM forwards. # C++: optionletstripper1.cpp:106-112."""
     expected, stripper = _GRID_SCENARIOS[key]()
     tolerance.tight(stripper.switch_strike(), expected["switch_strike"])
 
@@ -553,7 +553,7 @@ def test_holiday_evaluation_date_does_not_shift_the_grid() -> None:
 
 
 # --------------------------------------------------------------------------
-# Constructor guard rails (optionletstripper.cpp:43-51, 64-66).
+# Constructor guard rails (optionletstripper.cpp:53-61, 85-87).
 # --------------------------------------------------------------------------
 
 
@@ -570,7 +570,7 @@ def _guard_surface(eval_date: Date, tenors: list[Period]) -> CapFloorTermVolSurf
 
 
 def test_normal_with_non_zero_displacement_is_rejected() -> None:
-    """# C++ parity: optionletstripper.cpp:43-46."""
+    """# C++ parity: optionletstripper.cpp:53-56."""
     assert _REF["guards"]["normal_with_displacement_throws"] is True
     eval_date = Date(_REF["euribor3m_flat18"]["eval_date_serial"])
     ObservableSettings().evaluation_date = eval_date
@@ -586,7 +586,7 @@ def test_normal_with_non_zero_displacement_is_rejected() -> None:
 
 
 def test_overnight_index_without_optionlet_frequency_is_rejected() -> None:
-    """# C++ parity: optionletstripper.cpp:48-51."""
+    """# C++ parity: optionletstripper.cpp:58-61."""
     assert _REF["guards"]["overnight_without_frequency_throws"] is True
     eval_date = Date(_REF["euribor3m_flat18"]["eval_date_serial"])
     ObservableSettings().evaluation_date = eval_date
@@ -596,7 +596,7 @@ def test_overnight_index_without_optionlet_frequency_is_rejected() -> None:
 
 
 def test_overnight_index_with_optionlet_frequency_walks_by_the_frequency() -> None:
-    """# C++ parity: optionletstripper.cpp:58 — the 1-day index tenor is bypassed."""
+    """# C++ parity: optionletstripper.cpp:68 — the 1-day index tenor is bypassed."""
     guards = _REF["guards"]
     assert guards["overnight_with_frequency_throws"] is False
     eval_date = Date(_REF["euribor3m_flat18"]["eval_date_serial"])
@@ -616,7 +616,7 @@ def test_overnight_index_with_optionlet_frequency_walks_by_the_frequency() -> No
 
 
 def test_surface_too_short_for_the_first_cap_is_rejected() -> None:
-    """# C++ parity: optionletstripper.cpp:64-66."""
+    """# C++ parity: optionletstripper.cpp:85-87."""
     assert _REF["guards"]["too_short_surface_throws"] is True
     eval_date = Date(_REF["euribor3m_flat18"]["eval_date_serial"])
     ObservableSettings().evaluation_date = eval_date
@@ -631,7 +631,7 @@ def test_surface_too_short_for_the_first_cap_is_rejected() -> None:
 
 
 # --------------------------------------------------------------------------
-# The lazy-recalculation contract (optionletstripper.cpp:87-137 vs :106-122).
+# The lazy-recalculation contract (optionletstripper.cpp:109-159 vs :128-144).
 # --------------------------------------------------------------------------
 
 
@@ -642,7 +642,7 @@ def _fresh() -> OptionletStripper1:
 def test_constructor_time_accessors_do_not_calculate() -> None:
     """``optionletFixingTenors``/``optionletMaturities`` skip ``calculate()``.
 
-    # C++ parity: optionletstripper.cpp:106-108 and :120-122 — neither calls
+    # C++ parity: optionletstripper.cpp:128-130 and :142-144 — neither calls
     # calculate(), because both read constructor-time state.
     """
     stripper = _fresh()
@@ -659,7 +659,7 @@ def test_constructor_time_accessors_do_not_calculate() -> None:
 
 
 # Every accessor below opens with ``calculate();`` in
-# optionletstripper.cpp:87-137.
+# optionletstripper.cpp:109-159.
 _LAZY_READERS: list[tuple[str, Callable[[OptionletStripper], object]]] = [
     ("atm_optionlet_rates", lambda s: s.atm_optionlet_rates()),
     ("optionlet_strikes", lambda s: s.optionlet_strikes(0)),
@@ -688,7 +688,7 @@ def test_reading_a_mutable_vector_triggers_performcalculations(
 def test_pre_calculation_vectors_are_sized_and_zeroed_not_garbage() -> None:
     """The ctor SIZES the mutable vectors; it does not fill them.
 
-    # C++ parity: optionletstripper.cpp:75-84 — value-initialised, so a
+    # C++ parity: optionletstripper.cpp:97-106 — value-initialised, so a
     # pre-calculation read yields null Dates and zeros, never uninitialised
     # storage. The public accessors never expose this state (they all
     # calculate first); the invariant is asserted on the members directly.
@@ -706,7 +706,7 @@ def test_pre_calculation_vectors_are_sized_and_zeroed_not_garbage() -> None:
 
 
 def test_switch_strike_only_calculates_when_it_floats() -> None:
-    """# C++ parity: optionletstripper1.cpp:199-203."""
+    """# C++ parity: optionletstripper1.cpp:205-209."""
     pinned = _euribor3m_flat18()[1]
     # A pinned switch strike is final; no calculation needed.
     expected, _ = _euribor3m_flat18()
@@ -767,7 +767,7 @@ def _stripper2_flat18() -> tuple[dict[str, Any], OptionletStripper1, OptionletSt
 
 
 def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
-    """# C++ parity: optionletstripper2.cpp:39-44 — the base is re-derived."""
+    """# C++ parity: optionletstripper2.cpp:40-46 — the base is re-derived."""
     expected, stripper1, stripper2 = _stripper2_flat18()
     # Constructor-time state, so available without any calculation.
     assert stripper2._calculated is False  # pyright: ignore[reportPrivateUsage]
@@ -776,7 +776,7 @@ def test_stripper2_rebuilds_the_same_base_grid_as_its_stripper1() -> None:
         expected["optionlet_fixing_tenors"]
     )
     assert stripper2._calculated is False  # pyright: ignore[reportPrivateUsage]
-    # ...and the copied date grid is stripper1's, per optionletstripper2.cpp:60-64.
+    # ...and the copied date grid is stripper1's, per optionletstripper2.cpp:62-66.
     assert stripper2.optionlet_fixing_dates() == stripper1.optionlet_fixing_dates()
     assert stripper2.optionlet_payment_dates() == stripper1.optionlet_payment_dates()
     assert stripper2.atm_optionlet_rates() == stripper1.atm_optionlet_rates()
@@ -812,7 +812,7 @@ def test_cap_floor_term_vol_lookup_matches_cpp_at_and_between_pillars() -> None:
     """The term vols the stripper reads back, at EVERY cap length.
 
     The probe emits the very numbers ``OptionletStripper1`` reads
-    (optionletstripper1.cpp:128-129) for every ``capFloorLengths_[i]`` of the
+    (optionletstripper1.cpp:138-139) for every ``capFloorLengths_[i]`` of the
     ``euribor6m_holiday_evaldate`` scenario -- 19 lengths x 3 strikes, only 5
     of which sit on a surface pillar.
 
