@@ -96,6 +96,10 @@ class _ParabolicColumn:
         return float(self._y[j] + d * (self._a[j] + d * (self._b[j] + d * self._c[j])))
 
 
+def _check_rows(ys: Array, z: Matrix) -> None:
+    qassert.require(z.shape[0] == ys.shape[0], "size mismatch of the interpolation data")
+
+
 class Polynomial2DSplineImpl:
     """The parabolic-in-y / natural-spline-in-x algorithm itself.
 
@@ -127,10 +131,7 @@ class Polynomial2DSplineImpl:
         QuantLib v1.44.1 polynomial2Dspline.hpp:47-64 retains earlier
         columns, so value() checks the accumulated section against the x grid.
         """
-        qassert.require(
-            self._z.shape[0] == self._ys.shape[0],
-            "size mismatch of the interpolation data",
-        )
+        _check_rows(self._ys, self._z)
         for k in range(self._z.shape[1]):
             self._polynomials.append(_ParabolicColumn(self._ys, self._z[:, k]))
 
@@ -174,11 +175,8 @@ class Polynomial2DSpline(Interpolation2D):
         )
 
     def _check_sizes(self, xs: Array, ys: Array, z: Matrix) -> None:
-        """Defer both checks to the spline implementation.
-
-        QuantLib v1.44.1 polynomial2Dspline.hpp:45-64 checks rows in
-        calculate() and the accumulated section width in value().
-        """
+        """Check rows on construction and on updates. Compare the accumulated width only at evaluation."""
+        _check_rows(ys, z)
 
     @property
     def impl(self) -> Polynomial2DSplineImpl:
