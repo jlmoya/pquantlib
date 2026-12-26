@@ -15,6 +15,7 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.optimization.cost_function import CostFunction
 from pquantlib.math.optimization.least_square import LeastSquareProblem
 
@@ -106,7 +107,7 @@ class ExpFitResiduals(CostFunction):
     def values(self, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         r = np.empty(8, dtype=np.float64)
         for i in range(8):
-            r[i] = x[0] * np.exp(x[1] * EXP_T[i]) - EXP_Y[i]
+            r[i] = x[0] * ieee.exp(x[1] * EXP_T[i]) - EXP_Y[i]
         return r
 
 
@@ -124,7 +125,7 @@ class ExpFitLSP(LeastSquareProblem):
     ) -> None:
         for i in range(8):
             target[i] = EXP_Y[i]
-            fct2fit[i] = x[0] * np.exp(x[1] * EXP_T[i])
+            fct2fit[i] = x[0] * ieee.exp(x[1] * EXP_T[i])
 
     def target_value_and_gradient(
         self,
@@ -134,7 +135,7 @@ class ExpFitLSP(LeastSquareProblem):
         fct2fit: npt.NDArray[np.float64],
     ) -> None:
         for i in range(8):
-            e = np.exp(x[1] * EXP_T[i])
+            e = ieee.exp(x[1] * EXP_T[i])
             target[i] = EXP_Y[i]
             fct2fit[i] = x[0] * e
             grad_fct2fit[i][0] = e

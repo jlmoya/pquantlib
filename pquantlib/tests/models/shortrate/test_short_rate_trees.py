@@ -5,6 +5,7 @@ Reference: ``migration-harness/cpp/probes/java/models/shortrate/short_rate_trees
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 from typing import Any
 
@@ -128,10 +129,10 @@ class _Rates(ShortRateDynamics):
         self._phi = phi
 
     def variable(self, t: float, r: float) -> float:
-        return float(np.log(r)) - self._phi(t)
+        return math.log(r) - self._phi(t)
 
     def short_rate(self, t: float, variable: float) -> float:
-        return float(np.exp(variable + self._phi(t)))
+        return math.exp(variable + self._phi(t))
 
 
 def _numerical_fit() -> ShortRateTree:

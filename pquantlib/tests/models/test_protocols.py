@@ -8,6 +8,7 @@ Protocol, and that arbitrary impostors fail the check.
 
 from __future__ import annotations
 
+import math
 from typing import override
 
 import numpy as np
@@ -56,10 +57,10 @@ class _MinimalShortRate:
     """Hand-rolled class that satisfies ShortRateModelProtocol structurally."""
 
     def discount(self, t: float) -> float:
-        return float(np.exp(-0.05 * t))
+        return math.exp(-0.05 * t)
 
     def discount_bond(self, now: float, maturity: float, x: float) -> float:
-        return float(np.exp(-0.05 * (maturity - now)))
+        return math.exp(-0.05 * (maturity - now))
 
     def discount_bond_option(
         self,

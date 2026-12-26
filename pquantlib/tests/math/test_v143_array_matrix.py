@@ -31,6 +31,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from pquantlib.math import elementwise
 from pquantlib.math.array import Array
 from pquantlib.math.matrix import Matrix
 from pquantlib.testing import reference_reader, tolerance
@@ -99,9 +100,9 @@ def test_array_transcendentals_match_cpp(cpp: dict[str, Any]) -> None:
     u = _arr(cpp, "array_u")
     _check_arr(np.abs(u), _arr(cpp, "array_abs_u"))
     _check_arr(np.sqrt(np.abs(u)), _arr(cpp, "array_sqrt_abs_u"))
-    _check_arr(np.log(np.abs(u)), _arr(cpp, "array_log_abs_u"))
-    _check_arr(np.exp(u), _arr(cpp, "array_exp_u"))
-    _check_arr(np.power(np.abs(u), 1.5), _arr(cpp, "array_pow_abs_u_1_5"))
+    _check_arr(elementwise.log(np.abs(u)), _arr(cpp, "array_log_abs_u"))
+    _check_arr(elementwise.exp(u), _arr(cpp, "array_exp_u"))
+    _check_arr(elementwise.power(np.abs(u), 1.5), _arr(cpp, "array_pow_abs_u_1_5"))
 
 
 # --------------------------------------------------------------------------

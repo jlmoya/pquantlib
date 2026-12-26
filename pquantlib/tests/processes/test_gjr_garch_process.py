@@ -13,6 +13,7 @@ Tolerance choice:
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -161,7 +162,7 @@ def test_apply_log_step_on_spot() -> None:
     x0 = np.array([100.0, 0.04032], dtype=np.float64)
     dx = np.array([0.01, 0.001], dtype=np.float64)
     out = proc.apply(x0, dx)
-    exact(float(out[0]), 100.0 * np.exp(0.01))
+    exact(float(out[0]), 100.0 * math.exp(0.01))
     exact(float(out[1]), 0.04032 + 0.001)
 
 

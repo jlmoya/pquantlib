@@ -17,6 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math import elementwise
 from pquantlib.methods.finitedifferences.meshers.fdm_black_scholes_mesher import (
     FdmBlackScholesMesher,
 )
@@ -79,7 +80,7 @@ def test_solve_splitting_is_inverse_of_implicit_step() -> None:
     op, mesher, _ = _build_op_and_mesher()
     op.set_time(0.0, 1.0)
     # Use a smooth-ish rhs (avoid sharp boundaries).
-    spots = np.exp(mesher.locations(0))
+    spots = elementwise.exp(mesher.locations(0))
     rhs = np.array([max(s - 100.0, 0.0) for s in spots], dtype=np.float64)
 
     dt = 0.01

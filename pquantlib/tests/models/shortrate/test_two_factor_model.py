@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math import elementwise
 from pquantlib.methods.lattices.discretized_discount_bond import DiscretizedDiscountBond
 from pquantlib.methods.lattices.tree_lattice import TreeLattice
 from pquantlib.methods.lattices.tree_lattice_2d import TreeLattice2D
@@ -96,7 +97,7 @@ def test_joint_process_matches_cpp(inputs: dict[str, Any], expected: dict[str, A
 
 def test_steps_for_a_whole_slice_are_the_steps_of_its_nodes() -> None:
     tree = _g2(-0.76).tree(TimeGrid.regular(3.0, 8))
-    values = np.sin(np.arange(tree.size(5), dtype=np.float64))
+    values = elementwise.sin(np.arange(tree.size(5), dtype=np.float64))
     assert tree.stepback(4, values).tolist() == TreeLattice.stepback(tree, 4, values).tolist()
     assert tree.discounts(4).tolist() == [tree.discount(4, j) for j in range(tree.size(4))]
     assert tree.discounts(4).tolist() == TreeLattice2D.discounts(tree, 4).tolist()
