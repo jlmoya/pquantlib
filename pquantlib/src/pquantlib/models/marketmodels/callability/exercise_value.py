@@ -5,12 +5,6 @@
 The callability "what do I get if I exercise now" object. Concretes
 (``NothingExerciseValue``, ``BermudanSwaptionExerciseValue``) drive the LS
 node-data collection and the calibrated LS exercise strategy.
-
-This concrete ABC is the structural twin of the forward-declared
-``MarketModelExerciseValue`` Protocol exported from
-``pquantlib.models.marketmodels.products`` (W11-A); both describe the same C++
-``MarketModelExerciseValue`` interface, so any subclass here also satisfies the
-W11-A Protocol (used by ``ExerciseAdapter`` / ``CallSpecifiedMultiProduct``).
 """
 
 from __future__ import annotations

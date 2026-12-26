@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 from typing import TYPE_CHECKING
 
+from pquantlib.models.marketmodels.callability.exercise_strategy import ExerciseStrategy
 from pquantlib.models.marketmodels.discounter import MarketModelDiscounter
 from pquantlib.models.marketmodels.evolution_description import check_compatibility
 from pquantlib.models.marketmodels.utilities import is_in_subset
@@ -30,13 +31,10 @@ if TYPE_CHECKING:
     from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
 
 
-class LongstaffSchwartzExerciseStrategy:
+class LongstaffSchwartzExerciseStrategy(ExerciseStrategy):
     """The calibrated Longstaff-Schwartz exercise strategy.
 
     # C++ parity: lsstrategy.hpp LongstaffSchwartzExerciseStrategy.
-
-    Satisfies the W11-A ``ExerciseStrategy`` Protocol consumed by
-    ``CallSpecifiedMultiProduct``.
     """
 
     def __init__(

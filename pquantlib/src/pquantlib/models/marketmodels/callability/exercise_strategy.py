@@ -7,12 +7,6 @@ The decision rule a callable product consults: at each exercise time it answers
 "exercise now?" given the current ``CurveState``. Concretes
 (``SwapRateTrigger``, ``ParametricExerciseAdapter``,
 ``LongstaffSchwartzExerciseStrategy``) implement the actual logic.
-
-This concrete ABC is the structural twin of the forward-declared
-``ExerciseStrategy`` Protocol exported from
-``pquantlib.models.marketmodels.products`` (W11-A); both describe the same C++
-``ExerciseStrategy<CurveState>`` interface, so any subclass here also satisfies
-the W11-A Protocol consumed by ``CallSpecifiedMultiProduct``.
 """
 
 from __future__ import annotations

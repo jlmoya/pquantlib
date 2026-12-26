@@ -39,6 +39,7 @@ from pquantlib.math.interpolations.linear import LinearInterpolation
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
 from pquantlib.methods.finitedifferences.operators.fdm_heston_op import FdmHestonOp
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
+from pquantlib.methods.finitedifferences.utilities.fdm_quanto_helper import FdmQuantoHelper
 from pquantlib.processes.bates_process import BatesProcess
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -52,21 +53,6 @@ from pquantlib.time.compounding import Compounding
 # expressions, so the two spellings are interchangeable.
 _M_SQRT2: float = 1.41421356237309504880168872420969808
 _M_1_SQRTPI: float = 0.564189583547756286948
-
-
-@runtime_checkable
-class _FdmQuantoHelperLike(Protocol):
-    """Structural stand-in for ``FdmQuantoHelper``.
-
-    Same contract as the Protocol of the same name in ``fdm_heston_op`` —
-    ``FdmBatesOp`` only forwards the helper into its inner ``FdmHestonOp``,
-    and the two Protocols are structurally interchangeable. Declared here
-    rather than imported so neither module exports a private name.
-    """
-
-    def quanto_adjustment_array(self, equity_vol: Array, t1: float, t2: float) -> Array:
-        """Quanto drift adjustment for a per-node equity vol vector."""
-        ...
 
 
 @runtime_checkable
@@ -142,7 +128,7 @@ class FdmBatesOp(MatrixDecomposition):
         bates_process: BatesProcess,
         bc_set: Sequence[object],
         integro_integration_order: int,
-        quanto_helper: _FdmQuantoHelperLike | None = None,
+        quanto_helper: FdmQuantoHelper | None = None,
     ) -> None:
         # C++ parity: fdmbatesop.cpp:37-59.
         self._lambda: float = bates_process.lambda_
