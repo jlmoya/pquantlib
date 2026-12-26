@@ -18,6 +18,7 @@ from abc import ABC
 from pquantlib import qassert
 from pquantlib.event import SimpleEvent
 from pquantlib.exercise import Exercise
+from pquantlib.math.optimization.end_criteria import NULL_REAL
 from pquantlib.option import Greeks, MoreGreeks, Option
 from pquantlib.payoffs import Payoff
 from pquantlib.pricingengines.pricing_engine import PricingEngineResults
@@ -97,7 +98,8 @@ class OneAssetOption(Option, ABC):
 
     def theta(self) -> float:
         self.calculate()
-        qassert.require(self._theta is not None, "theta not provided")
+        # a finite difference solver gives this value when it stops at time 0
+        qassert.require(self._theta is not None and self._theta != NULL_REAL, "theta not provided")
         assert self._theta is not None
         return self._theta
 
