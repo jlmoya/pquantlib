@@ -223,8 +223,8 @@ def floating_leg(
     )
 
     calendar = schedule.calendar
-    pay_cal = payment_calendar if payment_calendar is not None else calendar
-    ex_cal = ex_coupon_calendar if ex_coupon_calendar is not None else calendar
+    pay_cal = calendar if payment_calendar is None or payment_calendar.empty() else payment_calendar
+    ex_cal = calendar if ex_coupon_calendar is None or ex_coupon_calendar.empty() else ex_coupon_calendar
 
     leg: list[CashFlow] = []
     last_payment_date = pay_cal.advance(
