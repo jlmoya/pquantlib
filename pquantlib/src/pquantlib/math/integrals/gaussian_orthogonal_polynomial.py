@@ -1,6 +1,6 @@
 """Orthogonal polynomials for the Gauss quadratures.
 
-# C++ parity: ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp} (v1.43).
+# C++ parity: ql/math/integrals/gaussianorthogonalpolynomial.{hpp,cpp} (v1.44.1).
 
 Every polynomial here is defined by the three-term recurrence
 
@@ -16,14 +16,15 @@ References:
 * "Numerical Recipes in C", 2nd edition, Press/Teukolsky/Vetterling/Flannery.
 
 The C++ abstract base ``GaussianOrthogonalPolynomial`` carries two concrete
-methods (``value`` / ``weightedValue``) on top of the four pure-virtual ones.
+methods (``value`` / ``weightedValue``) on top of the four pure-virtual ones,
+and ``logW``, which has a default.
 The Python port splits that in two:
 
 * :class:`GaussianOrthogonalPolynomial` stays a ``Protocol`` — the *structural*
   contract that ``GaussianQuadrature`` consumes, so that moment-based
   polynomials which are not in this class hierarchy still satisfy it;
 * :class:`OrthogonalPolynomialBase` is the concrete implementation base that
-  supplies ``value`` / ``weighted_value``. It has no C++ counterpart of its
+  supplies ``log_w`` / ``value`` / ``weighted_value``. It has no C++ counterpart of its
   own — it exists only because a ``Protocol`` cannot both stay structural and
   hand out inherited implementations.
 """
@@ -36,28 +37,29 @@ from typing import Protocol
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.constants import M_PI, M_PI_2
+from pquantlib.math.constants import M_LN2, M_PI, M_PI_2
 from pquantlib.math.distributions.gamma_function import GammaFunction
 
 
 class GaussianOrthogonalPolynomial(Protocol):
     """Structural interface for a Gaussian orthogonal polynomial.
 
-    # C++ parity: ``class GaussianOrthogonalPolynomial`` — the pure-virtual
-    # part of the abstract base in gaussianorthogonalpolynomial.hpp:50-60.
+    # C++ parity: ``class GaussianOrthogonalPolynomial`` — the virtual
+    # part of the abstract base in gaussianorthogonalpolynomial.hpp:50-65.
     """
 
     def alpha(self, u: int) -> float: ...
     def beta(self, u: int) -> float: ...
     def mu_0(self) -> float: ...
     def w(self, x: float) -> float: ...
+    def log_w(self, x: float) -> float: ...
 
 
 class OrthogonalPolynomialBase(ABC):
-    """Concrete base carrying ``value`` / ``weighted_value``.
+    """Concrete base carrying ``log_w`` / ``value`` / ``weighted_value``.
 
-    # C++ parity: the non-virtual half of ``GaussianOrthogonalPolynomial``
-    # (gaussianorthogonalpolynomial.cpp:32-46).
+    # C++ parity: the implemented half of ``GaussianOrthogonalPolynomial``
+    # (gaussianorthogonalpolynomial.cpp:32-50).
     """
 
     __slots__ = ()
@@ -77,6 +79,13 @@ class OrthogonalPolynomialBase(ABC):
     @abstractmethod
     def w(self, x: float) -> float:
         """Weight function ``w(x)``."""
+
+    def log_w(self, x: float) -> float:
+        """``log(w(x))``. A subclass overrides it where ``w`` underflows to zero and its logarithm is finite.
+
+        # C++ parity: gaussianorthogonalpolynomial.cpp:48-50 (``logW``).
+        """
+        return ieee.log(self.w(x))
 
     def value(self, n: int, x: float) -> float:
         """``P_n(x)`` from the three-term recurrence.
@@ -104,7 +113,7 @@ class OrthogonalPolynomialBase(ABC):
 class GaussLaguerrePolynomial(OrthogonalPolynomialBase):
     """Gauss-Laguerre polynomial, weight ``x^s exp(-x)`` on ``[0, inf)``.
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:49-68.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:53-76.
     """
 
     __slots__ = ("_s",)
@@ -125,11 +134,14 @@ class GaussLaguerrePolynomial(OrthogonalPolynomialBase):
     def w(self, x: float) -> float:
         return ieee.power(x, self._s) * ieee.exp(-x)
 
+    def log_w(self, x: float) -> float:
+        return self._s * ieee.log(x) - x
+
 
 class GaussHermitePolynomial(OrthogonalPolynomialBase):
     """Gauss-Hermite polynomial, weight ``|x|^{2 mu} exp(-x^2)`` on ``R``.
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:71-90.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:79-102.
     """
 
     __slots__ = ("_mu",)
@@ -154,11 +166,14 @@ class GaussHermitePolynomial(OrthogonalPolynomialBase):
     def w(self, x: float) -> float:
         return ieee.power(abs(x), 2 * self._mu) * ieee.exp(-x * x)
 
+    def log_w(self, x: float) -> float:
+        return 2.0 * self._mu * ieee.log(abs(x)) - x * x
+
 
 class GaussJacobiPolynomial(OrthogonalPolynomialBase):
     """Gauss-Jacobi polynomial, weight ``(1-x)^a (1+x)^b`` on ``(-1, 1)``.
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:92-147.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:104-159.
     """
 
     __slots__ = ("_alpha", "_beta")
@@ -178,7 +193,7 @@ class GaussJacobiPolynomial(OrthogonalPolynomialBase):
         )
 
     def alpha(self, u: int) -> float:
-        # C++ parity: gaussianorthogonalpolynomial.cpp:106-124, including the
+        # C++ parity: gaussianorthogonalpolynomial.cpp:118-136, including the
         # l'Hospital fallback and the assertion that fires when even that
         # denominator vanishes (alpha_ + beta_ == 0 at u == 0).
         num = self._beta * self._beta - self._alpha * self._alpha
@@ -197,7 +212,7 @@ class GaussJacobiPolynomial(OrthogonalPolynomialBase):
         return num / denom
 
     def beta(self, u: int) -> float:
-        # C++ parity: gaussianorthogonalpolynomial.cpp:126-143.
+        # C++ parity: gaussianorthogonalpolynomial.cpp:138-155.
         num = 4.0 * u * (u + self._alpha) * (u + self._beta) * (u + self._alpha + self._beta)
         denom = (
             (2.0 * u + self._alpha + self._beta)
@@ -227,7 +242,7 @@ class GaussJacobiPolynomial(OrthogonalPolynomialBase):
 class GaussLegendrePolynomial(GaussJacobiPolynomial):
     """Gauss-Legendre polynomial — Jacobi(0, 0).
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:150-152.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:162-164.
     """
 
     def __init__(self) -> None:
@@ -237,7 +252,7 @@ class GaussLegendrePolynomial(GaussJacobiPolynomial):
 class GaussChebyshev2ndPolynomial(GaussJacobiPolynomial):
     """Gauss-Chebyshev polynomial of the second kind — Jacobi(0.5, 0.5).
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:154-156.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:166-168.
     """
 
     def __init__(self) -> None:
@@ -247,7 +262,7 @@ class GaussChebyshev2ndPolynomial(GaussJacobiPolynomial):
 class GaussChebyshevPolynomial(GaussJacobiPolynomial):
     """Gauss-Chebyshev polynomial — Jacobi(-0.5, -0.5).
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:158-160.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:170-172.
     """
 
     def __init__(self) -> None:
@@ -257,7 +272,7 @@ class GaussChebyshevPolynomial(GaussJacobiPolynomial):
 class GaussGegenbauerPolynomial(GaussJacobiPolynomial):
     """Gauss-Gegenbauer polynomial — Jacobi(lambda-0.5, lambda-0.5).
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:162-164.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:174-176.
     """
 
     def __init__(self, lambda_: float) -> None:
@@ -267,7 +282,7 @@ class GaussGegenbauerPolynomial(GaussJacobiPolynomial):
 class GaussHyperbolicPolynomial(OrthogonalPolynomialBase):
     """Gauss-hyperbolic polynomial, weight ``1/cosh(x)`` on ``R``.
 
-    # C++ parity: gaussianorthogonalpolynomial.cpp:166-180.
+    # C++ parity: gaussianorthogonalpolynomial.cpp:178-200.
     """
 
     __slots__ = ()
@@ -287,6 +302,11 @@ class GaussHyperbolicPolynomial(OrthogonalPolynomialBase):
 
     def w(self, x: float) -> float:
         return 1 / ieee.cosh(x)
+
+    def log_w(self, x: float) -> float:
+        # log(cosh(x)) without cosh, which overflows from |x| = 710 on
+        ax = abs(x)
+        return -(ax - M_LN2 + ieee.log1p(ieee.exp(-2.0 * ax)))
 
 
 __all__ = [
