@@ -11,13 +11,11 @@ overrides).
 
 Python divergences from C++:
 
-- We narrow the index slot to ``InflationIndexProtocol`` to mirror the
-  IborCoupon → IborIndexProtocol pattern from L2-D. Concrete subclasses
+- The index is an ``InflationIndexProtocol``, as that of an ``IborCoupon`` is an
+  ``IborIndexProtocol``. Concrete subclasses
   (``CPICoupon``, ``YoYInflationCoupon``) further narrow at construction
   time via ``isinstance``/runtime checks.
-- The C++ ``price(handle<YieldTermStructure>)`` helper is kept on the
-  abstract for parity but uses the cross-cluster
-  ``YieldTermStructureProtocol`` typing.
+- ``price`` takes a ``YieldTermStructureProtocol`` where C++ takes a handle.
 """
 
 from __future__ import annotations

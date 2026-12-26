@@ -18,10 +18,10 @@ import math
 import numpy as np
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
-from pquantlib.termstructures.bootstrap.bootstrap_error import BootstrapError
 from pquantlib.termstructures.bootstrap.local_bootstrap import LocalBootstrap
 from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.testing import tolerance
@@ -283,8 +283,8 @@ def test_local_bootstrap_rejects_duplicate_pillars() -> None:
         bs.calculate()
 
 
-def test_local_bootstrap_raises_bootstrap_error_on_failure() -> None:
-    """When the local solver cannot converge, raises a BootstrapError.
+def test_local_bootstrap_refuses_a_failure() -> None:
+    """An error when the local solver cannot converge.
 
     The error of one helper falls for ever as the rate grows, so the optimizer
     runs out of iterations. (A residual that does not depend on the curve at all
@@ -320,9 +320,5 @@ def test_local_bootstrap_raises_bootstrap_error_on_failure() -> None:
         localisation=2,
         accuracy=1.0e-12,
     )
-    with pytest.raises(BootstrapError) as exc_info:
+    with pytest.raises(LibraryException, match=r"^Unable to strip yieldcurve to required accuracy: MaxIterations$"):
         bs.calculate()
-    # The error should pinpoint the failing window.
-    assert "Unable to strip yieldcurve to required accuracy" in str(exc_info.value)
-    assert exc_info.value.helper_index >= 1
-    assert exc_info.value.last_residual is not None

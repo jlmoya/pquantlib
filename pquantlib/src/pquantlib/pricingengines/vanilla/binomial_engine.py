@@ -197,9 +197,7 @@ class BinomialVanillaEngine(GenericEngine[OptionArguments, OneAssetOptionResults
         maturity_date = args.exercise.last_date()
         # C++ parity: ``blackVolatility()->blackVol(exercise->lastDate(), s0)``
         # (binomialengine.hpp:84-85) — the `extrapolate` argument is left at its
-        # `false` default, so a maturity past the vol surface's max date raises
-        # rather than being silently extrapolated. An earlier revision passed
-        # `extrapolate=True`, which turned that C++ failure into a number.
+        # `false` default, so a maturity past the vol surface's max date raises.
         v = process.black_volatility().black_vol(maturity_date, s0)
         r = process.risk_free_rate().zero_rate(
             maturity_date,

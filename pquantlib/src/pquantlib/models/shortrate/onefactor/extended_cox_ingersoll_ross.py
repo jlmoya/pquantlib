@@ -178,7 +178,7 @@ class ExtendedCoxIngersollRoss(CoxIngersollRoss, TermStructureConsistentModel):
         """
         # C++ parity: extendedcoxingersollross.cpp:31 — CIR base.
         CoxIngersollRoss.__init__(self, x0, theta, k, sigma, with_feller_constraint)
-        # cooperative-super() escape (per L4-B HullWhite pattern).
+        # as in HullWhite, not through super().__init__
         self._term_structure = term_structure
         # C++ parity: extendedcoxingersollross.cpp:33 — populate phi
         # using the just-set self.x0() / self.theta() / etc.

@@ -1,9 +1,9 @@
-"""MarketModels concrete volatility models (W10-A).
+"""MarketModels concrete volatility models.
 
 # C++ parity: ql/models/marketmodels/models/ (v1.42.1).
 
-The concrete ``MarketModel`` volatility structures that the W10 evolvers and
-caplet-coterminal calibration build against:
+The concrete ``MarketModel`` volatility structures, for the evolvers and the
+caplet-coterminal calibration:
 
 - ``flat_vol.FlatVol`` — flat-per-rate vol model; pseudo-roots from a flat vol
   vector + a ``PiecewiseConstantCorrelation`` (the workhorse concrete model),

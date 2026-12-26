@@ -7,11 +7,6 @@ Covers ``FdmHestonHullWhiteEquityPart`` and ``FdmHestonHullWhiteOp`` on a
 3-D (log-spot, variance, short-rate-state) grid, plus ``FdmHullWhiteOp``
 acting on direction 2 of that same grid. Expected values come from
 ``migration-harness/cpp/probes/v143_methods_operators/probe.cpp`` (block 4).
-
-``HullWhiteProcess`` is not part of ``pquantlib.processes``; the operator
-takes the process structurally (it reads only ``a()`` and ``sigma()``), and
-the test supplies the ported ``HullWhiteForwardProcess`` built with the same
-two parameters, so both sides see identical numbers.
 """
 
 from __future__ import annotations
@@ -32,7 +27,7 @@ from pquantlib.methods.finitedifferences.operators.fdm_heston_hull_white_op impo
 )
 from pquantlib.methods.finitedifferences.operators.fdm_hull_white_op import FdmHullWhiteOp
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
-from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
+from pquantlib.processes.hull_white_process import HullWhiteProcess
 from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import tight
 from tests.methods.finitedifferences.operators.test_v143_ops_a_fixtures import (
@@ -79,7 +74,7 @@ def _build() -> tuple[FdmHestonHullWhiteOp, FdmMesherComposite]:
     op = FdmHestonHullWhiteOp(
         mesher,
         heston_process(r_ts(), q_ts()),
-        HullWhiteForwardProcess(r_ts(), _HW_A, _HW_SIGMA),
+        HullWhiteProcess(r_ts(), _HW_A, _HW_SIGMA),
         _CORR,
     )
     op.set_time(_T1, _T2)
@@ -155,6 +150,6 @@ def test_negative_eigenvalue_guard() -> None:
         FdmHestonHullWhiteOp(
             mesher,
             heston_process(r_ts(), q_ts()),
-            HullWhiteForwardProcess(r_ts(), _HW_A, _HW_SIGMA),
+            HullWhiteProcess(r_ts(), _HW_A, _HW_SIGMA),
             0.9,
         )

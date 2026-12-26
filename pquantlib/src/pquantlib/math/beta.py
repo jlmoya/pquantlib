@@ -3,23 +3,15 @@
 # C++ parity: ql/math/beta.hpp + ql/math/beta.cpp (v1.42.1).
 
 - ``beta_function(z, w)``: closed-form Beta(z, w) = Γ(z)Γ(w)/Γ(z+w).
-
-**Divergence fixed here.** Both functions previously used ``math.lgamma``,
-documented as "both routes reach the same value at TIGHT tolerance". C++ uses
-``GammaFunction().logValue`` — the Numerical-Recipes Lanczos approximation,
-good to ~15 digits — and the difference does not stay at TIGHT once it is
-exponentiated: ``incomplete_beta_function`` feeds the log-Gamma combination
-straight into ``exp``, so a 1e-15 error in the exponent becomes a comparable
-relative error in the result, and the C++-vs-Python gap in
-``CumulativeBinomialDistribution`` measured 5.3e-12 relative at
-``p=0.5, n=101, k=49`` — an order of magnitude past TIGHT. Both functions now
-use ``GammaFunction.log_value``, which is what C++ actually calls.
 - ``incomplete_beta_function(a, b, x, accuracy, max_iteration)``:
   regularized incomplete Beta I_x(a, b) via continued-fraction expansion
   (Numerical Recipes Ch. 6), port of C++ ``incompleteBetaFunction``.
 - ``beta_continued_fraction(a, b, x, accuracy, max_iteration)``:
   helper for the continued-fraction expansion; exposed because the C++
   header exports it as a free function.
+
+All use ``GammaFunction.log_value`` as in C++. With ``math.lgamma`` the results
+differ: by 5.3e-12 for ``CumulativeBinomialDistribution(0.5, 101)`` at 49.
 """
 
 from __future__ import annotations

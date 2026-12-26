@@ -2,11 +2,7 @@
 
 # C++ parity: ql/models/marketmodels/ (v1.42.1).
 
-W9-A pilot scope — the abstract spine + curve-state geometry + mappings +
-discounters + grid utilities that ALL downstream marketmodels clusters
-(W9-B/C models+evolvers, W10, W11 products+callability) build against.
-
-Abstract spine:
+Abstract bases:
 
 - ``evolution_description.EvolutionDescription`` — rate-time / evolution-time
   grid + first-alive-rate bookkeeping + numeraire-measure free functions.
@@ -42,7 +38,7 @@ Discounters + mappings + utilities:
 - ``market_model_differences`` — differences between the volatilities of two
   models.
 
-W9-C additions (Brownian generators + accounting/greek engines):
+Brownian generators, and engines for prices and greeks:
 
 - ``browniangenerators`` subpackage — ``MTBrownianGenerator`` (Mersenne-
   twister) + ``SobolBrownianGenerator`` (Sobol + Brownian bridge, Factors/

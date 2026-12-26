@@ -6,8 +6,7 @@
 The C++ ``FdmSchemeDesc`` is a tiny PoD that pairs a scheme tag (an
 enum) with two parameters: ``theta`` (the implicit weight, e.g.
 0.5 for Crank-Nicolson) and ``mu`` (the second-order correction for
-Craig-Sneyd / Hundsdorfer variants — not used by the schemes ported
-in L5-D).
+Craig-Sneyd / Hundsdorfer variants).
 
 All ten C++ static factories are exposed as classmethods, with C++'s exact
 constants:

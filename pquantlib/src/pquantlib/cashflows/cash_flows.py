@@ -6,25 +6,8 @@ The C++ class is delete-constructor + all-static-methods — a namespace
 pattern. The Python port matches by exposing a class with classmethods
 only and a private ``__init__`` raising ``TypeError``.
 
-L2-D coverage (port these):
-- ``npv(leg, discount_curve, ...)`` — discount via a YieldTermStructureProtocol.
-- ``npv(leg, yield, day_counter, comp, freq, ...)`` — discount via an
-  InterestRate (flat-curve flavour).
-- ``bps(leg, discount_curve, ...)``
-- ``yield_`` (named ``irr`` in the L2-D spec) — solve for the yield
-  that reproduces a target NPV; iterative, Newton-style.
-- ``duration(leg, rate, Duration.Type, ...)`` — Simple/Macaulay/Modified.
-- ``convexity(leg, rate, ...)``
-
-The remaining surface — the one ``BondFunctions`` delegates to — was added
-in the v1.43 ``bondswap`` wave and is cross-validated against C++ v1.43 in
-``pquantlib/tests/pricingengines/bond/test_bond_functions.py``:
-``previous_cash_flow`` / ``next_cash_flow`` (+ ``*_amount``), ``nominal``,
-``accrual_start_date`` / ``accrual_end_date`` / ``reference_period_start`` /
-``reference_period_end`` / ``accrual_period`` / ``accrual_days`` /
-``accrued_period`` / ``accrued_days``, ``atm_rate``, ``bps_yield``,
-``basis_point_value``, ``yield_value_basis_point``, ``npv_z_spread`` and
-``z_spread``.
+The overloads of C++ have names of their own: ``npv_curve`` and ``npv_yield``,
+for instance, and ``irr`` for ``yield``.
 
 As in C++, a missing settlement date is the evaluation date, a missing npv date is the settlement date, and a
 missing ``include_settlement_date_flows`` leaves the choice to the settings.
@@ -543,8 +526,8 @@ class CashFlows:
         """
         if not leg:
             return True
-        # Walk from the end since the latest cashflow is most likely
-        # still pending — mirrors C++ reverse-iteration optimisation.
+        # C++ goes through the leg backwards: the last flow is the most
+        # likely one not to have occurred.
         return all(cf.has_occurred(settlement_date, include_settlement_date_flows) for cf in reversed(leg))
 
     @classmethod

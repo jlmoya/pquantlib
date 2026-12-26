@@ -1,21 +1,8 @@
-"""Cross-cluster typing Protocols for Phase 2 L2-B/C/D/E parallelism.
+"""Protocols for curves and indexes.
 
-# C++ parity: no direct analogue — C++ uses template parameters + concrete
-   abstract base classes for the same role. Python's structural typing lets
-   parallel cluster work reference each other's not-yet-merged concretes
-   via these Protocols without import cycles.
-
-How this is used:
-- L2-D's IborCoupon takes ``IborIndexProtocol`` in its constructor.
-- L2-C's concrete IborIndex (subclass of pquantlib.indexes.index.Index)
-  structurally satisfies IborIndexProtocol.
-- When both clusters merge into ``main``, runtime ``isinstance``
-  conformance is automatic — no glue code required.
-
-Pyright + ruff treat ``@runtime_checkable`` Protocols as duck-typing
-contracts; they're verified at type-check time and can also be used
-with isinstance() at runtime (cheap, since each method is just an
-attribute lookup).
+# C++ parity: none. C++ names the base classes themselves; here a coupon can name
+   a curve or an index without importing its module, which would close an import
+   cycle.
 """
 
 from __future__ import annotations
@@ -32,10 +19,6 @@ from pquantlib.time.period import Period
 @runtime_checkable
 class YieldTermStructureProtocol(Protocol):
     """Minimum API for a yield curve.
-
-    L2-D's IborCoupon, OvernightIndexedCoupon, and CashFlows aggregator
-    take this Protocol; L2-B's FlatForward / Interpolated*Curve /
-    PiecewiseYieldCurve satisfy it.
 
     Note: only the ``discount`` accessor is part of the Protocol — the
     concrete ``YieldTermStructure`` base class extends with
@@ -58,8 +41,6 @@ class YieldTermStructureProtocol(Protocol):
 @runtime_checkable
 class IborIndexProtocol(Protocol):
     """Minimum API for an IBOR-style index (Euribor, USDLibor, etc.).
-
-    L2-D's IborCoupon takes this; L2-C's IborIndex concretes satisfy it.
     """
 
     def name(self) -> str: ...
@@ -77,9 +58,6 @@ class IborIndexProtocol(Protocol):
 @runtime_checkable
 class OvernightIndexProtocol(Protocol):
     """Minimum API for an overnight rate index (Eonia, Sofr, Sonia, etc.).
-
-    L2-D's OvernightIndexedCoupon takes this; L2-C's OvernightIndex
-    concretes satisfy it.
     """
 
     def name(self) -> str: ...

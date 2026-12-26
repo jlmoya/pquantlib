@@ -40,7 +40,7 @@ class GenericTimeSetter:
     """Time-setter that regenerates an operator from a PDE on each ``set_time``.
 
     C++ parity: ``GenericTimeSetter<PdeClass>``. Java parity:
-    ``GenericTimeSetter``. Conforms to the FD-alpha1
+    ``GenericTimeSetter``. Conforms to the
     :class:`~pquantlib_helpers.methods.finitedifferences.tridiagonal_operator.TimeSetter`
     Protocol (``set_time(t, op)``).
     """

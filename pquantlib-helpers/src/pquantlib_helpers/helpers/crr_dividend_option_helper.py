@@ -222,13 +222,10 @@ class CRRDividendOptionHelper(DividendVanillaOption, ABC):
 
         # Java parity note: JQuantLib's DividendVanillaOption.impliedVolatility
         # uses ImpliedVolatilityHelper.clone to wire a FRESH
-        # AnalyticDividendEuropeanEngine / FDDividendAmericanEngine — neither is
-        # ported into pquantlib-helpers yet.  The parent
-        # VanillaOption.implied_volatility path is also unavailable: it builds a
-        # plain AnalyticEuropeanEngine / FdBlackScholesVanillaEngine whose
-        # OptionArguments are incompatible with DividendVanillaOptionArguments.
-        # Both paths being unavailable, this override solves through the
-        # already-wired CRR engine by bumping _vol_quote directly.
+        # AnalyticDividendEuropeanEngine / FDDividendAmericanEngine. This one
+        # solves with the CRR engine of the helper by bumping _vol_quote:
+        # VanillaOption.implied_volatility builds engines whose OptionArguments
+        # are incompatible with DividendVanillaOptionArguments.
         """
         saved_vol = self._vol_quote.value()
 

@@ -34,8 +34,7 @@ derive straight from ``BinomialTree`` and use the multiplicative layout
 #   ``columns = steps + 1``. Our ``columns()`` (inherited from
 #   :class:`Tree`) matches.
 # * ``descendant(i, index, branch) = index + branch`` for every
-#   binomial tree (branch 0 = down, branch 1 = up — same orientation
-#   as the L3-D BinomialVanillaEngine).
+#   binomial tree (branch 0 = down, branch 1 = up).
 # * ``LeisenReimer`` and ``Joshi4`` round an even ``steps`` up to the
 #   next odd number *before* calling the base ctor, so ``dt`` and
 #   ``driftPerStep`` are computed against the rounded count.

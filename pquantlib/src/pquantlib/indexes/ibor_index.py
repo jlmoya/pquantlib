@@ -6,8 +6,7 @@ Stores a (possibly empty) optional forwarding ``YieldTermStructure`` handle
 that satisfies :class:`pquantlib.termstructures.protocols.YieldTermStructureProtocol`.
 ``forecast_fixing`` computes a forward rate from the curve discount factors.
 
-Subclasses simply pass conventions into the constructor; the L2-C cluster
-covers ``Euribor``, ``USDLibor``, ``GBPLibor``, and the overnight family.
+Subclasses simply pass conventions into the constructor.
 
 C++ ``clone()`` returns a fresh IborIndex bound to a different forwarding
 curve — PQuantLib mirrors that with :meth:`IborIndex.clone`.

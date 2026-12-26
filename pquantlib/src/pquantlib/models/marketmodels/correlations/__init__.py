@@ -2,7 +2,7 @@
 
 # C++ parity: ql/models/marketmodels/correlations/ (v1.42.1).
 
-W9-B scope (all subclass the W9-A ``PiecewiseConstantCorrelation`` abstract):
+All subclass ``PiecewiseConstantCorrelation``:
 
 - ``exp_correlations`` — ``exponential_forward_correlation`` free function
   (closed-form exponential instantaneous correlation) +

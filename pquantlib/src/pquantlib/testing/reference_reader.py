@@ -13,8 +13,7 @@ that. Python calls the same library, so on Linux the loader prefers that folder.
 
 Resolution: search upward from the caller's location to find the
 ``migration-harness/references/`` directory. This makes the loader
-work both in the main worktree and in cluster worktrees, without
-hard-coding an absolute path.
+work in every worktree, without hard-coding an absolute path.
 """
 
 from __future__ import annotations

@@ -244,10 +244,7 @@ class ZabrSpecs:
         (zabrinterpolation.hpp:109-115).
         """
         del add_params
-        # Deferred import: ZabrSmileSection lives under termstructures, which
-        # already depends on math.interpolations. C++ has the same edge
-        # (zabrinterpolation.hpp includes zabrsmilesection.hpp); importing it
-        # at module scope here would close the cycle in Python.
+        # Imported here because that module imports math.interpolations.
         from pquantlib.termstructures.volatility.zabr_smile_section import (  # noqa: PLC0415
             ZabrSmileSection as _ZabrSmileSection,
         )

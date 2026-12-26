@@ -37,11 +37,10 @@ class ExchangeRate:
         target: Currency | None = None,
         rate: float | None = None,
     ) -> None:
-        """Build a Direct rate, or (with no arguments) an unusable placeholder.
+        """Build a Direct rate, or (with no arguments) one without a value.
 
         # C++ parity: the default ctor leaves the rate at ``Null<Decimal>()``.
-        # Python has no poison value for Real, so the placeholder holds
-        # ``None`` and :meth:`exchange` refuses to use it.
+        # Here it is ``None``, which :meth:`exchange` refuses.
         """
         self._source: Currency = source if source is not None else Currency()
         self._target: Currency = target if target is not None else Currency()
@@ -65,7 +64,7 @@ class ExchangeRate:
 
     @property
     def rate(self) -> float | None:
-        """The rate, or ``None`` for a placeholder built by the empty ctor."""
+        """The rate, or ``None`` without one."""
         return self._rate
 
     # ---- utility methods ----

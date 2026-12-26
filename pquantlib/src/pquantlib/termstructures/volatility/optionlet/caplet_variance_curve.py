@@ -3,7 +3,7 @@
 # C++ parity: ql/termstructures/volatility/optionlet/capletvariancecurve.hpp
 # (v1.42.1).
 
-The class wraps a ``BlackVarianceCurve`` (from L2-E) and exposes it
+The class wraps a ``BlackVarianceCurve`` and exposes it
 through the optionlet API. The strike axis is ignored (the curve is
 ATM-only). Black variance is read from the inner curve; vol is
 ``sqrt(variance/t)``.

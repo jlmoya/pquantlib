@@ -147,10 +147,7 @@ def make_north_america_corp_default_key(
     amount_failure: float = 1.0e6,
     restructuring_type: Restructuring = Restructuring.FullRestructuring,
 ) -> DefaultProbKey:
-    """Deprecated factory kept for callers written before the class existed.
-
-    Prefer :class:`NorthAmericaCorpDefaultKey` — it is the exact C++ name.
-    """
+    """The same as :class:`NorthAmericaCorpDefaultKey`, which is C++'s name."""
     return NorthAmericaCorpDefaultKey(
         currency,
         seniority,

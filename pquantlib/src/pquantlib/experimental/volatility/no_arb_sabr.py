@@ -22,9 +22,8 @@ PQuantLib divergences:
 
 * **Tabulated absorption grid.** The C++ source literal
   ``noarbsabrabsprobs.cpp`` is a 7.9 MB array that cannot be hand-ported.
-  We ship the *identical* integer grid (extracted byte-for-byte from the
-  v1.42.1 build via the W6-A probe) as a gzip-compressed numpy asset at
-  ``data/noarbsabr_absprob.npy.gz`` and mmap it on first use. The grid
+  We ship the *identical* integer grid as a gzip-compressed numpy asset at
+  ``data/noarbsabr_absprob.npy.gz`` and read it on first use. The grid
   is reshaped to ``(10, 8, 7, 18, 120)`` matching the C++ flat index
   ``tau + (sigmaI + (rho + (nu + beta*8)*7)*18)*120``. The
   :class:`D0Interpolator` multilinear blend reproduces the C++

@@ -17,9 +17,8 @@ Two classes are provided, matching the C++ names:
   * :class:`InverseCumulativeBehrensFisher` — the quantile, found with a Brent
     root solve over the bracket implied by the normal upper bound.
 
-The public alias ``ConvolvedStudentT`` is the cumulative distribution (the name
-used in the W6-C task surface). Only odd degrees of freedom are supported, as in
-C++.
+``ConvolvedStudentT`` is a second name for the cumulative distribution. Only odd
+degrees of freedom are supported, as in C++.
 """
 
 from __future__ import annotations
@@ -222,6 +221,5 @@ class InverseCumulativeBehrensFisher:
         return sign * root
 
 
-# Public alias used by the W6-C task surface: ``ConvolvedStudentT`` is the
-# cumulative distribution of the sum of n iid odd-order Student-t variables.
+# A second name, which C++ does not have.
 ConvolvedStudentT = CumulativeBehrensFisher

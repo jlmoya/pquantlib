@@ -13,8 +13,8 @@ of an online aggregator, at the cost of O(N) memory.
 subset of samples selected by a range predicate, and reports how many
 samples fell in the range.
 
-``GeneralStatistics::reserve(Size)`` has no Python counterpart (``list``
-grows amortised-O(1) and exposes no capacity hint) and is not ported.
+``GeneralStatistics::reserve(Size)`` has no counterpart: a list needs no hint
+for its capacity.
 """
 
 from __future__ import annotations

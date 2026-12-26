@@ -20,12 +20,7 @@ C++ guard requires.
 ``FdmQuantoHelper``. The schedule adds one ``(time, amount)`` point per
 dividend inside ``[0, maturity]`` to the forward walk — so it moves both
 the ``mi``/``ma`` envelope *and* the grid bounds — and the quanto helper
-swaps ``process->dividendYield()`` for a ``QuantoTermStructure``. Both are
-ported; an earlier revision of this module omitted them and every caller
-that passes a dividend schedule (``FdBlackScholesVanillaEngine``,
-``FdBlackScholesBarrierEngine``, ``FdBlackScholesRebateEngine``,
-``FdCIRVanillaEngine``, ``FdHestonVanillaEngine``) silently built a
-different mesh than C++.
+swaps ``process->dividendYield()`` for a ``QuantoTermStructure``.
 """
 
 from __future__ import annotations

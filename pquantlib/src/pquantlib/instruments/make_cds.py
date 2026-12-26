@@ -199,7 +199,7 @@ class MakeCreditDefaultSwap:
         self._engine = engine
         return self
 
-    # --- chained setters (PQuantLib extensions / legacy spellings) ---------
+    # --- chained setters that C++ does not have ----------------------------
 
     def with_calendar(self, calendar: Calendar) -> MakeCreditDefaultSwap:
         """Calendar for the generated schedule and the cash-settlement advance.
@@ -218,23 +218,23 @@ class MakeCreditDefaultSwap:
         return self
 
     def with_notional(self, n: float) -> MakeCreditDefaultSwap:
-        """Legacy spelling of :meth:`with_nominal` (C++ ``withNominal``)."""
+        """A second name for :meth:`with_nominal`."""
         return self.with_nominal(n)
 
     def with_rule(self, rule: DateGeneration) -> MakeCreditDefaultSwap:
-        """Legacy spelling of :meth:`with_date_generation_rule`."""
+        """A second name for :meth:`with_date_generation_rule`."""
         return self.with_date_generation_rule(rule)
 
     def settles_accrual(self, b: bool = True) -> MakeCreditDefaultSwap:
-        """Legacy spelling of :meth:`settle_accrual` (C++ ``settleAccrual``)."""
+        """A second name for :meth:`settle_accrual`."""
         return self.settle_accrual(b)
 
     def pays_at_default_time(self, b: bool = True) -> MakeCreditDefaultSwap:
-        """Legacy spelling of :meth:`pay_at_default_time` (C++ ``payAtDefaultTime``)."""
+        """A second name for :meth:`pay_at_default_time`."""
         return self.pay_at_default_time(b)
 
     def rebates_accrual(self, b: bool = True) -> MakeCreditDefaultSwap:
-        """Legacy spelling of :meth:`rebate_accrual` (C++ ``rebateAccrual``)."""
+        """A second name for :meth:`rebate_accrual`."""
         return self.rebate_accrual(b)
 
     # --- build -------------------------------------------------------------
@@ -319,7 +319,7 @@ class MakeCreditDefaultSwap:
         return self.build()
 
 
-#: Legacy alias — this port's original name for ``MakeCreditDefaultSwap``.
+#: A second name for :class:`MakeCreditDefaultSwap`.
 MakeCDS = MakeCreditDefaultSwap
 
 

@@ -19,10 +19,9 @@ per-step matrices are produced by
 ``TimeHomogeneousForwardCorrelation.evolved_matrices``; otherwise each step's
 matrix is the closed-form correlation evaluated at the interval midpoint.
 
-# C++ parity: the C++ function is named ``exponentialCorrelations``; the
-# brief's required public name is ``exponential_forward_correlation``. We
-# expose that name and keep ``exponential_correlations`` as an alias so both
-# the C++ spelling and the brief spelling resolve.
+# C++ parity: the C++ function is named ``exponentialCorrelations``;
+# ``exponential_correlations`` is the same function as
+# ``exponential_forward_correlation``.
 """
 
 from __future__ import annotations

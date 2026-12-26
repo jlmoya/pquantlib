@@ -38,10 +38,8 @@ class InhomogeneousPool(Pool):
     used; ``add`` (inherited from ``Pool``) requires the caller to push
     matching entries explicitly.
 
-    # C++ parity divergence: the C++ InhomogeneousPoolLossModel is a
-    # full loss-distribution computation. The Python foundation strips
-    # that out — the loss-model computation lives in W3-B/C as
-    # ``InhomogeneousPoolLossModel``.
+    C++ has no such class. The loss distribution of such a pool is
+    :class:`InhomogeneousPoolLossModel`.
     """
 
     __slots__ = ("_notionals", "_recovery_rates")

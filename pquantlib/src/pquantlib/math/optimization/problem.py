@@ -8,12 +8,7 @@ function value, the gradient-norm squared value, and evaluation
 counters. Each ``value`` / ``values`` / ``gradient`` call increments
 its counter.
 
-The Python port mirrors that mutability with a plain (non-frozen)
-class. The L1-D spec suggests ``@dataclass(frozen=True, slots=True)``
-with ``object.__setattr__`` in ``__post_init__`` as an alternative;
-we chose the plain class because the C++ semantics demand mutation
-through methods, and the frozen-with-bypass pattern reads as a
-worked-around workaround rather than honest C++ parity.
+So it is here.
 """
 
 from __future__ import annotations

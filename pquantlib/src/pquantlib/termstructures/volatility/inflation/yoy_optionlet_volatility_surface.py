@@ -3,11 +3,11 @@
 # C++ parity: ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.{hpp,cpp}
    (v1.42.1).
 
-Concrete subclasses (``ConstantYoYOptionletVolatility`` here; SABR / bilinear
-in carve-out) implement ``_volatility_impl(t, strike)``. The public
-``volatility(maturity_date, strike, obs_lag, extrapolate)`` enforces the
-lag-relative time-from-reference computation and applies inflation-period
-bucketing if the underlying YoY index is non-interpolated.
+Concrete subclasses, such as ``ConstantYoYOptionletVolatility`` and those of
+``experimental.inflation``, implement ``_volatility_impl(t, strike)``. The public
+``volatility(date, strike, obs_lag, extrapolate)`` takes a date or a tenor,
+computes the time from the reference date with the lag and applies
+inflation-period bucketing if the underlying YoY index is non-interpolated.
 
 Volatility types: surface can be either ShiftedLognormal (the default in
 C++) or Normal — selected via the ``volatility_type`` argument. Displacement
@@ -67,7 +67,7 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
             day_counter=day_counter,
             settlement_days=settlement_days,
         )
-        # # C++ parity: yoyinflationoptionletvolatilitystructure.cpp:45-47 —
+        # C++ parity: yoyinflationoptionletvolatilitystructure.cpp:45-47 —
         # # displacement must be 0 or 1.
         qassert.require(
             math.isclose(displacement, 0.0, abs_tol=1e-12)
@@ -142,15 +142,18 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
 
     def volatility(
         self,
-        date: Date,
+        date: Date | Period,
         strike: float,
         obs_lag: Period | None = None,
         extrapolate: bool = False,
     ) -> float:
-        """Vol at ``(maturity_date, strike)`` with optional lag override.
+        """Vol for a maturity or an option tenor and a strike, with optional lag override.
 
-        # C++ parity: ``YoYOptionletVolatilitySurface::volatility(const Date&, ...)``.
+        # C++ parity: ``YoYOptionletVolatilitySurface::volatility(const Date&, ...)`` and
+        # ``volatility(const Period&, ...)``.
         """
+        if isinstance(date, Period):
+            date = self.option_date_from_tenor(date)
         use_lag = obs_lag if (obs_lag is not None and obs_lag != _NEGATIVE_ONE_DAY) else self._observation_lag
         if self._index_is_interpolated:
             check_date = date - use_lag
@@ -170,15 +173,18 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
 
     def total_variance(
         self,
-        date: Date,
+        date: Date | Period,
         strike: float,
         obs_lag: Period | None = None,
         extrapolate: bool = False,
     ) -> float:
         """Total integrated variance ``vol^2 * time_from_base``.
 
-        # C++ parity: ``YoYOptionletVolatilitySurface::totalVariance(const Date&, ...)``.
+        # C++ parity: ``YoYOptionletVolatilitySurface::totalVariance(const Date&, ...)`` and
+        # ``totalVariance(const Period&, ...)``.
         """
+        if isinstance(date, Period):
+            date = self.option_date_from_tenor(date)
         vol = self.volatility(date, strike, obs_lag, extrapolate)
         t = self.time_from_base(date, obs_lag)
         return vol * vol * t
@@ -186,10 +192,10 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
     # ---- range checks (date + strike) ---------------------------------
 
     def _check_range(self, date: Date, strike: float, extrapolate: bool) -> None:
-        # # C++ parity: ``YoYOptionletVolatilitySurface::checkRange(const Date&, Rate, bool)``.
+        # C++ parity: ``YoYOptionletVolatilitySurface::checkRange(const Date&, Rate, bool)``.
         qassert.require(
             date >= self.base_date(),
-            f"date ({date}) is before base date ({self.base_date()})",
+            f"date ({date}) is before base date",
         )
         qassert.require(
             extrapolate or self.allows_extrapolation() or date <= self.max_date(),
@@ -200,7 +206,7 @@ class YoYOptionletVolatilitySurface(VolatilityTermStructure):
             or self.allows_extrapolation()
             or (self.min_strike() <= strike <= self.max_strike()),
             f"strike ({strike:g}) is outside the curve domain "
-            f"[{self.min_strike():g},{self.max_strike():g}] at date = {date}",
+            f"[{self.min_strike():g},{self.max_strike():g}]] at date = {date}",
         )
 
     # ---- subclass hook ------------------------------------------------

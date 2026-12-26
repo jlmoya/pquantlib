@@ -1,27 +1,10 @@
-"""CappedFlooredInflationCoupon family — capped/floored YoY inflation coupons.
+"""CappedFlooredYoYInflationCoupon — capped or floored YoY inflation coupon.
 
 # C++ parity: ql/cashflows/capflooredinflationcoupon.{hpp,cpp} (v1.42.1).
 
 The C++ header ships exactly one class — ``CappedFlooredYoYInflationCoupon``
 — which extends ``YoYInflationCoupon`` and overrides ``rate()`` to wrap
 the swaplet rate with cap/floor adjustments computed by the pricer.
-
-The L7-C spec asks for three names:
-
-* ``CappedFlooredInflationCoupon`` — a *generic* abstract wrapper to
-  match the spec's surface. We expose it as a Python alias of the YoY
-  variant since C++ ships only YoY (Phase 7 carve-out: no CPI capfloor
-  coupon ships in C++ v1.42.1 either — only ``CPICapFloor`` *instruments*
-  at L7-D).
-* ``CappedFlooredCPICoupon`` — same alias. Surfaced for downstream
-  L7-D readability; the L7-D ``CPICapFloor`` instrument will pin down
-  the actual CPI cap/floor semantics.
-* ``CappedFlooredYoYInflationCoupon`` — the C++ class proper.
-
-# C++ parity divergence: the ``CappedFlooredCPICoupon`` and
-# ``CappedFlooredInflationCoupon`` aliases are PYTHON-ONLY. They reduce
-# downstream import friction without changing semantics. Documented here
-# so future L7-D + L7-E readers know to expect them.
 """
 
 from __future__ import annotations
@@ -294,8 +277,3 @@ class CappedFlooredYoYInflationCoupon(YoYInflationCoupon):
     def accept(self, visitor: AcyclicVisitor) -> None:
         if not visit_as(CappedFlooredYoYInflationCoupon, self, visitor):
             super().accept(visitor)
-
-
-# Python-side aliases. See module docstring for the rationale.
-CappedFlooredInflationCoupon = CappedFlooredYoYInflationCoupon
-CappedFlooredCPICoupon = CappedFlooredYoYInflationCoupon

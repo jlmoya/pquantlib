@@ -6,17 +6,8 @@ C++ uses ``template <class TS> class BootstrapHelper`` to parameterize on
 the term-structure type. PQuantLib uses PEP 695 generics
 (``class BootstrapHelper[TS]``) for the same type-level discipline.
 
-Concrete rate helpers (DepositRateHelper, FraRateHelper, SwapRateHelper,
-etc.) land in L2-C.
-
-``RelativeDateBootstrapHelper`` (C++ subclass that registers with
-Settings.evaluationDate to re-initialize dates) is now supported via
-the ``ObservableSettings`` observer plumbing landed in L3-A.
-
-C++ also defines a ``BootstrapError`` template; that class is
-**deprecated in v1.40** with a recommendation to use a lambda
-instead. PQuantLib skips it — bootstrap solvers in L2-B will accept
-a ``Callable[[float], float]`` directly.
+``RelativeDateBootstrapHelper`` registers with the evaluation date
+(``ObservableSettings``) and sets its dates again when that changes.
 """
 
 from __future__ import annotations

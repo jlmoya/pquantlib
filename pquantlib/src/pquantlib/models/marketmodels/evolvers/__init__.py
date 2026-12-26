@@ -1,10 +1,10 @@
-"""MarketModels evolvers — forward-/swap-rate BGM evolvers (W10-B).
+"""MarketModels evolvers — forward-/swap-rate BGM evolvers.
 
 # C++ parity: ql/models/marketmodels/evolvers/ (v1.42.1).
 
-Each evolver is a ``MarketModelEvolver`` (W9 abstract) that advances the rates
+Each evolver is a ``MarketModelEvolver`` that advances the rates
 step-by-step under a ``MarketModel`` + a ``BrownianGenerator``, applying the
-per-step drift (W9-B drift calculators) plus the pseudo-root diffusion.
+per-step drift (see ``driftcomputation``) plus the pseudo-root diffusion.
 
 LMM forward-rate evolvers:
 

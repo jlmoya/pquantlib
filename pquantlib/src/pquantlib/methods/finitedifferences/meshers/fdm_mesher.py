@@ -10,8 +10,7 @@ operators.
 
 Concrete meshers (``UniformGridMesher``, ``FdmBlackScholesMesher``)
 override the abstract methods. Multi-D composite meshers
-(``FdmMesherComposite``) wrap multiple 1-D meshers; the 1-D case
-plus the trivial composite is enough for the L5-D scope.
+(``FdmMesherComposite``) wrap multiple 1-D meshers.
 """
 
 from __future__ import annotations

@@ -1,0 +1,894 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.08033859819271486,
+      "min strike": -0.009661401807285155,
+      "section": [
+       0.008561116236403172,
+       0.007991014685253433,
+       0.007426840595298801,
+       0.007217767836976471,
+       0.007629448628782403
+      ],
+      "surface": 0.007426840595298801,
+      "variance": 5.515796122797825e-05
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.08033861677552794,
+      "min strike": -0.009661383224472079,
+      "section": [
+       0.008827524567412872,
+       0.00825990147799448,
+       0.007698169432588137,
+       0.00748997151864216,
+       0.007899805764060347
+      ],
+      "surface": 0.007698169432588137,
+      "variance": 0.00023704725045133743
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.08033615405608825,
+      "min strike": -0.009663845943911755,
+      "section": [
+       0.00923695065766526,
+       0.008672031970644804,
+       0.00811298683932119,
+       0.007905814720398694,
+       0.008313752751906964
+      ],
+      "surface": 0.00811298683932119,
+      "variance": 0.0005594747213674901
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.08011148005343374,
+      "min strike": -0.009888519946566268,
+      "section": [
+       0.008468978228216625,
+       0.007892536465257335,
+       0.00732472498319891,
+       0.007121765175253109,
+       0.007552087844469855
+      ],
+      "surface": 0.00732472498319891,
+      "variance": 5.3651596079498266e-05
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.08011148616778548,
+      "min strike": -0.009888513832214531,
+      "section": [
+       0.008754841112296201,
+       0.008179435757528513,
+       0.007612637935091696,
+       0.007410019894312994,
+       0.007839530297326534
+      ],
+      "surface": 0.007612637935091696,
+      "variance": 0.00023180902532318864
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.08011272056644346,
+      "min strike": -0.009887279433556547,
+      "section": [
+       0.009187837399091832,
+       0.00861362713491022,
+       0.008047992172102598,
+       0.007845749027948873,
+       0.008274290804085984
+      ],
+      "surface": 0.008047992172102598,
+      "variance": 0.00055054651301891
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "stripped, 6 strikes"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.010338598192714848,
+      "min strike": -0.009661401807285155,
+      "section": [
+       0.008565703974569678,
+       0.007996300462882579,
+       0.007268176196000139,
+       0.005359103607777034,
+       0.0007086680225033104
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.010338616775527925,
+      "min strike": -0.009661383224472079,
+      "section": [
+       0.00883209134823218,
+       0.00826516528926648,
+       0.007540190748587265,
+       0.0056394640372752144,
+       0.0010095333037200807
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.010336154056088249,
+      "min strike": -0.009663845943911755,
+      "section": [
+       0.009241496690916375,
+       0.008677269691754579,
+       0.007955764976779191,
+       0.00606404845466152,
+       0.0014558909938179728
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.010111480053433736,
+      "min strike": -0.009888519946566268,
+      "section": [
+       0.008473847945575996,
+       0.007897630357289607,
+       0.007165255239477371,
+       0.005223240225896921,
+       0.0004491593787249534
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.010111486167785472,
+      "min strike": -0.009888513832214531,
+      "section": [
+       0.008759701492705768,
+       0.008184521182350173,
+       0.007453452311740085,
+       0.005514961437326477,
+       0.0007496631324859825
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.010112720566443457,
+      "min strike": -0.009887279433556547,
+      "section": [
+       0.009192686529360165,
+       0.00861870336966948,
+       0.007889132007884558,
+       0.005954731784239403,
+       0.0011997257381654804
+      ],
+      "surface": "strike (0.02) is outside the curve domain [-0.01,0.01]",
+      "variance": "strike (0.02) is outside the curve domain [-0.01,0.01]"
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "stripped, 3 strikes"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.08033859819271486,
+      "min strike": -0.009661401807285155,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.08033861677552794,
+      "min strike": -0.009661383224472079,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.08033615405608825,
+      "min strike": -0.009663845943911755,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.08011148005343374,
+      "min strike": -0.009888519946566268,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.08011148616778548,
+      "min strike": -0.009888513832214531,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.08011272056644346,
+      "min strike": -0.009887279433556547,
+      "section": [
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote",
+       "invalid SimpleQuote"
+      ],
+      "surface": "invalid SimpleQuote",
+      "variance": "invalid SimpleQuote"
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "stripped, lognormal"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033859819271485,
+      "min strike": -0.009661401807285155,
+      "section": [
+       0.007482424742722636,
+       0.007482424742722636,
+       0.007482424742722636,
+       0.007482424742722636,
+       0.007482424742722636
+      ],
+      "surface": 0.007482424742722636,
+      "variance": 5.59866800305079e-05
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.10033861677552793,
+      "min strike": -0.009661383224472079,
+      "section": [
+       0.010482361173507529,
+       0.010482361173507529,
+       0.010482361173507529,
+       0.010482361173507529,
+       0.010482361173507529
+      ],
+      "surface": 0.010482361173507529,
+      "variance": 0.00043951958308743254
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033615405608824,
+      "min strike": -0.009663845943911755,
+      "section": [
+       0.014955932608550037,
+       0.014955932608550037,
+       0.014955932608550037,
+       0.014955932608550037,
+       0.014955932608550037
+      ],
+      "surface": 0.014955932608550037,
+      "variance": 0.0019012793216276675
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.10011148005343373,
+      "min strike": -0.009888519946566268,
+      "section": [
+       0.007154850169001207,
+       0.007154850169001207,
+       0.007154850169001207,
+       0.007154850169001207,
+       0.007154850169001207
+      ],
+      "surface": 0.007154850169001207,
+      "variance": 5.1191880940856604e-05
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.1001114861677855,
+      "min strike": -0.009888513832214531,
+      "section": [
+       0.010150854437018079,
+       0.010150854437018079,
+       0.010150854437018079,
+       0.010150854437018079,
+       0.010150854437018079
+      ],
+      "surface": 0.010150854437018079,
+      "variance": 0.00041215938320611847
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.10011272056644345,
+      "min strike": -0.009887279433556547,
+      "section": [
+       0.014636477790286841,
+       0.014636477790286841,
+       0.014636477790286841,
+       0.014636477790286841,
+       0.014636477790286841
+      ],
+      "surface": 0.014636477790286841,
+      "variance": 0.0018209250978972599
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "normal sections"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033859819271485,
+      "min strike": -0.009661401807285155,
+      "section": [
+       0.0059955777921985405,
+       0.007380447834289994,
+       0.00912219697133894,
+       0.01112626015726959,
+       0.012922535736496554
+      ],
+      "surface": 0.00912219697133894,
+      "variance": 8.321447758390534e-05
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.10033861677552793,
+      "min strike": -0.009661383224472079,
+      "section": [
+       0.006027693480500632,
+       0.007419537960219493,
+       0.009170214975374912,
+       0.011184711169665126,
+       0.012990453852916115
+      ],
+      "surface": 0.009170214975374912,
+      "variance": 0.0003363713707783612
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033615405608824,
+      "min strike": -0.009663845943911755,
+      "section": [
+       0.0060793933022297115,
+       0.007482872287229818,
+       0.0092483595778451,
+       0.011280112686474879,
+       0.013101492139618483
+      ],
+      "surface": 0.0092483595778451,
+      "variance": 0.000727023316489513
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.10011148005343373,
+      "min strike": -0.009888519946566268,
+      "section": [
+       0.005884181631861825,
+       0.007281120337320866,
+       0.009031007168035695,
+       0.01104043137465878,
+       0.01283986552012963
+      ],
+      "surface": 0.009031007168035695,
+      "variance": 8.155909046911211e-05
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.1001114861677855,
+      "min strike": -0.009888513832214531,
+      "section": [
+       0.005930868759079545,
+       0.007338490130120915,
+       0.009101909017500546,
+       0.01112702973770365,
+       0.012940634778042562
+      ],
+      "surface": 0.009101909017500546,
+      "variance": 0.00033137899105143104
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.10011272056644345,
+      "min strike": -0.009887279433556547,
+      "section": [
+       0.005999991381206465,
+       0.007423329282613355,
+       0.009206687509251897,
+       0.011254964663289811,
+       0.01308949407597567
+      ],
+      "surface": 0.009206687509251897,
+      "variance": 0.0007204863065906267
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "lognormal sections"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033859819271485,
+      "min strike": -0.009661401807285155,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 0.10033861677552793,
+      "min strike": -0.009661383224472079,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 0.10033615405608824,
+      "min strike": -0.009663845943911755,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 0.10011148005343373,
+      "min strike": -0.009888519946566268,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 0.1001114861677855,
+      "min strike": -0.009888513832214531,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 0.10011272056644345,
+      "min strike": -0.009887279433556547,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "lognormal sections without atm"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "constant, normal"
+  },
+  {
+   "expected": {
+    "12M": [
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.030038589174517218,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.03003734855689342,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ],
+    "6M": [
+     {
+      "atm": 0.029810230417612306,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029811458566774765,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     },
+     {
+      "atm": 0.029813915067248627,
+      "max strike": 1.7976931348623157e+308,
+      "min strike": -1.7976931348623157e+308,
+      "section": [
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties",
+       "smile section must provide atm level to compute converted volatilties"
+      ],
+      "surface": "smile section must provide atm level to compute converted volatilties",
+      "variance": "smile section must provide atm level to compute converted volatilties"
+     }
+    ]
+   },
+   "inputs": {
+    "strikes": [
+     -0.005,
+     0.005,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "targets": [
+     "6M",
+     "12M"
+    ],
+    "times": [
+     1.0,
+     4.0,
+     8.5
+    ]
+   },
+   "name": "constant, lognormal"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "experimental/basismodels/tenor/optionlets"
+}

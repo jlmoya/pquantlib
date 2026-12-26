@@ -2,8 +2,7 @@
 
 # C++ parity: ql/experimental/credit/loss.hpp (v1.42.1).
 
-Used by random-default-model code in downstream W3-B/C to record
-realised losses on a Monte-Carlo simulation.
+Records the losses of a simulation.
 
 # C++ parity divergence: the C++ ``Loss`` overloads ``==``/``!=`` to
 # compare only on time (intentional — losses at the same time collapse

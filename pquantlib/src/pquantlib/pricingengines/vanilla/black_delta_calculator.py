@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import sys
+from warnings import deprecated
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -198,7 +199,27 @@ class BlackDeltaCalculator:
         qassert.fail("invalid delta type")
         raise AssertionError  # unreachable
 
-    # --- internal: N(d1), N(d2), n(d1), n(d2) ---------------------------
+    # --- N(d1), N(d2), n(d1), n(d2) -------------------------------------
+
+    @deprecated("Internal: do not use")
+    def cum_d1(self, strike: float) -> float:
+        """``N(d1)``, or ``N(-d1)`` for a put."""
+        return self._cum_d1(strike)
+
+    @deprecated("Internal: do not use")
+    def cum_d2(self, strike: float) -> float:
+        """``N(d2)``, or ``N(-d2)`` for a put."""
+        return self._cum_d2(strike)
+
+    @deprecated("Internal: do not use")
+    def n_d1(self, strike: float) -> float:
+        """``n(d1)``."""
+        return self._n_d1(strike)
+
+    @deprecated("Internal: do not use")
+    def n_d2(self, strike: float) -> float:
+        """``n(d2)``."""
+        return self._n_d2(strike)
 
     def _cum_d1(self, strike: float) -> float:
         cum_d1_pos = 1.0  # N(d1)
@@ -251,4 +272,59 @@ class BlackDeltaCalculator:
         return n_d2
 
 
-__all__ = ["BlackDeltaCalculator"]
+@deprecated("Obsolete: do not use")
+class BlackDeltaPremiumAdjustedSolverClass:
+    """The delta of a strike less a given one.
+
+    # C++ parity: ``BlackDeltaPremiumAdjustedSolverClass`` (blackdeltacalculator.cpp:330-343).
+    """
+
+    def __init__(
+        self,
+        option_type: OptionType,
+        delta_type: DeltaType,
+        spot: float,
+        d_discount: float,
+        f_discount: float,
+        std_dev: float,
+        delta: float,
+    ) -> None:
+        self._bdc: BlackDeltaCalculator = BlackDeltaCalculator(
+            option_type, delta_type, spot, d_discount, f_discount, std_dev
+        )
+        self._delta: float = delta
+
+    def __call__(self, strike: float) -> float:
+        return self._bdc.delta_from_strike(strike) - self._delta
+
+
+@deprecated("Obsolete: do not use")
+class BlackDeltaPremiumAdjustedMaxStrikeClass:
+    """Zero at the strike with the largest premium-adjusted delta of a call.
+
+    # C++ parity: ``BlackDeltaPremiumAdjustedMaxStrikeClass`` (blackdeltacalculator.cpp:346-357).
+    """
+
+    def __init__(
+        self,
+        option_type: OptionType,
+        delta_type: DeltaType,
+        spot: float,
+        d_discount: float,
+        f_discount: float,
+        std_dev: float,
+    ) -> None:
+        self._bdc: BlackDeltaCalculator = BlackDeltaCalculator(
+            option_type, delta_type, spot, d_discount, f_discount, std_dev
+        )
+        self._std_dev: float = std_dev
+
+    def __call__(self, strike: float) -> float:
+        return self._bdc.cum_d2(strike) * self._std_dev - self._bdc.n_d2(strike)  # pyright: ignore[reportDeprecated]
+
+
+__all__ = [
+    "BlackDeltaCalculator",
+    "BlackDeltaPremiumAdjustedMaxStrikeClass",
+    "BlackDeltaPremiumAdjustedSolverClass",
+]

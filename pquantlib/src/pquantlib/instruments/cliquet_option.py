@@ -2,7 +2,7 @@
 
 # C++ parity: ql/instruments/cliquetoption.{hpp,cpp} (v1.42.1).
 
-A cliquet is a series of forward-starting (deferred-strike) options
+A cliquet is a series of forward-starting options
 where each period's strike resets to a fixed percentage of the spot
 at the period start. The Python port mirrors the C++ ``arguments``
 class with the same six configurable fields (accrued_coupon,

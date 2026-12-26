@@ -1,7 +1,7 @@
 """Tonar — Tokyo Overnight Average Rate, published by the Bank of Japan.
 
-# C++ parity: ql/indexes/ibor/tonar.hpp (v1.43). The pre-v1.36 spelling
-``Tona`` is deprecated upstream and is not ported.
+# C++ parity: ql/indexes/ibor/tonar.hpp (v1.44.1), which also has the older
+name ``Tona`` as a deprecated one.
 """
 
 from __future__ import annotations
@@ -18,3 +18,6 @@ class Tonar(OvernightIndex):
 
     def __init__(self, h: YieldTermStructureProtocol | None = None) -> None:
         super().__init__("Tonar", 0, JPYCurrency(), Japan(), Actual365Fixed(), h)
+
+
+Tona = Tonar

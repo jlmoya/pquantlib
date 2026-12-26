@@ -125,7 +125,7 @@ class MixedLinearCubicInterpolation(Interpolation):
         self._match_derivatives: bool = match_derivatives
         self._factory1: Linear = Linear()
         # When matching derivatives the left value is overwritten before the
-        # cubic's own update() runs, so the placeholder never reaches the
+        # cubic's own update() runs, so this one never reaches the
         # arithmetic — exactly as C++'s Null<Real>() never does.
         self._factory2: Cubic = Cubic(
             derivative_approx,

@@ -6,7 +6,7 @@ Implements the Longstaff-Schwartz (2001) least-squares Monte Carlo
 algorithm for American / Bermudan options:
 
 1. **Calibration phase** — every call to ``__call__`` records the
-   incoming path into ``_paths`` and returns 0.0 as a placeholder.
+   incoming path into ``_paths`` and returns 0.0.
    The engine drives this by calling ``addSamples(n_calibration)``
    on a ``MonteCarloModel`` wired to *this* pricer.
 
@@ -19,7 +19,8 @@ algorithm for American / Bermudan options:
      ``X[j, l] = basis_l(state(path[j], t))`` paired with
      ``y[j] = dF[t] * carry_price[j]`` (the discounted continuation
      value brought back from the previous timestep).
-   * Solve ``coef[t-1] = lstsq(X, y)`` (numpy.linalg.lstsq).
+   * Solve for ``coef[t-1]`` with
+     :class:`~pquantlib.math.general_linear_least_squares.GeneralLinearLeastSquares`.
    * Update ``carry_price[j]`` per path: if estimated continuation
      value is less than exercise, take the exercise instead.
 
@@ -28,10 +29,6 @@ algorithm for American / Bermudan options:
    regression to decide if continuation > exercise; track the final
    discounted payoff. ``exerciseProbability`` is accumulated via
    :class:`IncrementalStatistics`.
-
-The Python port uses ``numpy.linalg.lstsq`` (the C++ equivalent is
-``GeneralLinearLeastSquares`` which is also a QR-based solver — same
-math, different package).
 
 Note on path mutation: ``PathGenerator`` reuses the same ``Path``
 instance per call (mutates in place). During calibration we must

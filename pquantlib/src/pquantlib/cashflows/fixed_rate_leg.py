@@ -3,14 +3,11 @@
 # C++ parity: ql/cashflows/fixedratecoupon.hpp class ``FixedRateLeg`` (v1.43).
 
 The chained builder itself lives next to the coupon it builds, in
-:mod:`pquantlib.cashflows.fixed_rate_coupon`. This module keeps the
-older keyword-argument entry point that the instrument layer already calls;
-it constructs a :class:`~pquantlib.cashflows.fixed_rate_coupon.FixedRateLeg`
-and builds it, so there is exactly one implementation of the leg logic.
+:mod:`pquantlib.cashflows.fixed_rate_coupon`. This module gives it as a
+function with keyword arguments.
 
-The façade covers the common subset of the C++ setter surface. For
-``with_first_period_day_counter``, ``with_last_period_day_counter`` and
-``with_ex_coupon_period``, use the builder class directly.
+The function has arguments for the most common settings. The others, the first
+and last period day counters and the ex-coupon period, are set on the builder.
 """
 
 from __future__ import annotations

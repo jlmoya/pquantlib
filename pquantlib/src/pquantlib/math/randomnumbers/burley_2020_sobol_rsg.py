@@ -18,15 +18,8 @@ a lot on the details of the hash_combine() function that is used", and pins
 Boost 1.83's ``hash``/``hash_mix``; those exact 64-bit constants and the exact
 mixing order are transcribed below.
 
-.. rubric:: Divergence repaired
-
-Through 2026-08 this class subclassed the scipy-backed ``SobolRsg`` and
-enabled ``scipy.stats.qmc.Sobol(scramble=True)``, whose docstring conceded
-that the result was "**not** bit-identical to the C++ Burley2020 sequence
-(different hash, but same statistical properties)" and tested only the
-*properties* of the output. scipy implements Matousek's LMS+shift, which is a
-different scramble of a different base sequence — not Burley 2020. This module
-now transcribes burley2020sobolrsg.cpp and is cross-validated bit-exactly.
+``scipy.stats.qmc.Sobol(scramble=True)`` is no replacement: it scrambles in
+another way, and another base sequence.
 """
 
 from __future__ import annotations

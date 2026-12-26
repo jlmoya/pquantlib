@@ -30,12 +30,7 @@ Every component gets its own weight. The C++ is
 
 where the penultimate line's ``*weight++`` is a **post-increment**, so
 the final ``sin`` term reads ``weights[dim-1]`` — the last weight — not
-a repeat of the penultimate one. An earlier revision of this port read
-``weights[widx]`` for both of the last two components; that was wrong
-and is fixed. It was invisible for unweighted walks (all weights 1.0)
-and shows up as an exact factor-of-``w[dim-2]/w[dim-1]`` error on the
-last component otherwise, which is how the C++ box-weighted probe case
-caught it.
+a repeat of the penultimate one.
 """
 
 from __future__ import annotations

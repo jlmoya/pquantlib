@@ -53,11 +53,7 @@ class FdmExtOUJumpSolver(LazyObject):
             scheme_desc if scheme_desc is not None else FdmSchemeDesc.hundsdorfer()
         )
         self._solver: Fdm2DimSolver | None = None
-        # C++ parity divergence: the C++ ctor does registerWith(process_). The
-        # Python ExtOUWithJumpsProcess is a plain value object, not an
-        # Observable (it has no register_with), so there is nothing to observe
-        # and no notification to forward. The process is immutable once built,
-        # so no cache can go stale.
+        process.register_with(self)
 
     def _perform_calculations(self) -> None:
         """# C++ parity: ``FdmExtOUJumpSolver::performCalculations``."""

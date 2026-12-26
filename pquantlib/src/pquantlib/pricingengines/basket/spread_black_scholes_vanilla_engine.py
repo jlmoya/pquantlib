@@ -9,9 +9,8 @@ on each leg. The base computes the two forwards, variances, and risk-free
 discount; subclasses implement the model-specific ``_calculate`` hook
 that turns ``(F1, F2, K, type, var1, var2, df)`` into the option value.
 
-Subclasses (currently): :class:`KirkEngine`. The 2024 C++ rewrite adds
-``BjerksundStensland2014SpreadEngine``, ``DengLiZhouSpreadEngine``, etc.
-— those go in follow-up clusters.
+Subclasses: ``KirkEngine``, ``BjerksundStenslandSpreadEngine``,
+``OperatorSplittingSpreadEngine`` and ``PearsonSpreadEngine``.
 """
 
 from __future__ import annotations

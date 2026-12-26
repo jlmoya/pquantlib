@@ -3,19 +3,7 @@
 # C++ parity: ql/math/factorial.hpp + ql/math/factorial.cpp (v1.42.1).
 
 C++ tabulates factorials 0..27 (28 entries) and falls back to
-``exp(GammaFunction.logValue(n+1))`` for larger n. As of L5-A, the
-Python port delegates the same way: ``Factorial.get(n)`` for n > 27
-calls ``GammaFunction().log_value(n+1)`` (port of the C++ Lanczos
-approximation). This closes the L1 carve-out where the fallback was
-``math.lgamma`` and a few ULPs of divergence had to be tolerated at
-LOOSE tier.
-
-The cross-validation tolerance is still LOOSE because Lanczos itself
-is an approximation (~15 decimal digits) and the C++ probe values
-were captured from the very same algorithm — but Python's float
-arithmetic does not reorder identically to clang ``-O2``, so a tiny
-ULP-level drift remains for large ``n``. The tier reflects the
-algorithm's accuracy, not the agreement between Python and C++.
+``exp(GammaFunction.logValue(n+1))`` for larger n, and so does this port.
 """
 
 from __future__ import annotations

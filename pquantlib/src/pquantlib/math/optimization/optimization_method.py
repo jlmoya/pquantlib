@@ -2,8 +2,7 @@
 
 # C++ parity: ql/math/optimization/method.hpp (v1.42.1).
 
-Empty abstract — concrete methods (LM, BFGS, Simplex, etc.) are
-deferred to a later cluster.
+Base of ``LevenbergMarquardt``, ``BFGS``, ``Simplex`` and the other methods.
 """
 
 from __future__ import annotations

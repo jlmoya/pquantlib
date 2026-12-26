@@ -212,9 +212,8 @@ class CdsOption(Option):
         self.calculate()
         qassert.require(not self.is_expired(), "instrument expired")
 
-        # Deferred import: blackcdsoptionengine.hpp includes cdsoption.hpp,
-        # so C++ resolves the cycle at the .cpp level (cdsoption.cpp:22).
-        # Python resolves it here, at call time, for the same reason.
+        # Imported here because that module imports this one; C++ includes the
+        # header in cdsoption.cpp for the same reason.
         from pquantlib.pricingengines.credit.black_cds_option_engine import (  # noqa: PLC0415
             BlackCdsOptionEngine,
         )

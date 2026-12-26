@@ -237,42 +237,6 @@ def test_swaption_cashflows_free_function() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_tenor_optionlet_vts_volatility_positive() -> None:
-    """The tenor-rescaled optionlet vol is finite and positive.
-
-    Uses a NullCalendar base/target so the internally-generated sub-schedule
-    never lands a fixing on a weekend (matches the probe setup).
-    """
-    curve = _curve()
-    ncal = NullCalendar()
-    base3m = IborIndex(
-        "Base3M", Period(3, TimeUnit.Months), 2, EURCurrency(), ncal,
-        BusinessDayConvention.ModifiedFollowing, False, Actual360(), curve,
-    )
-    targ6m = IborIndex(
-        "Targ6M", Period(6, TimeUnit.Months), 2, EURCurrency(), ncal,
-        BusinessDayConvention.ModifiedFollowing, False, Actual360(), curve,
-    )
-    base_vol = ConstantOptionletVolatility(
-        business_day_convention=BusinessDayConvention.ModifiedFollowing,
-        volatility=0.0070,
-        calendar=ncal,
-        day_counter=Actual365Fixed(),
-        reference_date=_TODAY,
-        volatility_type=VolatilityType.Normal,
-    )
-    times = np.array([0.0, 30.0])
-    rho_inf = LinearInterpolation(times, np.array([0.3, 0.3]))
-    beta = LinearInterpolation(times, np.array([0.1, 0.1]))
-    corr = TwoParameterCorrelation(rho_inf, beta)
-
-    vts = TenorOptionletVTS(base_vol, base3m, targ6m, corr)
-    vol = vts.volatility(5.0, 0.03, True)
-    assert vol > 0.0
-    assert np.isfinite(vol)
-    assert vts.volatility_type() == VolatilityType.Normal
-
-
 def test_tenor_optionlet_vts_requires_freq_multiple() -> None:
     """baseFreq must be a multiple of targFreq (6M base, 3M target fails)."""
     curve = _curve()
@@ -381,6 +345,10 @@ class _QuadOptionletVol(OptionletVolatilityStructure):
 
     def volatility_type(self) -> VolatilityType:
         return VolatilityType.Normal
+
+    def _smile_section_impl(self, option_date: Date | float) -> SmileSection:
+        t = self.time_from_reference(option_date) if isinstance(option_date, Date) else option_date
+        return _QuadSmileSection(t, self._a0 + self._aT * t, self._b, self._c, self.day_counter())
 
     def _volatility_impl(self, t: float, strike: float) -> float:
         return _quad_vol(self._a0 + self._aT * t, self._b, self._c, strike)
@@ -583,7 +551,7 @@ def test_tenor_optionlet_smile_section_four_fras(bm_ref: dict[str, Any]) -> None
     section = vts.smile_section(5.0, True)
     assert isinstance(section, TenorOptionletSmileSection)
     assert len(section.v()) == 4
-    assert len(section.base_fixing_dates()) == 4
+    assert len(section.base_smile_section()) == 4
     _check_section(bm_ref, "optsm4_t0", section)
 
 
@@ -818,55 +786,32 @@ def test_tenor_swaption_smile_section_affine_parameters(bm_ref: dict[str, Any]) 
 
 
 # ---------------------------------------------------------------------------
-# Known divergence: ConstantOptionletVolatility as a TenorOptionletVTS base
+# ConstantOptionletVolatility as a TenorOptionletVTS base
 # ---------------------------------------------------------------------------
 
 
-def test_constant_optionlet_base_is_a_known_divergence(bm_ref: dict[str, Any]) -> None:
-    """C++ v1.43 CANNOT layer TenorOptionletVTS on ConstantOptionletVolatility.
-
-    ``ConstantOptionletVolatility::smileSectionImpl`` (constantoptionletvol.cpp:
-    74-84) builds its ``FlatSmileSection`` without forwarding
-    ``volatilityType()`` / ``displacement()``, so the section always reports
-    ShiftedLognormal with a ``Null<Real>`` atmLevel even when the surface was
-    constructed with ``Normal``. ``TenorOptionletSmileSection::volatilityImpl``
-    then asks it for ``volatility(K, Normal, 0.0)``, the types disagree, and
-    ``SmileSection::volatility`` (smilesection.cpp:119-143) aborts on the null
-    atmLevel. The probe records both facts.
-
-    PQuantLib returns a number instead, because its TenorOptionletSmileSection
-    reads the base vol through ``baseVTS.volatility(fixingDate, K)`` — there is
-    no ``OptionletVolatilityStructure.smile_section`` to mis-type. Closing this
-    gap needs ``smile_section`` on OptionletVolatilityStructure plus the
-    type-converting ``SmileSection.volatility(strike, type, shift)`` overload,
-    both outside this module. Pinned here so the divergence is explicit and so
-    this test fails loudly the day that work lands.
-    """
-    # C++: the surface knows its type, its smile section does not.
-    assert bm_ref["cov_normal_surface_is_normal"] == 1
-    assert bm_ref["cov_normal_section_is_normal"] == 0
-    assert bm_ref["cov_sln_surface_is_normal"] == 0
-    assert bm_ref["cov_sln_section_is_normal"] == 0
-    # C++: either way, asking the tenor section for a vol throws.
-    assert bm_ref["cov_normal_section_vol_throws"] is True
-    assert bm_ref["cov_sln_section_vol_throws"] is True
-
-    # PQuantLib: finite and positive (see the docstring).
-    curve = _curve()
+@pytest.mark.parametrize(
+    ("name", "volatility_type"),
+    [("normal", VolatilityType.Normal), ("sln", VolatilityType.ShiftedLognormal)],
+)
+def test_constant_optionlet_volatilities_cannot_be_a_base(
+    bm_ref: dict[str, Any], name: str, volatility_type: VolatilityType
+) -> None:
+    """Their smile sections are lognormal whatever the surface is, and have no ATM level to convert with."""
     base_vol = ConstantOptionletVolatility(
         business_day_convention=BusinessDayConvention.ModifiedFollowing,
         volatility=0.0070,
         calendar=NullCalendar(),
         day_counter=Actual365Fixed(),
         reference_date=_TODAY,
-        volatility_type=VolatilityType.Normal,
+        volatility_type=volatility_type,
     )
-    vts = TenorOptionletVTS(
-        base_vol,
-        _ibor("Base3M", Period(3, TimeUnit.Months), curve),
-        _ibor("Targ6M", Period(6, TimeUnit.Months), curve),
-        _correlation(0.0, 30.0, 0.3, 0.3, 0.1, 0.1),
-    )
-    vol = vts.smile_section(5.0, True).volatility(0.03)
-    assert math.isfinite(vol)
-    assert vol > 0.0
+    is_normal = base_vol.volatility_type() == VolatilityType.Normal
+    assert is_normal == bool(bm_ref[f"cov_{name}_surface_is_normal"])
+    is_normal = base_vol.smile_section(5.0, True).volatility_type() == VolatilityType.Normal
+    assert is_normal == bool(bm_ref[f"cov_{name}_section_is_normal"])
+
+    vts = _optionlet_vts(base_vol, _correlation(0.0, 30.0, 0.3, 0.3, 0.1, 0.1))
+    assert bm_ref[f"cov_{name}_section_vol_throws"] is True
+    with pytest.raises(LibraryException, match="smile section must provide atm level"):
+        vts.smile_section(5.0, True).volatility(0.03)

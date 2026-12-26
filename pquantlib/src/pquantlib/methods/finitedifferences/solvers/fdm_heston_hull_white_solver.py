@@ -13,17 +13,15 @@ bump size is part of the API. As on
 :class:`~pquantlib.methods.finitedifferences.solvers.fdm_heston_solver.FdmHestonSolver`
 these are spot greeks, not the model-implied ones.
 
-**Divergence — ``HullWhiteProcess``.** C++ takes a
-``Handle<HullWhiteProcess>``. That process is not ported; the operator
-module already expresses the dependency structurally (it needs only ``a()``
-and ``sigma()``), and this module does the same, so
-``HullWhiteForwardProcess`` — or any object with those two accessors —
-satisfies it.
+Of the Hull-White process only ``a()`` and ``sigma()`` are used. C++ takes a
+``Handle<HullWhiteProcess>``; here any object with these two methods will do,
+:class:`~pquantlib.processes.hull_white_process.HullWhiteProcess` or
+``HullWhiteForwardProcess``.
 """
 
 from __future__ import annotations
 
-from typing import Protocol, final, runtime_checkable
+from typing import final
 
 from pquantlib import qassert
 from pquantlib.math import ieee
@@ -35,23 +33,7 @@ from pquantlib.methods.finitedifferences.solvers.fdm_3dim_solver import Fdm3DimS
 from pquantlib.methods.finitedifferences.solvers.fdm_solver_desc import FdmSolverDesc
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.processes.heston_process import HestonProcess
-
-
-@runtime_checkable
-class HullWhiteProcessLike(Protocol):
-    """Structural stand-in for C++ ``HullWhiteProcess``.
-
-    # C++ parity: ql/processes/hullwhiteprocess.hpp — ``a()`` and ``sigma()``
-    # are the only members ``FdmHestonHullWhiteOp`` reads.
-    """
-
-    def a(self) -> float:
-        """Mean-reversion speed."""
-        ...
-
-    def sigma(self) -> float:
-        """Short-rate volatility."""
-        ...
+from pquantlib.processes.hull_white_process import HullWhiteProcess
 
 
 @final
@@ -64,14 +46,14 @@ class FdmHestonHullWhiteSolver(LazyObject):
     def __init__(
         self,
         heston_process: HestonProcess,
-        hw_process: HullWhiteProcessLike,
+        hw_process: HullWhiteProcess,
         corr_equity_short_rate: float,
         solver_desc: FdmSolverDesc,
         scheme_desc: FdmSchemeDesc | None = None,
     ) -> None:
         super().__init__()
         self._heston_process: HestonProcess = heston_process
-        self._hw_process: HullWhiteProcessLike = hw_process
+        self._hw_process: HullWhiteProcess = hw_process
         self._corr_equity_short_rate: float = corr_equity_short_rate
         self._solver_desc: FdmSolverDesc = solver_desc
         # C++ parity: ``schemeDesc = FdmSchemeDesc::Hundsdorfer()`` default.
@@ -119,4 +101,4 @@ class FdmHestonHullWhiteSolver(LazyObject):
         )
 
 
-__all__ = ["FdmHestonHullWhiteSolver", "HullWhiteProcessLike"]
+__all__ = ["FdmHestonHullWhiteSolver"]

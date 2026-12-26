@@ -44,7 +44,6 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.daycounters.day_counter import DayCounter
-from pquantlib.exceptions import LibraryException
 from pquantlib.math import ieee
 from pquantlib.math.constants import QL_MAX_REAL
 from pquantlib.math.interpolations.cubic_interpolation import (
@@ -134,10 +133,6 @@ class ZabrSmileSection(SmileSection):
             f"zabr expects 5 parameters (alpha,beta,nu,rho,gamma) but ({len(zabr_params)}) given",
         )
         alpha, beta, nu, rho, gamma = zabr_params[:5]
-        if evaluation == ZabrEvaluation.ProjectedHedge:
-            raise LibraryException(
-                "ZABR mode ProjectedHedge has no counterpart in C++ QuantLib v1.43."
-            )
 
         self._forward: float = forward
         self._evaluation: ZabrEvaluation = evaluation

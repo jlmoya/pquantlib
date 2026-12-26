@@ -10,11 +10,9 @@ C++ structure:
   ``"EU HICP"``); ``fixingCalendar()`` returns ``NullCalendar`` (inflation
   indexes are observed at month/quarter granularity, not daily).
 * ``ZeroInflationIndex`` extends ``InflationIndex`` and adds a forecasting
-  path through a ``ZeroInflationTermStructure`` handle. We keep the
-  abstract slot for the term-structure handle as ``object | None`` to avoid
-  circular imports between ``pquantlib.indexes.inflation`` and
-  ``pquantlib.termstructures.inflation``; the concrete handle is set by
-  L7-B once curves land.
+  path through a ``ZeroInflationTermStructure``. Its type here is
+  ``object | None``, which avoids circular imports between
+  ``pquantlib.indexes.inflation`` and ``pquantlib.termstructures.inflation``.
 * ``YoYInflationIndex`` extends ``InflationIndex`` with two construction
   modes: a *ratio* mode (built on an underlying ``ZeroInflationIndex``) and
   a *quoted* mode (own family/region/etc.). The ratio mode computes past
@@ -24,11 +22,8 @@ C++ structure:
 
 Python divergences from C++:
 
-- The C++ class hierarchy keeps ``interpolated_`` on
-  ``YoYInflationIndex`` only. The L7-A spec collapses ``interpolated`` up
-  onto the abstract for ergonomic uniformity. For ``ZeroInflationIndex``,
-  ``interpolated()`` always returns ``False`` (zero inflation fixings are
-  always non-interpolated in C++, see ``ZeroInflationIndex::needsForecast``).
+- ``interpolated`` is a method of the base class, where C++ has it for
+  ``YoYInflationIndex`` only. For a ``ZeroInflationIndex`` it is ``False``.
 - The Python ``maturity_date(fixing_date)`` convenience returns the end
   of the C++ ``inflationPeriod(fixing_date, frequency).second`` interval.
   This is not on the C++ class but is the natural ``Index.maturityDate``
@@ -130,8 +125,7 @@ def inflation_period(d: Date, f: Frequency) -> tuple[Date, Date]:
     # C++ parity: ql/termstructures/inflationtermstructure.cpp —
     # ``inflationPeriod(const Date&, Frequency)``. We host the helper here
     # (rather than under termstructures/inflation/) because the inflation
-    # index abstract already needs it for ``maturity_date()`` and we want
-    # to avoid a circular import once curves land.
+    # index needs it for ``maturity_date()`` and the curves import the index.
     """
     return _inflation_period(d, f)
 
@@ -258,9 +252,8 @@ class InflationIndex(Index):
         # C++ parity: ``YoYInflationIndex::interpolated`` was marked
         # ``[[deprecated("Indexes no longer interpolate, coupons do")]]`` in
         # v1.43 (inflationindex.hpp:235-239), along with the ``interpolated_``
-        # member itself. Only ``YoYInflationIndex`` carries this in C++; we
-        # hoist it onto the abstract per L7-A spec. ``ZeroInflationIndex``
-        # always returns ``False`` (zero fixings are non-interpolated).
+        # member itself. In C++ only ``YoYInflationIndex`` has it.
+        # ``ZeroInflationIndex`` always returns ``False``.
         """
         return self._interpolated
 
@@ -291,9 +284,8 @@ class ZeroInflationIndex(InflationIndex):
     """Base class for zero-inflation (CPI-style) indexes.
 
     # C++ parity: ``ZeroInflationIndex`` in ql/indexes/inflationindex.hpp.
-    # The Handle<ZeroInflationTermStructure> handle is stored as a generic
-    # ``object | None`` to avoid an import cycle; L7-B will install the
-    # concrete handle type via the InflationTermStructure Protocol.
+    # The term structure has the type ``object | None``, which avoids an import
+    # cycle.
     """
 
     def __init__(
@@ -324,7 +316,7 @@ class ZeroInflationIndex(InflationIndex):
         """Return the zero-inflation term-structure handle, if any.
 
         # C++ parity: returns ``Handle<ZeroInflationTermStructure>``.
-        # Typed as ``object`` here to break the import cycle until L7-B.
+        # The type ``object`` avoids an import cycle.
         """
         return self._zero_inflation_ts
 

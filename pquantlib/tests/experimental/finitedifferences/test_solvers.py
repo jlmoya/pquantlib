@@ -10,14 +10,17 @@
 ``Fdm2DimSolver`` / ``FdmNdimSolver``. Their numerical output is
 cross-validated end to end through the two engines that use them, in
 ``test_ext_ou_fd_engines_v143.py``; what is covered here is the wrapper
-contract — that ``value_at`` runs, that it is lazy, and that ``n < 3`` is
-rejected.
+contract — that ``value_at`` runs, that it is lazy, that a change of the
+process is noticed, and that ``n < 3`` is rejected.
 
 ``FdmSimple2dExtOUSolver`` and ``FdmSimple3dExtOUJumpSolver`` are compared
 with C++ in ``test_fd_ext_ou_engines.py``.
 """
 
 from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -28,6 +31,10 @@ from pquantlib.experimental.finitedifferences.fdm_ext_ou_jump_solver import (
 )
 from pquantlib.experimental.finitedifferences.fdm_kluge_ext_ou_solver import (
     FdmKlugeExtOUSolver,
+)
+from pquantlib.experimental.finitedifferences.fdm_simple_2d_ext_ou_solver import FdmSimple2dExtOUSolver
+from pquantlib.experimental.finitedifferences.fdm_simple_3d_ext_ou_jump_solver import (
+    FdmSimple3dExtOUJumpSolver,
 )
 from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
@@ -48,6 +55,7 @@ from pquantlib.methods.finitedifferences.step_conditions.fdm_step_condition_comp
 )
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import tolerance
+from pquantlib.testing.reference_reader import load
 from pquantlib.time.date import Date, Month
 
 
@@ -132,3 +140,73 @@ def test_fdm_kluge_ext_ou_solver_rejects_n_below_3() -> None:
         FdmKlugeExtOUSolver(
             kluge_ext_ou, _make_r_ts(), _desc(_make_3d_mesher()), None, 2
         )
+
+
+_OBSERVERS: dict[str, Any] = {
+    c["name"]: c["expected"] for c in load("java/experimental/finitedifferences/solver/observers")["cases"]
+}
+
+
+class _Zero:
+    """An inner value of zero that counts how often it is asked for."""
+
+    def __init__(self) -> None:
+        self.calls: int = 0
+
+    def __call__(self, iterator: object, t: float) -> float:
+        self.calls += 1
+        return 0.0
+
+
+class _Counter:
+    def __init__(self) -> None:
+        self.count: int = 0
+
+    def update(self) -> None:
+        self.count += 1
+
+
+@pytest.mark.parametrize("name", _OBSERVERS)
+def test_solvers_calculate_again_after_a_change_of_their_process(name: str) -> None:
+    """Reference: ``migration-harness/cpp/probes/java/experimental/finitedifferences/solver_observers_probe.cpp``."""
+    ou = ExtendedOrnsteinUhlenbeckProcess(1.0, 0.3, 0.0, lambda _t: 0.0)
+    jumps = ExtOUWithJumpsProcess(ou, 0.0, 4.0, 2.0, 4.0)
+    pair = KlugeExtOUProcess(0.4, jumps, ExtendedOrnsteinUhlenbeckProcess(0.5, 0.25, 0.0, lambda _t: 0.0))
+    x, y = Uniform1dMesher(-2.0, 2.0, 5), Uniform1dMesher(0.0, 2.0, 4)
+    mesher = FdmMesherComposite(x, y) if "2d" in name or name == "ext OU with jumps" else FdmMesherComposite(x, y, x)
+    zero = _Zero()
+    desc = FdmSolverDesc(
+        mesher=mesher,
+        condition=FdmStepConditionComposite([], []),
+        calculator=zero,
+        maturity=0.25,
+        time_steps=4,
+        damping_steps=0,
+    )
+    curve = _make_r_ts()
+    ask: Callable[[], float]
+    if name == "ext OU with jumps":
+        process, solver = jumps, FdmExtOUJumpSolver(jumps, curve, desc)
+        ask = lambda s=solver: s.value_at(0.0, 0.5)  # noqa: E731
+    elif name == "Kluge ext OU":
+        process, solver = pair, FdmKlugeExtOUSolver(pair, curve, desc)
+        ask = lambda s=solver: s.value_at([0.0, 0.5, 0.0])  # noqa: E731
+    elif name == "simple 2d ext OU":
+        process, solver = ou, FdmSimple2dExtOUSolver(ou, curve, desc)
+        ask = lambda s=solver: s.value_at(0.0, 0.5)  # noqa: E731
+    else:
+        process, solver = jumps, FdmSimple3dExtOUJumpSolver(jumps, curve, desc)
+        ask = lambda s=solver: s.value_at(0.0, 0.5, 0.0)  # noqa: E731
+    counter = _Counter()
+    solver.register_with(counter)
+
+    calls = [zero.calls]
+    for _ in range(2):
+        ask()
+        calls.append(zero.calls)
+    notifications = [counter.count]
+    process.notify_observers()
+    notifications.append(counter.count)
+    ask()
+    calls.append(zero.calls)
+    assert {"notifications": notifications, "inner values": calls} == _OBSERVERS[name]

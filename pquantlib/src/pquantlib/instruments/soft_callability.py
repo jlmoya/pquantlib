@@ -10,9 +10,7 @@ to gate the call on the underlying breaching ``trigger * conversionValue``.
 
 The C++ class lives in ``convertiblebonds.hpp`` rather than
 ``callabilityschedule.hpp``; the Python port keeps it in its own module so
-the convertible cluster can import it without dragging in the whole bond
-instrument, but it subclasses the existing core ``Callability`` (no
-duplicate Callability type).
+the engines can import it without the bond.
 """
 
 from __future__ import annotations

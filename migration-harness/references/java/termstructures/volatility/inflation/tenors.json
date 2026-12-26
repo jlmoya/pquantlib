@@ -1,0 +1,244 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "cpi": [
+     [
+      0.12,
+      0.12,
+      0.0011835616438356164,
+      0.0011835616438356164
+     ],
+     [
+      0.12,
+      0.12,
+      0.02165917808219178,
+      0.02165917808219178
+     ],
+     [
+      0.12,
+      0.12,
+      0.07207890410958905,
+      0.07207890410958905
+     ],
+     [
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date"
+     ],
+     [
+      0.12,
+      0.12,
+      0.0024065753424657534,
+      0.0024065753424657534
+     ],
+     [
+      0.12,
+      0.12,
+      0.022882191780821917,
+      0.022882191780821917
+     ],
+     [
+      0.12,
+      0.12,
+      0.07326246575342465,
+      0.07326246575342465
+     ],
+     [
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date"
+     ]
+    ],
+    "high strike": "strike (0.0625) is outside the curve domain [-0.03,0.05]] at date = June 1st, 2016",
+    "high strike, extrapolated": 0.09,
+    "yoy": [
+     [
+      0.09,
+      0.09,
+      0.0006657534246575341,
+      0.0006657534246575341
+     ],
+     [
+      0.09,
+      0.09,
+      0.012183287671232876,
+      0.012183287671232876
+     ],
+     [
+      0.09,
+      0.09,
+      0.04054438356164383,
+      0.04054438356164383
+     ],
+     [
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date",
+      "date (June 1st, 2014) is before base date"
+     ],
+     [
+      0.09,
+      0.09,
+      0.0013536986301369864,
+      0.0013536986301369864
+     ],
+     [
+      0.09,
+      0.09,
+      0.012871232876712328,
+      0.012871232876712328
+     ],
+     [
+      0.09,
+      0.09,
+      0.04121013698630136,
+      0.04121013698630136
+     ],
+     [
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date",
+      "date (July 1st, 2014) is before base date"
+     ]
+    ]
+   },
+   "inputs": {
+    "lags": [
+     "-1D",
+     "2M"
+    ],
+    "tenors": [
+     "1M",
+     "18M",
+     "5Y",
+     "-1Y"
+    ]
+   },
+   "name": "not interpolated"
+  },
+  {
+   "expected": {
+    "cpi": [
+     [
+      0.12,
+      0.12,
+      0.0012230136986301368,
+      0.0012230136986301368
+     ],
+     [
+      0.12,
+      0.12,
+      0.02173808219178082,
+      0.02173808219178082
+     ],
+     [
+      0.12,
+      0.12,
+      0.07207890410958905,
+      0.07207890410958905
+     ],
+     [
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date"
+     ],
+     [
+      0.12,
+      0.12,
+      0.0024460273972602736,
+      0.0024460273972602736
+     ],
+     [
+      0.12,
+      0.12,
+      0.022961095890410958,
+      0.022961095890410958
+     ],
+     [
+      0.12,
+      0.12,
+      0.07326246575342465,
+      0.07326246575342465
+     ],
+     [
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date"
+     ]
+    ],
+    "high strike": "strike (0.0625) is outside the curve domain [-0.03,0.05]] at date = June 19th, 2016",
+    "high strike, extrapolated": 0.09,
+    "yoy": [
+     [
+      0.09,
+      0.09,
+      0.000687945205479452,
+      0.000687945205479452
+     ],
+     [
+      0.09,
+      0.09,
+      0.012227671232876712,
+      0.012227671232876712
+     ],
+     [
+      0.09,
+      0.09,
+      0.04054438356164383,
+      0.04054438356164383
+     ],
+     [
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date",
+      "date (June 18th, 2014) is before base date"
+     ],
+     [
+      0.09,
+      0.09,
+      0.001375890410958904,
+      0.001375890410958904
+     ],
+     [
+      0.09,
+      0.09,
+      0.012915616438356163,
+      0.012915616438356163
+     ],
+     [
+      0.09,
+      0.09,
+      0.04121013698630136,
+      0.04121013698630136
+     ],
+     [
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date",
+      "date (July 18th, 2014) is before base date"
+     ]
+    ]
+   },
+   "inputs": {
+    "lags": [
+     "-1D",
+     "2M"
+    ],
+    "tenors": [
+     "1M",
+     "18M",
+     "5Y",
+     "-1Y"
+    ]
+   },
+   "name": "interpolated"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/volatility/inflation/tenors"
+}

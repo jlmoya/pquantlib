@@ -17,38 +17,24 @@ Ported here:
 - :class:`RangeAccrualLeg` — the chained builder; C++'s ``operator Leg()``
   becomes :meth:`RangeAccrualLeg.build`.
 
-# C++ parity divergences, all deliberate:
-#
-# - The two ``[[deprecated]]`` (v1.40) members are NOT ported: the coupon
-#   constructor overload taking ``ext::shared_ptr<Schedule>`` and
-#   ``observationsSchedule()``. Both are pure forwarders to the non-deprecated
-#   ``Schedule`` / ``observationSchedule()`` forms that are ported here.
+# C++ parity notes:
 #
 # - ``RangeAccrualLeg::operator Leg()`` in v1.43 (rangeaccrual.cpp:619-694)
 #   opens with ``Leg leg(n);`` — n default-constructed, i.e. NULL,
 #   ``shared_ptr<CashFlow>`` — and then ``push_back``s the n coupons, so the
 #   returned Leg has 2n entries whose first n are null and crash anything that
 #   dereferences them (``CashFlows::npv`` included). :meth:`RangeAccrualLeg.build`
-#   returns the n coupons only. The probe pins ``raw_leg_size`` /
-#   ``null_prefix`` so the upstream defect stays documented rather than
-#   accidentally "fixed" in silence.
+#   returns the n coupons only.
 #
 # - ``RangeAccrualPricer::observationTimeLags_`` is declared in C++ but never
 #   written or read; it has no Python counterpart.
-#
-# - C++ leaves ``paymentDayCounter_`` default-constructed, which builds a leg
-#   whose every coupon throws "no day counter implementation provided" the
-#   first time it is used. :meth:`RangeAccrualLeg.build` requires the day
-#   counter up front instead: same contract (the leg is unusable without one),
-#   reported at the point where it can still be fixed. Falling back to the
-#   index day counter is specifically avoided — that would silently produce
-#   different accruals from C++.
 """
 
 from __future__ import annotations
 
 import math
 from typing import TYPE_CHECKING
+from warnings import deprecated
 
 from pquantlib import qassert
 from pquantlib.cashflows import cash_flow_vectors as cfv
@@ -104,7 +90,7 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
         start_date: Date,
         end_date: Date,
         fixing_days: int | None,
-        day_counter: DayCounter,
+        day_counter: DayCounter | None,
         gearing: float,
         spread: float,
         ref_period_start: Date | None,
@@ -150,6 +136,8 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
         assert rate_curve is not None
         reference_date = rate_curve.reference_date()
 
+        qassert.require(day_counter is not None, "no day counter implementation provided")
+        assert day_counter is not None
         self._start_time: float = day_counter.year_fraction(reference_date, start_date)
         self._end_time: float = day_counter.year_fraction(reference_date, end_date)
         self._observation_times: tuple[float, ...] = tuple(
@@ -189,6 +177,10 @@ class RangeAccrualFloatersCoupon(FloatingRateCoupon):
         return self._observation_schedule
 
     # --- pricing -------------------------------------------------------
+
+    @deprecated("Use observation_schedule instead")
+    def observations_schedule(self) -> Schedule:
+        return self._observation_schedule
 
     def price_without_optionality(
         self, discounting_curve: YieldTermStructureProtocol
@@ -832,12 +824,6 @@ class RangeAccrualLeg:
         defect in the C++ original, which is not reproduced.
         """
         qassert.require(len(self._notionals) > 0, "no notional given")
-        # C++ leaves this default-constructed and fails later, on first use.
-        qassert.require(
-            self._payment_day_counter is not None,
-            "no payment day counter given",
-        )
-        assert self._payment_day_counter is not None
         day_counter = self._payment_day_counter
 
         n = len(self._schedule) - 1
@@ -887,7 +873,9 @@ class RangeAccrualLeg:
                 ref_end = calendar.adjust(start + self._schedule.tenor, bdc)
 
             if cfv.get(self._gearings, i, 1.0) == 0.0:
-                # fixed coupon
+                # fixed coupon; that of C++ asks for its day counter when it is used
+                qassert.require(day_counter is not None, "no day counter implementation provided")
+                assert day_counter is not None
                 leg.append(
                     FixedRateCoupon.from_rate(
                         payment_date,

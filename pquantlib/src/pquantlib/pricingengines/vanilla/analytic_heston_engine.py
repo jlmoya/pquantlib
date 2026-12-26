@@ -29,17 +29,7 @@ Quadrature
 ``Integration`` mirrors ``AnalyticHestonEngine::Integration``: a small tagged
 union over QuantLib's Gaussian quadratures and adaptive integrators, with the
 same ``integrand1`` / ``integrand2`` / ``integrand3`` substitutions. The
-``integrationOrder`` argument is HONOURED — a previous revision of this module
-accepted it and silently used ``scipy.integrate.quad`` instead, so
-``AnalyticHestonEngine(model, 1)`` and ``AnalyticHestonEngine(model, 144)``
-returned the same number while C++ returned 9.1988042562105914 and
-8.4559223723439541 respectively.
-
-NOT YET PINNED: that order sweep has no test. An earlier draft of this
-docstring cited ``tests/pricingengines/vanilla/test_bates_engines.py``, which
-does not exist — the file is ``test_bates_engine.py`` and it has no sweep.
-Recorded here rather than quietly dropped, because the sweep is the assertion
-that would have caught the ignored-argument defect.
+``integration_order`` is the number of nodes.
 
 Constructors
 ------------

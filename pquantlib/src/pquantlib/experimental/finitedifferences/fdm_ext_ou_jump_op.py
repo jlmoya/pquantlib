@@ -19,9 +19,8 @@ weighted by exp(-x); we factor the weight back out and use ys = y +
 yInt/eta as the shifted query points). It interpolates linearly
 into the Y-mesh using ``upper_bound``.
 
-The Python port reproduces this exactly with
-``scipy.special.roots_laguerre`` for the nodes/weights and the same
-linear-interpolation scheme, building a sparse ``integro_part`` matrix.
+The Python port does the same with its
+:class:`~pquantlib.math.integrals.gaussian_quadrature.GaussLaguerreIntegration`.
 """
 
 from __future__ import annotations

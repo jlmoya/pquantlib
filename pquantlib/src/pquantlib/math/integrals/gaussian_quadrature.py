@@ -21,10 +21,7 @@ Why the eigen-decomposition is NOT delegated to LAPACK
 
 C++ runs its own ``TqrEigenDecomposition`` (implicit-shift QL with the
 "over-relaxation" Wilkinson shift) in ``OnlyFirstRowEigenVector`` mode, and
-this port does the same. An earlier revision delegated the symmetric-
-tridiagonal eigenproblem to ``scipy.linalg.eigh_tridiagonal`` on the reasoning
-that both are backward-stable solvers for the same matrix. **They are, and
-that is not sufficient here.**
+this port does the same.
 
 A norm-wise backward-stable eigensolver guarantees each eigenvector to a small
 error *relative to the vector's norm*. This algorithm needs something much
@@ -40,9 +37,8 @@ Heston call worth ~12.
 The QL iteration keeps those components because it builds the first row by
 *multiplying* Givens rotations into it and never forms a difference that can
 cancel, so tiny entries retain full relative accuracy. That property, not
-backward stability, is what this formula depends on. The failure is invisible
-below order ~20 (``exp(-x_max/2)`` is still above 1e-16 there), which is why
-an 8- and a 16-point test can both pass over a broken implementation.
+backward stability, is what this formula depends on. Below order 20 or so the
+difference does not show (``exp(-x_max/2)`` is still above 1e-16 there).
 
 Ordering follows from using the C++ algorithm: ``TqrEigenDecomposition`` sorts
 ``(eigenvalue, eigenvector)`` pairs with ``std::greater<>``, so nodes come out

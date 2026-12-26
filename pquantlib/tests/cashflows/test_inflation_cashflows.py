@@ -23,8 +23,6 @@ from typing import Any
 import pytest
 
 from pquantlib.cashflows.capflored_inflation_coupon import (
-    CappedFlooredCPICoupon,
-    CappedFlooredInflationCoupon,
     CappedFlooredYoYInflationCoupon,
 )
 from pquantlib.cashflows.cpi_coupon import CPICashFlow, CPICoupon
@@ -590,15 +588,6 @@ def test_yoy_inflation_coupon_wrong_pricer_type_raises(
 
 
 # ---- CappedFlooredYoYInflationCoupon --------------------------------------
-
-
-def test_capped_floored_aliases() -> None:
-    """Python-side aliases redirect to the YoY variant.
-
-    # C++ parity: no analogous class; documented Python convenience.
-    """
-    assert CappedFlooredCPICoupon is CappedFlooredYoYInflationCoupon
-    assert CappedFlooredInflationCoupon is CappedFlooredYoYInflationCoupon
 
 
 def test_capped_floored_unbounded_rate_matches_base(

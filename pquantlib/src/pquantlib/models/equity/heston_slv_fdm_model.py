@@ -31,15 +31,6 @@ Two things are easy to get wrong, and both are load-bearing:
   density); the requested scheme only takes over from step
   ``nRannacherTimeSteps + 2``.
 
-A note on the C++ this replaces
--------------------------------
-This module was a scaffold whose ``leverage_function()`` returned ``L = 1``
-everywhere on a 5x5 grid, behind a carve-out saying ``FdmHestonFwdOp``,
-``FdmSquareRootFwdOp``, ``Concentrating1dMesher``, ``LocalVolRNDCalculator``,
-``FdmHestonGreensFct`` and the six multi-dimensional schemes were "a
-documented Phase 12 deliverable". Every one of them had shipped and is
-cross-validated; the carve-out was stale.
-
 Divergences from C++, all deliberate:
 
 * ``HestonSLVFokkerPlanckFdmParams`` is a frozen dataclass rather than a

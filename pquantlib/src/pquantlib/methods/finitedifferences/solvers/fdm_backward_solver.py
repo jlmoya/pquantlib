@@ -144,7 +144,7 @@ class FdmBackwardSolver:
         """# C++ parity: ``FdmBackwardSolver(map, bcSet, condition, schemeDesc)``.
 
         The argument order differs from C++: ``bc_set`` is last and defaults to
-        empty, so the pre-existing three-argument call sites keep working.
+        empty.
         """
         self._op: FdmLinearOpComposite = op
         self._condition: FdmStepConditionComposite = (

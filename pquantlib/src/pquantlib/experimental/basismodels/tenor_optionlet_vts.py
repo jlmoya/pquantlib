@@ -8,27 +8,9 @@ surface: a target-tenor caplet is decomposed into a strip of base-tenor FRAs
 (``baseFreq % targFreq == 0``), and the target vol is the correlation-weighted
 aggregation of the base-tenor vols. Designed for normal volatilities.
 
-# C++ parity divergence (smile section): the C++ ``TenorOptionletSmileSection``
-# holds ``std::vector<ext::shared_ptr<SmileSection>> baseSmileSection_``, one
-# per base-tenor FRA, obtained from ``baseVTS_->smileSection(fixingDate, true)``,
-# and reads it back with ``volatility(strike, Normal, 0.0)``. In PQuantLib not
-# every ``OptionletVolatilityStructure`` has a smile section and
-# ``SmileSection`` has no volatility-type-converting overload, so this class
-# keeps the base structure plus the per-FRA fixing dates and reads the base vol
-# as ``baseVTS.volatility(fixingDate, strike, True)``.
-#
-# The substitution is exact whenever the base structure's ``smileSectionImpl``
-# and ``volatilityImpl`` agree (which is the normal case: every
-# smile-section-backed surface in QuantLib defines
-# ``volatilityImpl(t, k) = smileSectionImpl(t)->volatility(k)``). It is NOT
-# exact for ``StrippedOptionletAdapter``, whose ``smileSectionImpl`` re-fits a
-# cubic spline through the strike axis while its ``volatilityImpl`` uses the
-# stripper's own interpolation, nor for a base whose smile section reports a
-# different ``volatilityType`` than the surface — see
-# ``ConstantOptionletVolatility``, whose C++ ``smileSectionImpl``
-# (constantoptionletvol.cpp:74-84) forgets to forward ``volatilityType()``, so
-# in C++ v1.43 a ``TenorOptionletVTS`` layered on it always throws
-# ("smile section must provide atm level"), while PQuantLib returns a number.
+The base volatilities come from the smile sections of the base surface, converted to normal ones if needed. That takes
+an ATM level: a :class:`~pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol.ConstantOptionletVolatility`,
+whose sections are lognormal and have none, cannot be a base, as in C++.
 """
 
 from __future__ import annotations
@@ -108,8 +90,7 @@ class TenorOptionletSmileSection(SmileSection):
             shift=0.0,
         )
         self._correlation: CorrelationStructure = vol_ts.correlation()
-        self._base_vts: OptionletVolatilityStructure = vol_ts.base_vts()
-
+        base_vts = vol_ts.base_vts()
         base_index = vol_ts.base_index()
         targ_index = vol_ts.targ_index()
 
@@ -148,7 +129,7 @@ class TenorOptionletSmileSection(SmileSection):
         yf_targ = targ_index.day_counter().year_fraction(effective_date, maturity_date)
 
         # Vector attributes.
-        self._base_fixing_dates: list[Date] = []
+        self._base_smile_section: list[SmileSection] = []
         self._start_time_base: list[float] = []
         self._fra_rate_base: list[float] = []
         self._v: list[float] = []
@@ -160,7 +141,7 @@ class TenorOptionletSmileSection(SmileSection):
                 start_date, -base_index.fixing_days(), TimeUnit.Days
             )
             year_frac = base_index.day_counter().year_fraction(dates[k], dates[k + 1])
-            self._base_fixing_dates.append(fixing_date)
+            self._base_smile_section.append(base_vts.smile_section(fixing_date, True))
             self._start_time_base.append(
                 vol_ts.day_counter().year_fraction(vol_ts.reference_date(), start_date)
             )
@@ -175,9 +156,9 @@ class TenorOptionletSmileSection(SmileSection):
 
     # --- inspectors -------------------------------------------------------
 
-    def base_fixing_dates(self) -> list[Date]:
-        """Per-FRA base fixing dates (the C++ ``baseSmileSection_`` anchors)."""
-        return self._base_fixing_dates
+    def base_smile_section(self) -> list[SmileSection]:
+        """# C++ parity: ``baseSmileSection_`` — the smile of the base surface at each FRA's fixing."""
+        return self._base_smile_section
 
     def start_time_base(self) -> list[float]:
         """# C++ parity: ``startTimeBase_`` — FRA start times for the correlation."""
@@ -206,9 +187,7 @@ class TenorOptionletSmileSection(SmileSection):
         vol_base: list[float] = []
         for k in range(len(self._fra_rate_base)):
             strike_k = (strike - (self._fra_rate_targ - sum_v * self._fra_rate_base[k])) / sum_v
-            vol_base.append(
-                self._base_vts.volatility(self._base_fixing_dates[k], strike_k, True)
-            )
+            vol_base.append(self._base_smile_section[k].volatility(strike_k, VolatilityType.Normal, 0.0))
 
         var = 0.0
         for i in range(len(vol_base)):
@@ -219,18 +198,12 @@ class TenorOptionletSmileSection(SmileSection):
         return ieee.sqrt(var)
 
     def min_strike(self) -> float:
-        """# C++ parity: tenoroptionletvts.hpp:59-61.
-
-        C++ reads ``baseSmileSection_[0]->minStrike()``; PQuantLib uses the base
-        structure's ``min_strike()`` (see the module-level divergence note). The
-        two agree for every base whose smile section inherits the surface's
-        strike range.
-        """
-        return self._base_vts.min_strike() + self._fra_rate_targ - self._fra_rate_base[0]
+        """# C++ parity: tenoroptionletvts.hpp:59-61."""
+        return self._base_smile_section[0].min_strike() + self._fra_rate_targ - self._fra_rate_base[0]
 
     def max_strike(self) -> float:
         """# C++ parity: tenoroptionletvts.hpp:62-64."""
-        return self._base_vts.max_strike() + self._fra_rate_targ - self._fra_rate_base[0]
+        return self._base_smile_section[0].max_strike() + self._fra_rate_targ - self._fra_rate_base[0]
 
     def atm_level(self) -> float:
         """# C++ parity: tenoroptionletvts.hpp:65 — the target-tenor FRA rate."""

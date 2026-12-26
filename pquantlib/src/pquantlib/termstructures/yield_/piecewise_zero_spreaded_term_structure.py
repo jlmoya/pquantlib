@@ -11,7 +11,8 @@ same shape ``InterpolatedDiscountCurve`` already uses. The C++ ``typedef
 PiecewiseZeroSpreadedTermStructure`` (Linear) is provided as a subclass so the
 name survives.
 
-The day-counter constructor overload C++ deprecated in v1.41 is not ported.
+``day_counter`` is an argument of a deprecated constructor of C++ and is not
+used: the curve has the day counter of the original one.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from collections.abc import Callable, Sequence
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
@@ -48,7 +50,10 @@ class InterpolatedPiecewiseZeroSpreadedTermStructure(RelativeDerivedYieldTermStr
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.NoFrequency,
         interpolator: InterpolationFactory = LinearInterpolation,
+        *,
+        day_counter: DayCounter | None = None,
     ) -> None:
+        del day_counter
         super().__init__(original_curve)
         qassert.require(len(spreads) > 0, "no spreads given")
         qassert.require(
@@ -138,7 +143,10 @@ class PiecewiseZeroSpreadedTermStructure(InterpolatedPiecewiseZeroSpreadedTermSt
         dates: Sequence[Date],
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.NoFrequency,
+        *,
+        day_counter: DayCounter | None = None,
     ) -> None:
+        del day_counter
         super().__init__(
             original_curve, spreads, dates, compounding, frequency, LinearInterpolation
         )

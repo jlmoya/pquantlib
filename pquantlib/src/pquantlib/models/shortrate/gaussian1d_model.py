@@ -582,9 +582,8 @@ class Gaussian1dModel(TermStructureConsistentModel, LazyObject, ABC):
         ``x = y / sqrt(2)`` and writes the integrals in closed form in
         terms of ``erf`` and ``exp``.
 
-        The C++ ``GAUSS1D_ENABLE_NTL`` arbitrary-precision codepath is
-        not ported — the standard-precision branch is what every
-        downstream test uses.
+        C++ can be compiled with ``GAUSS1D_ENABLE_NTL`` to do this in arbitrary
+        precision; by default it calculates as here.
         """
         # # C++ parity: substitutions (gaussian1dmodel.cpp:255-257).
         aa = 4.0 * a

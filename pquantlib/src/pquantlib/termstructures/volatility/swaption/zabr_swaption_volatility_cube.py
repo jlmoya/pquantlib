@@ -71,8 +71,8 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             max_guesses / backward_flat / cutoff_strike /
             single_pass_calibration: see :class:`XabrSwaptionVolatilityCube`.
         zabr_evaluation: ZABR evaluation mode (default
-            :attr:`ZabrEvaluation.ShortMaturityLognormal`). The FD
-            modes raise ``LibraryException``.
+            :attr:`ZabrEvaluation.ShortMaturityLognormal`, that of the C++
+            typedef).
     """
 
     def __init__(
@@ -127,14 +127,12 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             zabr_evaluation=zabr_evaluation,
         )
 
-    # --- typed back-compat accessor ---------------------------------------
-
     def zabr_parameters(
         self, j: int, k: int
     ) -> tuple[float, float, float, float, float]:
         """Return ``(alpha, beta, nu, rho, gamma)`` at grid cell ``(j, k)``.
 
-        Thin typed alias of :meth:`XabrSwaptionVolatilityCube.xabr_parameters`.
+        See :meth:`XabrSwaptionVolatilityCube.xabr_parameters`.
         """
         a, b, n, r, g = self.xabr_parameters(j, k)
         return a, b, n, r, g

@@ -5,8 +5,8 @@
 
 The C++ template is parameterised on the array type; concrete step
 conditions (FdmAmericanStepCondition, FdmBermudanStepCondition, ...)
-specialise on ``Array``. The Python port is a plain ABC because
-the only array type used in L5-D is ``numpy.ndarray``.
+specialise on ``Array``. The Python port is a plain ABC: the array type is
+always ``numpy.ndarray``.
 
 A step condition's ``apply_to(a, t)`` mutates ``a`` in place at
 time ``t``. Composite step conditions (``FdmStepConditionComposite``)

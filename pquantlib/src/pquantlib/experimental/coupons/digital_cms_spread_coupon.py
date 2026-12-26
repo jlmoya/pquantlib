@@ -9,8 +9,7 @@ coupon carrying a digital call and/or put on the spread, valued by call/put-
 spread replication.
 
 :class:`DigitalCmsSpreadLeg` is the chained builder; its ``operator Leg()``
-forwards to the ``FloatingDigitalLeg`` template in
-ql/cashflows/cashflowvectors.hpp:221-313, reproduced here.
+forwards to :func:`~pquantlib.cashflows.cash_flow_vectors.floating_digital_leg`.
 
 # C++ parity divergences:
 # - The C++ builder is consumed via an implicit ``operator Leg()``; Python
@@ -23,18 +22,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pquantlib import qassert
+from pquantlib.cashflows import cash_flow_vectors as cfv
 from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.cashflows.cms_spread_coupon import CmsSpreadCoupon
 from pquantlib.cashflows.digital_coupon import DigitalCoupon
-from pquantlib.cashflows.fixed_rate_coupon import FixedRateCoupon
-from pquantlib.experimental.coupons.cms_spread_coupon import (
-    as_float_list,
-    as_int_list,
-    as_opt_float_list,
-    get,
-    get_int,
-)
 from pquantlib.patterns.visitor import AcyclicVisitor, visit_as
 from pquantlib.position import PositionType
 from pquantlib.time.business_day_convention import BusinessDayConvention
@@ -42,6 +33,7 @@ from pquantlib.time.business_day_convention import BusinessDayConvention
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
     from pquantlib.cashflows.replication import DigitalReplication
     from pquantlib.daycounters.day_counter import DayCounter
     from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
@@ -140,7 +132,7 @@ class DigitalCmsSpreadLeg:
     # --- chained setters (C++ digitalcmsspreadcoupon.cpp:56-190) ----------
 
     def with_notionals(self, notionals: float | Sequence[float]) -> DigitalCmsSpreadLeg:
-        self._notionals = as_float_list(notionals)
+        self._notionals = cfv.as_float_list(notionals)
         return self
 
     def with_payment_day_counter(self, day_counter: DayCounter) -> DigitalCmsSpreadLeg:
@@ -154,15 +146,15 @@ class DigitalCmsSpreadLeg:
         return self
 
     def with_fixing_days(self, fixing_days: int | Sequence[int]) -> DigitalCmsSpreadLeg:
-        self._fixing_days = as_int_list(fixing_days)
+        self._fixing_days = cfv.as_int_list(fixing_days)
         return self
 
     def with_gearings(self, gearings: float | Sequence[float]) -> DigitalCmsSpreadLeg:
-        self._gearings = as_float_list(gearings)
+        self._gearings = cfv.as_float_list(gearings)
         return self
 
     def with_spreads(self, spreads: float | Sequence[float]) -> DigitalCmsSpreadLeg:
-        self._spreads = as_float_list(spreads)
+        self._spreads = cfv.as_float_list(spreads)
         return self
 
     def in_arrears(self, flag: bool = True) -> DigitalCmsSpreadLeg:
@@ -172,7 +164,7 @@ class DigitalCmsSpreadLeg:
     def with_call_strikes(
         self, strikes: float | None | Sequence[float | None]
     ) -> DigitalCmsSpreadLeg:
-        self._call_strikes = as_opt_float_list(strikes)
+        self._call_strikes = cfv.as_optional_list(strikes)
         return self
 
     def with_long_call_option(self, position: PositionType) -> DigitalCmsSpreadLeg:
@@ -186,13 +178,13 @@ class DigitalCmsSpreadLeg:
     def with_call_payoffs(
         self, payoffs: float | None | Sequence[float | None]
     ) -> DigitalCmsSpreadLeg:
-        self._call_payoffs = as_opt_float_list(payoffs)
+        self._call_payoffs = cfv.as_optional_list(payoffs)
         return self
 
     def with_put_strikes(
         self, strikes: float | None | Sequence[float | None]
     ) -> DigitalCmsSpreadLeg:
-        self._put_strikes = as_opt_float_list(strikes)
+        self._put_strikes = cfv.as_optional_list(strikes)
         return self
 
     def with_long_put_option(self, position: PositionType) -> DigitalCmsSpreadLeg:
@@ -206,7 +198,7 @@ class DigitalCmsSpreadLeg:
     def with_put_payoffs(
         self, payoffs: float | None | Sequence[float | None]
     ) -> DigitalCmsSpreadLeg:
-        self._put_payoffs = as_opt_float_list(payoffs)
+        self._put_payoffs = cfv.as_optional_list(payoffs)
         return self
 
     def with_replication(self, replication: DigitalReplication) -> DigitalCmsSpreadLeg:
@@ -223,124 +215,66 @@ class DigitalCmsSpreadLeg:
         """Sugar for :meth:`leg` — the C++ ``operator Leg() const``."""
         return self.leg()
 
-    def _check_sizes(self, n: int) -> None:
-        """# C++ parity: the QL_REQUIRE block at cashflowvectors.hpp:244-261."""
-        qassert.require(len(self._notionals) > 0, "no notional given")
-        qassert.require(
-            len(self._notionals) <= n,
-            f"too many nominals ({len(self._notionals)}), only {n} required",
+    def _make_underlying(self, spec: cfv.FloatingCouponSpec) -> CmsSpreadCoupon:
+        return CmsSpreadCoupon(
+            spec.payment_date,
+            spec.nominal,
+            spec.accrual_start_date,
+            spec.accrual_end_date,
+            spec.fixing_days,
+            self._index,
+            spec.gearing,
+            spec.spread,
+            spec.ref_period_start,
+            spec.ref_period_end,
+            self._payment_day_counter,
+            self._in_arrears,
         )
-        qassert.require(
-            len(self._gearings) <= n,
-            f"too many gearings ({len(self._gearings)}), only {n} required",
-        )
-        qassert.require(
-            len(self._spreads) <= n,
-            f"too many spreads ({len(self._spreads)}), only {n} required",
-        )
-        qassert.require(
-            len(self._call_strikes) <= n,
-            f"too many call rates ({len(self._call_strikes)}), only {n} required",
-        )
-        qassert.require(
-            len(self._put_strikes) <= n,
-            f"too many put rates ({len(self._put_strikes)}), only {n} required",
+
+    def _make_digital(
+        self,
+        underlying: FloatingRateCoupon,
+        call_strike: float | None,
+        call_payoff: float | None,
+        put_strike: float | None,
+        put_payoff: float | None,
+    ) -> CashFlow:
+        assert isinstance(underlying, CmsSpreadCoupon)
+        return DigitalCmsSpreadCoupon(
+            underlying,
+            call_strike,
+            self._long_call_option,
+            self._call_atm,
+            call_payoff,
+            put_strike,
+            self._long_put_option,
+            self._put_atm,
+            put_payoff,
+            self._replication,
+            self._naked_option,
         )
 
     def leg(self) -> list[CashFlow]:
         """Build the leg.
 
-        # C++ parity: ``DigitalCmsSpreadLeg::operator Leg()``
-        # (digitalcmsspreadcoupon.cpp:192-202) → ``FloatingDigitalLeg``
-        # (cashflowvectors.hpp:221-313).
+        # C++ parity: ``DigitalCmsSpreadLeg::operator Leg()`` (digitalcmsspreadcoupon.cpp:192-202).
         """
-        schedule = self._schedule
-        n = len(schedule) - 1
-        self._check_sizes(n)
-
-        calendar = schedule.calendar
-        index = self._index
-        default_fixing_days = index.fixing_days()
-        day_counter = self._payment_day_counter
-
-        leg: list[CashFlow] = []
-        for i in range(n):
-            ref_start = start = schedule.date(i)
-            ref_end = end = schedule.date(i + 1)
-            # FloatingDigitalLeg has no payment lag and no payment calendar:
-            # the schedule's own calendar adjusts the period end.
-            payment_date = calendar.adjust(end, self._payment_adjustment)
-            irregular = (
-                schedule.has_is_regular()
-                and schedule.has_tenor()
-                and not schedule.is_regular_at(i + 1)
-            )
-            if i == 0 and irregular:
-                ref_start = calendar.adjust(end - schedule.tenor, schedule.business_day_convention)
-            if i == n - 1 and irregular:
-                ref_end = calendar.adjust(start + schedule.tenor, schedule.business_day_convention)
-
-            nominal = get(self._notionals, i, 1.0)
-            gearing = get(self._gearings, i, 1.0)
-            assert nominal is not None
-            assert gearing is not None
-
-            if gearing == 0.0:
-                # C++ parity note: FloatingDigitalLeg's fixed-coupon fallback
-                # (cashflowvectors.hpp:281-288) is NOT the FloatingLeg one. It
-                # passes ``detail::get(spreads, i, 1.0)`` straight through —
-                # default ONE, and no cap/floor clamping — so a gearing-zero
-                # period on a leg with no spreads vector pays a 100% fixed
-                # rate. Reproduced verbatim; see the coupons probe, key
-                # ``G4_fixed_default_one_rates``.
-                rate = get(self._spreads, i, 1.0)
-                assert rate is not None
-                leg.append(
-                    FixedRateCoupon.from_rate(
-                        payment_date,
-                        nominal,
-                        rate,
-                        day_counter if day_counter is not None else index.day_counter(),
-                        start,
-                        end,
-                        ref_start,
-                        ref_end,
-                        None,
-                    )
-                )
-            else:
-                spread = get(self._spreads, i, 0.0)
-                assert spread is not None
-                underlying = CmsSpreadCoupon(
-                    payment_date,
-                    nominal,
-                    start,
-                    end,
-                    get_int(self._fixing_days, i, default_fixing_days),
-                    index,
-                    gearing,
-                    spread,
-                    ref_start,
-                    ref_end,
-                    day_counter,
-                    self._in_arrears,
-                )
-                leg.append(
-                    DigitalCmsSpreadCoupon(
-                        underlying,
-                        get(self._call_strikes, i, None),
-                        self._long_call_option,
-                        self._call_atm,
-                        get(self._call_payoffs, i, None),
-                        get(self._put_strikes, i, None),
-                        self._long_put_option,
-                        self._put_atm,
-                        get(self._put_payoffs, i, None),
-                        self._replication,
-                        self._naked_option,
-                    )
-                )
-        return leg
+        return cfv.floating_digital_leg(
+            self._schedule,
+            self._notionals,
+            self._index.fixing_days(),
+            self._payment_day_counter,
+            self._payment_adjustment,
+            self._fixing_days,
+            self._gearings,
+            self._spreads,
+            self._call_strikes,
+            self._call_payoffs,
+            self._put_strikes,
+            self._put_payoffs,
+            self._make_underlying,
+            self._make_digital,
+        )
 
 
 __all__ = ["DigitalCmsSpreadCoupon", "DigitalCmsSpreadLeg"]

@@ -16,8 +16,7 @@ from dataclasses import dataclass
 class CommodityType:
     """Commodity type (e.g. name ``"Heating Oil"``, code ``"HO"``).
 
-    Default construction yields an "empty" placeholder (parity with C++
-    ``CommodityType() = default``).
+    Without arguments the type is empty (C++: ``CommodityType() = default``).
 
     # C++ parity: ``CommodityType(name, code)``; up to v1.43 the header
     # named the two arguments the other way round.
@@ -62,7 +61,7 @@ class CommodityType:
         return self._data.name
 
     def empty(self) -> bool:
-        """True if this is the default-constructed placeholder."""
+        """True for a type made without arguments."""
         return self._data is None
 
     def __eq__(self, other: object) -> bool:

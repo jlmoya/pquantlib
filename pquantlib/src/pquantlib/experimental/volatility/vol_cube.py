@@ -17,8 +17,8 @@ Divergences from C++:
   C++ v1.42.1** (no out-of-line definition exists — linking against
   them fails). PQuantLib therefore does not provide them; the
   ``surfaces`` / ``curves`` inspectors are the usable surface of the
-  class. The "sort increasing index tenor" comment in the C++ ctor is
-  likewise a no-op placeholder.
+  class. The C++ constructor has a comment "sort increasing index tenor" and
+  sorts nothing.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ class VolatilityCube:
             qassert.require(
                 curve.reference_date() == ref_date, "different reference dates"
             )
-        # C++: "sort increasing index tenor" — a no-op placeholder.
+        # C++ has a comment here, "sort increasing index tenor", and sorts nothing.
 
     def surfaces(self) -> list[InterestRateVolSurface]:
         return self._surfaces

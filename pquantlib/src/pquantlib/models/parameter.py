@@ -35,8 +35,7 @@ Divergences from C++:
   yield curve object (instead of ``Handle<YieldTermStructure>``)
   per the pquantlib convention that Handle<> collapses to direct
   object reference (the Quote/YieldTermStructure objects are
-  themselves Observable). The implementation may need refinement
-  in L4-B/C when concrete short-rate models start using it.
+  themselves Observable).
 """
 
 from __future__ import annotations
@@ -302,7 +301,7 @@ class TermStructureFittingParameterImpl(ParameterImpl):
     - ``reset()`` — empty the cache.
     - ``value(_, t)`` — look up the value at ``t``; raises if not set.
 
-    Subclasses (e.g. used by short-rate models in L4-B/C) populate the
+    Subclasses (e.g. used by short-rate models) populate the
     cache during fitting, then read it during pricing.
     """
 

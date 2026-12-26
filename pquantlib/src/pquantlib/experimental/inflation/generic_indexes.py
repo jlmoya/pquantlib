@@ -1,4 +1,4 @@
-"""Generic placeholder inflation indexes (for testing / stripping).
+"""Generic inflation indexes (for testing / stripping).
 
 # C++ parity: ql/experimental/inflation/genericindexes.hpp (v1.42.1) —
    ``GenericRegion`` + ``GenericCPI`` + ``YYGenericCPI``.

@@ -17,18 +17,13 @@ Crucially, QuantLib *divides the quadrature weights by* ``w(x_i)``
 Lebesgue integral ``int f(x) dx`` (the Gaussian decay is assumed to be carried
 by the integrand).
 
-.. rubric:: Where the nodes come from (align, v1.43)
+.. rubric:: Where the nodes come from
 
-Earlier revisions of this module re-derived the Gauss-Hermite nodes and
-weights inline with a private Golub-Welsch helper over ``numpy.linalg.eigh``.
-C++ does not: ``GaussianQuadMultidimIntegrator`` holds a
-``GaussHermiteIntegration integral_`` and a ``VectorIntegrator integralV_``
-(which *is-a* ``GaussHermiteIntegration``), so the rule is the one already
-ported in :mod:`pquantlib.math.integrals.gaussian_quadrature`. This module now
-uses that class, which (a) removes a duplicated eigen-decomposition, and
-(b) — the part that matters — gives the nodes in the same **descending** index
-order as C++'s ``TqrEigenDecomposition``. ``VectorIntegrator`` indexes ``x_``
-and ``w_`` directly, so its result depends on that order.
+``GaussianQuadMultidimIntegrator`` holds a ``GaussHermiteIntegration integral_``
+and a ``VectorIntegrator integralV_`` (which *is-a* ``GaussHermiteIntegration``),
+so the rule is that of :mod:`pquantlib.math.integrals.gaussian_quadrature`. Its
+nodes are in **descending** order; ``VectorIntegrator`` indexes ``x_`` and ``w_``
+directly, so its result depends on that order.
 
 .. rubric:: Accuracy note for high orders
 
@@ -196,8 +191,7 @@ class GaussianQuadMultidimIntegrator:
         )
 
 
-# The class carries the C++ spelling; this is the descriptive name it used to be
-# declared under, kept so existing call sites keep working.
+# A second name, which C++ does not have.
 MultidimGaussianQuadrature = GaussianQuadMultidimIntegrator
 
 

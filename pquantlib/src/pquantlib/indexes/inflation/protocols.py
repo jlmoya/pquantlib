@@ -1,27 +1,11 @@
-"""Cross-cluster typing Protocols for the Phase 7 inflation cluster.
+"""Protocols for inflation indexes and inflation curves.
 
-# C++ parity: no direct analogue — C++ uses template parameters + concrete
-   abstract base classes for the same role. Python's structural typing lets
-   L7-B (curves), L7-C (cashflows), and L7-D (instruments + engines) cross-
-   reference each other's not-yet-merged concretes via these Protocols
-   without import cycles.
+# C++ parity: none. C++ names the base classes themselves; here cash flows,
+   instruments and engines can name an index or a curve without importing its
+   module, which would close an import cycle.
 
-How this is used:
-
-- L7-C's inflation cashflows take ``InflationIndexProtocol`` in their
-  constructor; L7-A's ``InflationIndex`` concretes (EUHICP / FRHICP / ...)
-  structurally satisfy it.
-- L7-D's inflation cap/floor engines take ``InflationTermStructureProtocol``;
-  L7-B's piecewise/interpolated curves satisfy it.
-- When the clusters merge into ``main``, runtime ``isinstance`` conformance
-  is automatic — no glue code required.
-
-Pyright + ruff treat ``@runtime_checkable`` Protocols as duck-typing
-contracts; they're verified at type-check time and can also be used with
-``isinstance()`` at runtime (cheap, since each method is just an attribute
-lookup).
-
-Pattern source: pquantlib.termstructures.protocols (Phase 2 L2-B/C/D/E).
+``InflationIndex`` and its subclasses satisfy ``InflationIndexProtocol``, the
+inflation curves ``InflationTermStructureProtocol``.
 """
 
 from __future__ import annotations
@@ -39,9 +23,8 @@ from pquantlib.time.period import Period
 class InflationIndexProtocol(Protocol):
     """Minimum API for an inflation-rate index (EUHICP, FRHICP, UKRPI, ...).
 
-    L7-C's inflation cashflows take this; L7-A's InflationIndex concretes
-    satisfy it. The currency accessor is typed as ``object`` to break the
-    currency-module import cycle (mirrors the IborIndexProtocol pattern).
+    Inflation coupons take this. The type of the currency is ``object``, which
+    avoids an import cycle.
     """
 
     def name(self) -> str: ...
@@ -60,8 +43,7 @@ class InflationIndexProtocol(Protocol):
 class InflationTermStructureProtocol(Protocol):
     """Minimum API for an inflation term structure (zero or YoY).
 
-    L7-D's inflation cap/floor engines take this; L7-B's piecewise /
-    interpolated curves satisfy it.
+    The engines of inflation caps and floors take this.
     """
 
     def reference_date(self) -> Date: ...

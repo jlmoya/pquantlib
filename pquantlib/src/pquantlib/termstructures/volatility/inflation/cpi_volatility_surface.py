@@ -3,16 +3,11 @@
 # C++ parity: ql/termstructures/volatility/inflation/cpivolatilitystructure.{hpp,cpp}
    (v1.42.1).
 
-Concrete subclasses (``ConstantCPIVolatility`` here; SABR / surface-bilinear
-in carve-out) implement ``_volatility_impl(t, strike)``. The public
-``volatility(date, strike, ...)`` method handles inflation-period bucketing
-(zero CPI fixings are non-interpolated by default) and lag-relative time
-calculations.
-
-Python divergence: C++ exposes a tenor + a date overload plus a Time
-overload. The Python port collapses to ``volatility(date, strike, ...)``
-and ``volatility_at_time(t, strike)``; tenor → date conversion is the
-caller's job (use ``option_date_from_tenor``).
+Concrete subclasses implement ``_volatility_impl(t, strike)``; C++ has one,
+``ConstantCPIVolatility``. The public ``volatility(date, strike, ...)`` handles
+inflation-period bucketing (zero CPI fixings are non-interpolated by default)
+and lag-relative time calculations. It takes a date or a tenor;
+``volatility_at_time(t, strike)`` is the overload of C++ for a time.
 """
 
 from __future__ import annotations
@@ -59,7 +54,7 @@ class CPIVolatilitySurface(VolatilityTermStructure):
         frequency: Frequency,
         index_is_interpolated: bool,
     ) -> None:
-        # # C++ parity: CPIVolatilitySurface delegates to the settlement-days
+        # C++ parity: CPIVolatilitySurface delegates to the settlement-days
         # # constructor of VolatilityTermStructure. PQuantLib's TermStructure
         # # supports settlement_days only via the moving-reference-date mode
         # # (mode 3 in C++ parlance). For Constant variants we resolve the
@@ -135,15 +130,18 @@ class CPIVolatilitySurface(VolatilityTermStructure):
 
     def volatility(
         self,
-        date: Date,
+        date: Date | Period,
         strike: float,
         obs_lag: Period | None = None,
         extrapolate: bool = False,
     ) -> float:
-        """Vol at ``(maturity_date, strike)`` with optional lag override.
+        """Vol for a maturity or an option tenor and a strike, with optional lag override.
 
-        # C++ parity: ``CPIVolatilitySurface::volatility(const Date&, ...)``.
+        # C++ parity: ``CPIVolatilitySurface::volatility(const Date&, ...)`` and
+        # ``volatility(const Period&, ...)``.
         """
+        if isinstance(date, Period):
+            date = self.option_date_from_tenor(date)
         use_lag = obs_lag if (obs_lag is not None and obs_lag != _NEGATIVE_ONE_DAY) else self._observation_lag
         if self._index_is_interpolated:
             check_date = date - use_lag
@@ -163,15 +161,18 @@ class CPIVolatilitySurface(VolatilityTermStructure):
 
     def total_variance(
         self,
-        date: Date,
+        date: Date | Period,
         strike: float,
         obs_lag: Period | None = None,
         extrapolate: bool = False,
     ) -> float:
         """Total integrated variance ``vol^2 * time_from_base``.
 
-        # C++ parity: ``CPIVolatilitySurface::totalVariance(const Date&, ...)``.
+        # C++ parity: ``CPIVolatilitySurface::totalVariance(const Date&, ...)`` and
+        # ``totalVariance(const Period&, ...)``.
         """
+        if isinstance(date, Period):
+            date = self.option_date_from_tenor(date)
         vol = self.volatility(date, strike, obs_lag, extrapolate)
         t = self.time_from_base(date, obs_lag)
         return vol * vol * t
@@ -179,10 +180,10 @@ class CPIVolatilitySurface(VolatilityTermStructure):
     # ---- range checks (date + strike) ---------------------------------
 
     def _check_range(self, date: Date, strike: float, extrapolate: bool) -> None:
-        # # C++ parity: ``CPIVolatilitySurface::checkRange(const Date&, Rate, bool)``.
+        # C++ parity: ``CPIVolatilitySurface::checkRange(const Date&, Rate, bool)``.
         qassert.require(
             date >= self.base_date(),
-            f"date ({date}) is before base date ({self.base_date()})",
+            f"date ({date}) is before base date",
         )
         qassert.require(
             extrapolate or self.allows_extrapolation() or date <= self.max_date(),
@@ -193,7 +194,7 @@ class CPIVolatilitySurface(VolatilityTermStructure):
             or self.allows_extrapolation()
             or (self.min_strike() <= strike <= self.max_strike()),
             f"strike ({strike:g}) is outside the curve domain "
-            f"[{self.min_strike():g},{self.max_strike():g}] at date = {date}",
+            f"[{self.min_strike():g},{self.max_strike():g}]] at date = {date}",
         )
 
     # ---- subclass hook ------------------------------------------------

@@ -13,12 +13,7 @@ Outputs: expected loss, unexpected loss (portfolio std-dev), per-sector
 exposures / EL / UL, per-obligor marginal (risk-contribution) loss, the
 discrete loss distribution, and the loss quantile.
 
-# C++ parity divergence — the original C++ class is marked
-# ``[[deprecated]]`` ("out of scope; copy into your codebase if needed");
-# PQuantLib ports it intact (no deprecation marker) since the W8-B brief
-# requests it as in-scope functionality.  ``Matrix correlation`` maps onto
-# a ``numpy.ndarray`` of shape (n_sectors, n_sectors); the warning that the
-# correlation matrix is not checked for positive-definiteness carries over.
+As in C++ nobody checks that the correlation matrix is positive definite.
 """
 
 from __future__ import annotations

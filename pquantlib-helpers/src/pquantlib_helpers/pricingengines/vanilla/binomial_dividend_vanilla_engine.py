@@ -151,8 +151,8 @@ class BinomialDividendVanillaEngine(
 
     Greeks (NPV, delta, gamma, theta) are extracted via the Odegaard
     three-point pattern at the last three tree slices; theta uses the BSM
-    PDE identity. vega / rho are NOT computed here (the JQuantLib helpers
-    finite-difference them by re-pricing — that belongs in W-S3).
+    PDE identity. vega / rho are NOT computed here; the helpers get them by
+    pricing again with a bumped quote.
     """
 
     def __init__(

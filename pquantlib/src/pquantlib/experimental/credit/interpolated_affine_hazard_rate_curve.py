@@ -21,9 +21,8 @@ confusing but is what the bootstrap needs (and what C++ documents).
 # one-factor affine model is ``x0`` itself. The two therefore disagree
 # (0.0004 vs 0.02 for a CIR with r0 = 0.02). The comment in the C++ source
 # ("the way x0 is defined") points at an older CoxIngersollRoss::Dynamics whose
-# ``shortRate`` was ``y*y``; v1.43's is the identity, so the square is now a
-# live discrepancy. It is reproduced verbatim, and it is *visible*: it moves
-# every survival probability this class returns.
+# ``shortRate`` was ``y*y``; v1.43's is the identity. The square is reproduced,
+# and it moves every survival probability this class returns.
 """
 
 from __future__ import annotations

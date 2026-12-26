@@ -16,17 +16,11 @@ Divergences from C++:
 
 - C++ bridges via ``boost::make_permutation_iterator`` over
   ``sample.value``; the Python port gathers the permuted slice into a plain
-  list and calls the L5 ``BrownianBridge.transform`` (which uses unit-time
+  list and calls ``BrownianBridge.transform`` (which uses unit-time
   steps, so its ``/sqrt(dt)`` normalization is the identity and the output
   matches the C++ unit-time bridge).
 
-Divergence repaired (2026-08): the underlying stream used to be a
-scipy-backed ``SobolRsg`` with Joe-Kuo direction numbers while C++ defaults to
-Jaeckel, so for ``factors * steps > 2`` the generated paths differed from C++
-and only the stream-independent parts (``ordered_indices``, ``transform``)
-were cross-validated. ``SobolRsg`` is now a transcription of sobolrsg.cpp with
-all ten direction-integer families, so the whole class is bit-exact, and
-``Burley2020SobolBrownianGenerator`` — previously carved out — is here too.
+``Burley2020SobolBrownianGenerator``, on scrambled numbers, is here too.
 """
 
 from __future__ import annotations

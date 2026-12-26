@@ -18,12 +18,7 @@ anywhere a ``BlackVolTermStructure`` is wanted. Two details that matter:
 The constructor takes C++'s two engine tuning knobs —
 ``AnalyticHestonEngine::ComplexLogFormula`` (default ``AngledContour``) and
 ``AnalyticHestonEngine::Integration`` (default ``gaussLaguerre(160)``) — and
-forwards them verbatim. An earlier revision omitted both and built the engine
-from its default constructor, because ``AnalyticHestonEngine`` then implemented
-only the Gatheral complex-log branch over ``scipy.integrate.quad`` and had
-nothing for the arguments to select. The engine now implements the full set, so
-the divergence is closed: this surface picks the same contour and the same
-quadrature as C++, not merely a comparably accurate one.
+forwards them verbatim.
 """
 
 from __future__ import annotations

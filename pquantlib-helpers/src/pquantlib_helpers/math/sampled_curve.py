@@ -1,10 +1,9 @@
 """SampledCurve — a (grid, values) pair sampled from a payoff/curve.
 
-# Retired-API compat layer — superseded in C++ QuantLib v1.42.1 by the modern
-# Fdm* curve machinery, but still shipped (``ql/math/sampledcurve.hpp``).
+# Retired-API compat layer: C++ v1.44.1 has no ``ql/math/sampledcurve.hpp`` any
+# more.
 
 Java parity: ``org.jquantlib.math.SampledCurve``.
-C++ parity: ``ql/math/sampledcurve.hpp`` (v1.42.1).
 
 A :class:`SampledCurve` holds an x-grid and a matching values array. The legacy
 FD vanilla engines use it to lay out a (log) underlying grid, sample the
@@ -12,9 +11,7 @@ intrinsic payoff on it, and extract the option value plus its first/second
 central derivatives at the grid centre (``valueAtCenter`` / ``firstDerivative``
 / ``secondDerivativeAtCenter``).
 
-Only the surface consumed by the FD engine layer is ported; ``regrid`` (cubic
-re-interpolation onto a new grid) is intentionally omitted — the dividend
-engines never call it.
+This is what the FD engines use of the Java class.
 """
 
 from __future__ import annotations

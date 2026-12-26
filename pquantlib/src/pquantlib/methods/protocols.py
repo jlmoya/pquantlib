@@ -1,4 +1,4 @@
-"""Cross-cluster structural protocols for numerical methods.
+"""Protocols for numerical methods.
 
 # C++ parity: none — this module exists to give the Python type-checker
 # structural (PEP 544) protocols so MC engines, FD engines, and lattice
@@ -22,9 +22,8 @@ Three protocols are defined:
   generator. C++ uses templates (``template <class PathGenerator>``)
   for compile-time duck typing; Python's structural typing collapses
   that into a ``Protocol`` with ``next() -> path`` and ``dimension()
-  -> int``. The exact return type of ``next()`` is left to the concrete
-  generator (``MultiPath`` vs ``Path`` etc.) — declared as ``Any``
-  here because the Path types live in a later cluster.
+  -> int``. ``next()`` is declared with ``Any``: what it returns depends on
+  the generator (``MultiPath`` or ``Path``).
 
 These protocols are *not* inherited from by the concrete classes
 (they're structural). They are purely a type-checker convenience —

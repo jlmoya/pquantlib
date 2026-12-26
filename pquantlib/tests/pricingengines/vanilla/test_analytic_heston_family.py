@@ -106,6 +106,9 @@ def _engine(name: str, changed: bool) -> PricingEngine:
     return {
         "heston/default": lambda: AnalyticHestonEngine(heston),
         "heston/order": lambda: AnalyticHestonEngine(heston, 64),
+        "heston/order_1": lambda: AnalyticHestonEngine(heston, 1),
+        "heston/order_4": lambda: AnalyticHestonEngine(heston, 4),
+        "heston/order_16": lambda: AnalyticHestonEngine(heston, 16),
         "heston/tolerance": lambda: AnalyticHestonEngine.with_lobatto(heston, 1e-8, 100000),
         "hull_white/default": lambda: AnalyticHestonHullWhiteEngine(heston, hull_white),
         "hull_white/tolerance": lambda: AnalyticHestonHullWhiteEngine.with_lobatto(

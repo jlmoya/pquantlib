@@ -20,8 +20,7 @@ Reference: Duan, J.C., Gauthier, G., Simonato, J.G., Sasseville, C.,
 2006. "Approximating the GJR-GARCH and EGARCH option pricing models
 analytically", *Journal of Computational Finance*, 9(3), Spring 2006.
 
-L11-W1-D scope: ports the Edgeworth-expansion formulas verbatim from
-C++ analyticgjrgarchengine.cpp. The triple loop over T (number of
+The formulas are those of analyticgjrgarchengine.cpp. The triple loop over T (number of
 days to expiry) is preserved as a numpy/Python loop — the inner
 moment accumulators contain mixed product+conditional updates that
 don't vectorize cleanly without obfuscating the C++ correspondence.

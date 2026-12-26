@@ -40,9 +40,7 @@ class PartialBarrierRange(IntEnum):
 
     # C++ parity: ``struct PartialBarrier { enum Range { Start = 0,
     # EndB1 = 2, EndB2 = 3 }; };`` (partialtimebarrieroption.hpp).
-    # C++ assigns Start=0, EndB1=2, EndB2=3 (note the skip at 1, which
-    # historically held an unimplemented range). We preserve the exact
-    # integer mapping to stay parity-safe against C++ probe values.
+    # C++ assigns Start=0, EndB1=2, EndB2=3 (note the skip at 1).
     """
 
     Start = 0

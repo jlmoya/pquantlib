@@ -19,10 +19,8 @@ Euler) and the backward solver:
 For 1-D operators (BSM, OU, Dupire) ``size() == 1``, ``apply_mixed``
 returns zero/identity, ``apply_direction(0, r) == apply(r)``.
 
-This Protocol replaces the previous tight coupling of the schemes
-to ``FdmBlackScholesOp`` — any concrete op satisfying this surface
-can now be plugged into ``CrankNicolsonScheme`` / ``ImplicitEuler``
-/ ``ExplicitEuler`` / ``FdmBackwardSolver``.
+The schemes and ``FdmBackwardSolver`` take any operator that satisfies this
+Protocol.
 """
 
 from __future__ import annotations

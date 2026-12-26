@@ -399,9 +399,7 @@ class SABRInterpolation(XabrInterpolation):
         return self._params[3]
 
 
-# The class carries the C++ spelling, ``SABRInterpolation``. PQuantLib
-# originally landed it as ``SabrInterpolation`` and a good deal of the library
-# imports that name, so it stays as the alias.
+# A second name, which C++ does not have.
 SabrInterpolation = SABRInterpolation
 
 

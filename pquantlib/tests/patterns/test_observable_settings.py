@@ -21,7 +21,6 @@ def test_observable_settings_has_default_flags() -> None:
     s = ObservableSettings()
     # Defaults at first import (other tests may have mutated; assert
     # presence of attributes, not specific values).
-    assert hasattr(s, "enforces_business_day_convention")
     assert hasattr(s, "include_reference_date_events")
     assert hasattr(s, "include_todays_cash_flows")
     assert hasattr(s, "enforces_todays_historic_fixings")

@@ -15,15 +15,9 @@ composition of 1-D *natural* cubic splines, rebuilt on every evaluation:
 Each of those 1-D splines is ``CubicInterpolation(Spline, monotonic=false,
 SecondDerivative 0.0 at both ends)`` — i.e. ``CubicNaturalSpline``.
 
-**This module used to delegate to ``scipy.interpolate.RectBivariateSpline``**
-with ``kx = ky = 3``. That is a genuinely different function: a tensor-product
-B-spline with *not-a-knot* end conditions. It interpolates the same pillars,
-so pillar round-trips passed, but off-pillar values were wrong by ~10 %
-relative on a 4x4 grid (the old test asserted only a 0.15 relative-error
-envelope and called the disagreement "qualitative"). It also could not
-produce ``derivativeXY`` at all, and it refused grids with fewer than 4
-points per axis, which C++ accepts. The composition above is now transcribed
-directly and agrees with C++ to TIGHT.
+``scipy.interpolate.RectBivariateSpline`` with ``kx = ky = 3`` is a different
+function: a tensor-product B-spline with *not-a-knot* end conditions. Between
+the pillars of a 4x4 grid it differs by ~10 %.
 
 The derivative API (C++ ``detail::BicubicSplineDerivatives``, reached through
 a ``dynamic_pointer_cast`` on the impl) follows the same

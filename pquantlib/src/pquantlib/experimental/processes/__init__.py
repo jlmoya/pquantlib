@@ -2,7 +2,7 @@
 
 # C++ parity: ql/experimental/processes/* (v1.42.1).
 
-Currently houses the ExtOU + Kluge family used by the W5-A FD
-operators. Other experimental processes (VarianceGamma, GsrProcess
-extras, SquaredOu) are scheduled for Phase 11 W7.
+The extended Ornstein-Uhlenbeck process, alone, with jumps and in a pair with
+another; the process of Geman and Roncoroni; and the extended and the
+vega-stressed Black-Scholes process.
 """

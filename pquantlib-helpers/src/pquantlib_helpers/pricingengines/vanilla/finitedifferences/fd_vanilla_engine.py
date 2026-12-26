@@ -9,7 +9,7 @@ Java parity: ``org.jquantlib.pricingengines.vanilla.finitedifferences.FDVanillaE
 
 Despite the name this is a *base* class: its job is grid layout (log-grid limits,
 strike-in-grid enforcement), intrinsic-value sampling, BSM operator construction
-(via the FD-alpha2
+(via
 :class:`~pquantlib_helpers.methods.finitedifferences.pde_operator.OperatorFactory`),
 and Neumann boundary-condition setup. Concrete schemes
 (:class:`~pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_multi_period_engine.FDMultiPeriodEngine`,
@@ -23,8 +23,8 @@ subclass it and override :meth:`calculate`.
 # ``FDDividendEngineBase.super(process, timeSteps, gridPoints, ...)``, so
 # positionally its ``timeStepPerPeriod`` ends up bound to the *gridPoints* value
 # (the ``timeSteps`` ctor arg becomes a dead parameter on that path). That swap
-# is NOT benign when ``timeSteps != gridPoints`` (e.g. the W-S2 ts=1095/gp=100
-# scenario): it is exactly why the Java European result is bit-invariant to
+# is NOT benign when ``timeSteps != gridPoints`` (e.g. 1095 steps and 100
+# points): it is exactly why the Java European result is bit-invariant to
 # ``timeSteps``. The swap is reproduced where Java performs it, inside
 # ``FDMultiPeriodEngine.__init__``; this base keeps the declared
 # ``(process, time_steps, grid_points, time_dependent)`` order. The single-period

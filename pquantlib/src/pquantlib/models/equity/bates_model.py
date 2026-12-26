@@ -15,22 +15,11 @@ parameters (nu, delta, lambda) in the parameter vector::
 ``generate_arguments`` rebuilds the underlying ``BatesProcess`` from
 the optimizer's current params on each iteration.
 
-L4-C scope: lands the parameter vector + the generate_arguments
-hook so a future BatesEngine (deferred to L5) can pick up calibrated
-params from ``model.process()``. The L4-C ``AnalyticHestonEngine``
-does NOT thread the Bates jump CF into its characteristic function;
-calibrating with this engine + a BatesModel would simply reduce to
-Heston calibration (jump params would not affect the model price).
-The plain Heston engine is still useful here for a pure-Heston
-calibration warmstart before swapping in the jump engine.
+``BatesEngine`` prices with the jumps. ``AnalyticHestonEngine`` takes this model
+too and ignores them, as in C++.
 
-Divergences from C++:
-
-* Sister jump-model classes (``BatesDetJumpModel``,
-  ``BatesDoubleExpModel``, ``BatesDoubleExpDetJumpModel``) are
-  out of scope — they extend BatesModel further with stochastic
-  jump intensity / double-exponential jump distributions. Listed
-  in the L4-C carve-outs.
+``BatesDetJumpModel``, ``BatesDoubleExpModel`` and ``BatesDoubleExpDetJumpModel``
+are in modules of their own.
 """
 
 from __future__ import annotations

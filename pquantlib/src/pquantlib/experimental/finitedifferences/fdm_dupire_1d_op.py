@@ -17,10 +17,8 @@ so the spatial operator is
 
     L = 0.5 * sigma(S, t)^2 * D_{SS}
 
-For the simplified 1-D Dupire op the local-vol curve is passed as a
-fixed ``Array`` at construction (i.e. the time-slice is captured at
-build time); the operator does not refresh its coefficients on
-``set_time``.
+As in C++ the local volatilities are an array given to the constructor;
+``set_time`` changes nothing.
 """
 
 from __future__ import annotations

@@ -26,11 +26,8 @@ The Python port collapses this stack into two cooperating classes:
   element-wise.
 
 The factory :func:`make_pseudo_random_rsg(dimension, seed)` mirrors
-C++ ``PseudoRandom::make_sequence_generator(dim, seed)`` — the only
-combination needed for ``MCEuropeanEngine`` and friends in this
-cluster.  Sobol-driven low-discrepancy generators reuse the same
-``InverseCumulativeNormalRsg`` adapter (already validated in L5-A);
-a low-discrepancy factory lands in a future cluster.
+C++ ``PseudoRandom::make_sequence_generator(dim, seed)``. For low-discrepancy
+sequences see :class:`pquantlib.math.randomnumbers.rng_traits.LowDiscrepancy`.
 
 Both generators expose ``dimension()`` (so
 :class:`PathGenerator` can validate ``dim == time_steps`` /
@@ -55,13 +52,8 @@ from pquantlib.math.randomnumbers.random_number_generator import (
     SequenceSample,
 )
 
-# ``SequenceSample`` is re-exported, not redefined. C++ has exactly one
-# ``Sample<std::vector<Real>>`` (ql/methods/montecarlo/sample.hpp); this module
-# used to declare a second, structurally identical dataclass, which made
-# ``InverseCumulativeRsg`` (from ``math.randomnumbers``) fail to satisfy
-# ``GaussianSequenceGeneratorProtocol`` nominally even though it satisfies it in
-# every observable way. Engines that drive their generator through the
-# ``PseudoRandom`` / ``LowDiscrepancy`` traits need the two to be the same type.
+# ``SequenceSample`` is re-exported: C++ has exactly one
+# ``Sample<std::vector<Real>>`` (ql/methods/montecarlo/sample.hpp).
 
 
 class UniformRandomSequenceGenerator:

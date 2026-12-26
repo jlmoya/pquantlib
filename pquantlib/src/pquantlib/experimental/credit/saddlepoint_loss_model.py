@@ -1077,13 +1077,8 @@ class SaddlePointLossModel(DefaultLossModel):
         ) / (1.0 - perc_prob)
 
 
-# C++ parity note: ``SaddlePointLossModel`` also nominally carries a nested
-# ``ESFIntegrator`` (saddlepointlossmodel.hpp:355-379). It is NOT ported
-# because in v1.43 the entire class body sits inside a ``/* ... */`` block
-# comment, introduced by "Just for testing the ESF direct integration, not for
-# release, this is very inneficient:". It compiles to nothing, has no callers,
-# and cannot be instantiated from C++ either. Porting it would add a class
-# QuantLib does not actually have.
+# C++ parity note: the nested ``ESFIntegrator`` of ``SaddlePointLossModel``
+# (saddlepointlossmodel.hpp:355-379) is commented out in C++.
 
 
 __all__ = ["SaddlePointLossModel"]

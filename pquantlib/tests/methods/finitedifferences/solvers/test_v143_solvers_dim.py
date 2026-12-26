@@ -36,7 +36,7 @@ from pquantlib.methods.finitedifferences.solvers.fdm_1dim_solver import (
 from pquantlib.methods.finitedifferences.solvers.fdm_2dim_solver import Fdm2DimSolver
 from pquantlib.methods.finitedifferences.solvers.fdm_3dim_solver import Fdm3DimSolver
 from pquantlib.methods.finitedifferences.solvers.fdm_ndim_solver import FdmNdimSolver
-from pquantlib.processes.hull_white_forward_process import HullWhiteForwardProcess
+from pquantlib.processes.hull_white_process import HullWhiteProcess
 from pquantlib.testing.tolerance import tight
 
 from ._v143_fixtures import (
@@ -219,9 +219,9 @@ def test_v143_fdm2dimsolver(scheme: str) -> None:
 # --- Block K: Fdm3DimSolver ------------------------------------------------
 
 
-def _hw_process() -> HullWhiteForwardProcess:
+def _hw_process() -> HullWhiteProcess:
     """a = 0.1, sigma = 0.01 — probe.cpp ``HullWhiteProcess(rTS, 0.1, 0.01)``."""
-    return HullWhiteForwardProcess(r_ts(), 0.1, 0.01)
+    return HullWhiteProcess(r_ts(), 0.1, 0.01)
 
 
 def test_v143_fdm3dimsolver_grid_intermediates() -> None:

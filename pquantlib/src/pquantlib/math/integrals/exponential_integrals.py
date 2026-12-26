@@ -370,9 +370,8 @@ def _ei_acc(z: complex, acc: complex) -> complex:
 
     qassert.require(z.real < _Z_INF, f"argument error ({z.real:g},{z.imag:g})")
 
-    # NOTE: the C++ ``if (z.real() > z_inf) return exp(z)/z + acc;`` right after
-    # the QL_REQUIRE above is dead code — the require already rejects
-    # ``z.real() >= z_inf`` — so it is deliberately not ported.
+    # C++ goes on with ``if (z.real() > z_inf) return exp(z)/z + acc;``, which
+    # the check above makes impossible.
 
     abs_z = abs(z)
 

@@ -6,14 +6,11 @@
 from __future__ import annotations
 
 
-class LibraryException(RuntimeError):  # noqa: N818  # parity with jquantlib LibraryException naming (see phase0-design.md decision #11)
+class LibraryException(RuntimeError):  # noqa: N818  # the name of the class in JQuantLib
     """Base class for all PQuantLib exceptions.
 
-    Carries an optional ``where`` source-location hint (e.g. C++ parity
-    file:line) for diagnostics. Construction has NO side effects — no
-    stderr print, no logging — guarding against the jquantlib pre-de95bb17
-    bug where ``QL.error(this)`` in the ctor leaked caught-for-control-flow
-    exceptions to stderr.
+    ``where`` can say where in the source it was raised. Construction prints
+    and logs nothing.
     """
 
     def __init__(self, message: str, *, where: str | None = None) -> None:

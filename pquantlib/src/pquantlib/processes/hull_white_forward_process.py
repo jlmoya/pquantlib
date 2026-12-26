@@ -9,10 +9,6 @@ provided yield curve. The drift adds a deterministic time-dependent
 term ``alpha_drift(t)`` plus the forward-measure correction
 ``-B(t, T) * sigma^2``.
 
-The single-factor Hull-White short-rate model itself (which holds this
-process internally) lives in L4-B. This module is a bonus for L4-D
-since it gives the cluster a complete forward-measure process suite.
-
 Divergences from C++:
 
 * The C++ ``HullWhiteForwardProcess`` ctor does NOT check that ``a``

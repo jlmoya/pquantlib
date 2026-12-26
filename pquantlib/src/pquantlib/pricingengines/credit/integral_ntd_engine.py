@@ -24,12 +24,10 @@ For each coupon period [start, end]:
 * Side correction: ``Protection.Buyer`` flips premium / accrual /
   claim / upfront signs.
 
-Only the homogeneous branch exists, and that is not a carve-out: C++
-opens ``calculate()`` with ``bool basketIsHomogeneous = true;// hardcoded
-by now`` (integralntdengine.cpp:46) and never assigns it again, so the
-``probsBeingNthEvent`` branch guarded by ``else`` at line 105 is dead
-code in v1.43. Porting it would add an untestable path that C++ cannot
-be made to execute.
+All baskets count as homogeneous: C++ opens ``calculate()`` with
+``bool basketIsHomogeneous = true;// hardcoded by now``
+(integralntdengine.cpp:46) and never assigns it again, so that its branch with
+``probsBeingNthEvent`` never runs.
 """
 
 from __future__ import annotations

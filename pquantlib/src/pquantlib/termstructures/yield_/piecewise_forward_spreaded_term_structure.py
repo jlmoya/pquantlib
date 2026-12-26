@@ -11,8 +11,9 @@ Past the last quoted date the primitive is continued linearly at the last
 spread value (a flat forward spread); before the first and after the last
 date ``calc_spread`` itself is flat.
 
-C++ templates on ``Interpolator``; Python takes an interpolation factory. The
-day-counter constructor overload C++ deprecated in v1.41 is not ported.
+C++ templates on ``Interpolator``; Python takes an interpolation factory.
+``day_counter`` is an argument of a deprecated constructor of C++ and is not
+used: the curve has the day counter of the original one.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from collections.abc import Callable, Sequence
 import numpy as np
 
 from pquantlib import qassert
+from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.math.array import Array
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.interpolations.linear import LinearInterpolation
@@ -46,7 +48,10 @@ class InterpolatedPiecewiseForwardSpreadedTermStructure(RelativeDerivedYieldTerm
         spreads: Sequence[Quote],
         dates: Sequence[Date],
         interpolator: InterpolationFactory = LinearInterpolation,
+        *,
+        day_counter: DayCounter | None = None,
     ) -> None:
+        del day_counter
         super().__init__(original_curve)
         qassert.require(len(spreads) > 0, "no spreads given")
         qassert.require(
@@ -132,12 +137,15 @@ class InterpolatedPiecewiseForwardSpreadedTermStructure(RelativeDerivedYieldTerm
 class PiecewiseForwardSpreadedTermStructure(
     InterpolatedPiecewiseForwardSpreadedTermStructure
 ):
-    """Linear-interpolated forward-spreaded curve (the C++ Linear typedef)."""
+    """Linear-interpolated forward-spreaded curve."""
 
     def __init__(
         self,
         original_curve: YieldTermStructure,
         spreads: Sequence[Quote],
         dates: Sequence[Date],
+        *,
+        day_counter: DayCounter | None = None,
     ) -> None:
+        del day_counter
         super().__init__(original_curve, spreads, dates, LinearInterpolation)

@@ -22,7 +22,7 @@ concrete fits:
 - :class:`SABRVolTermStructure` — implied-vol surface backed by a single
   SABR parameter set (concrete).
 
-Smile families (W6-A):
+Smile families:
 
 - ``no_arb_sabr`` — Doust 2012 no-arbitrage SABR (``NoArbSabrModel`` +
   ``D0Interpolator`` + ``no_arb_sabr_volatility``) backed by the
@@ -34,5 +34,5 @@ Smile families (W6-A):
   ``svi_total_variance``) + ``SviInterpolation`` / ``SviSmileSection`` /
   ``SviInterpolatedSmileSection``.
 
-The ZABR smile family lives on ``main`` already (L10-C + W2-A).
+The ZABR smiles are in :mod:`pquantlib.termstructures.volatility`.
 """

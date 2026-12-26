@@ -238,15 +238,6 @@ def test_fd_modes_are_not_pointwise_formulas() -> None:
             )
 
 
-def test_projected_hedge_mode_rejected() -> None:
-    """``ProjectedHedge`` has no counterpart in C++ QuantLib v1.43."""
-    with pytest.raises(LibraryException, match="no counterpart"):
-        zabr_volatility(
-            0.05, FORWARD, EXPIRY, ALPHA, BETA, NU, RHO, 1.0,
-            mode=ZabrEvaluation.ProjectedHedge,
-        )
-
-
 def test_negative_gamma_raises() -> None:
     with pytest.raises(LibraryException, match="gamma"):
         zabr_volatility(

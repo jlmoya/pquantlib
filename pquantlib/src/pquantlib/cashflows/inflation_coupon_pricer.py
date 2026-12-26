@@ -6,8 +6,8 @@ The C++ class is an abstract pricer with cap / floor / swaplet methods
 and an ``initialize(InflationCoupon)`` hook. Concrete subclasses live
 in:
 
-* ``cpi_coupon_pricer.CPICouponPricer`` (swaplet + cap/floor through
-  CPI volatility surface — vol path stubbed pending L7-D).
+* ``cpi_coupon_pricer.CPICouponPricer`` (swaplets, and caplets and floorlets
+  with a CPI volatility surface).
 * ``yoy_inflation_coupon_pricer.YoYInflationCouponPricer`` (analogous,
   YoY).
 

@@ -6,10 +6,8 @@ Reads the model's Rebonato swaption volatility matrix, looks up the volatility
 at the swaption's (exercise time, swap length) and applies the Black formula
 scaled by the fixed leg's annuity (``fixedLegBPS / 1bp``).
 
-Handle indirection: C++ takes ``Handle<YieldTermStructure> discountCurve`` and
-``registerWith``s it. This port has no ``Handle``; the curve is threaded
-directly, and the engine registers with it when the object supports observer
-registration (matching what other PQuantLib engines do).
+The curve is given itself, where C++ takes a ``Handle``. The engine registers
+with it and with the model.
 """
 
 from __future__ import annotations
@@ -23,9 +21,10 @@ from pquantlib.instruments.swaption import (
 )
 from pquantlib.legacy.libormarketmodels.libor_forward_model import LiborForwardModel
 from pquantlib.math import ieee
+from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
-from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.generic_model_engine import GenericModelEngine
 from pquantlib.pricingengines.swap.discounting_swap_engine import DiscountingSwapEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.time.date import Date
@@ -35,17 +34,12 @@ from pquantlib.time.date import Date
 _BASIS_POINT = 1.0e-4
 
 
-class LfmSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
+class LfmSwaptionEngine(GenericModelEngine[LiborForwardModel, SwaptionArguments, SwaptionResults]):
     """LIBOR forward model swaption engine based on the Black formula.
 
     # C++ parity: ``class LfmSwaptionEngine : public
     # GenericModelEngine<LiborForwardModel, Swaption::arguments,
     # Swaption::results>`` (lfmswaptionengine.hpp:35-45).
-
-    # C++ parity divergence: PQuantLib has no ``GenericModelEngine``; the
-    # model is held as a plain attribute on a ``GenericEngine`` subclass,
-    # which is what every other model-driven engine in this port does
-    # (e.g. ``JamshidianSwaptionEngine``).
     """
 
     def __init__(
@@ -54,24 +48,11 @@ class LfmSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
         discount_curve: YieldTermStructureProtocol,
     ) -> None:
         # C++ parity: lfmswaptionengine.cpp:27-32.
-        super().__init__(SwaptionArguments(), SwaptionResults())
-        self._model: LiborForwardModel = model
+        super().__init__(SwaptionArguments(), SwaptionResults(), model)
         self._discount_curve: YieldTermStructureProtocol = discount_curve
-        # C++ ``registerWith(discountCurve_)``; also registers with the model
-        # via GenericModelEngine's ctor.
-        register = getattr(discount_curve, "register_with", None)
-        if register is not None:
-            register(self)
-        model.register_with(self)
+        observe(self, discount_curve)
 
     # --- inspectors -------------------------------------------------------
-
-    def model(self) -> LiborForwardModel:
-        """The pricing model.
-
-        # C++ parity: ``GenericModelEngine::model_`` (protected).
-        """
-        return self._model
 
     def discount_curve(self) -> YieldTermStructureProtocol:
         """The discounting curve.
@@ -102,6 +83,7 @@ class LfmSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionResults]):
         fixed_rate = swap.fixed_rate() - correction
         fair_rate = swap.fair_rate() - correction
 
+        assert self._model is not None
         volatility = self._model.get_swaption_volatility_matrix()
 
         reference_date = volatility.reference_date()

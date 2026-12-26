@@ -12,9 +12,9 @@ Java parity: ``org.jquantlib.methods.finitedifferences`` —
 ``CurveDependentStepCondition`` (abstract), ``AmericanCondition``,
 ``StepConditionSet``.
 
-FD-alpha1 already declared a structural :class:`StepCondition` *Protocol*
-(``apply_to(a, t)``); the concrete classes here implement that surface and are
-accepted anywhere the Protocol is expected.
+The concrete classes here satisfy the *Protocol* :class:`StepCondition`
+(``apply_to(a, t)``) of
+:mod:`~pquantlib_helpers.methods.finitedifferences.finite_difference_model`.
 """
 
 from __future__ import annotations
@@ -141,8 +141,7 @@ class StepConditionSet:
     """Ordered set of step conditions, one per system component.
 
     C++ parity: ``StepConditionSet`` (used by the system FD model). Java
-    parity: ``StepConditionSet<T>``. Only consumed by the system/parallel FD
-    path (deferred to FD-beta); kept here for completeness.
+    parity: ``StepConditionSet<T>``.
     """
 
     def __init__(self) -> None:

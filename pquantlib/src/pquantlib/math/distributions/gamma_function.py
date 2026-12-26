@@ -10,12 +10,8 @@ shifts the argument into the convergent range; for ``x <= -20`` the
 reflection formula ``Gamma(-x) = -pi / (Gamma(x) * x * sin(pi*x))`` is
 used.
 
-The Python port mirrors this byte-for-byte so cross-validation against
-the C++ probe yields TIGHT-tolerance agreement for ``x >= 0.5``. We
-keep the same hand-tuned constants ``c1..c6`` rather than substituting
-``math.lgamma`` (the stdlib version uses a different — and slightly
-more accurate — approximation; the L1 Factorial cluster carved this
-delta out as a known divergence).
+``math.lgamma`` is no replacement: it uses another, slightly more accurate
+approximation.
 """
 
 from __future__ import annotations

@@ -2,11 +2,8 @@
 
 # C++ parity: ql/experimental/finitedifferences/* (v1.42.1).
 
-Phase 11 W5 ports the experimental finite-difference tree across three
-cluster contributions:
-
-**W5-A — ExtOU + Kluge FD infrastructure** (energy swing / VPP / storage /
-spread option machinery):
+**The extended Ornstein-Uhlenbeck process and that of Kluge** (energy swings,
+virtual power plants, storage and spread options):
 
 * ``Glued1dMesher`` — composite 1-D mesher (left + right ⨁ optional
   common point).
@@ -20,7 +17,7 @@ spread option machinery):
 * ``FdmExpExtOUInnerValueCalculator`` — payoff on ``exp(x)`` at a grid node.
 * ``FdmSpreadPayoffInnerValue`` — 2-asset spread payoff calculator.
 
-**W5-B — VPP / swing / storage instruments + step conditions:**
+**Virtual power plants, swing options and storage:**
 
 * :class:`SwingExercise` — Bermudan exercise variant with per-date
   intraday-second offsets, used by VPP and swing options.
@@ -34,11 +31,10 @@ spread option machinery):
   / :class:`FdSimpleExtOUJumpSwingEngine` — FD engines under the Kluge +
   Extended-Ornstein-Uhlenbeck family.
 
-**W5-C — ZABR / Dupire / OU FD operators + engine:**
+**ZABR, Dupire and Ornstein-Uhlenbeck:**
 
 * ``FdmDupire1dOp`` — 1-D Dupire local-volatility operator.
-* ``FdmZabrOp`` — 2-D ZABR pricing operator (closes the W2-A ZABR-FD
-  carve-out at the operator level).
+* ``FdmZabrOp`` — 2-D ZABR pricing operator.
 * ``FdmExtOUJumpModelInnerValue`` — inner-value calculator for ExtOU+Jump
   models.
 * ``FdOrnsteinUhlenbeckVanillaEngine`` — FD engine for vanilla options

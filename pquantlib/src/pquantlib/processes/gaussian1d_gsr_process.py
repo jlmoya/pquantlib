@@ -1,14 +1,8 @@
 """Gaussian1dGsrProcess — Gaussian1d-flavoured adapter wrapping ``GsrProcess``.
 
-# C++ parity: this is a thin wrapper over ``GsrProcess`` to keep the
-# ``Gaussian1d``-naming convention used by Phase 11 callers (especially
-# ``MarkovFunctional``). The C++ code base reuses ``GsrProcess`` directly
-# wherever a ``Gaussian1d``-compatible state process is needed, so this
-# adapter is **PQuantLib-only**: it stands in as the
-# ``Gaussian1dModel.state_process()`` factory entry point with a
-# ``(term_structure, volstepdates, volatilities, reversion, T)`` ctor
-# signature mirroring the C++ ``MarkovFunctional``/``Gsr`` shared
-# constructor convention.
+# C++ parity: none. C++ uses ``GsrProcess`` itself. This wrapper takes
+# ``(term_structure, volstepdates, volatilities, reversion, T)``, like the
+# constructors of ``Gsr`` and ``MarkovFunctional``.
 
 The adapter:
 

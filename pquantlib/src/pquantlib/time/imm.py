@@ -79,13 +79,12 @@ def date(imm_code: str, reference_date: Date | None = None) -> Date:
     """IMM date for ``imm_code`` on or after ``reference_date``.
 
     If ``reference_date`` is ``None`` the IMM date is found relative to
-    today's date.
+    the evaluation date.
     """
     qassert.require(is_imm_code(imm_code, main_cycle=False), f"{imm_code} is not a valid IMM code")
     # C++ parity: IMM::date resolves an unset reference date to
     # Settings::instance().evaluationDate() (imm.cpp:130-132), NOT to the wall
-    # clock. Defaulting to today made an IMM code resolve against the machine
-    # date, so "U6" landed in a different decade depending on when it ran.
+    # clock.
     ref = date_or_evaluation_date(reference_date)
 
     upper = imm_code.upper()

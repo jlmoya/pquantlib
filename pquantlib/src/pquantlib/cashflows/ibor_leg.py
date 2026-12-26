@@ -3,15 +3,12 @@
 # C++ parity: ql/cashflows/iborcoupon.hpp class ``IborLeg`` (v1.43).
 
 The chained builder itself lives next to the coupon it builds, in
-:mod:`pquantlib.cashflows.ibor_coupon`. This module keeps the older
-keyword-argument entry point that the instrument layer already calls; it
-constructs an :class:`~pquantlib.cashflows.ibor_coupon.IborLeg` and builds
-it, so there is exactly one implementation of the leg logic.
+:mod:`pquantlib.cashflows.ibor_coupon`. This module gives it as a function with
+keyword arguments.
 
-The façade covers the common subset of the C++ setter surface. For
-``with_caps`` / ``with_floors`` / ``with_zero_payments`` /
-``with_ex_coupon_period`` / ``with_indexed_coupons`` / ``with_at_par_coupons``
-and per-period fixing-day vectors, use the builder class directly.
+The function has arguments for the most common settings. The others, such as
+caps, floors, zero payments, the ex-coupon period, the choice between indexed
+and par coupons and fixing days for each period, are set on the builder.
 """
 
 from __future__ import annotations

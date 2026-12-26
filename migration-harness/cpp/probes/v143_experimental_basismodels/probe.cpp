@@ -39,10 +39,8 @@
 // QuadSwaptionVol defined below (b = c = 0 gives the flat case). Their
 // smileSectionImpl and volatilityImpl return the SAME closed form, so the
 // fixture carries no interpolation of its own and can be mirrored exactly in
-// Python. That also matters because PQuantLib's OptionletVolatilityStructure
-// has no smileSection() accessor, so its TenorOptionletSmileSection reads the
-// base vol through baseVTS->volatility(fixingDate, K); a fixture where the two
-// agree keeps that substitution provably neutral (see the report).
+// Python. Bases where the two differ are in
+// java/experimental/basismodels/tenor_optionlets_probe.cpp.
 //
 // NOT used as a base: ConstantOptionletVolatility. Its smileSectionImpl drops
 // the volatility type (constantoptionletvol.cpp:74-84 builds a FlatSmileSection

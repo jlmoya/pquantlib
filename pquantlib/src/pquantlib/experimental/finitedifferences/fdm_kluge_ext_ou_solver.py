@@ -64,9 +64,7 @@ class FdmKlugeExtOUSolver(LazyObject):
         )
         self._n: int = n
         self._solver: FdmNdimSolver | None = None
-        # C++ parity divergence: the C++ ctor does registerWith(klugeOUProcess_).
-        # The Python KlugeExtOUProcess is a plain value object, not an
-        # Observable, so there is nothing to observe. See FdmExtOUJumpSolver.
+        kluge_ext_ou_process.register_with(self)
 
     def _perform_calculations(self) -> None:
         """# C++ parity: ``FdmKlugeExtOUSolver::performCalculations``."""

@@ -37,26 +37,14 @@ Runge-Kutta to integrate the ``F(y, u)`` ODE (``zabr.cpp:340-358``).
 from 0 to ``y(strike)`` (with ``y(strike) = (forward^(1-beta) -
 strike^(1-beta)) / (1-beta) * alpha^(gamma - 2)``), and so does the port,
 using :class:`~pquantlib.math.ode.adaptive_runge_kutta.AdaptiveRungeKutta`.
+``scipy.integrate.solve_ivp(method="RK45")`` is no replacement: it is another
+pair of Runge-Kutta formulas with another control of the step size.
 
-This used to delegate to ``scipy.integrate.solve_ivp(method="RK45",
-rtol=1e-5, atol=1e-8)``, described as "the same RK45 method and default
-tolerances ... matching the C++ AdaptiveRungeKutta semantics: the second
-argument is relative, the first is absolute". Both halves of that were
-wrong. The C++ constructor is ``(eps, h1, hmin)`` — the 1e-5 is the
-*initial step size*, not a relative tolerance — and scipy's "RK45" is
-Dormand-Prince while QuantLib's is Cash-Karp, with a different embedded
-error estimate and a different step controller. Measured against the
-L10-C probe the delegation was 8.1e-8 relative out at the 4% strike, not
-the TIGHT the docstring claimed.
-
-**Carve-out — Local / FullFd / ProjectedHedge.** The C++
-``ZabrModel`` also provides three FD-based evaluation modes
-(``localVolatility``, ``fdPrice``, ``fullFdPrice``) that require a
-1-D or 2-D PDE solver. These are deferred — the FD framework is L5-D
-material and the ZABR PDE specialisation (Dupire / 2-D backward
-solver) is a non-trivial additional port. The Python ``ZabrEvaluation``
-IntEnum lists them so users get a clear ``LibraryException`` if they
-ask for those modes.
+The two other ways C++ has to evaluate the model solve a partial differential
+equation for many strikes at once: see ``fd_price`` and ``full_fd_price`` of
+:class:`~pquantlib.termstructures.volatility.zabr.ZabrModel`, and
+:class:`~pquantlib.termstructures.volatility.zabr_smile_section.ZabrSmileSection`,
+which takes all four values of :class:`ZabrEvaluation`.
 
 Math-symbol variable names — ``alpha``, ``beta``, ``nu``, ``rho``,
 ``gamma``, ``K``, ``F``, ``T`` — are intentional carryovers from the
@@ -91,7 +79,6 @@ class ZabrEvaluation(IntEnum):
     ShortMaturityNormal = 1
     LocalVolatility = 2
     FullFd = 3
-    ProjectedHedge = 4  # Phase 9 follow-up — not in C++ v1.42.1 either
 
 
 def _validate_zabr_parameters(
@@ -253,10 +240,8 @@ def zabr_volatility(
         alpha, beta, nu, rho, gamma: ZABR parameters. ``gamma = 1``
            reduces the x(K) transform to its closed form (no ODE
            integration), giving a leading-order SABR-like vol.
-        mode: one of ``ShortMaturityLognormal`` (default),
-           ``ShortMaturityNormal``, or one of the FD modes
-           (``LocalVolatility`` / ``FullFd`` / ``ProjectedHedge``),
-           the latter three raise ``LibraryException``.
+        mode: ``ShortMaturityLognormal`` (default) or
+           ``ShortMaturityNormal``; the other two raise ``LibraryException``.
 
     Returns:
         ZABR volatility under the requested mode.
@@ -280,14 +265,6 @@ def zabr_volatility(
             f"ZABR mode {mode.name} is a smile-section mode, not a pointwise "
             "formula — use ZabrSmileSection. This function supports "
             "ShortMaturityLognormal and ShortMaturityNormal."
-        )
-    if mode is ZabrEvaluation.ProjectedHedge:
-        # Verified against v1.43: `ProjectedHedge` appears nowhere in ql/ or
-        # test-suite/. C++ has exactly four tags and this is not one of them.
-        raise LibraryException(
-            "ZABR mode ProjectedHedge has no counterpart in C++ v1.43 — the "
-            "four evaluation tags are ShortMaturityLognormal, "
-            "ShortMaturityNormal, LocalVolatility and FullFd."
         )
     # ATM short-circuit: at strike == forward both helpers return a
     # closed-form value independent of x(K). This avoids a degenerate

@@ -15,8 +15,8 @@ contour. The characteristic function ``Phi`` (eq. 25) is built from a
 highly recursive coefficient function ``f`` (eq. 21) evaluated with
 memoization.
 
-Tolerance note: like the L4-C ``AnalyticHestonEngine`` this is a
-numerical CF integration; agreement with C++ is at the LOOSE tier.
+Like ``AnalyticHestonEngine`` this integrates a characteristic function
+numerically.
 """
 
 from __future__ import annotations

@@ -7,12 +7,13 @@ specified ``compounding`` / ``frequency``. The spreaded rate is then
 re-expressed in continuous compounding before being returned, mirroring
 the C++ ``equivalentRate(Continuous, NoFrequency, t)`` line.
 
-The deprecated (in C++) day-counter argument is omitted from the
-Python port (per the C++ ``[[deprecated]]`` annotation in v1.42.1).
+``day_counter`` is an argument of a deprecated constructor of C++ and is not
+used: the curve has the day counter of the original one.
 """
 
 from __future__ import annotations
 
+from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.interest_rate import InterestRate
 from pquantlib.quotes.quote import Quote
 from pquantlib.termstructures.yield_.derived_term_structure import RelativeDerivedYieldTermStructure
@@ -31,7 +32,9 @@ class ZeroSpreadedTermStructure(RelativeDerivedYieldTermStructure, ZeroYieldStru
         spread: Quote,
         compounding: Compounding = Compounding.Continuous,
         frequency: Frequency = Frequency.NoFrequency,
+        day_counter: DayCounter | None = None,
     ) -> None:
+        del day_counter
         super().__init__(original_curve)
         self._spread: Quote = spread
         self._comp: Compounding = compounding

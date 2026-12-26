@@ -108,25 +108,8 @@ class QuantoEngine[ArgsT: OptionArguments](GenericEngine[ArgsT, QuantoOptionResu
         arguments: ArgsT,
         engine_factory: Callable[
             [GeneralizedBlackScholesProcess], GenericEngine[ArgsT, OneAssetOptionResults]
-        ]
-        | None = None,
-        *,
-        inner_engine_factory: Callable[
-            [GeneralizedBlackScholesProcess], GenericEngine[ArgsT, OneAssetOptionResults]
-        ]
-        | None = None,
+        ],
     ) -> None:
-        # Two waves of the port reached this constructor differently: one
-        # passes `arguments`/`engine_factory` by keyword, the other passes the
-        # arguments carrier and the factory positionally under the name
-        # `inner_engine_factory`. Both have cross-validated tests. C++ takes the
-        # delegate as a template parameter (`QuantoEngine<Instr, Engine>`), so
-        # neither spelling is the C++ one and there is nothing to defer to —
-        # both are accepted rather than breaking one caller to tidy the other.
-        factory = engine_factory if engine_factory is not None else inner_engine_factory
-        qassert.require(factory is not None, "QuantoEngine needs an inner engine factory")
-        assert factory is not None
-        engine_factory = factory
         super().__init__(arguments, QuantoOptionResults())
         self._process: GeneralizedBlackScholesProcess = process
         self._foreign_risk_free_rate: YieldTermStructure = foreign_risk_free_rate

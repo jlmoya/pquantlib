@@ -23,11 +23,8 @@ single-option payoff does not have. Getting that wrong yields a plausible
 number, so ``tests/instruments/test_sticky_ratchet.py`` pins each preset
 against the equivalent explicit ``DoubleStickyRatchetPayoff``.
 
-Not ported: ``StickyRatchetPayoff``, ``RatchetPayoff_2`` and
-``StickyPayoff_2``. Those three appear only inside the ``/*--- ... ---*/``
-comment block at the foot of stickyratchet.hpp (and of the .cpp), where the
-C++ source itself labels them "Old code ... superated by
-DoubleStickyRatchetPayoff class above". They are dead source text, not API.
+``StickyRatchetPayoff``, ``RatchetPayoff_2`` and ``StickyPayoff_2`` are commented
+out in C++.
 """
 
 from __future__ import annotations

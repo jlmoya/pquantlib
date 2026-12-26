@@ -15,18 +15,6 @@ a 1-D :cpp:`Parabolic` interpolation in the y direction. ``Parabolic`` is a
    ``SecondDerivative = 0`` boundary) through ``(x, section)`` and returns
    its value at the query ``x`` (extrapolation enabled).
 
-**Divergence — not scipy ``RectBivariateSpline``.** A tensor-product
-bivariate spline does not reproduce QuantLib's *parabolic-in-y /
-cubic-in-x* construction (different basis, different boundary handling),
-so we port the algorithm directly:
-
-* the y-direction Parabolic-derivative cubic is implemented inline here
-  (PQuantLib's :class:`CubicInterpolation` only supports the ``Spline``
-  derivative-approximation, not ``Parabolic``);
-* the x-direction natural spline reuses
-  :class:`pquantlib.math.interpolations.cubic_interpolation.CubicNaturalSpline`
-  (delegates to ``scipy.interpolate.CubicSpline(bc_type='natural')``).
-
 **Indexing convention** matches :class:`Interpolation2D`: ``z[y_index,
 x_index]`` — rows are y (strikes), columns are x (maturities). This is the
 same orientation as the C++ ``zData_[j][i]`` (``j`` = y row, ``i`` = x

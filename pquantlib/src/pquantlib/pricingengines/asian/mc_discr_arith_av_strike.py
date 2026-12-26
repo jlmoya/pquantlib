@@ -11,7 +11,7 @@ An average-*strike* Asian pays ``max(omega * (S_T - A_n), 0)``: the arithmetic
 average of the fixings becomes the strike and the terminal spot is the
 underlying. The payoff's own strike is therefore ignored.
 
-This is the only engine in the cluster constructed with
+This is the only engine for discrete averages constructed with
 ``includeExerciseDate = true`` (mc_discr_arith_av_strike.hpp:92-102), because
 it needs the spot AT EXERCISE, which may fall after the last fixing. When that
 happens the base class appends the exercise time to the grid, and

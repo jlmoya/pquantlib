@@ -1,4 +1,4 @@
-"""MarketModels Brownian generators (W9-C).
+"""MarketModels Brownian generators.
 
 # C++ parity: ql/models/marketmodels/browniangenerators/ (v1.42.1).
 

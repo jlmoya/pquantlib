@@ -27,15 +27,13 @@ the current optimizer params on each iteration.
 Reference:
 - C++ note in gjrgarchmodel.hpp: "calibration is not implemented for
   GJR-GARCH" — meaning the engine round-trips through `CalibratedModel`
-  but the upstream calibration testbed doesn't exercise it. We
-  preserve the parameter / constraint scaffolding so a calibration
-  call would converge if the engine returns market values.
+  but the C++ tests do not calibrate it.
 
 Divergences from C++:
 - The ``VolatilityConstraint`` nested class in C++ wraps a
   ``Constraint::Impl::test`` that checks ``beta + gamma >= 0``. Python
-  ports this as a free-standing class via composition (matches
-  pquantlib's L4-C ``FellerConstraint`` pattern).
+  ports this as a free-standing class via composition, like
+  ``FellerConstraint``.
 """
 
 from __future__ import annotations

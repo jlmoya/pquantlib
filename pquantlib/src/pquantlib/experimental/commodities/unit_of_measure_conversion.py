@@ -65,7 +65,7 @@ class UnitOfMeasureConversion:
         conversion_factor: float | None = None,
     ) -> None:
         if commodity_type is None:
-            # default ctor -> empty placeholder
+            # without arguments: empty
             self._data: UnitOfMeasureConversion.Data | None = None
             return
         assert source is not None
