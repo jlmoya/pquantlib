@@ -331,7 +331,7 @@ class COSHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
         df = process.risk_free_rate().discount(maturity_date)
         qf = process.dividend_yield().discount(maturity_date)
         fwd = spot * qf / df
-        x = ieee.log(fwd / k)
+        x = ieee.log(ieee.divide(fwd, k))
 
         a = x + cum1 - self._l * w
         b = x + cum1 + self._l * w

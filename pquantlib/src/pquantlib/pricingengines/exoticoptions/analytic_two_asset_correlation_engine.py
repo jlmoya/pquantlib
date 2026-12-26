@@ -119,7 +119,7 @@ class AnalyticTwoAssetCorrelationEngine(
 
         sqrt_t = ieee.sqrt(t)
         y1 = ieee.divide(ieee.log(s1 / strike) + (b1 - 0.5 * sigma1 * sigma1) * t, sigma1 * sqrt_t)
-        y2 = ieee.divide(ieee.log(s2 / x2) + (b2 - 0.5 * sigma2 * sigma2) * t, sigma2 * sqrt_t)
+        y2 = ieee.divide(ieee.log(ieee.divide(s2, x2)) + (b2 - 0.5 * sigma2 * sigma2) * t, sigma2 * sqrt_t)
 
         if po.option_type() == OptionType.Call:
             self._results.value = (
