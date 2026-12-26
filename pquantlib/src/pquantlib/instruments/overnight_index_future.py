@@ -18,12 +18,14 @@ Python port notes:
 - ``Handle<Quote> convexityAdjustment`` becomes an optional ``Quote``
   (this port has no ``Handle`` indirection); an absent quote means a zero
   adjustment, exactly as an empty handle does in C++.
-- The forwarding curve is read from the index and must be a concrete
-  :class:`YieldTermStructure` — ``averagedRate`` needs ``forward_rate``,
-  which the structural ``YieldTermStructureProtocol`` deliberately omits.
+- The forwarding curve is read from the index. ``averagedRate`` needs the
+  ``forward_rate`` of :class:`YieldTermStructure`, which the structural
+  ``YieldTermStructureProtocol`` deliberately omits.
 """
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING, cast
 
 from pquantlib import qassert
 from pquantlib.cashflows.rate_averaging import RateAveraging
@@ -32,12 +34,14 @@ from pquantlib.indexes.overnight_index import OvernightIndex
 from pquantlib.instruments.instrument import Instrument
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.quote import Quote
-from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
 from pquantlib.time.time_unit import TimeUnit
+
+if TYPE_CHECKING:
+    from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
 class OvernightIndexFuture(Instrument):
@@ -105,13 +109,10 @@ class OvernightIndexFuture(Instrument):
     # --- rate calculation ----------------------------------------------
 
     def _forward_curve(self) -> YieldTermStructure:
+        """The curve of the index. An average of known fixings does without one."""
         ts = self._overnight_index.forecast_term_structure()
-        qassert.require(
-            isinstance(ts, YieldTermStructure),
-            f"null term structure set to this instance of {self._overnight_index.name()}",
-        )
-        assert isinstance(ts, YieldTermStructure)
-        return ts
+        qassert.require(ts is not None, "empty Handle cannot be dereferenced")
+        return cast("YieldTermStructure", ts)
 
     def averaged_rate(self) -> float:
         """Simple (arithmetic) average of the daily fixings over the period.
@@ -122,7 +123,6 @@ class OvernightIndexFuture(Instrument):
         today = ObservableSettings().evaluation_date_or_today()
         calendar = self._overnight_index.fixing_calendar()
         day_counter = self._overnight_index.day_counter()
-        forward_curve = self._forward_curve()
         avg = 0.0
         d1 = self._value_date
         # d1 could be a holiday.
@@ -140,11 +140,11 @@ class OvernightIndexFuture(Instrument):
             elif fixing_date == today:
                 fwd = history[fixing_date]
                 if fwd is None:
-                    fwd = forward_curve.forward_rate(
+                    fwd = self._forward_curve().forward_rate(
                         fixing_date, d2, Compounding.Simple, Frequency.Annual, False, day_counter
                     ).rate()
             else:
-                fwd = forward_curve.forward_rate(
+                fwd = self._forward_curve().forward_rate(
                     fixing_date, d2, Compounding.Simple, Frequency.Annual, False, day_counter
                 ).rate()
             assert fwd is not None
@@ -164,7 +164,6 @@ class OvernightIndexFuture(Instrument):
         today = ObservableSettings().evaluation_date_or_today()
         calendar = self._overnight_index.fixing_calendar()
         day_counter = self._overnight_index.day_counter()
-        forward_curve = self._forward_curve()
         prod = 1.0
         forward_discount_start = self._value_date
         if today > self._value_date:
@@ -202,9 +201,8 @@ class OvernightIndexFuture(Instrument):
                     forward_discount_start = accrual_end
         # The telescopic part runs from the end of the last known fixing to
         # the maturity date.
-        forward_discount = forward_curve.discount(self._maturity_date) / forward_curve.discount(
-            forward_discount_start
-        )
+        curve = self._forward_curve()
+        forward_discount = curve.discount(self._maturity_date) / curve.discount(forward_discount_start)
         prod /= forward_discount
 
         return (prod - 1) / day_counter.year_fraction(self._value_date, self._maturity_date)
