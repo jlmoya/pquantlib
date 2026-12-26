@@ -10,7 +10,7 @@ the payment currency) — plus the discount factors and a ``finalized`` flag.
 ``amount()`` returns the discounted (base-currency) value.
 
 The C++ ``CommodityCashFlows`` typedef (``map<Date, shared_ptr<CommodityCashFlow>>``)
-maps to ``dict[Date, CommodityCashFlow]`` on the Python side.
+is a dict that prints as in C++.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from pquantlib.cashflows.cash_flow import CashFlow
 from pquantlib.currencies.currency import Currency
 from pquantlib.currencies.money import Money
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import iso_date
 
 
 class CommodityCashFlow(CashFlow):
@@ -88,5 +89,20 @@ class CommodityCashFlow(CashFlow):
         return self._finalized
 
 
-# C++ parity: ``typedef std::map<Date, ext::shared_ptr<CommodityCashFlow>> CommodityCashFlows;``
-CommodityCashFlows = dict[Date, CommodityCashFlow]
+class CommodityCashFlows(dict[Date, CommodityCashFlow]):
+    """Cash flows by date; printed, a table of the discounted and undiscounted amounts with their totals."""
+
+    def __str__(self) -> str:
+        if not self:
+            return "no cashflows\n"
+        lines = ["cashflows"]
+        discounted = undiscounted = 0.0
+        for date, flow in sorted(self.items()):
+            discounted += flow.discounted_amount.value
+            undiscounted += flow.undiscounted_amount.value
+            # C++ has a column for the currency, which stays empty.
+            lines.append(
+                f"{iso_date(date)} {flow.discounted_amount.value:16.2f} {flow.undiscounted_amount.value:16.2f} "
+            )
+        lines.append(f"total      {discounted:16.2f} {undiscounted:16.2f} ")
+        return "\n".join(lines) + "\n"

@@ -259,12 +259,12 @@ def test_cashflow_accessors() -> None:
     assert ccf.finalized is True
 
 
-def test_cashflows_typedef_is_dict() -> None:
+def test_cashflows_are_a_dict() -> None:
     usd = USDCurrency()
     d = Date.from_ymd(20, Month.December, 2020)
     ccf = CommodityCashFlow(
         d, Money(usd, 1.0), Money(usd, 1.0), Money(usd, 1.0), Money(usd, 1.0),
         1.0, 1.0, finalized=False,
     )
-    flows: CommodityCashFlows = {d: ccf}
+    flows = CommodityCashFlows({d: ccf})
     assert flows[d] is ccf

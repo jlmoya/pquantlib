@@ -40,6 +40,7 @@ from pquantlib.experimental.commodities.unit_of_measure_conversion_manager impor
 )
 from pquantlib.math import ieee
 from pquantlib.time.date import Date
+from pquantlib.utilities.data_formatters import iso_date
 
 
 class DeliverySchedule(IntEnum):
@@ -88,8 +89,18 @@ class EnergyDailyPosition:
     unrealized: bool = False
 
 
-# C++ parity: ``typedef std::map<Date, EnergyDailyPosition> EnergyDailyPositions;``
-EnergyDailyPositions = dict[Date, EnergyDailyPosition]
+class EnergyDailyPositions(dict[Date, EnergyDailyPosition]):
+    """Positions by date; printed, a table with the prices, the quantity, the delta and the open quantity."""
+
+    def __str__(self) -> str:
+        lines = [f"{'positions':<12}{'pay':>12}{'receive':>12}{'qty':>10}{'delta':>14}{'open':>10}"]
+        for date, p in sorted(self.items()):
+            open_quantity = p.quantity_amount if p.unrealized else 0.0
+            lines.append(
+                f"{iso_date(date)}  {p.pay_leg_price:12.6f}{p.receive_leg_price:12.6f}"
+                f"{p.quantity_amount:10.2f}{p.risk_delta:14.2f}{open_quantity:10.2f}"
+            )
+        return "\n".join(lines) + "\n"
 
 
 class EnergyCommodity(Commodity):

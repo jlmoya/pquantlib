@@ -244,4 +244,8 @@ class CommodityCurve(TermStructure):
         return hash(self._name)
 
     def __repr__(self) -> str:
-        return f"CommodityCurve([{self._name}] {self._currency.code}/{self._unit_of_measure.code})"
+        return f"CommodityCurve({self._name!r})"
+
+    def __str__(self) -> str:
+        text = f"[{self._name}] ({self._currency.code}/{self._unit_of_measure.code})"
+        return text if self._basis_of_curve is None else f"{text}; basis to ({self._basis_of_curve})"

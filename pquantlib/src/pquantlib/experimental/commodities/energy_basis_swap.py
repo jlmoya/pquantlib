@@ -29,12 +29,12 @@ from pquantlib.experimental.commodities.commodity import (
     PricingErrorLevel,
     SecondaryCosts,
 )
-from pquantlib.experimental.commodities.commodity_cash_flow import CommodityCashFlow
+from pquantlib.experimental.commodities.commodity_cash_flow import CommodityCashFlow, CommodityCashFlows
 from pquantlib.experimental.commodities.commodity_index import CommodityIndex
 from pquantlib.experimental.commodities.commodity_settings import CommoditySettings
 from pquantlib.experimental.commodities.commodity_type import CommodityType
 from pquantlib.experimental.commodities.commodity_unit_cost import CommodityUnitCost
-from pquantlib.experimental.commodities.energy_commodity import EnergyDailyPosition
+from pquantlib.experimental.commodities.energy_commodity import EnergyDailyPosition, EnergyDailyPositions
 from pquantlib.experimental.commodities.energy_swap import EnergySwap
 from pquantlib.experimental.commodities.pricing_period import PricingPeriods
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -125,8 +125,8 @@ class EnergyBasisSwap(EnergySwap):
 
         self._npv = 0.0
         self._additional_results = {}
-        self._daily_positions = {}
-        self._payment_cash_flows = {}
+        self._daily_positions = EnergyDailyPositions()
+        self._payment_cash_flows = CommodityCashFlows()
 
         evaluation_date = ObservableSettings().evaluation_date_or_today()
         base_currency = CommoditySettings.instance().currency

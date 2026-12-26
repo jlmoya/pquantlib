@@ -217,10 +217,10 @@ class Quantity:
         return hash((self._unit_of_measure, self._amount))
 
     def __str__(self) -> str:
-        return f"{self._commodity_type.code} {self._amount} {self._unit_of_measure.code}"
+        return f"{self._commodity_type.code} {self._amount:g} {self._unit_of_measure.code}"
 
     def __repr__(self) -> str:
-        return f"Quantity({self.__str__()!r})"
+        return f"Quantity({self._commodity_type!r}, {self._unit_of_measure!r}, {self._amount!r})"
 
 
 def _ratio(m1: Quantity, m2: Quantity) -> float:

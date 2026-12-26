@@ -1,0 +1,120 @@
+{
+ "cases": [
+  {
+   "expected": [
+    "[plain] (USD/BBL)",
+    "[basis] (USD/BBL); basis to ([plain] (USD/BBL))",
+    "[second] (USD/BBL); basis to ([basis] (USD/BBL); basis to ([plain] (USD/BBL)))",
+    "error: no currency data provided"
+   ],
+   "inputs": {},
+   "name": "curves"
+  },
+  {
+   "expected": [
+    "[oil] (USD/BBL)",
+    "[oil] (EUR/BBL); forward ([plain] (USD/BBL))",
+    "[oil] (USD/BBL); forward ([second] (USD/BBL); basis to ([basis] (USD/BBL); basis to ([plain] (USD/BBL))))",
+    "error: no currency data provided",
+    "error: no currency data provided"
+   ],
+   "inputs": {},
+   "name": "indexes"
+  },
+  {
+   "expected": [
+    "<NULL> 0 BBL",
+    "<NULL> 1000 BBL",
+    "<NULL> 1.23457e+06 BBL",
+    "<NULL> 0.123457 BBL",
+    "<NULL> -2.5 BBL"
+   ],
+   "inputs": {},
+   "name": "quantities"
+  },
+  {
+   "expected": [
+    "0 USD/BBL",
+    "1000 USD/BBL",
+    "1.23457e+06 USD/BBL",
+    "0.123457 USD/BBL",
+    "-2.5 USD/BBL",
+    "error: no currency data provided"
+   ],
+   "inputs": {},
+   "name": "unit costs"
+  },
+  {
+   "expected": [
+    "null commodity type",
+    "<NULL>",
+    "Heating Oil",
+    "null unit of measure",
+    "BBL",
+    "null payment term type",
+    "30 days",
+    "Null<DateInterval>()",
+    "September 16th, 2015 to October 16th, 2015"
+   ],
+   "inputs": {},
+   "name": "types"
+  },
+  {
+   "expected": "secondary costs\ntotal                               0.00 \n",
+   "inputs": {},
+   "name": "costs 0"
+  },
+  {
+   "expected": "secondary costs\nagent                              -7.00 USD\ntransport                        1234.57 USD\ntotal                            1227.56 USD\n",
+   "inputs": {},
+   "name": "costs 1"
+  },
+  {
+   "expected": "secondary costs\na                                   2.00 EUR\na name of more than twenty-eight letters12345678901.25 EUR\nb                                   1.00 EUR\ntotal                       12345678904.25 EUR\n",
+   "inputs": {},
+   "name": "costs 2"
+  },
+  {
+   "expected": "error: no currency data provided",
+   "inputs": {},
+   "name": "costs 3"
+  },
+  {
+   "expected": "no cashflows\n",
+   "inputs": {},
+   "name": "cash flows 0"
+  },
+  {
+   "expected": "cashflows\n2015-09-16      -1234567.89      -1234568.00 \n2015-11-15           100.00           101.50 \ntotal           -1234467.90      -1234466.50 \n",
+   "inputs": {},
+   "name": "cash flows 1"
+  },
+  {
+   "expected": "cashflows\n2020-01-01 12345678901234568.00             0.00 \ntotal      12345678901234568.00             0.00 \n",
+   "inputs": {},
+   "name": "cash flows 2"
+  },
+  {
+   "expected": "positions            pay     receive       qty         delta      open\n",
+   "inputs": {},
+   "name": "positions 0"
+  },
+  {
+   "expected": "positions            pay     receive       qty         delta      open\n2015-09-16     30.123457   31.000000   1000.00         12.35      0.00\n2015-09-17  1234567.500000   -0.250000123456789.12         -5.00123456789.12\n",
+   "inputs": {},
+   "name": "positions 1"
+  },
+  {
+   "expected": "",
+   "inputs": {},
+   "name": "errors 0"
+  },
+  {
+   "expected": "*** pricing errors\ninfo: a\nwarning: b: why\n*** error: c: how\n*** fatal: d\n",
+   "inputs": {},
+   "name": "errors 1"
+  }
+ ],
+ "cpp_version": "1.43",
+ "test_group": "experimental/commodities/commodity_text"
+}

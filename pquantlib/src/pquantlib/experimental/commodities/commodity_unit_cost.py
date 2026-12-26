@@ -35,7 +35,7 @@ class CommodityUnitCost:
         return self._unit_of_measure
 
     def __str__(self) -> str:
-        return f"{self._amount} per {self._unit_of_measure.code}"
+        return f"{self._amount.value:g} {self._amount.currency.code}/{self._unit_of_measure.code}"
 
     def __repr__(self) -> str:
-        return f"CommodityUnitCost({self.__str__()!r})"
+        return f"CommodityUnitCost({self._amount!r}, {self._unit_of_measure!r})"

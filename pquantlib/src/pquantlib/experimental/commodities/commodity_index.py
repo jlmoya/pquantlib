@@ -159,4 +159,8 @@ class CommodityIndex(Index):
         return hash(self._name)
 
     def __repr__(self) -> str:
-        return f"CommodityIndex([{self._name}] {self._currency.code}/{self._unit_of_measure.code})"
+        return f"CommodityIndex({self._name!r})"
+
+    def __str__(self) -> str:
+        text = f"[{self._name}] ({self._currency.code}/{self._unit_of_measure.code})"
+        return text if self._forward_curve is None else f"{text}; forward ({self._forward_curve})"
