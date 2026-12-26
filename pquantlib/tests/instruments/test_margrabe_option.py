@@ -26,6 +26,7 @@ from pquantlib.instruments.margrabe_option import (
     MargrabeOptionResults,
 )
 from pquantlib.instruments.multi_asset_option import MultiAssetOption
+from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import NullPayoff
 from pquantlib.pricingengines.exotic.analytic_american_margrabe_engine import (
     AnalyticAmericanMargrabeEngine,
@@ -44,6 +45,7 @@ from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib.time.calendars.null_calendar import NullCalendar
 from pquantlib.time.date import Date
+from pquantlib.time.month import Month
 
 # The engines fill only part of the Greek surface; the rest must raise.
 _EUROPEAN_FILLED = ("value", "delta1", "delta2", "gamma1", "gamma2", "theta", "rho")
@@ -72,9 +74,11 @@ def day_counter() -> DayCounter:
     return Actual365Fixed()
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def today(cpp_ref: dict[str, Any]) -> Date:
-    return Date(int(cpp_ref["meta"]["today_serial"]))
+    date = Date(int(cpp_ref["meta"]["today_serial"]))
+    ObservableSettings().evaluation_date = date
+    return date
 
 
 def _make_process(
@@ -213,6 +217,25 @@ def test_margrabe_american_matches_cpp(cpp_ref: dict[str, Any], today: Date, day
         expected = case["american"]["value"]
         assert not isinstance(expected, dict)
         tolerance.tight(opt.npv(), expected, reason=f"{name}/american/value")
+
+
+_EVALUATED_LATER = reference_reader.load("java/pricingengines/exotic/american/margrabe")["cases"]
+
+
+@pytest.mark.parametrize("case", _EVALUATED_LATER, ids=[c["name"] for c in _EVALUATED_LATER])
+def test_margrabe_american_on_another_date_than_the_start_of_the_curves(case: dict[str, Any], day_counter: DayCounter) -> None:
+    """Reference: ``migration-harness/cpp/probes/java/pricingengines/exotic/american_margrabe_probe.cpp``."""
+    start = Date.from_ymd(15, Month.May, 2024)
+    ObservableSettings().evaluation_date = start + case["inputs"]["days"]
+    p1, p2 = (
+        _make_process(start, day_counter, spot, 0.05, dividend, volatility)
+        for spot, dividend, volatility in zip(
+            (case["inputs"]["spot"], 100.0), case["inputs"]["dividends"], (0.25, 0.35), strict=True
+        )
+    )
+    option = MargrabeOption(2, 2, AmericanExercise(start - 45, start + 200))
+    option.set_pricing_engine(AnalyticAmericanMargrabeEngine(p1, p2, 0.3))
+    tolerance.tight(option.npv(), case["expected"])
 
 
 def test_margrabe_european_and_american_differ(

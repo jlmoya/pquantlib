@@ -1,0 +1,438 @@
+{
+ "cases": [
+  {
+   "expected": 5.846509429562019,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 80.0
+   },
+   "name": "-45 days, 0"
+  },
+  {
+   "expected": 7.91103214942666,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 80.0
+   },
+   "name": "-45 days, 1"
+  },
+  {
+   "expected": 8.01795111519013,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 80.0
+   },
+   "name": "-45 days, 2"
+  },
+  {
+   "expected": 20.977249945278032,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 100.0
+   },
+   "name": "-45 days, 3"
+  },
+  {
+   "expected": 25.78774643336766,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 100.0
+   },
+   "name": "-45 days, 4"
+  },
+  {
+   "expected": 26.136272189255067,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 100.0
+   },
+   "name": "-45 days, 5"
+  },
+  {
+   "expected": 54.75418698183052,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 125.0
+   },
+   "name": "-45 days, 6"
+  },
+  {
+   "expected": 61.80364501950547,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 125.0
+   },
+   "name": "-45 days, 7"
+  },
+  {
+   "expected": 62.63892707158759,
+   "inputs": {
+    "days": -45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 125.0
+   },
+   "name": "-45 days, 8"
+  },
+  {
+   "expected": 4.657834518010645,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 80.0
+   },
+   "name": "0 days, 0"
+  },
+  {
+   "expected": 6.18700006124368,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 80.0
+   },
+   "name": "0 days, 1"
+  },
+  {
+   "expected": 6.255175684361332,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 80.0
+   },
+   "name": "0 days, 2"
+  },
+  {
+   "expected": 19.203192419446935,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 100.0
+   },
+   "name": "0 days, 3"
+  },
+  {
+   "expected": 23.183864132756284,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 100.0
+   },
+   "name": "0 days, 4"
+  },
+  {
+   "expected": 23.439331133402728,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 100.0
+   },
+   "name": "0 days, 5"
+  },
+  {
+   "expected": 53.60164223332804,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 125.0
+   },
+   "name": "0 days, 6"
+  },
+  {
+   "expected": 59.52887200765373,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 125.0
+   },
+   "name": "0 days, 7"
+  },
+  {
+   "expected": 60.18483032791177,
+   "inputs": {
+    "days": 0,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 125.0
+   },
+   "name": "0 days, 8"
+  },
+  {
+   "expected": 3.393539377806718,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 80.0
+   },
+   "name": "45 days, 0"
+  },
+  {
+   "expected": 4.413547804885411,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 80.0
+   },
+   "name": "45 days, 1"
+  },
+  {
+   "expected": 4.451192365624529,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 80.0
+   },
+   "name": "45 days, 2"
+  },
+  {
+   "expected": 17.15222398241501,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 100.0
+   },
+   "name": "45 days, 3"
+  },
+  {
+   "expected": 20.282132003931565,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 100.0
+   },
+   "name": "45 days, 4"
+  },
+  {
+   "expected": 20.455124794197765,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 100.0
+   },
+   "name": "45 days, 5"
+  },
+  {
+   "expected": 52.405238587285616,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 125.0
+   },
+   "name": "45 days, 6"
+  },
+  {
+   "expected": 57.14196405201255,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 125.0
+   },
+   "name": "45 days, 7"
+  },
+  {
+   "expected": 57.62934610887761,
+   "inputs": {
+    "days": 45,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 125.0
+   },
+   "name": "45 days, 8"
+  },
+  {
+   "expected": 0.4409917725911612,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 80.0
+   },
+   "name": "150 days, 0"
+  },
+  {
+   "expected": 0.5359764971123866,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 80.0
+   },
+   "name": "150 days, 1"
+  },
+  {
+   "expected": 0.5374469392561071,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 80.0
+   },
+   "name": "150 days, 2"
+  },
+  {
+   "expected": 10.18618493741279,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 100.0
+   },
+   "name": "150 days, 3"
+  },
+  {
+   "expected": 11.236451018835396,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 100.0
+   },
+   "name": "150 days, 4"
+  },
+  {
+   "expected": 11.267278025641147,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 100.0
+   },
+   "name": "150 days, 5"
+  },
+  {
+   "expected": 50.0,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.06,
+     0.02
+    ],
+    "spot": 125.0
+   },
+   "name": "150 days, 6"
+  },
+  {
+   "expected": 51.504142847805824,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.02,
+     0.06
+    ],
+    "spot": 125.0
+   },
+   "name": "150 days, 7"
+  },
+  {
+   "expected": 51.64544356272316,
+   "inputs": {
+    "days": 150,
+    "dividends": [
+     0.0,
+     0.04
+    ],
+    "spot": 125.0
+   },
+   "name": "150 days, 8"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "pricingengines/exotic/american/margrabe"
+}
