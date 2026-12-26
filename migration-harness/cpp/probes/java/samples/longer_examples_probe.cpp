@@ -37,8 +37,41 @@ namespace gaussian1d_models {
 #include <Examples/Gaussian1dModels/Gaussian1dModels.cpp>
 }
 #undef try
+// This one gives no seed to the firefly algorithm, so that its result changes from run to run; here it is the seed of all
+// the others. In 30 dimensions the particle swarm is random too, since Sobol numbers of more than 32 dimensions need some
+// random numbers to start with, and the evolution takes minutes in Python: smaller() is main() for 3 and 10 dimensions.
 namespace global_optimizer {
+struct FireflyAlgorithm : QuantLib::FireflyAlgorithm {
+    FireflyAlgorithm(QuantLib::Size agents, QuantLib::ext::shared_ptr<Intensity> intensity,
+                     QuantLib::ext::shared_ptr<RandomWalk> randomWalk, QuantLib::Size evolving)
+    : QuantLib::FireflyAlgorithm(agents, std::move(intensity), std::move(randomWalk), evolving, 1.0, 0.5, 127) {}
+};
 #include <Examples/GlobalOptimizer/GlobalOptimizer.cpp>
+
+void title(const char* text) {
+    std::cout << std::string(64, '+') << "\n" << text << "\n" << std::string(64, '-') << std::endl;
+}
+
+int smaller() {
+    std::cout << std::endl;
+    title("Firefly Algorithm Test");
+    testFirefly();
+    title("Hybrid Simulated Annealing Test");
+    testGaussianSA(3, 500, 200, 1000.0, 0.1, GaussianSimulatedAnnealing::ResetToBestPoint, 150,
+                   GaussianSimulatedAnnealing::EveryNewPoint);
+    testGaussianSA(10, 500, 200, 1000.0, 0.001, GaussianSimulatedAnnealing::ResetToBestPoint, 1500,
+                   GaussianSimulatedAnnealing::EveryNewPoint);
+    title("Particle Swarm Optimization Test");
+    testPSO(3);
+    testPSO(10);
+    title("Simulated Annealing Test");
+    testSimulatedAnnealing(3, 10000, 4000);
+    testSimulatedAnnealing(10, 10000, 4000);
+    title("Differential Evolution Test");
+    testDifferentialEvolution(3, 50);
+    testDifferentialEvolution(10, 150);
+    return 0;
+}
 }
 namespace multicurve_bootstrapping {
 #include <Examples/MulticurveBootstrapping/MulticurveBootstrapping.cpp>
@@ -62,8 +95,11 @@ typedef Reduced Size;
 #include <Examples/LatentModel/LatentModel.cpp>
 }
 
+// The numbers of paths that take the place of those of the example.
 namespace market_models {
+const std::size_t outer = 8, inner = 15;
 std::size_t fewer(std::size_t paths) { return std::min<std::size_t>(paths / 128, 512); }
+std::size_t fewerForVegas(std::size_t paths) { return std::min<std::size_t>(paths / 128, 128); }
 
 void collectFewerData(QuantLib::MarketModelEvolver& evolver, QuantLib::MarketModelMultiProduct& product,
                       QuantLib::MarketModelNodeDataProvider& basis, QuantLib::MarketModelExerciseValue& rebate,
@@ -82,14 +118,14 @@ struct AccountingEngine : QuantLib::AccountingEngine {
 struct PathwiseVegasOuterAccountingEngine : QuantLib::PathwiseVegasOuterAccountingEngine {
     using QuantLib::PathwiseVegasOuterAccountingEngine::PathwiseVegasOuterAccountingEngine;
     void multiplePathValues(std::vector<double>& means, std::vector<double>& errors, std::size_t paths) {
-        QuantLib::PathwiseVegasOuterAccountingEngine::multiplePathValues(means, errors, fewer(paths));
+        QuantLib::PathwiseVegasOuterAccountingEngine::multiplePathValues(means, errors, fewerForVegas(paths));
     }
 };
 
 struct UpperBoundEngine : QuantLib::UpperBoundEngine {
     using QuantLib::UpperBoundEngine::UpperBoundEngine;
-    void multiplePathValues(QuantLib::Statistics& stats, std::size_t outer, std::size_t inner) {
-        QuantLib::UpperBoundEngine::multiplePathValues(stats, outer / 32, inner / 16);
+    void multiplePathValues(QuantLib::Statistics& stats, std::size_t, std::size_t) {
+        QuantLib::UpperBoundEngine::multiplePathValues(stats, outer, inner);
     }
 };
 
@@ -127,8 +163,11 @@ namespace {
             if (line.rfind(" time to ", 0) == 0)
                 continue;
             for (const char* size : {"training paths, ", "paths, ", "vega Paths, "})
-                if (line.rfind(size, 0) == 0)
-                    line = size + std::to_string(market_models::fewer(std::stoul(line.substr(std::string(size).size()))));
+                if (line.rfind(size, 0) == 0) {
+                    const std::size_t paths = std::stoul(line.substr(std::string(size).size()));
+                    line = size + std::to_string(size[0] == 'v' ? market_models::fewerForVegas(paths)
+                                                                : market_models::fewer(paths));
+                }
             lines.push_back(line);
         }
         out.addCase(name, inputs, lines);
@@ -141,11 +180,16 @@ int main() {
     record(out, "CDS", program(cds::example));
     record(out, "MulticurveBootstrapping", program(multicurve_bootstrapping::example));
     record(out, "FittedBondCurve", program(fitted_bond_curve::example));
-    record(out, "GlobalOptimizer", program(global_optimizer::example));
+    record(out, "GlobalOptimizer", global_optimizer::smaller,
+           {{"dimensions", {3, 10}}, {"seed of the fireflies", 127}});
     record(out, "Gaussian1dModels", program(gaussian1d_models::example));
     record(out, "LatentModel", program(latent_model::example), {{"simulations", simulations}});
-    record(out, "MarketModels", market_models::example);
-    record(out, "MarketModels, Bermudan", market_models::Bermudan);
+    const auto paths = [](std::size_t training, std::size_t pricing, std::size_t vegas) {
+        return json{{"training", training}, {"pricing", pricing}, {"vegas", vegas},
+                    {"outer", market_models::outer}, {"inner", market_models::inner}};
+    };
+    record(out, "MarketModels", market_models::example, paths(512, 512, 128));
+    record(out, "MarketModels, Bermudan", market_models::Bermudan, paths(512, 128, 128));
     record(out, "BasketLosses", program(basket_losses::example), {{"simulations", simulations}});
     out.write();
     return 0;
