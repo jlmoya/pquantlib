@@ -1,4 +1,4 @@
-"""MultipleResetsSwapRateHelper, cross-validated against C++ v1.43.
+"""MultipleResetsSwapRateHelper, cross-validated against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/ts/ratehelpers.json``
 Probe:     ``migration-harness/cpp/probes/v143_ts_ratehelpers/probe.cpp``
@@ -10,15 +10,13 @@ case: ``discounting_curve``, ``averaging_method``, ``spread``,
 
 Two things these cases are here to hold down:
 
-* ``latest_date`` is ``max(fixed_leg[-1].date(), floating_leg[-1].date())`` —
-  the legs' final PAYMENT dates (multipleresetsswaphelper.cpp:70-71). The
+* ``latest_date`` is the last of the legs' final PAYMENT dates and of the end
+  of the last index fixing (multipleresetsswaphelper.cpp:73-84). The
   ``mrs_fixed_following`` / ``mrs_fixed_preceding`` pair rolls the fixed leg on
-  a different convention from the floating one, which is what lets one leg win
-  the max on its own.
-* the helper has no ``Pillar::Choice``: ``maturity_date()`` falls through to
-  ``latest_relevant_date()`` and ``pillar_date()`` to ``latest_date()``
-  (bootstraphelper.hpp:179-203). :func:`test_helper_dates` asserts the
-  fall-through rather than assuming it.
+  a different convention from the floating one.
+* the helper has no ``Pillar::Choice``: ``pillar_date()`` falls through to
+  ``latest_date()`` (bootstraphelper.hpp:179-203). :func:`test_helper_dates`
+  asserts the fall-through rather than assuming it.
 
 Tolerance: EXACT for dates and counts; TIGHT for the implied quote, the NPV
 and the fixed-leg BPS. ``fair_rate`` is ``-(floatingLegNPV + spreadNPV) /
@@ -33,6 +31,7 @@ from typing import Any, cast
 
 import pytest
 
+from pquantlib.cashflows.multiple_resets_coupon import MultipleResetsCoupon
 from pquantlib.cashflows.rate_averaging import RateAveraging
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -44,14 +43,18 @@ from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.indexes.index_manager import IndexManager
 from pquantlib.indexes.interest_rate_index import InterestRateIndex
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.multiple_resets_swap_rate_helper import (
     MultipleResetsSwapRateHelper,
 )
+from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
+from pquantlib.termstructures.yield_.yield_traits import Discount
 from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.date import Date
 from pquantlib.time.frequency import Frequency
@@ -96,10 +99,7 @@ _3M = Period(3, _MONTHS)
 
 CASES: dict[str, _Case] = {
     "mrs_base": _Case(),
-    # Tenor sweep. 2Y and 3Y off the 17-Jun-2026 spot end on a Saturday and a
-    # Sunday; MakeMultipleResetsSwap adjusts the end date BEFORE generating the
-    # reset schedule, leaving 9 / 13 reset periods — see
-    # :func:`test_odd_reset_count_is_rejected`.
+    # Tenor sweep.
     "mrs_4y": _Case(tenor=Period(4, _YEARS)),
     "mrs_5y": _Case(tenor=Period(5, _YEARS)),
     "mrs_10y": _Case(tenor=Period(10, _YEARS)),
@@ -220,9 +220,9 @@ def _assert_date(actual: Date, ref: dict[str, Any], name: str) -> None:
 def test_helper_dates(key: str, cpp: dict[str, Any]) -> None:
     """The five date accessors and the swap they come from. EXACT tier.
 
-    ``maturity_date()`` and ``pillar_date()`` are the fall-through values, not
-    values C++ ever assigns — asserting them keeps a port from inventing a
-    pillar choice this helper does not have.
+    ``pillar_date()`` is the fall-through value, not one that C++ assigns;
+    asserting it keeps a port from inventing a pillar choice this helper does
+    not have.
     """
     ref = cpp[key]
     helper = _build(CASES[key])
@@ -241,17 +241,21 @@ def test_helper_dates(key: str, cpp: dict[str, Any]) -> None:
     assert len(swap.floating_leg()) == ref["n_floating_coupons"]
 
 
+def _last_fixing_end(helper: MultipleResetsSwapRateHelper, index: Euribor) -> Date:
+    last_coupon = helper.swap().floating_leg()[-1]
+    assert isinstance(last_coupon, MultipleResetsCoupon)
+    return index.maturity_date(index.value_date(last_coupon.fixing_dates()[-1]))
+
+
 @pytest.mark.parametrize("key", list(CASES))
-def test_latest_date_is_the_max_of_the_two_legs(key: str, cpp: dict[str, Any]) -> None:
-    """multipleresetsswaphelper.cpp:70-71, restated as an identity on the reference."""
-    ref = cpp[key]
-    assert ref["latest_serial"] == max(
-        ref["fixed_leg_last_payment_serial"], ref["floating_leg_last_payment_serial"]
-    )
+def test_latest_date_covers_the_payments_and_the_last_fixing(key: str) -> None:
+    """multipleresetsswaphelper.cpp:73-84. The reference values are in :func:`test_helper_dates`."""
     helper = _build(CASES[key])
     swap = helper.swap()
     assert helper.latest_date() == max(
-        swap.fixed_leg()[-1].date(), swap.floating_leg()[-1].date()
+        swap.fixed_leg()[-1].date(),
+        swap.floating_leg()[-1].date(),
+        _last_fixing_end(helper, Euribor(CASES[key].index_tenor)),
     )
     # earliestDate_ is the swap start, not the evaluation date or the spot.
     assert helper.earliest_date() == swap.start_date()
@@ -294,17 +298,17 @@ def test_dates_re_initialize_when_the_evaluation_date_moves() -> None:
 
 
 def test_odd_reset_count_is_rejected() -> None:
-    """The 2Y tenor's adjusted end leaves 9 reset periods for 2 resets/coupon.
-
-    C++ builds the reset schedule from the ALREADY-adjusted end date
-    (makemultipleresetsswap.cpp), so a tenor whose unadjusted end lands on a
-    weekend seeds the backward roll one day off the start.
-    ``MultipleResetsSwap`` then rejects the odd count — which is why the tenor
-    sweep above skips 2Y and 3Y rather than quietly using them.
-    """
+    """Nine months are three resets, which do not fill coupons of two."""
     index = Euribor(_3M, _flat(_FORECAST_RATE))
-    with pytest.raises(LibraryException, match="not a multiple of"):
-        MultipleResetsSwapRateHelper(2, Period(2, _YEARS), 0.025, index, 2)
+    with pytest.raises(LibraryException, match=r"number of reset periods \(3\) is not a multiple of"):
+        MultipleResetsSwapRateHelper(2, Period(9, _MONTHS), 0.025, index, 2)
+
+
+@pytest.mark.parametrize("years", [2, 3])
+def test_a_tenor_that_ends_on_a_weekend(years: int) -> None:
+    """The end date is adjusted after the schedule was generated, so there is no stub at the start."""
+    helper = MultipleResetsSwapRateHelper(2, Period(years, _YEARS), 0.025, Euribor(_3M, _flat(_FORECAST_RATE)), 2)
+    assert len(helper.swap().floating_leg()) == 2 * years
 
 
 # ---------------------------------------------------------------------------
@@ -345,7 +349,7 @@ def test_swap_carries_the_constructor_arguments(key: str, cpp: dict[str, Any]) -
     assert int(swap.averaging_method()) == ref["averaging_method"]
     tight(swap.spread(), ref["spread"], reason=f"{key} spread")
     # C++ builds the swap with a fixed rate of 0.0 and reads fairRate off it
-    # (multipleresetsswaphelper.cpp:58).
+    # (multipleresetsswaphelper.cpp:61).
     exact(swap.fixed_rate(), ref["fixed_rate"])
     exact(swap.fixed_rate(), 0.0)
     # ...and the helper's own inspectors agree with the case.
@@ -358,7 +362,7 @@ def test_discount_curve_changes_the_answer(cpp: dict[str, Any]) -> None:
     """Supplying ``discounting_curve`` must move the implied quote.
 
     Without it C++ links the discount handle to the curve being bootstrapped
-    (multipleresetsswaphelper.cpp:78-81); with it, to the exogenous one.
+    (multipleresetsswaphelper.cpp:91-94); with it, to the exogenous one.
     """
     assert cpp["mrs_5y"]["implied_quote"] != cpp["mrs_5y_discount_curve"]["implied_quote"]
     assert _build(CASES["mrs_5y"]).implied_quote() != _build(
@@ -367,7 +371,7 @@ def test_discount_curve_changes_the_answer(cpp: dict[str, Any]) -> None:
 
 
 def test_empty_fixed_day_count_falls_back_to_the_index(cpp: dict[str, Any]) -> None:
-    """multipleresetsswaphelper.cpp:42 — an empty DayCounter means the index's.
+    """multipleresetsswaphelper.cpp:44 — an empty DayCounter means the index's.
 
     Euribor3M is Actual/360, so passing ``None`` must agree with passing
     ``Actual360()`` explicitly and differ from ``Actual365Fixed()``.
@@ -381,8 +385,49 @@ def test_empty_fixed_day_count_falls_back_to_the_index(cpp: dict[str, Any]) -> N
 
 def test_implied_quote_requires_a_term_structure() -> None:
     """C++ ``QL_REQUIRE(termStructure_ != nullptr, ...)``
-    (multipleresetsswaphelper.cpp:86)."""
+    (multipleresetsswaphelper.cpp:99)."""
     index = Euribor(_3M, _flat(_FORECAST_RATE))
     helper = MultipleResetsSwapRateHelper(2, _1Y, 0.025, index, 2)
-    with pytest.raises(LibraryException, match="term structure not set"):
+    with pytest.raises(LibraryException) as error:
         helper.implied_quote()
+    assert str(error.value) == "term structure not set"
+
+
+# ---------------------------------------------------------------------------
+# test-suite/multipleresetsswap.cpp (v1.44.1)
+# ---------------------------------------------------------------------------
+
+
+def test_rate_helper_swap() -> None:
+    """C++ parity: ``testRateHelperSwap`` (multipleresetsswap.cpp:187)."""
+    today = Date.from_ymd(15, Month.January, 2024)
+    ObservableSettings().evaluation_date = today
+    curve = FlatForward.from_rate(today, 0.05, Actual365Fixed())
+    euribor3m = Euribor(_3M, curve)
+    euribor3m.add_fixing(Date.from_ymd(11, Month.January, 2024), 0.05)
+    helper = MultipleResetsSwapRateHelper(0, Period(2, _YEARS), SimpleQuote(0.05), euribor3m, 2)
+
+    swap = helper.swap()
+    assert swap.start_date() == helper.earliest_date()
+    assert len(swap.floating_leg()) == 4
+
+    ObservableSettings().evaluation_date = TARGET().advance(today, 1, _YEARS)
+    assert helper.swap() is not swap
+    assert helper.swap().start_date() == helper.earliest_date()
+
+
+def test_rate_helper_last_relevant_date() -> None:
+    """C++ parity: ``testRateHelperLastRelevantDate`` (multipleresetsswap.cpp:235).
+
+    The last reset starts on Monday, October 10th, 2016, since the 8th is a Saturday, so its fixing forecasts Euribor
+    until January 10th, 2017; that is one day after the end of the swap.
+    """
+    today = Date.from_ymd(6, Month.January, 2016)
+    ObservableSettings().evaluation_date = today
+    euribor3m = Euribor(_3M)
+    helper = MultipleResetsSwapRateHelper(2, _1Y, 0.02, euribor3m, 2)
+    assert helper.latest_relevant_date() >= _last_fixing_end(helper, euribor3m)
+    assert helper.maturity_date() == helper.swap().maturity_date()
+
+    curve = PiecewiseYieldCurve(Discount, today, [helper], Actual365Fixed())
+    curve.discount(1.0)
