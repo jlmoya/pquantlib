@@ -36,6 +36,7 @@ from pquantlib import qassert
 from pquantlib.math import elementwise, ieee
 from pquantlib.math.array import Array
 from pquantlib.methods.finitedifferences.meshers.fdm_mesher import FdmMesher
+from pquantlib.methods.finitedifferences.operators.fdm_heston_op import leverage_fct_slice
 from pquantlib.methods.finitedifferences.operators.fdm_linear_op_composite import MatrixDecomposition
 from pquantlib.methods.finitedifferences.operators.fdm_square_root_fwd_op import (
     FdmSquareRootFwdOp,
@@ -187,7 +188,7 @@ class FdmHestonFwdOp(MatrixDecomposition):
         q = self._q_ts.forward_rate(t1, t2, Compounding.Continuous).rate()
 
         if self._leverage_fct is not None:
-            self._l = self._get_leverage_fct_slice(t1, t2)
+            self._l = leverage_fct_slice(self._mesher, self._leverage_fct, t1, t2)
             l_square = self._l * self._l
             a = np.array([-r + q], dtype=np.float64)
             if self._type == TransformationType.Plain:
@@ -273,35 +274,6 @@ class FdmHestonFwdOp(MatrixDecomposition):
     def preconditioner(self, u: Array, dt: float) -> Array:
         """# C++ parity: ``FdmHestonFwdOp::preconditioner`` — solve along 1."""
         return self.solve_splitting(1, u, dt)
-
-    def _get_leverage_fct_slice(self, t1: float, t2: float) -> Array:
-        """# C++ parity: ``FdmHestonFwdOp::getLeverageFctSlice``.
-
-        The leverage function is strike- (not variance-) dependent, so
-        C++ evaluates it once per log-spot coordinate on the ``v == 0``
-        row and copies the value across the variance axis. Because
-        ``spacing[0] == 1`` the flat index of the ``v == 0`` row equals
-        the log-spot coordinate, which is why the C++ source can index
-        the buffer with ``nx`` directly. Reproduced verbatim.
-        """
-        layout = self._mesher.layout()
-        v = np.ones(layout.size(), dtype=np.float64)
-        leverage_fct = self._leverage_fct
-        if leverage_fct is None:
-            return v
-
-        t = 0.5 * (t1 + t2)
-        time = min(leverage_fct.max_time(), t)
-
-        for iter_ in layout.iter():
-            nx = iter_.coordinates[0]
-            if iter_.coordinates[1] == 0:
-                x = ieee.exp(self._mesher.location(iter_, 0))
-                spot = min(leverage_fct.max_strike(), max(leverage_fct.min_strike(), x))
-                v[nx] = max(0.01, leverage_fct.local_vol_at_time(time, spot, True))
-            else:
-                v[iter_.index] = v[nx]
-        return v
 
     def to_matrix_decomp(self) -> list[csr_matrix]:
         """# C++ parity: ``FdmHestonFwdOp::toMatrixDecomp``."""
