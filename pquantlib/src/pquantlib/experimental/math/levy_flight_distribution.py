@@ -86,7 +86,7 @@ class LevyFlightDistribution:
         """
         if x < self._xm:
             return 0.0
-        return self._alpha * ieee.power(self._xm / x, self._alpha) / x
+        return ieee.divide(self._alpha * ieee.power(ieee.divide(self._xm, x), self._alpha), x)
 
     def __call__(self, engine: StdMt19937) -> float:
         """Draw a random variate via inverse transform off ``engine``.

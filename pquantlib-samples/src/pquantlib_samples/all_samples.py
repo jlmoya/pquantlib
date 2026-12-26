@@ -6,12 +6,21 @@ from typing import Final
 
 #: Examples of C++. They print what C++ prints, and the tests compare it.
 CPP_EXAMPLES: Final[tuple[str, ...]] = (
+    "asian_options",
+    "basket_losses",
     "bermudan_swaption",
     "bonds",
+    "callable_bonds",
+    "cds",
     "convertible_bonds",
+    "cvairs",
     "discrete_hedging",
     "equity_options",
+    "fitted_bond_curve",
     "fra",
+    "latent_models",
+    "multicurve_bootstrapping",
+    "multidim_integrals",
     "replication",
     "repo",
 )
