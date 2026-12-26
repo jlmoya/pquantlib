@@ -53,9 +53,8 @@ def _default_uom_rounding() -> Rounding:
 class UnitOfMeasure:
     """%Unit of measure specification (Barrel, Metric Tonne, Gallon, ...).
 
-    Default construction yields an "empty" placeholder (parity with C++
-    ``UnitOfMeasure() = default``); such an instance must be reassigned to
-    a valid unit before use.
+    Without arguments the unit is empty (C++: ``UnitOfMeasure() = default``)
+    and cannot be used.
     """
 
     # C++ parity: ``UnitOfMeasure::Type`` is a nested enum; expose it as a
@@ -83,7 +82,7 @@ class UnitOfMeasure:
         unit_type: UnitType | None = None,
     ) -> None:
         if name is None:
-            # default ctor -> empty placeholder
+            # without arguments: empty
             self._data: UnitOfMeasure.Data | None = None
             return
         qassert.require(code is not None, "UnitOfMeasure: code required")
@@ -133,7 +132,7 @@ class UnitOfMeasure:
         return self._data.triangulation_unit_of_measure
 
     def empty(self) -> bool:
-        """True if this is the default-constructed placeholder."""
+        """True for a unit made without arguments."""
         return self._data is None
 
     # ---- comparison (parity with C++ relational operators) ----

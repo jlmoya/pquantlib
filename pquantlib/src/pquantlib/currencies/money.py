@@ -1,4 +1,4 @@
-"""Money — a cash amount in a given currency (L1-B foundation).
+"""Money — a cash amount in a given currency.
 
 # C++ parity: ql/money.hpp + ql/money.cpp (v1.43).
 

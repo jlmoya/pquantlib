@@ -298,9 +298,7 @@ class LossDistBinomial(LossDist):
         # probe pins that outcome as ``lossdist_binomial_defect_guard_binds ==
         # false`` rather than pinning the unpinnable float. Leaving
         # ``self._volume`` at its 0.0 default puts this port in exactly that
-        # regime. An earlier revision of this file assigned
-        # ``self._volume = volumes[0]`` to "plug the hole"; that silently
-        # changed the guard (it can then bind) and is NOT what C++ does.
+        # regime; with ``volumes[0]`` the guard could bind.
         """
         return self.for_uniform(len(volumes), volumes[0], probabilities[0])
 
@@ -395,8 +393,8 @@ class LossDistBucketing(LossDist):
 
     # C++ parity: lossdistribution.hpp:170 + cpp:227-298.
 
-    Independence is assumed (no copula). For correlated names use the
-    latent-model loss models from the downstream W3 clusters.
+    Independence is assumed (no copula). For correlated names use a loss model
+    with a latent model.
     """
 
     __slots__ = ("_epsilon", "_maximum", "_n_buckets")

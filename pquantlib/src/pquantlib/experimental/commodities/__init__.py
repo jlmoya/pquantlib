@@ -1,4 +1,4 @@
-"""Commodity experimental foundation types.
+"""Commodities.
 
 # C++ parity: ql/experimental/commodities/* (v1.42.1).
 

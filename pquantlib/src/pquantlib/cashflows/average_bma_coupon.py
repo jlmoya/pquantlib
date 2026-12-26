@@ -25,7 +25,7 @@ Python divergences from C++:
 - ``fixingDate()`` / ``indexFixing()`` / ``convexityAdjustment()`` raise
   (C++ ``QL_FAIL``) because a single fixing is undefined for this coupon.
 - The ``AverageBMALeg`` builder class is replaced by ``average_bma_leg(...)``.
-- ``bmaCutoffDays`` is 0 (the C++ "to be verified" placeholder), matching C++.
+- ``bmaCutoffDays`` is 0, as in C++, where a comment says "to be verified".
 """
 
 from __future__ import annotations
@@ -180,8 +180,7 @@ class AverageBMACouponPricer(FloatingRateCouponPricer):
         """Calendar-day-weighted average of the BMA fixings over the period.
 
         # C++ parity: ``AverageBMACouponPricer::swapletRate``
-        (averagebmacoupon.cpp:38-81). Restricted to ``cutoffDays == 0``
-        (the C++ "to be verified" placeholder).
+        (averagebmacoupon.cpp:38-81), with its cut-off of 0 days.
         """
         qassert.require(self._coupon is not None, "coupon not set")
         assert self._coupon is not None

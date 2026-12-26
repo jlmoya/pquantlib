@@ -10,14 +10,7 @@
   passes on the first change after that. One that does not, such as a fixed
   amount, passes on nothing.
 - ``Settings`` is consulted exactly where C++ consults it — see
-  :meth:`has_occurred` and :meth:`trading_ex_coupon`. (An earlier revision of
-  this module claimed "Settings global mutable state is NOT ported"; that
-  premise was stale — :class:`pquantlib.patterns.observable_settings.ObservableSettings`
-  has carried ``evaluation_date`` and ``include_reference_date_events`` for a
-  long time. Consequence of the stale divergence: ``has_occurred()`` with no
-  arguments returned ``False`` unconditionally, so ``Swap.is_expired()``,
-  ``CapFloor.is_expired()``, ``YoYInflationCapFloor.is_expired()`` and
-  ``SyntheticCDO.is_expired()`` could never report expiry.)
+  :meth:`has_occurred` and :meth:`trading_ex_coupon`.
 """
 
 from __future__ import annotations

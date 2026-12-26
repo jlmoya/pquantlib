@@ -7,8 +7,8 @@ Monte Carlo engine for a :class:`~pquantlib.experimental.mcbasket.path_multi_ass
 whose payoff is a :class:`~pquantlib.experimental.mcbasket.path_payoff.PathPayoff`.
 Each sampled multi-asset path is sliced at the fixing times, handed to
 the payoff to produce per-fixing payments, and dotted with the per-fixing
-discount factors. Early exercise is ignored (European); the
-Longstaff-Schwartz multi-path variant is a deferred follow-up.
+discount factors. Early exercise is ignored (European); for that see
+:mod:`~pquantlib.experimental.mcbasket.mc_american_path_engine`.
 
 The C++ ``McSimulation<MultiVariate, RNG, S>`` template specialisation is
 rendered by multi-inheriting :class:`McSimulation[MultiPath]` and supplying

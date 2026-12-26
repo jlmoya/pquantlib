@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 
-class LibraryException(RuntimeError):  # noqa: N818  # parity with jquantlib LibraryException naming (see phase0-design.md decision #11)
+class LibraryException(RuntimeError):  # noqa: N818  # the name of the class in JQuantLib
     """Base class for all PQuantLib exceptions.
 
     Carries an optional ``where`` source-location hint (e.g. C++ parity

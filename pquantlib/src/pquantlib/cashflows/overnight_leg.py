@@ -4,15 +4,12 @@
   (v1.43).
 
 The chained builder itself lives next to the coupon it builds, in
-:mod:`pquantlib.cashflows.overnight_indexed_coupon`. This module keeps the
-older keyword-argument entry point that the instrument layer already calls;
-it constructs an
-:class:`~pquantlib.cashflows.overnight_indexed_coupon.OvernightLeg` and
-builds it, so there is exactly one implementation of the leg logic.
+:mod:`pquantlib.cashflows.overnight_indexed_coupon`. This module gives it as a
+function with keyword arguments.
 
-The façade covers the common subset of the C++ setter surface. For caps,
-floors, naked options, in-advance fixing, last-recent period, explicit
-payment dates and a custom coupon pricer, use the builder class directly.
+The function has arguments for the most common settings. The others, such as
+caps, floors, naked options, fixing in advance, the last-recent period, payment
+dates and a pricer, are set on the builder.
 """
 
 from __future__ import annotations

@@ -1,26 +1,9 @@
-"""Basket protocol — structural-typing surface for credit baskets.
+"""The methods of a basket that ``NthToDefault`` and its engine call.
 
-# C++ parity: ql/experimental/credit/basket.hpp (v1.42.1) — partial.
+# C++ parity: ql/experimental/credit/basket.hpp (v1.42.1).
 
-The C++ ``Basket`` class is heavyweight (LazyObject + DefaultLossModel
-hooks + tranche math + cached eval-date snapshots). Phase 11 W3-C will
-land the full port; W3-D needs only the slice that ``IntegralNtdEngine``
-and ``NthToDefault`` actually call.
-
-This Protocol defines that slice so:
-
-* ``IntegralNtdEngine`` can be implemented and unit-tested against a
-  lightweight in-memory stub.
-
-* The full Basket (when it lands in W3-C) satisfies the Protocol
-  structurally — no inheritance required, just method signatures.
-
-* Tests that need only the NTD pricing surface don't pull the entire
-  loss-model layer into scope.
-
-# C++ parity divergence: Python ``Protocol`` (PEP 544) replaces
-# concrete-type coupling. The C++ basket exposes ~30 methods; we
-# surface only the seven used by the engines in this cluster.
+:class:`~pquantlib.experimental.credit.basket.Basket` has them all. C++ names
+that class itself.
 """
 
 from __future__ import annotations

@@ -12,12 +12,9 @@ to a set of ``SimpleQuote`` inputs:
 
 ``SensitivityAnalysis`` selects one-sided vs centred differencing.
 
-# C++ parity divergence — the recovered C++ functions take
-# ``Handle<SimpleQuote>``; PQuantLib threads plain ``SimpleQuote`` objects
-# (the observer wiring that a Handle provides is already on the Quote).
-# The richer matrix / parameter-bucket overloads from the C++ source are
-# deferred (see docs/carve-outs.md): the spec-named core (enum +
-# aggregate_npv + parallel_analysis + bucket_analysis) is ported.
+The quotes are plain ``SimpleQuote`` objects. v1.44.1 has none of these
+functions any more, nor the overloads for vectors and matrices of quotes that
+the file once had.
 """
 
 from __future__ import annotations

@@ -5,13 +5,11 @@
 
 A :class:`~pquantlib.cashflows.floating_rate_coupon.FloatingRateCoupon` whose
 underlying index is a
-:class:`~pquantlib.indexes.swap_spread_index.SwapSpreadIndex`. The coupon is
-inert without a pricer (``rate()`` requires one); the bivariate-lognormal
-:class:`~pquantlib.cashflows.lognormal_cms_spread_pricer.LognormalCmsSpreadPricer`
-that prices it landed in W12-A (now that the ``CmsCoupon`` / ``CmsCouponPricer``
-foundation is ported). The capped/floored + digital CMS-spread coupon variants
-(``CappedFlooredCmsSpreadCoupon`` / ``DigitalCmsSpreadCoupon``) still wait for
-W12-B's ``CappedFlooredCoupon`` / ``DigitalCoupon`` bases.
+:class:`~pquantlib.indexes.swap_spread_index.SwapSpreadIndex`. Its rate needs a
+pricer, for instance the bivariate-lognormal
+:class:`~pquantlib.cashflows.lognormal_cms_spread_pricer.LognormalCmsSpreadPricer`.
+``CappedFlooredCmsSpreadCoupon`` and ``DigitalCmsSpreadCoupon`` are in
+:mod:`pquantlib.experimental.coupons`.
 """
 
 from __future__ import annotations

@@ -1,15 +1,9 @@
-"""OneFactorCopula protocol — minimal slice used by RandomDefaultModel.
+"""The one method of a copula that ``GaussianRandomDefaultModel`` calls.
 
-# C++ parity: ql/experimental/credit/onefactorcopula.hpp (v1.42.1) — partial.
+# C++ parity: ql/experimental/credit/onefactorcopula.hpp (v1.42.1).
 
-The full C++ ``OneFactorCopula`` class is a LazyObject with a tabulated
-distribution of the systemic factor ``M`` and a convolution-based
-``cumulativeY`` / ``density`` interface. W3-B will land the full port;
-the W3-D slice exposes only ``correlation()`` because that is the only
-method ``GaussianRandomDefaultModel`` calls.
-
-# C++ parity divergence: Python ``Protocol`` replaces concrete-type
-# coupling. The full W3-B port will satisfy the protocol structurally.
+:class:`~pquantlib.experimental.credit.one_factor_copula.OneFactorCopula` has
+it. C++ names that class itself.
 """
 
 from __future__ import annotations

@@ -31,11 +31,8 @@ from pquantlib.time.date import Date
 class HomogeneousPool(Pool):
     """Pool where every issuer shares one notional and one recovery rate.
 
-    # C++ parity divergence: the C++ HomogeneousPoolLossModel is a
-    # full loss-distribution computation primed with these scalars +
-    # a copula. The Python foundation strips that out — the loss-model
-    # computation lives in W3-B/C as ``HomogeneousPoolLossModel``
-    # under ``pquantlib.experimental.credit.loss_models``.
+    C++ has no such class. The loss distribution of such a pool is
+    :class:`HomogeneousPoolLossModel`.
 
     Adds two scalar attributes:
 

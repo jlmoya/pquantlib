@@ -3,15 +3,13 @@
 # C++ parity: ql/cashflows/digitalcmscoupon.{hpp,cpp} (v1.42.1, 099987f0).
 
 :class:`DigitalCmsCoupon` is a :class:`~pquantlib.cashflows.digital_coupon.DigitalCoupon`
-whose underlying is a :class:`~pquantlib.cashflows.cms_coupon.CmsCoupon` (W12-A).
+whose underlying is a :class:`~pquantlib.cashflows.cms_coupon.CmsCoupon`.
 ``digital_cms_leg`` is the free-function port of the C++ ``DigitalCmsLeg``
 chained builder.
 
-.. note:: Replication of a CMS digital requires a CMS optionlet pricer (Hagan
-   caplet/floorlet via static replication) — see the note on
-   :class:`~pquantlib.cashflows.capped_floored_coupon.CappedFlooredCmsCoupon`.
-   The structure is fully ported; the rate evaluates once such a pricer is
-   wired (the base ``CmsCouponPricer`` does not price cap/floor).
+The option is replicated with capped or floored coupons, so the coupon needs a
+pricer that can value those: see
+:class:`~pquantlib.cashflows.capped_floored_coupon.CappedFlooredCmsCoupon`.
 """
 
 from __future__ import annotations

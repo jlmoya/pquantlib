@@ -103,10 +103,9 @@ class _FactorSampler:
     # ``copula.numFactors()``-dimensional Sobol point and push it through
     # ``copula.allFactorCumulInverter``.
 
-    # Port note: the C++ class is a nested template of ``LatentModel`` in
-    # ``latentmodel.hpp``; the PQuantLib port of that header does not expose it
-    # yet, so the default specialisation is mirrored here for the two credit
-    # simulation models that need it.
+    # It takes the copula and the seed alone, where
+    # :class:`~pquantlib.experimental.math.latent_model.LatentModel.FactorSampler`
+    # and its relatives take a generator too.
     """
 
     __slots__ = ("_copula", "_gen")

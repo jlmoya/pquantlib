@@ -61,8 +61,7 @@ class FloatingRateCouponPricer(ABC, Observable):
     C++ parity: ``FloatingRateCouponPricer``
     (ql/cashflows/couponpricer.hpp:47-70) — that is the name C++ uses at the
     top of the hierarchy, and it is the name this class carries. ``CouponPricer``
-    is kept as an alias below because the L2-D-era code in this port was
-    written against it.
+    is a second name for it.
     """
 
     @abstractmethod
@@ -91,10 +90,7 @@ class FloatingRateCouponPricer(ABC, Observable):
         self.notify_observers()
 
 
-# Backwards-compatible alias: this port originally named the base
-# ``CouponPricer`` (a name C++ does not have) and aliased the C++ name onto
-# it. The real class now carries the C++ name and the alias points the other
-# way, so existing imports keep working.
+# A second name, which C++ does not have.
 CouponPricer = FloatingRateCouponPricer
 
 

@@ -12,13 +12,13 @@ combines both. Internally::
     rate = swapletRate + floorletRate - capletRate
 
 with the caplet/floorlet rates supplied by the underlying coupon's pricer
-(a vol-aware :class:`~pquantlib.cashflows.coupon_pricer.BlackIborCouponPricer`
-for the Ibor case — W12-B upgraded that pricer to price optionlets).
+(for an Ibor coupon a :class:`~pquantlib.cashflows.coupon_pricer.BlackIborCouponPricer`
+with a volatility).
 
 Concrete variants build their own underlying:
 
 * :class:`CappedFlooredIborCoupon` — IborCoupon underlying.
-* :class:`CappedFlooredCmsCoupon` — CmsCoupon underlying (W12-A).
+* :class:`CappedFlooredCmsCoupon` — CmsCoupon underlying.
 
 :class:`CappedFlooredOvernightIndexedCoupon` wraps an existing
 OvernightIndexedCoupon. As in C++ it is a class of its own and not a kind of
@@ -267,14 +267,12 @@ class CappedFlooredCmsCoupon(CappedFlooredCoupon):
     """Capped/floored CMS coupon.
 
     # C++ parity: ql/cashflows/capflooredcoupon.hpp:137-169 — builds a
-    # ``CmsCoupon`` underlying (W12-A) then wraps it with cap/floor.
+    # ``CmsCoupon`` underlying then wraps it with cap/floor.
 
-    .. note:: cap/floor pricing of CMS coupons requires a CMS optionlet pricer
-       (a Hagan-replication caplet/floorlet), which the
-       :class:`~pquantlib.cashflows.cms_coupon_pricer.CmsCouponPricer` base does
-       not provide. The uncapped path (cap=floor=None) prices via the Hagan CMS
-       swaplet rate; the capped path needs a pricer implementing
-       ``caplet_rate`` / ``floorlet_rate``.
+    The pricers :class:`~pquantlib.pricingengines.conundrum_pricer.NumericHaganPricer`,
+    :class:`~pquantlib.pricingengines.conundrum_pricer.AnalyticHaganPricer` and
+    :class:`~pquantlib.cashflows.linear_tsr_pricer.LinearTsrPricer` give the rates
+    of the caplet and the floorlet.
     """
 
     def __init__(

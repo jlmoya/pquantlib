@@ -24,8 +24,7 @@ This module carries the whole ``latentmodel.hpp`` header:
 
 Relationship to the credit latent models
 ----------------------------------------
-This is the GENERAL math template. The W3-B credit cluster ports the
-domain-specialised
+This is the general template. The credit package has the specialised
 :class:`~pquantlib.experimental.credit.default_probability_latent_model.DefaultProbabilityLatentModel`
 and its loss-model relatives under ``experimental.credit`` — those are
 specialisations of this template to the joint-default setting (the transfer

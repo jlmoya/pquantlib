@@ -15,7 +15,7 @@ The three structural parameters are:
 * ``nu`` — the Gamma variance rate (controls kurtosis),
 * ``theta`` — the Brownian drift (controls skew).
 
-Like the C++ class, ``drift`` / ``diffusion`` are NOT implemented (the
+As in C++ ``drift`` and ``diffusion`` raise an error (the
 process is consumed only via its characteristic function in the analytic
 / FFT engines); calling either raises ``LibraryException``. The
 discretization slot is an ``EulerDiscretization`` purely for ctor parity.

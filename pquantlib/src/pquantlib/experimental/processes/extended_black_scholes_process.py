@@ -23,8 +23,7 @@ overrides only kick in on the strike-independent fast path):
 
 Because these overrides feed the Euler discretization's drift/diffusion
 (which call ``drift_1d`` / ``diffusion_1d``), the Euler ``evolve`` here
-does NOT in general equal the plain GBSM Euler ``evolve`` — the C++
-classes likewise diverge (verified by the W7-A probe).
+does NOT in general equal the plain GBSM Euler ``evolve``. So it is in C++.
 """
 
 from __future__ import annotations
