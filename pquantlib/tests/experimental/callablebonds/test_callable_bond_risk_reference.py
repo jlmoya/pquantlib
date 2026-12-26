@@ -18,6 +18,7 @@ from pquantlib.instruments.bond import BondPrice, BondPriceType
 from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.callable_bond import (
     CallableBond,
+    CallableBondArguments,
     CallableFixedRateBond,
     CallableZeroCouponBond,
 )
@@ -243,6 +244,20 @@ def _price(rights: Sequence[Callability], face: float = 100.0) -> float:
     bond = _fixed(rights, face)
     bond.set_pricing_engine(_engine())
     return bond.clean_price()
+
+
+@pytest.mark.parametrize("quote", [_CLEAN, _DIRTY])
+def test_call_price_zero_notional(quote: BondPriceType) -> None:
+    bond = _fixed([_right(100.0, quote, _CALL, _COUPON)], face=0.0)
+    tolerance.exact(bond.notional(_COUPON), 0.0)
+    args = CallableBondArguments()
+    bond.setup_arguments(args)
+    args.validate()
+    (price,) = args.callability_prices
+    if quote == _CLEAN:
+        assert math.isnan(price)
+    else:
+        tolerance.exact(price, 100.0)
 
 
 @pytest.mark.parametrize("quote", [_CLEAN, _DIRTY])

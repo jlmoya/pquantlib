@@ -189,7 +189,7 @@ class CallableBond(Bond):
                 if c.price().type() == BondPriceType.Clean:
                     # Convert clean call price to dirty using accrued at the
                     # call date (issuer action — ignore ex-coupon conventions).
-                    # C++ parity: callablebond.cpp:453-477.
+                    # C++ parity: callablebond.cpp:453-477 (v1.44.1).
                     call_date = c.date()
                     call_accrued = 0.0
                     for cf in self._cashflows:
@@ -198,7 +198,7 @@ class CallableBond(Bond):
                                 acc = cf.accrued_amount(call_date)
                                 if cf.trading_ex_coupon(call_date):
                                     acc = cf.amount() + acc
-                                call_accrued = acc / self.notional(call_date) * 100.0
+                                call_accrued = ieee.divide(acc, self.notional(call_date)) * 100.0
                             break
                     price = price + call_accrued
                 args.callability_prices.append(price)
