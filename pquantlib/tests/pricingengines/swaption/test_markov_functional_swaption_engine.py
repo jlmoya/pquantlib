@@ -4,13 +4,8 @@ C++ parity:
 - ``ql/models/shortrate/onefactormodels/markovfunctional.cpp``
   swaptionPriceInternal (lines 1021-1090) @ v1.42.1.
 
-Cross-validates against the C++ Black-formula reference (loose):
-- For an ATM payer swaption on a flat-vol surface, the MF engine NPV
-  should agree with the Black-Scholes-style swaption value to within
-  ~10% — the MF model has its own state dynamics that diverge from
-  pure Black under non-trivial vol/state grid interactions.
-
 Tests:
+- The price is that of the C++ code (migration-harness/references/v143/pe/markovswaption.json).
 - NPV is positive for an OTM-like and ITM-like payer swaption.
 - Put-call parity (loose) for a synthetic at-the-money pair.
 - NotImplementedError on Bermudan exercise.
@@ -41,6 +36,8 @@ from pquantlib.pricingengines.swaption.markov_functional_swaption_engine import 
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import ConstantSwaptionVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
+from pquantlib.testing.reference_reader import load
+from pquantlib.testing.tolerance import custom
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -49,7 +46,9 @@ from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 
 
-def _build_mf_and_swap_idx() -> tuple[MarkovFunctional, EuriborSwapIsdaFixA, list[Date]]:
+def _build_mf_and_swap_idx(
+    adjustments: Adjustments = Adjustments.NoPayoffExtrapolation,
+) -> tuple[MarkovFunctional, EuriborSwapIsdaFixA, list[Date]]:
     today = Date.from_ymd(14, Month.May, 2026)
     ObservableSettings().evaluation_date = today
     dc = Actual365Fixed()
@@ -83,7 +82,7 @@ def _build_mf_and_swap_idx() -> tuple[MarkovFunctional, EuriborSwapIsdaFixA, lis
             gauss_hermite_points=16,
             lower_rate_bound=0.001,
             upper_rate_bound=1.5,
-            adjustments=Adjustments.NoPayoffExtrapolation,
+            adjustments=adjustments,
         ),
     )
     return mf, swap_idx, expiries
@@ -180,7 +179,7 @@ def test_mf_swaption_engine_bermudan_exercise_raises() -> None:
 
 
 def test_mf_swaption_engine_integration_points_param() -> None:
-    """Different integration-points settings produce stable NPVs at LOOSE."""
+    """65 and 129 points give nearly the same price."""
     mf, swap_idx, expiries = _build_mf_and_swap_idx()
     swaption_a = _build_swaption(swap_idx, expiries[0], fixed_rate=0.030)
     swaption_b = _build_swaption(swap_idx, expiries[0], fixed_rate=0.030)
@@ -190,7 +189,24 @@ def test_mf_swaption_engine_integration_points_param() -> None:
     swaption_b.set_pricing_engine(engine_128)
     npv_64 = swaption_a.npv()
     npv_128 = swaption_b.npv()
-    # Different grid sizes should agree to ~1% (numerical-noise envelope).
-    assert math.isclose(npv_64, npv_128, rel_tol=2e-2), (
+    # The two results of C++ (v143/pe/markovswaption) are 7.145e-4 apart.
+    assert math.isclose(npv_64, npv_128, rel_tol=7.2e-4), (
         f"NPV varies too much with integration points: {npv_64} vs {npv_128}"
     )
+
+
+@pytest.mark.parametrize("adjustment", ["NoPayoffExtrapolation", "ExtrapolatePayoffFlat", "AdjustNone"])
+def test_mf_swaption_engine_gives_the_price_of_cpp(adjustment: str) -> None:
+    """The value of MarkovFunctional::swaptionPriceInternal, with 65 and with 129 points."""
+    mf, swap_idx, expiries = _build_mf_and_swap_idx(Adjustments[adjustment])
+    cases = [c for c in load("v143/pe/markovswaption")["swaptions"] if c["adjustment"] == adjustment]
+    assert len(cases) == 6
+    movement = 9.8e-12 if adjustment == "NoPayoffExtrapolation" else 8.6e-13
+    limit = 1e-11 if adjustment == "NoPayoffExtrapolation" else 9e-13
+    for c in cases:
+        swaption = _build_swaption(swap_idx, expiries[0], c["strike"], SwapType[c["type"]])
+        swaption.set_pricing_engine(MarkovFunctionalSwaptionEngine(model=mf, integration_points=2 * c["grid_points"]))
+        custom(
+            swaption.npv(), c["npv"], abs_tol=limit, rel_tol=0.0,
+            reason=f"C++ moves by {movement} when a volatility changes in the last bit",
+        )

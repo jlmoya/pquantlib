@@ -77,14 +77,12 @@ def test_default_prob_latent_model_independence_recovers_unconditional() -> None
     """At rho=0, integrating the conditional default prob over M recovers p."""
     cop = OneFactorGaussianCopula(0.0)
     m = DefaultProbabilityLatentModel(cop, pool_size=1)
-    # # CUSTOM 1e-6: 50-step Euler midpoint integration on the standard
-    # normal density has ~1e-7 truncation error.
     tolerance.custom(
         m.prob_of_default(0, 0.2),
         0.2,
-        abs_tol=1e-6,
-        rel_tol=1e-6,
-        reason="50-step Euler midpoint integration noise",
+        abs_tol=1.1e-7,
+        rel_tol=0.0,
+        reason="50-step Euler midpoint integration: 1.096e-7 in C++",
     )
 
 
@@ -94,13 +92,12 @@ def test_default_prob_latent_model_prob_at_least_n_matches_independence() -> Non
     m = DefaultProbabilityLatentModel(cop, pool_size=4)
     probs = [0.1, 0.2, 0.3, 0.4]
     expected = probability_of_at_least_n_events(2, probs)
-    # # CUSTOM 1e-3: 2^4 = 16 mask iterations and 50-step Euler each adds noise.
     tolerance.custom(
         m.prob_at_least_n_events(2, probs),
         expected,
-        abs_tol=1e-3,
-        rel_tol=1e-3,
-        reason="Euler integration + combinatorial walk noise at rho=0",
+        abs_tol=1.5e-7,
+        rel_tol=0.0,
+        reason="50-step Euler midpoint integration: 1.41e-7 in C++",
     )
 
 
@@ -171,13 +168,12 @@ def test_constant_loss_latent_model_expected_loss_matches_independence_limit() -
     cop = OneFactorGaussianCopula(0.0)
     m = ConstantLossLatentModel(cop, recoveries=[0.40])
     expected = 0.05 * (1.0 - 0.40)
-    # # CUSTOM 1e-6: 50-step Euler midpoint integration noise.
     tolerance.custom(
         m.expected_loss(0, 0.05),
         expected,
-        abs_tol=1e-6,
-        rel_tol=1e-6,
-        reason="50-step Euler midpoint integration noise",
+        abs_tol=1.7e-8,
+        rel_tol=0.0,
+        reason="50-step Euler midpoint integration: 1.64e-8 in C++",
     )
 
 

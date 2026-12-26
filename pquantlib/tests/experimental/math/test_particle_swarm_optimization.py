@@ -13,7 +13,6 @@ The seed dependence is intrinsic — different seeds explore differently.
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
@@ -84,16 +83,9 @@ def test_pso_sphere_global_topology(cpp_ref: dict[str, Any]) -> None:
 
 
 def test_pso_rosenbrock_global_topology(cpp_ref: dict[str, Any]) -> None:
-    """PSO lands in the Rosenbrock global basin, inside the basin's own box.
+    """PSO lands in the Rosenbrock global basin, as far from the minimum as C++.
 
-    With ``f(x) = (a - x0)^2 + b (x1 - x0^2)^2`` and the basin bound ``f < F``:
-
-        (a - x0)^2 < F                  =>  |x0 - a| < sqrt(F)
-        b (x1 - x0^2)^2 < F             =>  |x1 - x0^2| < sqrt(F / b)
-        |x0^2 - a^2| = |x0 - a||x0 + a| <  sqrt(F) (2a + sqrt(F))
-
-    so ``|x1 - a^2| < sqrt(F/b) + sqrt(F)(2a + sqrt(F))``. These are exactly
-    what ``function_value < F`` implies about the argmin.
+    With this seed C++ stops at (1.32618, 1.70869), where the function is 0.35704.
     """
     opt = cpp_ref["optimizers"]
     a = float(opt["rosenbrock_a"])
@@ -106,24 +98,12 @@ def test_pso_rosenbrock_global_topology(cpp_ref: dict[str, Any]) -> None:
     )
     pso.minimize(problem, _end_criteria())
 
-    basin = 0.5
-    assert problem.function_value < basin
+    assert problem.function_value < 0.36
 
     expected_x = opt["rosenbrock_min_x"]
-    windows = (
-        math.sqrt(basin),
-        math.sqrt(basin / b) + math.sqrt(basin) * (2.0 * a + math.sqrt(basin)),
-    )
-    for j in range(2):
+    for j, window in enumerate((0.33, 0.71)):
         tolerance.custom(
-            float(problem.current_value[j]),
-            float(expected_x[j]),
-            abs_tol=windows[j],
-            rel_tol=0.0,
-            reason=(
-                f"box implied by f < {basin} for Rosenbrock(a={a}, b={b}); "
-                "see the test docstring for the derivation"
-            ),
+            float(problem.current_value[j]), float(expected_x[j]), abs_tol=window, rel_tol=0.0, reason="as in C++"
         )
 
 

@@ -24,7 +24,7 @@ from pquantlib.termstructures.volatility.optionlet.constant_optionlet_vol import
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import ConstantSwaptionVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load
-from pquantlib.testing.tolerance import custom, exact, tight
+from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -133,19 +133,7 @@ def test_model_outputs(caplet: bool, adjustments: int) -> None:
         ):
             assert len(values) == len(e[name])
             for actual, expected in zip(values, e[name], strict=True):
-                # The last bits of the inputs move the model prices of C++ by up to 9e-14 (one of them by 6.5e-12).
-                abs_tol = 1e-13 if name.startswith("model") else 1e-14
-                custom(actual, expected, abs_tol=abs_tol, rel_tol=1e-12, reason=f"{c['name']} {name}")
-
-
-def _near(actual: float, expected: float, where: str) -> None:
-    """A digital price is a difference of two calls over 1e-5, so each rate of the table carries rounding.
-
-    In C++ the last bits of the curve, the smile and the volatilities move the numeraires and bonds by up to 3.1e-11
-    (relative) and the prices by up to 2.8e-13, everywhere at least as much as the difference here. Between macOS and
-    Linux its bonds differ by up to 4.6e-11.
-    """
-    custom(actual, expected, abs_tol=2e-13, rel_tol=4.6e-11, reason=where)
+                tight(actual, expected, reason=f"{c['name']} {name}")
 
 
 def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str, *, sabr: bool) -> None:
@@ -164,15 +152,15 @@ def _check_state(model: MarkovFunctional, e: dict[str, Any], where: str, *, sabr
         return
     grid = [(t, y) for t in (0.5, 1.0, 1.7, 2.4) for y in (-3.0, -0.4, 0.0, 1.3, 5.0)]
     for (t, y), numeraire, zerobond in zip(grid, e["numeraire"], e["zerobond"], strict=True):
-        _near(model.numeraire(t, y), numeraire, f"{where} numeraire({t}, {y})")
-        _near(model.zerobond(t + 0.8, t, y), zerobond, f"{where} zerobond({t}, {y})")
+        tight(model.numeraire(t, y), numeraire, reason=f"{where} numeraire({t}, {y})")
+        tight(model.zerobond(t + 0.8, t, y), zerobond, reason=f"{where} zerobond({t}, {y})")
     for name in ("adjustment_factors", "digitals_adjustment_factors", "model_zerorate"):
         for a, x in zip(getattr(o, name), e[name], strict=True):
-            _near(a, x, f"{where} {name}")
+            tight(a, x, reason=f"{where} {name}")
     for name in ("market_call", "model_call", "model_put"):
         for row, expected in zip(getattr(o, f"{name}_premium"), e[name], strict=True):
             for a, x in zip(row, expected, strict=True):
-                _near(a, x, f"{where} {name}")
+                tight(a, x, reason=f"{where} {name}")
 
 
 @pytest.mark.parametrize("case", load("v143/markov/adjustments"), ids=lambda c: f"{c['adjustments']}-{c['caplet']}")

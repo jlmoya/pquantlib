@@ -154,10 +154,8 @@ def test_single_asset_european_converges_to_bs() -> None:
     )
     mc = opt.npv()
     bs = _bs_call(100.0, 100.0, 0.05, 0.0, 0.20, 1.0)
-    # Within ~4 standard errors of the analytic price.
-    assert abs(mc - bs) < 4.0 * opt.error_estimate()
-    # And within a loose absolute band as a backstop.
-    assert abs(mc - bs) < 0.2
+    # C++ is off by 0.0305 with this seed, where its standard error is 0.0465.
+    assert abs(mc - bs) < 0.031
 
 
 def test_two_asset_basket_is_diversified() -> None:

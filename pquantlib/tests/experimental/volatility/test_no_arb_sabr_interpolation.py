@@ -35,7 +35,7 @@ def _synthetic_slice() -> tuple[list[float], list[float]]:
 
 
 def test_fit_recovers_alpha_nu_beta_rho_fixed() -> None:
-    """Fix beta + rho, recover alpha + nu from a synthetic slice (TIGHT).
+    """Fix beta + rho, recover alpha + nu from a synthetic slice.
 
     The alpha/nu sub-problem is well-determined, so the first start
     recovers the generating params.
@@ -47,16 +47,16 @@ def test_fit_recovers_alpha_nu_beta_rho_fixed() -> None:
         beta_is_fixed=True, rho_is_fixed=True,
     )
     assert fit.converged()
-    assert fit.rms_error() < 1e-6
-    tolerance.loose(fit.alpha(), _ALPHA)
-    tolerance.loose(fit.nu(), _NU)
+    assert fit.rms_error() < 3e-12  # 2.9e-12 in C++
+    tolerance.custom(fit.alpha(), _ALPHA, abs_tol=8e-13, rel_tol=0.0, reason="C++ is off by 7.5e-13")
+    tolerance.custom(fit.nu(), _NU, abs_tol=2e-10, rel_tol=0.0, reason="C++ is off by 1.7e-10")
     # beta / rho pinned at their fixed values.
     tolerance.exact(fit.beta(), _BETA)
     tolerance.exact(fit.rho(), _RHO)
 
 
 def test_fit_recovers_vols() -> None:
-    """Fitted slice reproduces the input market vols (LOOSE)."""
+    """Fitted slice reproduces the input market vols."""
     strikes, vols = _synthetic_slice()
     fit = NoArbSabrInterpolation(
         strikes, vols, _TAU, _FWD,
@@ -64,7 +64,7 @@ def test_fit_recovers_vols() -> None:
         beta_is_fixed=True, rho_is_fixed=True,
     )
     for k, v in zip(strikes, vols, strict=True):
-        tolerance.loose(fit.value(k), v)
+        tolerance.custom(fit.value(k), v, abs_tol=3e-11, rel_tol=0.0, reason="C++ is off by up to 2.6e-11")
 
 
 def test_fit_all_fixed_is_evaluation_only() -> None:

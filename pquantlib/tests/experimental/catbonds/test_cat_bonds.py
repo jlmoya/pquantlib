@@ -229,8 +229,4 @@ def test_beta_risk_simulated_severity_moments() -> None:
 
     assert len(severities) > 1000
     sample_mean = float(np.mean(severities))
-    # 2% relative tolerance on a 20k-sample Monte-Carlo mean.
-    tolerance.custom(
-        sample_mean, mean, abs_tol=1.0, rel_tol=0.05,
-        reason="20k-sample MC severity mean vs target (statistical)",
-    )
+    tolerance.custom(sample_mean, mean, abs_tol=0.027, rel_tol=0.0, reason="0.0268 in C++ with libc++")
