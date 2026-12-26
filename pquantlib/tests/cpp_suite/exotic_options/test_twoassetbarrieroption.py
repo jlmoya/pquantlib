@@ -10,7 +10,9 @@ from pquantlib.exercise import EuropeanExercise
 from pquantlib.instruments.barrier_option import BarrierType
 from pquantlib.instruments.two_asset_barrier_option import TwoAssetBarrierOption
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
-from pquantlib.pricingengines.exoticoptions.analytic_two_asset_barrier_engine import AnalyticTwoAssetBarrierEngine
+from pquantlib.pricingengines.exoticoptions.analytic_two_asset_barrier_engine import (
+    AnalyticTwoAssetBarrierEngine,
+)
 from pquantlib.quotes.simple_quote import SimpleQuote
 
 from ._tools import Checks, Market, evaluation_date
