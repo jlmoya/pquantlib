@@ -263,7 +263,8 @@ def _evolve_quadratic_exponential(
     """See L. Andersen, Efficient Simulation of the Heston Stochastic Volatility Model."""
     martingale, sigma, kappa, theta, ex, s2, k0, k1, k2, k3, k4, a_coef, drift = step
     m = theta + (v0 - theta) * ex
-    s2 = v0 * sigma * sigma * ex / kappa * (1 - ex) + s2
+    # QuantLib v1.44.1 hestonprocess.cpp:409-412,444. NaN fails the martingale check.
+    s2 = ieee.divide(v0 * sigma * sigma * ex, kappa) * (1.0 - ex) + s2
     psi = s2 / (m * m)
 
     if psi < 1.5:
@@ -613,7 +614,7 @@ class HestonProcess(StochasticProcess):
             kappa=kappa,
             theta=theta,
             ex=ex,
-            s2=theta * sigma * sigma / (2 * kappa) * (1 - ex) * (1 - ex),
+            s2=ieee.divide(theta * sigma * sigma, 2.0 * kappa) * (1.0 - ex) * (1.0 - ex),
             k0=-rho * kappa * theta * dt / sigma,
             k1=k1,
             k2=k2,

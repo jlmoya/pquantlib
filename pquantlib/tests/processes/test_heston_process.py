@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.processes.heston_slv_process import HestonSLVProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -180,6 +181,19 @@ def _qe_process(sigma: float, kappa: float = 1.0) -> HestonProcess:
         sigma=sigma,
         rho=-0.5,
     )
+
+
+def test_qe_zero_kappa_rejected_by_martingale_check() -> None:
+    process = _qe_process(0.3, kappa=0.0)
+    with pytest.raises(LibraryException, match=r"^illegal value$"):
+        process.evolve(0.0, process.initial_values(), 1.0, np.zeros(2))
+
+
+def test_qe_one_year_zero_shocks() -> None:
+    process = _qe_process(0.3)
+    state = process.evolve(0.0, process.initial_values(), 1.0, np.zeros(2))
+    tight(float(state[0]), 104.21866495286709)
+    tight(float(state[1]), 0.028667084869462244)
 
 
 def test_qe_zero_time_step() -> None:
