@@ -24,8 +24,6 @@ and the Hull-White state ``x_r`` (2). The operator is
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
-
 import numpy as np
 from scipy.sparse import (  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
     csr_matrix,
@@ -55,31 +53,9 @@ from pquantlib.methods.finitedifferences.operators.triple_band_linear_op import 
 )
 from pquantlib.models.shortrate.onefactor.hull_white import HullWhite
 from pquantlib.processes.heston_process import HestonProcess
+from pquantlib.processes.hull_white_process import HullWhiteProcess
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
-
-
-@runtime_checkable
-class _HullWhiteProcessLike(Protocol):
-    """Structural stand-in for ``HullWhiteProcess``.
-
-    # C++ parity: ql/processes/hullwhiteprocess.hpp — ``Real a() const``
-    # and ``Real sigma() const``.
-
-    ``FdmHestonHullWhiteOp`` reads nothing else from the process, so the
-    dependency is expressed structurally. ``HullWhiteProcess`` itself is
-    not (yet) part of ``pquantlib.processes``; the ported
-    ``HullWhiteForwardProcess`` exposes the same two accessors with the
-    same semantics and therefore satisfies this Protocol.
-    """
-
-    def a(self) -> float:
-        """Mean-reversion speed."""
-        ...
-
-    def sigma(self) -> float:
-        """Short-rate volatility."""
-        ...
 
 
 class FdmHestonHullWhiteEquityPart:
@@ -144,7 +120,7 @@ class FdmHestonHullWhiteOp(MatrixDecomposition):
         self,
         mesher: FdmMesher,
         heston_process: HestonProcess,
-        hw_process: _HullWhiteProcessLike,
+        hw_process: HullWhiteProcess,
         equity_short_rate_correlation: float,
     ) -> None:
         # C++ parity: fdmhestonhullwhiteop.cpp:69-91.

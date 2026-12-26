@@ -33,7 +33,6 @@ from pquantlib.methods.finitedifferences.solvers.fdm_cir_solver import FdmCIRSol
 from pquantlib.methods.finitedifferences.solvers.fdm_g2_solver import FdmG2Solver
 from pquantlib.methods.finitedifferences.solvers.fdm_heston_hull_white_solver import (
     FdmHestonHullWhiteSolver,
-    HullWhiteProcessLike,
 )
 from pquantlib.methods.finitedifferences.solvers.fdm_heston_solver import FdmHestonSolver
 from pquantlib.methods.finitedifferences.solvers.fdm_hull_white_solver import FdmHullWhiteSolver
@@ -63,7 +62,6 @@ __all__ = [
     "FdmNdimSolver",
     "FdmSimple2dBSSolver",
     "FdmSolverDesc",
-    "HullWhiteProcessLike",
     "InnerValueCalculator",
     "snapshot_time",
 ]
