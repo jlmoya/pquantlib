@@ -1,6 +1,6 @@
 """IborCoupon + IborLeg — Libor-type coupon and its leg builder.
 
-# C++ parity: ql/cashflows/iborcoupon.hpp + .cpp (v1.43).
+# C++ parity: ql/cashflows/iborcoupon.hpp + .cpp (v1.44.1).
 
 Par vs indexed coupons is a property of the attached ``IborCouponPricer``
 (C++ ``useIndexedCoupons_``). A pricer built without the flag takes it from
@@ -8,7 +8,7 @@ Par vs indexed coupons is a property of the attached ``IborCouponPricer``
 override is ported too: :meth:`IborLeg.with_indexed_coupons` /
 :meth:`IborLeg.with_at_par_coupons` thread the flag into the default
 ``BlackIborCouponPricer`` that :meth:`IborLeg.build` attaches, exactly as
-C++ does (iborcoupon.cpp:286-291).
+C++ does (iborcoupon.cpp:322-327).
 
 The period of the fixing, see :meth:`IborCoupon.fixing_period`, needs an
 ``IborCouponPricer``, because it depends on that flag.
@@ -36,6 +36,7 @@ from pquantlib.time.time_unit import TimeUnit
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.coupon_pricer import FloatingRateCouponPricer
+    from pquantlib.cashflows.stub_ibor_coupon import StubIndexSelection
     from pquantlib.termstructures.protocols import IborIndexProtocol
     from pquantlib.time.calendar import Calendar
     from pquantlib.time.period import Period
@@ -269,6 +270,7 @@ class IborLeg:
         self._ex_coupon_adjustment: BusinessDayConvention = BusinessDayConvention.Unadjusted
         self._ex_coupon_end_of_month: bool = False
         self._use_indexed_coupons: bool | None = None
+        self._stub_index_selection: StubIndexSelection | None = None
 
     # --- chained setters -----------------------------------------------
 
@@ -370,6 +372,16 @@ class IborLeg:
         self._use_indexed_coupons = not flag
         return self
 
+    def with_stub_index_selection(self, selection: StubIndexSelection) -> IborLeg:
+        """The indices that the periods fix on which the schedule marks as irregular.
+
+        It needs indexed coupons, no caps or floors and no fixing in arrears.
+
+        # C++ parity: ``withStubIndexSelection`` (.cpp:279-282).
+        """
+        self._stub_index_selection = selection
+        return self
+
     # --- operator Leg() -------------------------------------------------
 
     def _make_coupon(self, spec: cfv.FloatingCouponSpec) -> CashFlow:
@@ -414,10 +426,52 @@ class IborLeg:
             self._fixing_convention,
         )
 
+    def _apply_stub_index_selection(self, leg: list[CashFlow], selection: StubIndexSelection) -> None:
+        """Replace the coupons of irregular periods; one with a null gearing is a fixed coupon and stays.
+
+        # C++ parity: iborcoupon.cpp:293-320.
+        """
+        from pquantlib.cashflows.stub_ibor_coupon import StubIborCoupon  # noqa: PLC0415
+
+        qassert.require(
+            not self._caps and not self._floors,
+            "stub index conventions are not supported for capped/floored Ibor legs",
+        )
+        qassert.require(
+            not self._in_arrears, "stub index conventions are not supported for in-arrears Ibor legs"
+        )
+        indexed = self._use_indexed_coupons
+        if indexed is None:
+            indexed = not IborCoupon.Settings().using_at_par_coupons()
+        qassert.require(indexed, "stub index conventions require indexed coupons")
+        qassert.require(
+            self._schedule.has_is_regular(),
+            "schedule does not provide regularity information for stub index selection",
+        )
+        for i, coupon in enumerate(leg):
+            if self._schedule.is_regular_at(i + 1) or not isinstance(coupon, IborCoupon):
+                continue
+            leg[i] = StubIborCoupon(
+                coupon.date(),
+                coupon.nominal(),
+                coupon.accrual_start_date(),
+                coupon.accrual_end_date(),
+                coupon.fixing_days(),
+                selection,
+                coupon.gearing(),
+                coupon.spread(),
+                coupon.reference_period_start(),
+                coupon.reference_period_end(),
+                coupon.day_counter(),
+                coupon.is_in_arrears(),
+                coupon.ex_coupon_date(),
+                coupon.fixing_convention(),
+            )
+
     def build(self) -> list[CashFlow]:
         """Build the leg.
 
-        # C++ parity: ``IborLeg::operator Leg()`` (.cpp:283-295).
+        # C++ parity: ``IborLeg::operator Leg()`` (.cpp:284-331).
 
         As in C++, a default ``BlackIborCouponPricer`` is attached only when
         the leg has no caps, no floors and is not in arrears — the cases where
@@ -444,6 +498,8 @@ class IborLeg:
             ex_coupon_adjustment=self._ex_coupon_adjustment,
             ex_coupon_end_of_month=self._ex_coupon_end_of_month,
         )
+        if self._stub_index_selection is not None and not self._stub_index_selection.empty():
+            self._apply_stub_index_selection(leg, self._stub_index_selection)
         if not self._caps and not self._floors and not self._in_arrears:
             set_coupon_pricer(
                 leg,

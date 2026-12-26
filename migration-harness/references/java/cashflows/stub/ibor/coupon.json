@@ -1,0 +1,924 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "amount": 0.03072378736695053,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42314
+   },
+   "name": "coupon: closest 42314"
+  },
+  {
+   "expected": {
+    "amount": 0.1360624869107809,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42338
+   },
+   "name": "coupon: closest 42338"
+  },
+  {
+   "expected": {
+    "amount": 0.197510061644682,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42352
+   },
+   "name": "coupon: closest 42352"
+  },
+  {
+   "expected": {
+    "amount": 0.2018991741256749,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42353
+   },
+   "name": "coupon: closest 42353"
+  },
+  {
+   "expected": {
+    "amount": 0.3031509996585753,
+    "components": [
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.014813384379728664,
+    "maturityDate": 42369,
+    "name": "Euribor2M Actual/360(1.0000)",
+    "rate": 0.023220076569592997,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42354
+   },
+   "name": "coupon: closest 42354"
+  },
+  {
+   "expected": {
+    "amount": 0.3934512974292147,
+    "components": [
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.014813384379728664,
+    "maturityDate": 42369,
+    "name": "Euribor2M Actual/360(1.0000)",
+    "rate": 0.023220076569592997,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42368
+   },
+   "name": "coupon: closest 42368"
+  },
+  {
+   "expected": {
+    "amount": 0.6984334921113842,
+    "components": [
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42398,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.01977528920000799,
+    "maturityDate": 42398,
+    "name": "Euribor3M Actual/360(1.0000)",
+    "rate": 0.030662933800011987,
+    "spanningTime": 0.25277777777777777,
+    "tenor": "3M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42389
+   },
+   "name": "coupon: closest 42389"
+  },
+  {
+   "expected": {
+    "amount": 0.7750908266114142,
+    "components": [
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42398,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.01977528920000799,
+    "maturityDate": 42398,
+    "name": "Euribor3M Actual/360(1.0000)",
+    "rate": 0.030662933800011987,
+    "spanningTime": 0.25277777777777777,
+    "tenor": "3M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42398
+   },
+   "name": "coupon: closest 42398"
+  },
+  {
+   "expected": {
+    "amount": 1.739792982075615,
+    "components": [
+     {
+      "index": "Euribor6M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42489,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.029811458566774765,
+    "maturityDate": 42489,
+    "name": "Euribor6M Actual/360(1.0000)",
+    "rate": 0.04571718785016215,
+    "spanningTime": 0.5055555555555555,
+    "tenor": "6M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42444
+   },
+   "name": "coupon: closest 42444"
+  },
+  {
+   "expected": {
+    "amount": 2.311257830202642,
+    "components": [
+     {
+      "index": "Euribor6M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42489,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.029811458566774765,
+    "maturityDate": 42489,
+    "name": "Euribor6M Actual/360(1.0000)",
+    "rate": 0.04571718785016215,
+    "spanningTime": 0.5055555555555555,
+    "tenor": "6M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42489
+   },
+   "name": "coupon: closest 42489"
+  },
+  {
+   "expected": {
+    "amount": 2.7303320521624617,
+    "components": [
+     {
+      "index": "Euribor6M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42489,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.029811458566774765,
+    "maturityDate": 42489,
+    "name": "Euribor6M Actual/360(1.0000)",
+    "rate": 0.04571718785016215,
+    "spanningTime": 0.5055555555555555,
+    "tenor": "6M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": true,
+    "end": 42522
+   },
+   "name": "coupon: closest 42522"
+  },
+  {
+   "expected": "index maturities do not bracket irregular coupon end date November 6th, 2015",
+   "inputs": {
+    "closest": false,
+    "end": 42314
+   },
+   "name": "coupon: interpolated 42314"
+  },
+  {
+   "expected": {
+    "amount": 0.1360624869107809,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42338
+   },
+   "name": "coupon: interpolated 42338"
+  },
+  {
+   "expected": {
+    "amount": 0.2393930466980119,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 0.5483870967741935
+     },
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.45161290322580644
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.012100962490560634,
+    "maturityDate": 42369,
+    "name": "Euribor1M Actual/360(0.5484) + Euribor2M Actual/360(0.4516)",
+    "rate": 0.01915144373584095,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42352
+   },
+   "name": "coupon: interpolated 42352"
+  },
+  {
+   "expected": {
+    "amount": 0.24777101489836953,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 0.5161290322580645
+     },
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.4838709677419355
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.012260516719335222,
+    "maturityDate": 42369,
+    "name": "Euribor1M Actual/360(0.5161) + Euribor2M Actual/360(0.4839)",
+    "rate": 0.019390775079002835,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42353
+   },
+   "name": "coupon: interpolated 42353"
+  },
+  {
+   "expected": {
+    "amount": 0.2562819449560394,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 0.4838709677419355
+     },
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.5161290322580645
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.012420070948109815,
+    "maturityDate": 42369,
+    "name": "Euribor1M Actual/360(0.4839) + Euribor2M Actual/360(0.5161)",
+    "rate": 0.01963010642216472,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42354
+   },
+   "name": "coupon: interpolated 42354"
+  },
+  {
+   "expected": {
+    "amount": 0.3893959607811938,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 0.032258064516129004
+     },
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.967741935483871
+     }
+    ],
+    "endDate": 42369,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.014653830150954074,
+    "maturityDate": 42369,
+    "name": "Euribor1M Actual/360(0.0323) + Euribor2M Actual/360(0.9677)",
+    "rate": 0.02298074522643111,
+    "spanningTime": 0.17222222222222222,
+    "tenor": "2M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42368
+   },
+   "name": "coupon: interpolated 42368"
+  },
+  {
+   "expected": {
+    "amount": 0.6458201909998016,
+    "components": [
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.31034482758620685
+     },
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 0.6896551724137931
+     }
+    ],
+    "endDate": 42398,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.018235387704059233,
+    "maturityDate": 42398,
+    "name": "Euribor2M Actual/360(0.3103) + Euribor3M Actual/360(0.6897)",
+    "rate": 0.02835308155608885,
+    "spanningTime": 0.25277777777777777,
+    "tenor": "3M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42389
+   },
+   "name": "coupon: interpolated 42389"
+  },
+  {
+   "expected": {
+    "amount": 0.7750908266114142,
+    "components": [
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42398,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.01977528920000799,
+    "maturityDate": 42398,
+    "name": "Euribor3M Actual/360(1.0000)",
+    "rate": 0.030662933800011987,
+    "spanningTime": 0.25277777777777777,
+    "tenor": "3M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42398
+   },
+   "name": "coupon: interpolated 42398"
+  },
+  {
+   "expected": {
+    "amount": 1.4564917726153717,
+    "components": [
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 0.4945054945054945
+     },
+     {
+      "index": "Euribor6M Actual/360",
+      "weight": 0.5054945054945055
+     }
+    ],
+    "endDate": 42489,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.024848517671120868,
+    "maturityDate": 42489,
+    "name": "Euribor3M Actual/360(0.4945) + Euribor6M Actual/360(0.5055)",
+    "rate": 0.0382727765066813,
+    "spanningTime": 0.5055555555555555,
+    "tenor": "6M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42444
+   },
+   "name": "coupon: interpolated 42444"
+  },
+  {
+   "expected": {
+    "amount": 2.311257830202642,
+    "components": [
+     {
+      "index": "Euribor6M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42489,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.029811458566774765,
+    "maturityDate": 42489,
+    "name": "Euribor6M Actual/360(1.0000)",
+    "rate": 0.04571718785016215,
+    "spanningTime": 0.5055555555555555,
+    "tenor": "6M",
+    "valueDate": 42307
+   },
+   "inputs": {
+    "closest": false,
+    "end": 42489
+   },
+   "name": "coupon: interpolated 42489"
+  },
+  {
+   "expected": "index maturities do not bracket irregular coupon end date June 1st, 2016",
+   "inputs": {
+    "closest": false,
+    "end": 42522
+   },
+   "name": "coupon: interpolated 42522"
+  },
+  {
+   "expected": {
+    "amount": 0.2677358613405689,
+    "components": [
+     {
+      "index": "Euribor1M Actual/360",
+      "weight": 1.0
+     }
+    ],
+    "endDate": 42338,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.009867203287716373,
+    "maturityDate": 42338,
+    "name": "Euribor1M Actual/360(1.0000)",
+    "rate": 0.01580080493157456,
+    "spanningTime": 0.08611111111111111,
+    "tenor": "1M",
+    "valueDate": 42307
+   },
+   "inputs": {},
+   "name": "tie"
+  },
+  {
+   "expected": {
+    "amount": 0.6458201909998016,
+    "components": [
+     {
+      "index": "Euribor2M Actual/360",
+      "weight": 0.31034482758620685
+     },
+     {
+      "index": "Euribor3M Actual/360",
+      "weight": 0.6896551724137931
+     }
+    ],
+    "endDate": 42389,
+    "family": "Weighted",
+    "fixingDate": 42305,
+    "hasFixed": false,
+    "indexFixing": 0.018235387704059233,
+    "maturityDate": 42398,
+    "name": "Euribor2M Actual/360(0.3103) + Euribor3M Actual/360(0.6897)",
+    "rate": 0.02835308155608885,
+    "spanningTime": 0.22777777777777777,
+    "tenor": "3M",
+    "valueDate": 42307
+   },
+   "inputs": {},
+   "name": "par pricer"
+  },
+  {
+   "expected": {
+    "capletRate": 7.749497586233354e-05,
+    "floorletRate": 0.0027244134197734853,
+    "swapletPrice": "no forecast curve provided"
+   },
+   "inputs": {},
+   "name": "optionlets"
+  },
+  {
+   "expected": [
+    {
+     "accrualEnd": 42352,
+     "accrualStart": 42307,
+     "amount": 0.17643771048842505,
+     "date": 42354,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42347,
+     "index": "Euribor1M Actual/360(0.5484) + Euribor2M Actual/360(0.4516)",
+     "nominal": 100.0,
+     "rate": 0.0143110587396167,
+     "referenceEnd": 42352,
+     "referenceStart": 42261,
+     "stub": true
+    },
+    {
+     "accrualEnd": 42443,
+     "accrualStart": 42352,
+     "amount": 0.5773466911169037,
+     "date": 42445,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42438,
+     "index": "Euribor3M Actual/360",
+     "nominal": 90.0,
+     "rate": 0.025730347040008532,
+     "referenceEnd": 42443,
+     "referenceStart": 42352,
+     "stub": false
+    },
+    {
+     "accrualEnd": 42535,
+     "accrualStart": 42443,
+     "amount": 0.5788908364471639,
+     "date": 42537,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42530,
+     "index": "Euribor3M Actual/360",
+     "nominal": 80.0,
+     "rate": 0.028708580883588967,
+     "referenceEnd": 42535,
+     "referenceStart": 42443,
+     "stub": false
+    },
+    {
+     "accrualEnd": 42573,
+     "accrualStart": 42535,
+     "amount": 0.14243830703624707,
+     "date": 42577,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42570,
+     "index": "Euribor1M Actual/360(0.7500) + Euribor2M Actual/360(0.2500)",
+     "nominal": 70.0,
+     "rate": 0.019545106040688036,
+     "referenceEnd": 42627,
+     "referenceStart": 42535,
+     "stub": true
+    }
+   ],
+   "inputs": {},
+   "name": "leg"
+  },
+  {
+   "expected": [
+    {
+     "accrualEnd": 42352,
+     "accrualStart": 42307,
+     "amount": 0.012328767123293005,
+     "date": 42354,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42347,
+     "index": "none",
+     "nominal": 100.0,
+     "rate": 0.001,
+     "referenceEnd": 42352,
+     "referenceStart": 42261,
+     "stub": false
+    },
+    {
+     "accrualEnd": 42443,
+     "accrualStart": 42352,
+     "amount": 0.5773466911169037,
+     "date": 42445,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42438,
+     "index": "Euribor3M Actual/360",
+     "nominal": 90.0,
+     "rate": 0.025730347040008532,
+     "referenceEnd": 42443,
+     "referenceStart": 42352,
+     "stub": false
+    },
+    {
+     "accrualEnd": 42535,
+     "accrualStart": 42443,
+     "amount": 0.5788908364471639,
+     "date": 42537,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42530,
+     "index": "Euribor3M Actual/360",
+     "nominal": 80.0,
+     "rate": 0.028708580883588967,
+     "referenceEnd": 42535,
+     "referenceStart": 42443,
+     "stub": false
+    },
+    {
+     "accrualEnd": 42573,
+     "accrualStart": 42535,
+     "amount": 0.14243830703624707,
+     "date": 42577,
+     "dayCounter": "Actual/365 (Fixed)",
+     "exCouponDate": 42570,
+     "index": "Euribor1M Actual/360(0.7500) + Euribor2M Actual/360(0.2500)",
+     "nominal": 70.0,
+     "rate": 0.019545106040688036,
+     "referenceEnd": 42627,
+     "referenceStart": 42535,
+     "stub": true
+    }
+   ],
+   "inputs": {},
+   "name": "leg that starts with a fixed coupon"
+  },
+  {
+   "expected": {
+    "forecast": 0.017298267721935073,
+    "maturityDate": 42398,
+    "missing": true,
+    "name": "Euribor1M Actual/360(0.2500) + Euribor3M Actual/360(0.7500)",
+    "nativeFixings": false,
+    "oneToday": 0.027331466900005336,
+    "past": 0.055
+   },
+   "inputs": {},
+   "name": "weighted index"
+  },
+  {
+   "expected": "no candidate indices provided for stub index selection",
+   "inputs": {},
+   "name": "refused: selection without indices"
+  },
+  {
+   "expected": "null candidate index for stub index selection",
+   "inputs": {},
+   "name": "refused: selection with a null index"
+  },
+  {
+   "expected": "StubIborCoupon requires a non-empty stub index selection",
+   "inputs": {},
+   "name": "refused: coupon with an empty selection"
+  },
+  {
+   "expected": "stub index selection is not supported for in-arrears coupons",
+   "inputs": {},
+   "name": "refused: coupon in arrears"
+  },
+  {
+   "expected": "Euribor1M Actual/360 value date November 2nd, 2015 does not match accrual start date October 31st, 2015",
+   "inputs": {},
+   "name": "refused: coupon that starts on a holiday"
+  },
+  {
+   "expected": "Euribor1M Actual/360 value date November 2nd, 2015 does not match accrual start date October 30th, 2015",
+   "inputs": {},
+   "name": "refused: coupon with other fixing days"
+  },
+  {
+   "expected": "Null gearing not allowed",
+   "inputs": {},
+   "name": "refused: coupon without a gearing"
+  },
+  {
+   "expected": "duplicate candidate index maturity November 30th, 2015",
+   "inputs": {},
+   "name": "refused: duplicate maturities"
+  },
+  {
+   "expected": "duplicate candidate index maturity November 30th, 2015",
+   "inputs": {},
+   "name": "refused: duplicate maturities, closest"
+  },
+  {
+   "expected": "index maturities do not bracket irregular coupon end date November 6th, 2015",
+   "inputs": {},
+   "name": "refused: end before the maturities"
+  },
+  {
+   "expected": "index maturities do not bracket irregular coupon end date April 29th, 2016",
+   "inputs": {},
+   "name": "refused: end after the maturities"
+  },
+  {
+   "expected": "Second3M Actual/360 value date for the coupon fixing date October 28th, 2015 does not match accrual start date October 30th, 2015",
+   "inputs": {},
+   "name": "refused: fixing date by another calendar"
+  },
+  {
+   "expected": "no components given for weighted index",
+   "inputs": {},
+   "name": "refused: weighted index without components"
+  },
+  {
+   "expected": "Other1M Actual/360 fixing days (0) do not match Euribor3M Actual/360 (2)",
+   "inputs": {},
+   "name": "refused: weighted index with other fixing days"
+  },
+  {
+   "expected": "Other1M Actual/360 fixing calendar does not match Euribor3M Actual/360",
+   "inputs": {},
+   "name": "refused: weighted index with another calendar"
+  },
+  {
+   "expected": "Other1M Actual/365 (Fixed) day counter does not match Euribor3M Actual/360",
+   "inputs": {},
+   "name": "refused: weighted index with another day counter"
+  },
+  {
+   "expected": "Other1M Actual/360 currency does not match Euribor3M Actual/360",
+   "inputs": {},
+   "name": "refused: weighted index with another currency"
+  },
+  {
+   "expected": "StubIborCoupon::WeightedIndex cannot be relinked to a single forwarding curve; relink its components instead",
+   "inputs": {},
+   "name": "refused: clone"
+  },
+  {
+   "expected": "native fixings not allowed for Euribor1M Actual/360(0.5000) + Euribor3M Actual/360(0.5000); refer to underlying indices instead",
+   "inputs": {},
+   "name": "refused: fixing of a weighted index"
+  },
+  {
+   "expected": "Missing Euribor1M Actual/360(0.5000) + Euribor3M Actual/360(0.5000) fixing for September 15th, 2015",
+   "inputs": {},
+   "name": "refused: missing fixing"
+  },
+  {
+   "expected": "Missing Euribor1M Actual/360(0.5000) + Euribor3M Actual/360(0.5000) fixing for September 16th, 2015",
+   "inputs": {},
+   "name": "refused: missing component fixing today"
+  },
+  {
+   "expected": "stub index conventions are not supported for capped/floored Ibor legs",
+   "inputs": {},
+   "name": "refused: leg with caps"
+  },
+  {
+   "expected": "stub index conventions are not supported for capped/floored Ibor legs",
+   "inputs": {},
+   "name": "refused: leg with floors"
+  },
+  {
+   "expected": "stub index conventions are not supported for in-arrears Ibor legs",
+   "inputs": {},
+   "name": "refused: leg in arrears"
+  },
+  {
+   "expected": "stub index conventions require indexed coupons",
+   "inputs": {},
+   "name": "refused: leg with par coupons"
+  },
+  {
+   "expected": "stub index conventions require indexed coupons",
+   "inputs": {},
+   "name": "refused: leg with the default coupons"
+  },
+  {
+   "expected": "schedule does not provide regularity information for stub index selection",
+   "inputs": {},
+   "name": "refused: leg with a list of dates"
+  },
+  {
+   "expected": "none",
+   "inputs": {},
+   "name": "refused: leg with caps and an empty selection"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "cashflows/stub_ibor_coupon"
+}
