@@ -67,3 +67,35 @@ def test_no_calendar() -> None:
         "removed": outcome(lambda: none.removed_holidays),
         "business day": outcome(lambda: none.is_business_day(day)),
     } == case["expected"]
+
+
+def test_retained_holiday_views_follow_shared_changes() -> None:
+    calendar, other = TARGET(), TARGET()
+    added, removed = calendar.added_holidays, calendar.removed_holidays
+    friday, saturday = Date(45660), Date(45661)
+    assert not added
+    assert not removed
+    assert not hasattr(added, "add")
+    assert not hasattr(removed, "clear")
+    try:
+        other.add_holiday(friday)
+        other.remove_holiday(saturday)
+        assert added == {friday}
+        assert removed == {saturday}
+        assert added.union(removed) == {friday, saturday}
+        assert added.issuperset([friday])
+        assert removed.issubset([saturday])
+        assert not added.intersection(removed)
+        assert added.symmetric_difference(removed) == {friday, saturday}
+        other.remove_holiday(friday)
+        other.add_holiday(saturday)
+        assert not added
+        assert not removed
+        other.add_holiday(friday)
+        other.remove_holiday(saturday)
+        assert friday in added
+        assert saturday in removed
+    finally:
+        other.reset_added_and_removed_holidays()
+    assert not added
+    assert not removed
