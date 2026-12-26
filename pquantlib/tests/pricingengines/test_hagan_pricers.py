@@ -6,6 +6,7 @@ Reference: ``migration-harness/cpp/probes/java/cashflows/cms_pricers_probe.cpp``
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 
@@ -17,6 +18,7 @@ from pquantlib.indexes.swap.euribor_swap_isda_fix_a import EuriborSwapIsdaFixA
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.conundrum_pricer import (
     AnalyticHaganPricer,
+    ConundrumIntegrand,
     NumericHaganPricer,
     YieldCurveModel,
 )
@@ -120,3 +122,11 @@ def test_hagan_pricer(name: str) -> None:
         if caplet is not None:
             tight(pricer.caplet_price(strike), caplet)
             tight(pricer.floorlet_price(strike), floorlet)
+
+
+def test_refine_integration() -> None:
+    case = next(row for row in load("java/methods/public/methods")["cases"] if row["name"] == "refinement")
+    pricer = NumericHaganPricer(None, YieldCurveModel.Standard, SimpleQuote(0.01))
+    integrand = Mock(spec=ConundrumIntegrand)
+    assert pricer.refine_integration(case["inputs"], integrand) == case["expected"]
+    integrand.assert_not_called()

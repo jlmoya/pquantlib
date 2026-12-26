@@ -77,6 +77,29 @@ class NinePointLinearOp(FdmLinearOp):
         self._a21: Array = np.zeros(n, dtype=np.float64)
         self._a22: Array = np.zeros(n, dtype=np.float64)
 
+    def swap(self, other: NinePointLinearOp) -> None:
+        """Exchange the grid and stencil in place, preserving references to both operators."""
+        self._d0, other._d0 = other._d0, self._d0
+        self._d1, other._d1 = other._d1, self._d1
+        self._mesher, other._mesher = other._mesher, self._mesher
+        self._i00, other._i00 = other._i00, self._i00
+        self._i01, other._i01 = other._i01, self._i01
+        self._i02, other._i02 = other._i02, self._i02
+        self._i10, other._i10 = other._i10, self._i10
+        self._i12, other._i12 = other._i12, self._i12
+        self._i20, other._i20 = other._i20, self._i20
+        self._i21, other._i21 = other._i21, self._i21
+        self._i22, other._i22 = other._i22, self._i22
+        self._a00, other._a00 = other._a00, self._a00
+        self._a01, other._a01 = other._a01, self._a01
+        self._a02, other._a02 = other._a02, self._a02
+        self._a10, other._a10 = other._a10, self._a10
+        self._a11, other._a11 = other._a11, self._a11
+        self._a12, other._a12 = other._a12, self._a12
+        self._a20, other._a20 = other._a20, self._a20
+        self._a21, other._a21 = other._a21, self._a21
+        self._a22, other._a22 = other._a22, self._a22
+
     @property
     def d0(self) -> int:
         return self._d0
