@@ -59,6 +59,7 @@ from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.array import dot_product
 from pquantlib.math.constants import QL_EPSILON
+from pquantlib.math.matrix import matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt, rank_reduced_sqrt
 from pquantlib.math.matrixutilities.svd import SVD
 from pquantlib.processes.stochastic_process import StochasticProcess
@@ -317,12 +318,12 @@ class JointStochasticProcess(StochasticProcess, ABC):
             m = self._correlation_transform(t0, x0, dt)
             if not state_dependent:
                 self._correlation_cache[cache_key] = m
-            dv = m @ dw
+            dv = matrix_product(m, dw)
         else:
             # C++ re-tests !correlationIsStateDependent() inside the else
             # branch even though it is necessarily true there; the guard is
             # kept so ``dv`` provenance reads the same on both sides.
-            dv = self._correlation_cache[cache_key] @ dw
+            dv = matrix_product(self._correlation_cache[cache_key], dw)
 
         self.pre_evolve(t0, x0, dt, dv)
 
@@ -381,7 +382,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
                 if abs(float(s[i])) > cutoff:
                     w[i, i] = 1.0 / float(s[i])
 
-            inv = svd.u() @ w @ svd.v().T
+            inv = matrix_product(matrix_product(svd.u(), w), svd.v().T)
             rows, cols = int(inv.shape[0]), int(inv.shape[1])
             diff[vs : vs + rows, vf : vf + cols] = inv
 
@@ -392,7 +393,7 @@ class JointStochasticProcess(StochasticProcess, ABC):
             tmp[:, : int(rs.shape[1])] = rs
             rs = tmp
 
-        return diff.T @ rs
+        return matrix_product(diff.T, rs)
 
     # --- utilities ---------------------------------------------------------
 

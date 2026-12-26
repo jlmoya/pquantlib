@@ -37,6 +37,7 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
+from pquantlib.math.matrix import matrix_product
 from pquantlib.patterns.observer import Observable
 from pquantlib.time.date import Date
 
@@ -197,7 +198,7 @@ class StochasticProcess(Observable, ABC):
         # ``apply(expectation(t0, x0, dt), stdDeviation(t0, x0, dt) * dw)``.
         """
         std = self.std_deviation(t0, x0, dt)
-        return self.apply(self.expectation(t0, x0, dt), std @ dw)
+        return self.apply(self.expectation(t0, x0, dt), matrix_product(std, dw))
 
     def evolves_many_paths(self) -> bool:
         """Whether ``evolve_paths`` is faster than ``evolve`` path by path. C++ has no such method."""

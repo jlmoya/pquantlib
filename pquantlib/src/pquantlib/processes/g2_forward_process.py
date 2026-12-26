@@ -30,6 +30,7 @@ import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.matrix import matrix_product
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
@@ -279,7 +280,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
     ) -> npt.NDArray[np.float64]:
         # C++ parity: g2process.cpp:180-184.
         sigma = self.std_deviation(t0, x0, dt)
-        return sigma @ sigma.T
+        return matrix_product(sigma, sigma.T)
 
 
 __all__ = ["G2ForwardProcess"]

@@ -21,6 +21,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib import qassert
+from pquantlib.math.matrix import matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -163,7 +164,7 @@ class StochasticProcessArray(StochasticProcess):
         # ``stdDeviation(t0, x0, dt) * transpose(stdDeviation(...))``.
         """
         s = self.std_deviation(t0, x0, dt)
-        return s @ s.T
+        return matrix_product(s, s.T)
 
     def evolve(
         self,
@@ -179,7 +180,7 @@ class StochasticProcessArray(StochasticProcess):
         # is the correlated noise, and component ``i`` is forwarded to
         # ``processes[i].evolve(t0, x0[i], dt, dz[i])``.
         """
-        dz = self._sqrt_correlation @ dw
+        dz = matrix_product(self._sqrt_correlation, dw)
         out = np.empty(self.size(), dtype=np.float64)
         for i in range(self.size()):
             out[i] = self._processes[i].evolve_1d(t0, float(x0[i]), dt, float(dz[i]))
@@ -221,7 +222,7 @@ class StochasticProcessArray(StochasticProcess):
         # C++ parity: ``StochasticProcessArray::correlation`` —
         # ``sqrtCorrelation * transpose(sqrtCorrelation)``.
         """
-        return self._sqrt_correlation @ self._sqrt_correlation.T
+        return matrix_product(self._sqrt_correlation, self._sqrt_correlation.T)
 
 
 __all__ = ["StochasticProcessArray"]

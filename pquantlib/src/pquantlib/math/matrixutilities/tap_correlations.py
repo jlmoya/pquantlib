@@ -24,7 +24,7 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.array import Array, dot_product
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.optimization.cost_function import CostFunction
 
 #: ``(x, matrix_size, rank) -> pseudo-root``; C++
@@ -208,7 +208,7 @@ class FrobeniusCostFunction(CostFunction):
         cols = int(self._target.shape[1])
         result: Array = np.zeros((rows * (cols - 1)) // 2, dtype=np.float64)
         pseudo_root = self._f(np.asarray(x, dtype=np.float64), self._matrix_size, self._rank)
-        differences = pseudo_root @ pseudo_root.T - self._target
+        differences = matrix_product(pseudo_root, pseudo_root.T) - self._target
         k = 0
         # then we store the elementwise differences in a vector.
         for i in range(rows):
