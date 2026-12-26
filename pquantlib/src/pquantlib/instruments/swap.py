@@ -320,13 +320,21 @@ class Swap(Instrument):
 
         Infinite or NaN for a leg without a sensitivity, ``None`` if the engine gave no BPS.
 
-        # C++ parity: repeated in ``fetchResults`` of the fixed-vs-floating, float-float, CPI,
-        # year-on-year and cross-currency swaps.
+        # C++ parity: repeated in ``fetchResults`` of the cross-currency swaps.
         """
         bps = self._leg_bps[leg]
         if bps is None or self._npv is None:
             return None
         return rate - divide(self._npv, bps / BASIS_POINT)
+
+    def _fair_value_if_sensitive(self, rate: float, leg: int) -> float | None:
+        """As :meth:`_fair_value`, but ``None`` for a leg without a sensitivity.
+
+        # C++ parity: repeated in ``fetchResults`` of the fixed-vs-floating, float-float, CPI and
+        # year-on-year swaps (v1.44.1: fixedvsfloatingswap.cpp:199-208, floatfloatswap.cpp:559-570,
+        # cpiswap.cpp:195-204, yearonyearinflationswap.cpp:186-195).
+        """
+        return None if self._leg_bps[leg] == 0.0 else self._fair_value(rate, leg)
 
     # --- inspectors ---------------------------------------------------------
 

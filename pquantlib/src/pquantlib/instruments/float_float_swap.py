@@ -384,9 +384,9 @@ class FloatFloatSwap(Swap):
             self._fair_spread1 = None
             self._fair_spread2 = None
         if self._fair_spread1 is None:
-            self._fair_spread1 = self._fair_value(self._spread1[0], 0)
+            self._fair_spread1 = self._fair_value_if_sensitive(self._spread1[0], 0)
         if self._fair_spread2 is None:
-            self._fair_spread2 = self._fair_value(self._spread2[0], 1)
+            self._fair_spread2 = self._fair_value_if_sensitive(self._spread2[0], 1)
 
     def setup_arguments(self, args: PricingEngineArguments) -> None:
         """# C++ parity: ``FloatFloatSwap::setupArguments`` (floatfloatswap.cpp:391-525)."""

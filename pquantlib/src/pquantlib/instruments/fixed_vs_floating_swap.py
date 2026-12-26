@@ -291,9 +291,9 @@ class FixedVsFloatingSwap(Swap):
         # Always recompute from NPV+BPS when the engine didn't supply
         # them directly (matches C++ fallback in fetchResults).
         if self._fair_rate is None:
-            self._fair_rate = self._fair_value(self._fixed_rate, 0)
+            self._fair_rate = self._fair_value_if_sensitive(self._fixed_rate, 0)
         if self._fair_spread is None:
-            self._fair_spread = self._fair_value(self._spread, 1)
+            self._fair_spread = self._fair_value_if_sensitive(self._spread, 1)
 
     # --- inspectors --------------------------------------------------------
 

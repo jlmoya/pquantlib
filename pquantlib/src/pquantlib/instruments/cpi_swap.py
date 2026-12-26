@@ -273,9 +273,9 @@ class CPISwap(Swap):
         self._fair_rate = results.fair_rate if given else None
         self._fair_spread = results.fair_spread if given else None
         if self._fair_rate is None:
-            self._fair_rate = self._fair_value(self._fixed_rate, 0)
+            self._fair_rate = self._fair_value_if_sensitive(self._fixed_rate, 0)
         if self._fair_spread is None:
-            self._fair_spread = self._fair_value(self._spread, 1)
+            self._fair_spread = self._fair_value_if_sensitive(self._spread, 1)
 
 
 __all__ = ["CPISwap", "CPISwapArguments", "CPISwapResults"]
