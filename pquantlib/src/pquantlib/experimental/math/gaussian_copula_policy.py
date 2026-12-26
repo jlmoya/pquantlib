@@ -62,6 +62,10 @@ class GaussianCopulaPolicy:
                 factors_norm < 1.0, "Non normal random factor combination."
             )
 
+    def get_init_traits(self) -> int:
+        """The Gaussian policy has a single dummy initialization value."""
+        return 0
+
     def num_factors(self) -> int:
         """Number of independent random factors (systemic + idiosyncratic)."""
         return self._num_factors

@@ -117,6 +117,70 @@
    "expected": 0.125,
    "inputs": 0.125,
    "name": "refinement"
+  },
+  {
+   "expected": [
+    11,
+    [
+     1,
+     2
+    ],
+    5,
+    [
+     2,
+     1
+    ]
+   ],
+   "inputs": {},
+   "name": "iterators"
+  },
+  {
+   "expected": [
+    [
+     2.0,
+     3.0,
+     4.0,
+     5.0
+    ],
+    [
+     60.0,
+     90.0,
+     54.0
+    ]
+   ],
+   "inputs": {},
+   "name": "tridiagonal"
+  },
+  {
+   "expected": [
+    0,
+    [
+     5,
+     7
+    ]
+   ],
+   "inputs": {},
+   "name": "copulas"
+  },
+  {
+   "expected": [
+    1.642886543107288,
+    4.373125970496435,
+    3.0,
+    4.5,
+    1.7976931348623157e+308
+   ],
+   "inputs": {},
+   "name": "levy"
+  },
+  {
+   "expected": [
+    false,
+    true,
+    false
+   ],
+   "inputs": {},
+   "name": "updates"
   }
  ],
  "cpp_version": "1.44.1",

@@ -47,6 +47,7 @@ class TCopulaPolicy:
         "_distributions",
         "_latent_cumul",
         "_latent_inverters",
+        "_orders",
         "_variance_factors",
     )
 
@@ -58,6 +59,7 @@ class TCopulaPolicy:
         weights = list(factor_weights) if factor_weights is not None else []
         orders = list(t_orders) if t_orders is not None else []
 
+        self._orders = orders
         self._distributions: list[BoostStudentT] = []
         self._variance_factors: list[float] = []
         for t_order in orders:
@@ -90,6 +92,10 @@ class TCopulaPolicy:
             self._latent_inverters.append(
                 InverseCumulativeBehrensFisher(orders, norm_factor_weights)
             )
+
+    def get_init_traits(self) -> list[int]:
+        """Copy of the degrees of freedom for the systemic and idiosyncratic factors."""
+        return self._orders.copy()
 
     def num_factors(self) -> int:
         """Number of independent random factors (systemic + idiosyncratic)."""

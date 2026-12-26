@@ -80,6 +80,11 @@ class ObservableSettings(Singleton, Observable):
     def updates_deferred(self) -> bool:
         return Updates.deferred
 
+    @property
+    def running_deferred_updates(self) -> bool:
+        """Whether enable_updates is currently delivering queued notifications."""
+        return Updates.running
+
     # --- evaluation_date property -----------------------------------------
 
     @property

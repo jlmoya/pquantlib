@@ -43,6 +43,7 @@ class Updates:
 
     enabled: bool = True
     deferred: bool = False
+    running: bool = False
     waiting: _Observers = weakref.WeakValueDictionary()
 
     @classmethod
@@ -54,10 +55,13 @@ class Updates:
     def enable(cls) -> None:
         cls.enabled = True
         cls.deferred = False
-        try:
-            _update_all(cls.waiting)
-        finally:
-            cls.waiting.clear()
+        if cls.waiting:
+            cls.running = True
+            try:
+                _update_all(cls.waiting)
+            finally:
+                cls.waiting.clear()
+                cls.running = False
 
 
 def _update_all(observers: _Observers) -> None:
