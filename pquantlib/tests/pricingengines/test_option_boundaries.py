@@ -9,6 +9,7 @@ import pytest
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
+from pquantlib.instruments.asian_option import AverageType, ContinuousAveragingAsianOption
 from pquantlib.instruments.barrier_option import BarrierOption, BarrierType
 from pquantlib.instruments.lookback_option import ContinuousPartialFixedLookbackOption
 from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
@@ -18,6 +19,9 @@ from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtExpiry
+from pquantlib.pricingengines.asian.continuous_arithmetic_asian_levy_engine import (
+    ContinuousArithmeticAsianLevyEngine,
+)
 from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
@@ -174,3 +178,16 @@ def test_merton_diffusion_volatility(vol: float, intensity: float, expected: flo
     if vol == 0.0:
         assert math.isnan(option.vega())
         assert math.isnan(option.theta())
+
+
+@pytest.mark.parametrize("vol", [0.0, 0.2])
+def test_levy_arithmetic_zero_carry(vol: float) -> None:
+    process = _black(rate=0.0, vol=vol)
+    option = ContinuousAveragingAsianOption(
+        AverageType.Arithmetic, PlainVanillaPayoff(_CALL, 100.0), EuropeanExercise(_END), _TODAY
+    )
+    option.set_pricing_engine(ContinuousArithmeticAsianLevyEngine(process, SimpleQuote(100.0)))
+    if vol == 0.0:
+        assert math.isnan(option.npv())
+    else:
+        tight(option.npv(), 4.6117027565090893)

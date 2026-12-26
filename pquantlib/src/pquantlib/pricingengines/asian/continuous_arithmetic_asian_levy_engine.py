@@ -155,12 +155,9 @@ class ContinuousArithmeticAsianLevyEngine(
             else t_remaining
         )
 
-        big_m = (2.0 * spot * spot / (b + volatility * volatility)) * (
-            (
-                (ieee.exp((2.0 * b + volatility * volatility) * t_remaining) - 1.0)
-                / (2.0 * b + volatility * volatility)
-            )
-            - m
+        growth = 2.0 * b + volatility * volatility
+        big_m = ieee.divide(2.0 * spot * spot, b + volatility * volatility) * (
+            ieee.divide(ieee.exp(growth * t_remaining) - 1.0, growth) - m
         )
 
         d_var = big_m / (t_full * t_full)
