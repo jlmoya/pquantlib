@@ -1,6 +1,6 @@
 """Binomial trees — the full ql/methods/lattices/binomialtree family.
 
-# C++ parity: ql/methods/lattices/binomialtree.{hpp,cpp} (v1.43).
+# C++ parity: ql/methods/lattices/binomialtree.{hpp,cpp} (v1.44.1).
 
 The C++ class hierarchy, reproduced here one-for-one:
 
@@ -238,7 +238,7 @@ class AdditiveEQPBinomialTree(EqualProbabilitiesBinomialTree):
     """Additive equal-probabilities binomial tree.
 
     # C++ parity: ``class AdditiveEQPBinomialTree`` (binomialtree.hpp:129-137 +
-    # binomialtree.cpp:51-59).
+    # binomialtree.cpp:51-62).
 
     Third-order-accurate up step::
 
@@ -252,13 +252,18 @@ class AdditiveEQPBinomialTree(EqualProbabilitiesBinomialTree):
         steps: int,
         strike: float,  # kept for C++ signature parity (unused in this builder)
     ) -> None:
-        # C++ parity: binomialtree.cpp:51-59.
+        # C++ parity: binomialtree.cpp:51-62.
         del strike
         super().__init__(process, end, steps)
-        self._up = -0.5 * self._drift_per_step + 0.5 * sqrt(
+        radicand = (
             4.0 * process.variance_1d(0.0, self._x0, self._dt)
             - 3.0 * self._drift_per_step * self._drift_per_step
         )
+        qassert.require(
+            radicand >= 0.0,
+            "drift per step too large for the additive EQP tree: more steps are needed",
+        )
+        self._up = -0.5 * self._drift_per_step + 0.5 * sqrt(radicand)
 
 
 class CoxRossRubinstein(EqualJumpsBinomialTree):
@@ -294,7 +299,7 @@ class Trigeorgis(EqualJumpsBinomialTree):
     """Trigeorgis additive-equal-jumps binomial tree.
 
     # C++ parity: ``class Trigeorgis`` (binomialtree.hpp:142-148 +
-    # binomialtree.cpp:62-74)::
+    # binomialtree.cpp:65-77)::
 
         dx = sqrt(variance + drift^2)
         pu = 0.5 + 0.5 * (drift / dx)
@@ -311,7 +316,7 @@ class Trigeorgis(EqualJumpsBinomialTree):
         steps: int,
         strike: float,  # kept for C++ signature parity (unused in this builder)
     ) -> None:
-        # C++ parity: binomialtree.cpp:62-74.
+        # C++ parity: binomialtree.cpp:65-77.
         del strike
         super().__init__(process, end, steps)
         self._dx = ieee.sqrt(
@@ -328,7 +333,7 @@ class Tian(BinomialTree):
     """Tian third-moment-matching multiplicative binomial tree.
 
     # C++ parity: ``class Tian`` (binomialtree.hpp:153-168 +
-    # binomialtree.cpp:77-96).
+    # binomialtree.cpp:80-99).
 
     Multiplicative up/down with explicit ``pu/pd``::
 
@@ -350,7 +355,7 @@ class Tian(BinomialTree):
         steps: int,
         strike: float,  # kept for C++ signature parity (unused in this builder)
     ) -> None:
-        # C++ parity: binomialtree.cpp:77-96.
+        # C++ parity: binomialtree.cpp:80-99.
         del strike
         super().__init__(process, end, steps)
         # C++ parity: q = exp(variance), r = exp(drift) * sqrt(q).
@@ -378,7 +383,7 @@ class LeisenReimer(BinomialTree):
     """Leisen-Reimer Peizer-Pratt method-2 inversion binomial tree.
 
     # C++ parity: ``class LeisenReimer`` (binomialtree.hpp:172-187 +
-    # binomialtree.cpp:99-117).
+    # binomialtree.cpp:102-121).
 
     Forces an odd number of steps (so ``log(K/S0) / d2`` evaluates
     centred), then uses the Peizer-Pratt method-2 inversion of the
@@ -395,7 +400,7 @@ class LeisenReimer(BinomialTree):
         steps: int,
         strike: float,
     ) -> None:
-        # C++ parity: binomialtree.cpp:99-106 — round steps up to odd
+        # C++ parity: binomialtree.cpp:102-109 — round steps up to odd
         # when even (the PP inversion has its centre at d2=0; with even
         # steps the centre falls between nodes). C++ does the rounding in
         # the base-class initialiser, so ``dt`` uses the rounded count.
@@ -408,6 +413,7 @@ class LeisenReimer(BinomialTree):
         ermqdt = ieee.exp(self._drift_per_step + 0.5 * variance / odd_steps)
         d2 = divide(ieee.log(self._x0 / strike) + self._drift_per_step * odd_steps, ieee.sqrt(variance))
         self._pu: float = peizer_pratt_method2_inversion(d2, odd_steps)
+        qassert.require(0.0 < self._pu < 1.0, f"invalid up probability: {self._pu:g}")
         self._pd: float = 1.0 - self._pu
         pdash = peizer_pratt_method2_inversion(d2 + ieee.sqrt(variance), odd_steps)
         self._up: float = divide(ermqdt * pdash, self._pu)
@@ -427,7 +433,7 @@ class Joshi4(BinomialTree):
     """Joshi fourth-order binomial tree.
 
     # C++ parity: ``class Joshi4`` (binomialtree.hpp:190-206 +
-    # binomialtree.cpp:119-157).
+    # binomialtree.cpp:123-162).
 
     Same shape as :class:`LeisenReimer` — odd steps forced, up/down
     recovered from an up-probability and its shifted counterpart — but
@@ -443,7 +449,7 @@ class Joshi4(BinomialTree):
         steps: int,
         strike: float,
     ) -> None:
-        # C++ parity: binomialtree.cpp:140-157.
+        # C++ parity: binomialtree.cpp:144-162.
         odd_steps = steps if steps % 2 == 1 else steps + 1
         super().__init__(process, end, odd_steps)
         qassert.require(strike > 0.0, "strike must be positive")
@@ -452,6 +458,7 @@ class Joshi4(BinomialTree):
         d2 = divide(ieee.log(self._x0 / strike) + self._drift_per_step * odd_steps, ieee.sqrt(variance))
         k = (odd_steps - 1.0) / 2.0
         self._pu: float = self._compute_up_prob(k, d2)
+        qassert.require(0.0 < self._pu < 1.0, f"invalid up probability: {self._pu:g}")
         self._pd: float = 1.0 - self._pu
         pdash = self._compute_up_prob(k, d2 + ieee.sqrt(variance))
         self._up: float = divide(ermqdt * pdash, self._pu)
@@ -461,7 +468,7 @@ class Joshi4(BinomialTree):
     def _compute_up_prob(k: float, dj: float) -> float:
         """Joshi's fourth-order up-probability expansion.
 
-        # C++ parity: ``Joshi4::computeUpProb`` (binomialtree.cpp:119-138) —
+        # C++ parity: ``Joshi4::computeUpProb`` (binomialtree.cpp:123-142) —
         # a protected const member there. The four ``p +=`` terms are kept
         # in the C++ order (they are not associative in floating point).
         """

@@ -1,6 +1,6 @@
 """JuQuadraticApproximationEngine — Ju (1999) quadratic approximation.
 
-# C++ parity: ql/pricingengines/vanilla/juquadraticengine.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/vanilla/juquadraticengine.{hpp,cpp} (v1.44.1) —
 # ``class JuQuadraticApproximationEngine : public VanillaOption::engine``.
 
 Reference: *An Approximate Formula for Pricing American Options*, Journal of
@@ -8,9 +8,11 @@ Derivatives, Winter 1999, N. Ju.
 
 Structure mirrors :class:`BaroneAdesiWhaleyApproximationEngine`:
 
-``dividend_discount >= 1.0 and option_type == Call``
-    Early exercise never optimal -> the European price and the **full**
-    greek set.
+early exercise never optimal
+    The European price and the **full** greek set.
+
+``variance < QL_EPSILON``
+    The European price, at least the exercise value, and nothing else.
 
 otherwise
     Ju's approximation, which fills ``value``, ``delta`` and ``gamma`` — and
@@ -46,6 +48,8 @@ from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
+from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -58,6 +62,7 @@ from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.pricingengines.vanilla.barone_adesi_whaley_engine import (
     BaroneAdesiWhaleyApproximationEngine,
+    early_exercise_never_optimal,
 )
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
@@ -111,8 +116,7 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         forward_price = spot * dividend_discount / risk_free_discount
         black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), risk_free_discount)
 
-        if dividend_discount >= 1.0 and payoff.option_type() == OptionType.Call:
-            # Early exercise never optimal.
+        if early_exercise_never_optimal(payoff.option_type(), risk_free_discount, dividend_discount):
             results.value = black.value()
             results.delta = black.delta(spot)
             results.delta_forward = black.delta_forward()
@@ -137,6 +141,12 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
             results.itm_cash_probability = black.itm_cash_probability()
             return
 
+        if variance < QL_EPSILON:
+            # no time value: the critical-price calculation degenerates, and the
+            # American price is just the European one floored at intrinsic
+            results.value = max(black.value(), payoff(spot))
+            return
+
         # Early exercise can be optimal.
         cum_normal_dist = CumulativeNormalDistribution()
         normal_dist = NormalDistribution()
@@ -152,10 +162,14 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
         h = 1 - risk_free_discount
         phi = 1.0 if payoff.option_type() == OptionType.Call else -1.0
 
-        # a risk-free rate of zero makes this 0/0, and C++ then gives NaN for all three results
-        temp_root = ieee.sqrt((beta - 1) * (beta - 1) + divide(4 * alpha, h))
+        # Without interest alpha and h are both zero, but their ratio has the
+        # finite limit 2 / variance. The formulas are written in terms of
+        # alpha / h, alpha * lambda' and alpha * V_E_h, so nothing diverges.
+        alpha_over_h = alpha / h if not close(risk_free_discount, 1.0, 1000) else 2.0 / variance
+
+        temp_root = ieee.sqrt((beta - 1) * (beta - 1) + 4 * alpha_over_h)
         lambda_ = (-(beta - 1) + phi * temp_root) / 2
-        lambda_prime = divide(-phi * alpha, h * h * temp_root)
+        alpha_lambda_prime = divide(-phi * alpha_over_h * alpha_over_h, temp_root)
 
         black_sk = (
             black_formula(payoff.option_type(), strike, forward_sk, ieee.sqrt(variance))
@@ -165,17 +179,19 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
 
         d1_sk = (ieee.log(forward_sk / strike) + 0.5 * variance) / ieee.sqrt(variance)
         d2_sk = d1_sk - ieee.sqrt(variance)
-        part1 = divide(forward_sk * normal_dist(d1_sk), alpha * ieee.sqrt(variance))
-        part2 = divide(
-            -phi * forward_sk * cum_normal_dist(phi * d1_sk) * ieee.log(dividend_discount),
-            ieee.log(risk_free_discount),
+        # alpha times the three terms of V_E_h; in the second one
+        # alpha / log(risk_free_discount) is exactly -2 / variance
+        part1 = forward_sk * normal_dist(d1_sk) / ieee.sqrt(variance)
+        part2 = (
+            2.0 * phi * forward_sk * cum_normal_dist(phi * d1_sk) * ieee.log(dividend_discount) / variance
         )
-        part3 = +phi * strike * cum_normal_dist(phi * d2_sk)
-        v_e_h = part1 + part2 + part3
+        part3 = +phi * alpha * strike * cum_normal_dist(phi * d2_sk)
+        alpha_v_e_h = part1 + part2 + part3
 
-        b = (1 - h) * alpha * lambda_prime / (2 * (2 * lambda_ + beta - 1))
-        c = -((1 - h) * alpha / (2 * lambda_ + beta - 1)) * (
-            divide(v_e_h, h_a) + divide(1.0, h) + lambda_prime / (2 * lambda_ + beta - 1)
+        root = 2 * lambda_ + beta - 1
+        b = divide((1 - h) * alpha_lambda_prime, 2 * root)
+        c = -divide(1 - h, root) * (
+            divide(alpha_v_e_h, h_a) + alpha_over_h + divide(alpha_lambda_prime, root)
         )
         temp_spot_ratio = ieee.log(spot / sk)
         chi = temp_spot_ratio * (b * temp_spot_ratio + c)
@@ -203,6 +219,13 @@ class JuQuadraticApproximationEngine(GenericEngine[OptionArguments, OneAssetOpti
                 * (phi * (sk - strike) - black_sk)
                 * ieee.power(spot / sk, lambda_)
             )
+            # deep in the money the correction can land below the
+            # exercise value, which the holder can always take instead
+            exercise_value = payoff(spot)
+            if results.value < exercise_value:
+                results.value = exercise_value
+                results.delta = phi
+                results.gamma = 0.0
         else:
             results.value = phi * (spot - strike)
             results.delta = phi

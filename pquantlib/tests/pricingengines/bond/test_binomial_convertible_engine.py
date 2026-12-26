@@ -29,10 +29,11 @@ from typing import Any
 import pytest
 
 from pquantlib.cashflows.dividend import FixedDividend
+from pquantlib.cashflows.simple_cash_flow import SimpleCashFlow
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
 from pquantlib.instruments.bond import BondPrice, BondPriceType
-from pquantlib.instruments.bonds.convertible_bonds import ConvertibleFixedCouponBond
+from pquantlib.instruments.bonds.convertible_bonds import ConvertibleBondArguments, ConvertibleFixedCouponBond
 from pquantlib.instruments.callability import Callability, CallabilityType
 from pquantlib.instruments.soft_callability import SoftCallability
 from pquantlib.methods.lattices.binomial_tree import CoxRossRubinstein
@@ -40,6 +41,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.bond.binomial_convertible_engine import (
     BinomialConvertibleEngine,
 )
+from pquantlib.pricingengines.bond.discretized_convertible import DiscretizedConvertible
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import (
@@ -184,3 +186,33 @@ def test_american_callput_dividends(today: Date, ref: dict[str, Any]) -> None:
         )
     )
     tight(bond.npv(), ref["conv_fixed_am_callput"])
+
+
+def test_dividends_spanning_settlement_date() -> None:
+    """Dividends before the settlement are dropped, and do not shift the values of the others.
+
+    # C++ parity: testDividendsSpanningSettlementDate (convertiblebonds.cpp, v1.44.1).
+    """
+    today = Date.from_ymd(15, Month.January, 2024)
+    ObservableSettings().evaluation_date = today
+    calendar = TARGET()
+    process = _process(today)
+    issue, maturity = _dates(today)
+
+    args = ConvertibleBondArguments()
+    args.exercise = EuropeanExercise(maturity)
+    args.conversion_ratio = 2.0
+    args.cashflows = [SimpleCashFlow(100.0, maturity)]
+    args.issue_date = issue
+    args.settlement_date = calendar.advance(today, 3, TimeUnit.Days)
+    args.settlement_days = 3
+    args.redemption = 100.0
+
+    before = calendar.advance(today, 1, TimeUnit.Days)
+    after = calendar.advance(args.settlement_date, 1, TimeUnit.Years)
+    convertible = DiscretizedConvertible(
+        args, process, [FixedDividend(1.0, before), FixedDividend(10.0, after)], SimpleQuote(0.005)
+    )
+
+    assert len(convertible.dividend_values) == 1
+    tight(float(convertible.dividend_values[0]), 10.0 * process.risk_free_rate().discount(after))

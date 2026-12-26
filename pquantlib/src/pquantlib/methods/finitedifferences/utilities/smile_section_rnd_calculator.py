@@ -1,7 +1,6 @@
 """SmileSectionRNDCalculator — risk-neutral density implied by a smile.
 
-# C++ parity: ql/methods/finitedifferences/utilities/smilesectionrndcalculator.{hpp,cpp}
-# (new in v1.43).
+# C++ parity: ql/methods/finitedifferences/utilities/smilesectionrndcalculator.{hpp,cpp} (v1.44.1).
 
 Reads the risk-neutral terminal distribution of the underlying off a
 :class:`~pquantlib.termstructures.volatility.smile_section.SmileSection`
@@ -12,24 +11,20 @@ derivative.
 Every abscissa is in log-space: ``pdf`` and ``cdf`` take ``x = ln(S)``,
 and ``invcdf`` returns ``ln(K)``.
 
-Three behaviours are worth knowing before relying on this class, none of
-them visible from the signatures:
+Behaviours that the signatures do not show:
 
 * ``pdf`` and ``cdf`` evaluate the smile directly and **never build the
   quantile grid**, so ``n_strikes`` and ``n_std`` affect ``invcdf`` only.
-* The grid is forced monotone with a running maximum and then
-  deduplicated — points whose CDF gains at most 1e-12 on the previous
-  kept one are dropped — so it is normally shorter than ``n_strikes``,
-  and ``invcdf`` at extreme probabilities clamps onto the *surviving*
-  endpoints rather than extrapolating.
+* The lower tail comes from digital puts and the upper one from digital calls,
+  so that a small probability is never the difference of two numbers near one.
+* The grid tabulates log-moneyness against the normal quantile
+  ``z = Phi^-1(P(S <= K))``, which is a straight line for a lognormal smile. Its
+  ends are searched, since fat wings reach a quantile much further out than a
+  lognormal does. They are ``n_std``, or the last quantile the smile still
+  prices, and ``invcdf`` saturates there.
 * ``invcdf`` validates in the order exercise time → build grid → ``p``
   range. On a smile with no ATM level, ``invcdf(-1.0)`` therefore
   reports the missing ATM level, not the invalid probability.
-
-The two finite-difference helpers it leans on take **different** default
-gaps — ``density`` 1e-4, ``digital_option_price`` 1e-5 — and both are
-inherited from C++'s defaults. A port that unifies them will not
-reproduce the wings.
 
 Like :class:`~pquantlib.methods.finitedifferences.utilities.gbsm_rnd_calculator.GBSMRNDCalculator`,
 this has no ``RiskNeutralDensityCalculator`` base class: that C++
@@ -40,22 +35,43 @@ implements the three methods directly.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 
 import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
-from pquantlib.math.array import Array
 from pquantlib.math.closeness import close_enough
-from pquantlib.math.constants import QL_EPSILON
-from pquantlib.math.interpolations.cubic_interpolation import (
-    MonotonicCubicNaturalSpline,
-)
+from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
+from pquantlib.math.distributions.inverse_cumulative_normal import InverseCumulativeNormal
+from pquantlib.math.interpolations.cubic_interpolation import MonotonicCubicNaturalSpline
 from pquantlib.payoffs import OptionType
 from pquantlib.termstructures.volatility.smile_section import SmileSection
 
-# C++ parity: the ``dedupTol`` constant in ``initialize()``.
-_DEDUP_TOL = 1.0e-12
+_INVERSE_NORMAL = InverseCumulativeNormal()
+
+
+def _tail_probability(smile: SmileSection, strike: float, option_type: OptionType) -> float:
+    """``P(S > K)`` for a call, ``P(S <= K)`` for a put. The gap grows with the strike, since the grid spans decades."""
+    gap = max(abs(strike), QL_EPSILON) * 2.0e-6
+    return min(max(smile.digital_option_price(strike, int(option_type), 1.0, gap), 0.0), 1.0)
+
+
+def _normal_quantile_at(smile: SmileSection, forward: float, x: float) -> float | None:
+    """``Phi^-1(P(S <= K))`` at log-moneyness ``x``, or None where the smile gives no usable probability."""
+    strike = forward * ieee.exp(x)
+    if not math.isfinite(strike) or strike <= 0.0:
+        return None
+    lower = x <= 0.0
+    p = _tail_probability(smile, strike, OptionType.Put if lower else OptionType.Call)
+    if p <= 0.0 or p >= 1.0:
+        return None
+    z = _INVERSE_NORMAL(p) if lower else -_INVERSE_NORMAL(p)
+    return z if math.isfinite(z) else None
+
+
+def _linspace(lo: float, hi: float, n: int) -> list[float]:
+    return [lo + (hi - lo) * i / (n - 1) for i in range(n)]
 
 
 class SmileSectionRNDCalculator:
@@ -70,25 +86,25 @@ class SmileSectionRNDCalculator:
             if it does not. Only ``invcdf`` needs one.
         n_strikes: number of grid points laid out for the quantile
             function; at least 4.
-        n_std: half-width of the strike grid, in ATM lognormal standard
-            deviations; must be positive.
+        n_std: half-width of the grid, in normal quantiles; must be positive.
     """
 
     __slots__ = (
-        "_cdf",
+        "_forward",
         "_initialized",
         "_n_std",
         "_n_strikes",
         "_quantile_fn",
         "_smile",
-        "_strikes",
+        "_z_max",
+        "_z_min",
     )
 
     def __init__(
         self,
         smile: SmileSection,
         n_strikes: int = 200,
-        n_std: float = 5.0,
+        n_std: float = 8.0,
     ) -> None:
         # The C++ constructor also rejects a null SmileSection. A typed
         # ``SmileSection`` parameter statically excludes None, so that check is
@@ -100,8 +116,9 @@ class SmileSectionRNDCalculator:
         self._n_strikes: int = n_strikes
         self._n_std: float = n_std
         self._initialized: bool = False
-        self._strikes: Array = np.empty(0, dtype=np.float64)
-        self._cdf: Array = np.empty(0, dtype=np.float64)
+        self._forward: float = 0.0
+        self._z_min: float = 0.0
+        self._z_max: float = 0.0
         self._quantile_fn: MonotonicCubicNaturalSpline | None = None
 
     # --- internals ---------------------------------------------------------
@@ -116,8 +133,57 @@ class SmileSectionRNDCalculator:
             f"smile exercise time {t_ref:g}",
         )
 
+    def _edge(self, target: float, z_atm: float, first_step: float) -> float:
+        """Log-moneyness of the quantile ``target``, or of the last one on its side that the smile still prices.
+
+        # C++ parity: the lambda ``edge`` in ``initialize()``.
+        """
+        tiny = 1.0e-12
+        x, step = 0.0, first_step
+        direction = 1.0 if target > z_atm else -1.0
+        for _ in range(200):
+            trial = x + direction * step
+            z = _normal_quantile_at(self._smile, self._forward, trial)
+            if z is None:
+                # past where the smile still prices
+                step *= 0.5
+                if step < tiny:
+                    break
+                continue
+            reached = z >= target if direction > 0.0 else z <= target
+            if reached:
+                lo, hi = min(x, trial), max(x, trial)
+                while hi - lo > tiny:
+                    mid = 0.5 * (lo + hi)
+                    if mid <= lo or mid >= hi:
+                        break
+                    z_mid = _normal_quantile_at(self._smile, self._forward, mid)
+                    if z_mid is None:
+                        qassert.fail("SmileSectionRNDCalculator: could not refine a tail quantile")
+                    if z_mid < target:
+                        lo = mid
+                    else:
+                        hi = mid
+                return 0.5 * (lo + hi)
+            x = trial
+            step *= 2.0
+        return x
+
+    def _sample(self, xs: Iterable[float]) -> tuple[list[float], list[float]]:
+        """Quantiles and log-moneynesses at ``xs``, without the ones that do not increase the quantile."""
+        zs: list[float] = []
+        kept: list[float] = []
+        last = -QL_MAX_REAL
+        for x in xs:
+            z = _normal_quantile_at(self._smile, self._forward, x)
+            if z is not None and z > last + 1.0e-12:
+                zs.append(z)
+                kept.append(x)
+                last = z
+        return zs, kept
+
     def _initialize(self) -> None:
-        """Build the CDF grid and the monotone spline that inverts it.
+        """Build the grid and the monotone spline from normal quantiles to log-moneyness.
 
         # C++ parity: ``SmileSectionRNDCalculator::initialize``. Lazy and
         # idempotent — the grid is a pure function of the smile and the two
@@ -126,7 +192,7 @@ class SmileSectionRNDCalculator:
         if self._initialized:
             return
 
-        forward = self._smile.atm_level()
+        self._forward = forward = self._smile.atm_level()
         qassert.require(
             not math.isnan(forward),
             "SmileSectionRNDCalculator: smile->atmLevel() returned Null<Real>(); "
@@ -134,44 +200,37 @@ class SmileSectionRNDCalculator:
         )
 
         t = self._smile.exercise_time()
-        sigma_atm = self._smile.volatility(forward)
-        log_std = sigma_atm * ieee.sqrt(t)
-        k_min = max(forward * ieee.exp(-self._n_std * log_std), QL_EPSILON)
-        k_max = forward * ieee.exp(self._n_std * log_std)
-
-        strikes: list[float] = []
-        cdf: list[float] = []
-        last_cdf = -1.0
-        for i in range(self._n_strikes):
-            k = k_min + (k_max - k_min) * i / (self._n_strikes - 1)
-            c = min(
-                max(
-                    1.0
-                    - self._smile.digital_option_price(k, int(OptionType.Call), 1.0),
-                    0.0,
-                ),
-                1.0,
-            )
-            # Breeden-Litzenberger output can dip in the wings, so take a
-            # running maximum; then drop points that add nothing, because a
-            # spline through a flat run is not invertible.
-            c_mono = max(c, last_cdf)
-            if c_mono - last_cdf > _DEDUP_TOL:
-                strikes.append(k)
-                cdf.append(c_mono)
-                last_cdf = c_mono
-
+        log_std = self._smile.volatility(forward) * ieee.sqrt(t)
         qassert.require(
-            len(cdf) >= 4,
-            f"SmileSectionRNDCalculator: too few unique CDF points ({len(cdf)}) "
-            "after deduplication",
+            log_std > 0.0, f"SmileSectionRNDCalculator: non-positive at-the-money volatility {log_std:g}"
+        )
+        z_atm = _normal_quantile_at(self._smile, forward, 0.0)
+        if z_atm is None:
+            qassert.fail("SmileSectionRNDCalculator: could not determine the quantile at the forward")
+
+        x_max = self._edge(self._n_std, z_atm, 0.5 * log_std)
+        x_min = self._edge(-self._n_std, z_atm, 0.5 * log_std)
+        qassert.require(
+            x_max > x_min,
+            "SmileSectionRNDCalculator: could not bracket the quantile range; "
+            "the smile returns no usable tail probability",
         )
 
-        self._strikes = np.asarray(strikes, dtype=np.float64)
-        self._cdf = np.asarray(cdf, dtype=np.float64)
-        # Abscissae are the CDF values and ordinates the strikes — i.e. the
-        # quantile function, not the distribution function.
-        self._quantile_fn = MonotonicCubicNaturalSpline(self._cdf, self._strikes)
+        # The first pass finds the shape of the map, the second one places the nodes at equal distances of the
+        # quantile, which is where the users of the inverse look.
+        z, x = self._sample(_linspace(x_min, x_max, min(100, self._n_strikes)))
+        qassert.require(
+            len(z) >= 4,
+            f"SmileSectionRNDCalculator: too few usable quantile points ({len(z)}) in the locating pass",
+        )
+        coarse = MonotonicCubicNaturalSpline(np.asarray(z), np.asarray(x))
+        z, x = self._sample(coarse(target) for target in _linspace(z[0], z[-1], self._n_strikes))
+        qassert.require(
+            len(z) >= 4,
+            f"SmileSectionRNDCalculator: too few usable quantile points ({len(z)}) after deduplication",
+        )
+        self._quantile_fn = MonotonicCubicNaturalSpline(np.asarray(z), np.asarray(x))
+        self._z_min, self._z_max = z[0], z[-1]
         self._initialized = True
 
     # --- the three RiskNeutralDensityCalculator methods --------------------
@@ -195,8 +254,11 @@ class SmileSectionRNDCalculator:
         """
         t = self._smile.exercise_time() if t is None else t
         self._check_time(t)
-        s = ieee.exp(x)
-        return 1.0 - self._smile.digital_option_price(s, int(OptionType.Call), 1.0)
+        k = ieee.exp(x)
+        # NaN, the missing level, is not above any strike
+        if k <= self._smile.atm_level():
+            return _tail_probability(self._smile, k, OptionType.Put)
+        return 1.0 - _tail_probability(self._smile, k, OptionType.Call)
 
     def invcdf(self, p: float, t: float | None = None) -> float:
         """Quantile of ``ln(S)`` at probability ``p``.
@@ -211,8 +273,8 @@ class SmileSectionRNDCalculator:
         self._initialize()
         qassert.require(0.0 < p < 1.0, f"p must be in (0, 1), got {p:g}")
         assert self._quantile_fn is not None
-        p_clamped = min(max(p, float(self._cdf[0])), float(self._cdf[-1]))
-        return ieee.log(self._quantile_fn(p_clamped))
+        z = min(max(_INVERSE_NORMAL(p), self._z_min), self._z_max)
+        return ieee.log(self._forward) + self._quantile_fn(z)
 
 
 __all__ = ["SmileSectionRNDCalculator"]

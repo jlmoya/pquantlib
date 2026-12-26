@@ -1,8 +1,9 @@
 // migration-harness/cpp/probes/methods/lattices/binomial_trees_probe.cpp
-// Nodes and probabilities of the binomial trees, for odd and even numbers of steps and for parameters that some trees
-// refuse.
+// Nodes and probabilities of the binomial trees and of the extended ones, for odd and even numbers of steps and for
+// parameters that some trees refuse.
 
 #include <ql/version.hpp>
+#include <ql/experimental/lattices/extendedbinomialtree.hpp>
 #include <ql/methods/lattices/binomialtree.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
 #include <ql/quotes/simplequote.hpp>
@@ -55,8 +56,8 @@ namespace {
                     nodes.push_back(number(t.underlying(i, j)));
             expected = {{"down", number(t.probability(0, 0, 0))}, {"up", number(t.probability(0, 0, 1))},
                         {"nodes", nodes}};
-        } catch (const std::exception&) {
-            expected = {{"throws", true}};
+        } catch (const std::exception& e) {
+            expected = {{"throws", e.what()}};
         }
         std::ostringstream name;
         name << tree << "/q" << c.q << "/r" << c.r << "/v" << c.vol << "/t" << c.end << "/n" << c.steps << "/k"
@@ -95,6 +96,13 @@ int main() {
         add<Tian>(out, "Tian", c);
         add<LeisenReimer>(out, "LeisenReimer", c);
         add<Joshi4>(out, "Joshi4", c);
+        add<ExtendedJarrowRudd>(out, "ExtendedJarrowRudd", c);
+        add<ExtendedCoxRossRubinstein>(out, "ExtendedCoxRossRubinstein", c);
+        add<ExtendedAdditiveEQPBinomialTree>(out, "ExtendedAdditiveEQPBinomialTree", c);
+        add<ExtendedTrigeorgis>(out, "ExtendedTrigeorgis", c);
+        add<ExtendedTian>(out, "ExtendedTian", c);
+        add<ExtendedLeisenReimer>(out, "ExtendedLeisenReimer", c);
+        add<ExtendedJoshi4>(out, "ExtendedJoshi4", c);
     }
     out.write();
     return 0;

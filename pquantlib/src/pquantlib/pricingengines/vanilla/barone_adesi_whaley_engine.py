@@ -1,23 +1,25 @@
 """BaroneAdesiWhaleyApproximationEngine — quadratic approximation (1987).
 
 # C++ parity: ql/pricingengines/vanilla/baroneadesiwhaleyengine.{hpp,cpp}
-# (v1.43) — ``class BaroneAdesiWhaleyApproximationEngine :
+# (v1.44.1) — ``class BaroneAdesiWhaleyApproximationEngine :
 # public VanillaOption::engine``.
 
-The engine has exactly two arms:
+The engine has three arms:
 
-``dividend_discount >= 1.0 and option_type == Call``
-    Early exercise is never optimal, so the answer *is* the European price
-    and the **full** greek set is filled from a :class:`BlackCalculator`
-    (value, delta, delta_forward, elasticity, gamma, rho, dividend_rho,
-    vega, theta, theta_per_day, strike_sensitivity, itm_cash_probability).
-    Note the comparison is ``>=``: ``q == 0`` exactly takes this arm.
+:func:`early_exercise_never_optimal`
+    The answer *is* the European price and the **full** greek set is filled
+    from a :class:`BlackCalculator` (value, delta, delta_forward,
+    elasticity, gamma, rho, dividend_rho, vega, theta, theta_per_day,
+    strike_sensitivity, itm_cash_probability).
+
+``variance < QL_EPSILON``
+    No time value: the European price, at least the exercise value.
 
 otherwise
-    The Barone-Adesi/Whaley quadratic approximation, which fills **only**
-    ``value``.  Every greek is left unset — the instrument's accessors
-    raise.  That asymmetry between the two arms is deliberate C++ behaviour
-    and is cross-validated.
+    The Barone-Adesi/Whaley quadratic approximation.
+
+The last two fill **only** ``value``.  Every greek is left unset — the
+instrument's accessors raise.
 
 :meth:`BaroneAdesiWhaleyApproximationEngine.critical_price` is a public
 static in C++ and is kept as a ``@staticmethod`` here, with the same
@@ -31,11 +33,14 @@ Newton-Raphson, stopping when ``|LHS - RHS| / strike <= tolerance`` — a
 
 from __future__ import annotations
 
+import math
+
 from pquantlib import qassert
 from pquantlib.exercise import AmericanExercise, Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
 from pquantlib.math import ieee
 from pquantlib.math.closeness import close
+from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -48,6 +53,23 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+
+
+def early_exercise_never_optimal(
+    option_type: OptionType, risk_free_discount: float, dividend_discount: float
+) -> bool:
+    """Whether holding the option is always worth at least its exercise.
+
+    # C++ parity: baroneadesiwhaleyengine.cpp:175-179 and juquadraticengine.cpp:83-87 (v1.44.1).
+
+    Exercising a call yields ``S - K``, and holding it is worth at least
+    ``S * dividend_discount - K * risk_free_discount``; a put is the mirror
+    image.  The put has to be caught here because its critical price is zero
+    without interest and refused with a negative rate.
+    """
+    if option_type == OptionType.Call:
+        return dividend_discount >= 1.0 and dividend_discount >= risk_free_discount
+    return risk_free_discount >= 1.0 and risk_free_discount >= dividend_discount
 
 
 class BaroneAdesiWhaleyApproximationEngine(
@@ -104,6 +126,10 @@ class BaroneAdesiWhaleyApproximationEngine(
             su = _div(strike, 1.0 - _div(1.0, qu))
             h = _div((b_t - 2.0 * ieee.sqrt(variance)) * strike, strike - su)
             si = su + (strike - su) * ieee.exp(h)
+            # for a vanishing variance h diverges and the seed overflows; su is
+            # its finite limit (the critical price tends to the strike)
+            if not (si > 0.0) or not math.isfinite(si):
+                si = su
 
         # Newton-Raphson on Si.
         forward_si = ieee.divide(si * dividend_discount, risk_free_discount)
@@ -190,8 +216,7 @@ class BaroneAdesiWhaleyApproximationEngine(
         forward_price = ieee.divide(spot * dividend_discount, risk_free_discount)
         black = BlackCalculator(payoff, forward_price, ieee.sqrt(variance), risk_free_discount)
 
-        if dividend_discount >= 1.0 and payoff.option_type() == OptionType.Call:
-            # Early exercise never optimal: the European answer, full greeks.
+        if early_exercise_never_optimal(payoff.option_type(), risk_free_discount, dividend_discount):
             results.value = black.value()
             results.delta = black.delta(spot)
             results.delta_forward = black.delta_forward()
@@ -214,6 +239,12 @@ class BaroneAdesiWhaleyApproximationEngine(
 
             results.strike_sensitivity = black.strike_sensitivity()
             results.itm_cash_probability = black.itm_cash_probability()
+            return
+
+        if variance < QL_EPSILON:
+            # no time value: the critical-price calculation degenerates, and the
+            # American price is just the European one floored at intrinsic
+            results.value = max(black.value(), payoff(spot))
             return
 
         # Early exercise can be optimal: the quadratic approximation. Only
@@ -248,4 +279,4 @@ class BaroneAdesiWhaleyApproximationEngine(
                 results.value = payoff.strike() - spot
 
 
-__all__ = ["BaroneAdesiWhaleyApproximationEngine"]
+__all__ = ["BaroneAdesiWhaleyApproximationEngine", "early_exercise_never_optimal"]

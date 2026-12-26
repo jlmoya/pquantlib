@@ -38,7 +38,15 @@ namespace {
     json results(OneAssetOption& option, const ext::shared_ptr<PricingEngine>& engine) {
         try {
             option.setPricingEngine(engine);
-            return {option.NPV(), option.delta(), option.gamma(), option.theta()};
+            json all = {option.NPV()};
+            for (const auto greek : {&OneAssetOption::delta, &OneAssetOption::gamma, &OneAssetOption::theta}) {
+                try {
+                    all.push_back((option.*greek)());
+                } catch (const std::exception& e) {
+                    all.push_back(e.what());
+                }
+            }
+            return all;
         } catch (const std::exception& e) {
             return e.what();
         }

@@ -1,7 +1,7 @@
 """BjerksundStenslandApproximationEngine — Bjerksund-Stensland (1993/2002).
 
 # C++ parity: ql/pricingengines/vanilla/bjerksundstenslandengine.{hpp,cpp}
-# (v1.43) — ``class BjerksundStenslandApproximationEngine :
+# (v1.44.1) — ``class BjerksundStenslandApproximationEngine :
 # public VanillaOption::engine``.
 
 American option approximation with a flat exercise boundary ``I``.  Only the
@@ -89,6 +89,9 @@ _CUM_NORMAL_DIST: Final[CumulativeNormalDistribution] = CumulativeNormalDistribu
 # Above this the exercise boundary has run away and the European greeks are
 # numerically better. C++ literal: ``else if (q > 12.5)``.
 _RUNAWAY_BOUNDARY_Q: Final[float] = 12.5
+
+# Nearer to one than this, beta counts as one. C++ literal: ``std::fabs(beta - 1.0) < 1e-8``.
+_UNIT_BETA_WIDTH: Final[float] = 1e-8
 
 
 def _sq(x: float) -> float:
@@ -406,13 +409,19 @@ class BjerksundStenslandApproximationEngine(
         b_t = ieee.log(d_d / rf_d)
         r_t = ieee.log(1.0 / rf_d)
 
-        beta = (0.5 - ieee.divide(b_t, variance)) + ieee.sqrt(_sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance))
+        # With q = 0 the radicand is a perfect square: rounding can take it below zero where r = -variance / 2.
+        beta = (0.5 - ieee.divide(b_t, variance)) + ieee.sqrt(
+            max(0.0, _sq(ieee.divide(b_t, variance) - 0.5) + ieee.divide(2.0 * r_t, variance))
+        )
 
         b_infinity = ieee.divide(beta, beta - 1.0) * x
         b0 = x if b_t == r_t else max(x, r_t / (r_t - b_t) * x)
         ht = ieee.divide(-(b_t + 2.0 * ieee.sqrt(variance)) * b0, b_infinity - b0)
 
-        i = b0 + (b_infinity - b0) * (1 - ieee.exp(ht))
+        # As beta tends to 1 the perpetual boundary runs to infinity; i and its derivatives tend to limits in a.
+        infinite_boundary = abs(beta - 1.0) < _UNIT_BETA_WIDTH
+        a = (b_t + 2.0 * ieee.sqrt(variance)) * b0
+        i = b0 + a if infinite_boundary else b0 + (b_infinity - b0) * (1 - ieee.exp(ht))
 
         fwd = s * d_d / rf_d
         q = ieee.divide(ieee.log(i / fwd), ieee.sqrt(variance))
@@ -470,7 +479,9 @@ class BjerksundStenslandApproximationEngine(
                 b0_dq * (b_infinity - b0) - b0 * (b_infinity_dq - b0_dq)
             ), _sq(b_infinity - b0))
             i_dq = (
-                b0_dq
+                b0_dq - tq * b0 + (b_t + 2.0 * ieee.sqrt(variance)) * b0_dq - ieee.divide(_sq(a) * beta_dq, 2 * x)
+                if infinite_boundary
+                else b0_dq
                 + (b_infinity_dq - b0_dq) * (1 - ieee.exp(ht))
                 - (b_infinity - b0) * ieee.exp(ht) * ht_dq
             )
@@ -527,7 +538,9 @@ class BjerksundStenslandApproximationEngine(
                 b0_dr * (b_infinity - b0) - b0 * (b_infinity_dr - b0_dr)
             ), _sq(b_infinity - b0))
             i_dr = (
-                b0_dr
+                b0_dr + tr * b0 + (b_t + 2.0 * ieee.sqrt(variance)) * b0_dr - ieee.divide(_sq(a) * beta_dr, 2 * x)
+                if infinite_boundary
+                else b0_dr
                 + (b_infinity_dr - b0_dr) * (1 - ieee.exp(ht))
                 - (b_infinity - b0) * ieee.exp(ht) * ht_dr
             )
@@ -597,7 +610,11 @@ class BjerksundStenslandApproximationEngine(
                 b_t + 2 * ieee.sqrt(variance)
             ) * b0, _sq(b_infinity - b0)) * b_infinity_dv
 
-            i_dv = b_infinity_dv * (1 - ieee.exp(ht)) - (b_infinity - b0) * ieee.exp(ht) * ht_dv
+            i_dv = (
+                ieee.divide(variance_dv, ieee.sqrt(variance)) * b0 - ieee.divide(_sq(a) * beta_dv, 2 * x)
+                if infinite_boundary
+                else b_infinity_dv * (1 - ieee.exp(ht)) - (b_infinity - b0) * ieee.exp(ht) * ht_dv
+            )
 
             results.vega = (
                 (

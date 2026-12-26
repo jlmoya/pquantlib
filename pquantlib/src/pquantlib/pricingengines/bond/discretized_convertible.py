@@ -1,7 +1,7 @@
 """DiscretizedConvertible — lattice-discretized convertible bond.
 
 # C++ parity: ql/pricingengines/bond/discretizedconvertible.{hpp,cpp}
-#             (v1.42.1).
+#             (v1.44.1).
 
 Reflects a :class:`ConvertibleBondArguments` onto a binomial lattice so the
 :class:`~pquantlib.methods.lattices.tsiveriotis_fernandes_lattice.TsiveriotisFernandesLattice`
@@ -67,27 +67,16 @@ class DiscretizedConvertible(DiscretizedAsset):
         self._process: GeneralizedBlackScholesProcess = process
         self._credit_spread: Quote = credit_spread
 
-        # C++ parity: discretizedconvertible.cpp:37-54.
-        # Filter dividends not yet occurred at settlement; build dividend
-        # value array (discounted dividend amounts) — note the C++ uses the
-        # *unfiltered* ``dividends`` for dividendValues_, sized to the
-        # *filtered* list. We replicate that exactly.
-        self._dividends: list[Dividend] = []
-        self._dividend_dates: list[Date] = []
-        for d in dividends:
-            if not d.has_occurred(args.settlement_date, False):
-                self._dividends.append(d)
-                self._dividend_dates.append(d.date())
-
-        self._dividend_values: Array = np.zeros(len(self._dividends), dtype=np.float64)
-
+        # C++ parity: discretizedconvertible.cpp:37-50. What is paid up to
+        # the settlement is not part of the bond.
+        self._dividends: list[Dividend] = [
+            d for d in dividends if not d.has_occurred(args.settlement_date, False)
+        ]
+        self._dividend_dates: list[Date] = [d.date() for d in self._dividends]
         rf = process.risk_free_rate()
-        ref_settlement = rf.reference_date()
-        for i, d in enumerate(dividends):
-            if i >= len(self._dividend_values):
-                break
-            if d.date() >= ref_settlement:
-                self._dividend_values[i] = d.amount() * rf.discount(d.date())
+        self._dividend_values: Array = np.array(
+            [d.amount() * rf.discount(d.date()) for d in self._dividends], dtype=np.float64
+        )
 
         day_counter = rf.day_counter()
         bond_settlement = args.settlement_date

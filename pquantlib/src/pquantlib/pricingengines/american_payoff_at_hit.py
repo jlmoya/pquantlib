@@ -1,6 +1,6 @@
 """AmericanPayoffAtHit — analytic American digital paying at the hitting time.
 
-# C++ parity: ql/pricingengines/americanpayoffathit.{hpp,cpp} (v1.43) —
+# C++ parity: ql/pricingengines/americanpayoffathit.{hpp,cpp} (v1.44.1) —
 # ``class AmericanPayoffAtHit``.
 
 Closed-form value of a one-touch (up-and-in / down-and-in) binary whose
@@ -50,6 +50,7 @@ from typing import Final
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.constants import M_TWOPI
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -67,6 +68,21 @@ from pquantlib.payoffs import (
 _QL_EPSILON: Final[float] = sys.float_info.epsilon
 
 
+def log_cumulative_normal(x: float) -> float:
+    """``log N(x)``, with the asymptotic tail where ``N(x)`` underflows.
+
+    # C++ parity: the unnamed-namespace ``logCumNormal`` of americanpayoffathit.cpp:27-34 and
+    # analyticbinarybarrierengine.cpp:34-41 (v1.44.1).
+    """
+    if x > -30.0:
+        return ieee.log(CumulativeNormalDistribution()(x))
+    z2 = 1.0 / (x * x)
+    return (
+        -0.5 * x * x
+        - ieee.log(-x)
+        - 0.5 * ieee.log(M_TWOPI)
+        + ieee.log1p(-z2 * (1.0 - z2 * (3.0 - 15.0 * z2)))
+    )
 
 
 class AmericanPayoffAtHit:
@@ -110,6 +126,9 @@ class AmericanPayoffAtHit:
             f = CumulativeNormalDistribution()
             self._cum_d1: float = f(self._d1)
             self._cum_d2: float = f(self._d2)
+            # N(-d) directly, since 1 - N(d) loses the tail to cancellation
+            cum_minus_d1 = f(-self._d1)
+            cum_minus_d2 = f(-self._d2)
             n_d1 = f.derivative(self._d1)
             n_d2 = f.derivative(self._d2)
         else:
@@ -124,13 +143,15 @@ class AmericanPayoffAtHit:
             self._cum_d2 = 1.0 if breached else 0.0
             n_d1 = 0.0
             n_d2 = 0.0
+            cum_minus_d1 = 1.0 - self._cum_d1
+            cum_minus_d2 = 1.0 - self._cum_d2
 
         if option_type == OptionType.Call:
             # up-and-in cash-(at-hit)-or-nothing option
             if self._strike > spot:
-                self._alpha: float = 1.0 - self._cum_d1  # N(-d1)
+                self._alpha: float = cum_minus_d1  # N(-d1)
                 self._dalpha_dd1: float = -n_d1  # -n(d1)
-                self._beta: float = 1.0 - self._cum_d2  # N(-d2)
+                self._beta: float = cum_minus_d2  # N(-d2)
                 self._dbeta_dd2: float = -n_d2  # -n(d2)
             else:
                 self._alpha = 0.5
@@ -163,6 +184,15 @@ class AmericanPayoffAtHit:
         else:
             self._forward = _power(self._strike / spot, self._mu_plus_lambda)
             self._x = _power(self._strike / spot, self._mu_minus_lambda)
+            # at small variance a power can overflow where the probability it
+            # multiplies underflows; the product is finite, so it is taken in logs
+            sign = -1.0 if option_type == OptionType.Call else 1.0
+            if not math.isfinite(self._forward) and variance >= _QL_EPSILON:
+                self._alpha, self._dalpha_dd1 = self._in_logs(self._mu_plus_lambda, self._d1, sign)
+                self._forward = 1.0
+            if not math.isfinite(self._x) and variance >= _QL_EPSILON:
+                self._beta, self._dbeta_dd2 = self._in_logs(self._mu_minus_lambda, self._d2, sign)
+                self._x = 1.0
 
         # K_ depends on the concrete binary payoff. C++ uses two successive
         # dynamic_pointer_casts; neither matches a PlainVanillaPayoff, which
@@ -172,6 +202,14 @@ class AmericanPayoffAtHit:
             self._k = payoff.cash_payoff()
         if isinstance(payoff, AssetOrNothingPayoff):
             self._k = spot if self._in_the_money else payoff.strike()
+
+    def _in_logs(self, exponent: float, d: float, sign: float) -> tuple[float, float]:
+        """``(H/S)^exponent`` times the probability of ``sign * d``, and times its derivative."""
+        power = exponent * self._log_h_s
+        return (
+            ieee.exp(power + log_cumulative_normal(sign * d)),
+            sign * ieee.exp(power - 0.5 * d * d - 0.5 * ieee.log(M_TWOPI)),
+        )
 
     # -- results ----------------------------------------------------------
 
@@ -289,4 +327,4 @@ class AmericanPayoffAtHit:
         )
 
 
-__all__ = ["AmericanPayoffAtHit"]
+__all__ = ["AmericanPayoffAtHit", "log_cumulative_normal"]

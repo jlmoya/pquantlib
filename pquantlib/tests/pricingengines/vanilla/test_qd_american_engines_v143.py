@@ -1,4 +1,4 @@
-"""Cross-validate the QD+ / QD-FP American engines against the C++ v1.43 probe.
+"""Cross-validate the QD+ / QD-FP American engines against the C++ probe.
 
 Reference: ``migration-harness/references/v143/pe/qdfp`` (probe source
 ``migration-harness/cpp/probes/v143_pe_qdfp/probe.cpp``).
@@ -18,21 +18,10 @@ reconstruct each case rather than restating constants.
 
 Tolerances
 ----------
-TIGHT is used where the quantity is algebraic and the two implementations
-evaluate the same closed form: :meth:`QdPlusAmericanEngine.x_max`, the
-Chebyshev node positions, and the iteration schemes' integrator fingerprints.
-
-LOOSE (1e-8 relative) is the tier for everything the engines *compute*: the
-boundary is the root of a transcendental equation solved only to the engine's
-own ``eps`` (1e-8 or 1e-10 in these cases), and the price is a quadrature of an
-integrand built on top of that root. Agreement is therefore governed by those
-tolerances, not by the last bits of the arithmetic. In practice the port does
-much better -- 347 of the 363 pinned numbers land inside TIGHT and the worst
-non-degenerate case is 1.3e-11 -- but LOOSE is what the algorithm entitles us
-to claim.
-
-One case needs more, and it is the tiny-volatility one; the derivation is in
-:func:`test_tiny_volatility_is_quadrature_limited`.
+TIGHT everywhere: the port takes the same steps as C++, in the solvers down to
+the number of evaluations and in the tanh-sinh rule down to the refinements, so
+that also the case with a volatility of 1e-6 over 40 years agrees, whose
+integrand is nearly a step.
 """
 
 from __future__ import annotations
@@ -94,13 +83,8 @@ FP_EQUATIONS: Final[dict[str, QdFpAmericanEngine.FixedPointEquation]] = {
     e.name: e for e in QdFpAmericanEngine.FixedPointEquation
 }
 
-# The one case whose disagreement exceeds LOOSE; see the dedicated test.
-TINY_VOL_CASE: Final[str] = "qdplus_tiny_vol_put_extremT_inside"
-
 # Cases that are not a plain "build the engine, price the option" sweep.
-_SPECIAL: Final[frozenset[str]] = frozenset(
-    {"qdplus_cash_or_nothing_payoff_is_accepted", "greeks_not_provided", TINY_VOL_CASE}
-)
+_SPECIAL: Final[frozenset[str]] = frozenset({"qdplus_cash_or_nothing_payoff_is_accepted", "greeks_not_provided"})
 
 
 def _names(prefix: str) -> list[str]:
@@ -267,16 +251,9 @@ def test_put_exercise_boundary_at_tau(name: str) -> None:
     The evaluation count is the sharpest structural check available: it is the
     number of ``QdPlusBoundaryEvaluator.__call__`` invocations, so it pins the
     bracket-widening loop, the per-solver iteration and the Halley/Brent
-    fallback all at once. It is asserted exactly for the three well-conditioned
-    markets.
-
-    Market ``m4`` (sigma = 1e-6 over 40 years) is the exception, and only by
-    one: the residual at the returned root is at the 1e-16 level -- e.g. C++
-    reports 4.4e-16 where this port reaches exactly 0.0 -- and Brent's
-    ``close(f_root, 0)`` test therefore costs or saves exactly one extra
-    iteration depending on which side of that the last bit lands. The value is
-    unaffected. A tolerance of one evaluation is the honest statement; a wrong
-    algorithm would be out by far more.
+    fallback all at once. Both agree also for market ``m4`` (sigma = 1e-6 over
+    40 years), where the last bit of the normal distribution decides about one
+    iteration.
     """
     case = CPP[name]
     inputs, expected = case["inputs"], case["expected"]
@@ -289,22 +266,13 @@ def test_put_exercise_boundary_at_tau(name: str) -> None:
         float(inputs["T"]),
         float(inputs["tau"]),
     )
-    tolerance.loose(boundary, float(expected["boundary"]))
-
-    slack = 1 if inputs["market"] == "m4" else 0
-    assert abs(evaluations - int(expected["evaluations"])) <= slack, (
-        f"{name}: {evaluations} evaluations, C++ reports {expected['evaluations']}"
-    )
+    tolerance.tight(boundary, float(expected["boundary"]))
+    assert evaluations == int(expected["evaluations"])
 
 
 @pytest.mark.parametrize("name", CURVE_CASES)
 def test_put_exercise_boundary_curve(name: str) -> None:
-    """The whole Chebyshev boundary interpolation, nodes and values.
-
-    ``nodes()`` is ``-cos(i pi / (n-1))``, evaluated identically on both sides,
-    so it is asserted at TIGHT; the interpolated values ride on the solved
-    boundary and get LOOSE.
-    """
+    """The whole Chebyshev boundary interpolation, nodes and values."""
     case = CPP[name]
     inputs, expected = case["inputs"], case["expected"]
     interp = _boundary_curve(inputs)
@@ -313,13 +281,13 @@ def test_put_exercise_boundary_curve(name: str) -> None:
     assert len(nodes) == len(expected["nodes"])
     for i, z in enumerate(nodes):
         tolerance.tight(float(z), float(expected["nodes"][i]))
-        tolerance.loose(
+        tolerance.tight(
             interp(float(z), allow_extrapolation=True),
             float(expected["node_values"][i]),
         )
 
     for i, z in enumerate(inputs["z"]):
-        tolerance.loose(
+        tolerance.tight(
             interp(float(z), allow_extrapolation=True), float(expected["values"][i])
         )
 
@@ -346,7 +314,7 @@ def test_add_on_value(name: str) -> None:
         interp,
     )
     for i, z in enumerate(inputs["z"]):
-        tolerance.loose(add_on(float(z)), float(expected["values"][i]))
+        tolerance.tight(add_on(float(z)), float(expected["values"][i]))
 
 
 # --- iteration schemes ------------------------------------------------------
@@ -466,7 +434,7 @@ def test_static_schemes_are_shared_instances() -> None:
 
 @pytest.mark.parametrize("name", ENGINE_CASES)
 def test_engine_npv(name: str) -> None:
-    """Every priced probe case, through the instrument, at LOOSE.
+    """Every priced probe case, through the instrument, at TIGHT.
 
     The sweep covers both engines over the shared degenerate-input battery
     (zero/tiny strike, zero spot with ``r`` of either sign, the ``r <= 0 and
@@ -486,7 +454,7 @@ def test_engine_npv(name: str) -> None:
         with pytest.raises(LibraryException, match="double-boundary case"):
             option.npv()
     else:
-        tolerance.loose(option.npv(), float(expected["npv"]))
+        tolerance.tight(option.npv(), float(expected["npv"]))
 
 
 def test_solver_types_agree_with_each_other() -> None:
@@ -495,9 +463,7 @@ def test_solver_types_agree_with_each_other() -> None:
     They are pinned individually against C++ by :func:`test_engine_npv`; this
     adds the cross-check that the *port's* five agree, which is what fails if a
     port quietly routes every ``SolverType`` to one implementation and then
-    drifts. ``eps = 1e-10`` is the requested root accuracy and the boundary
-    enters the price roughly linearly, so 1e-8 absolute on a ~23 NPV is a
-    generous but non-vacuous band -- the solvers actually agree to 1.3e-13.
+    drifts.
     """
     prices = [
         float(CPP[f"qdplus_standard_put_{s}"]["expected"]["npv"])
@@ -517,9 +483,8 @@ def test_solver_types_agree_with_each_other() -> None:
         )
         got.append(option.npv())
 
-    assert max(got) - min(got) < 1e-8
     for value in got:
-        tolerance.loose(value, prices[0])
+        tolerance.tight(value, prices[0])
 
 
 @pytest.mark.parametrize(
@@ -544,57 +509,8 @@ def test_auto_selects_the_documented_fixed_point_equation(family: str) -> None:
     auto = option.npv()
 
     expected_auto = a if abs(float(inputs["r"]) - float(inputs["q"])) < 0.001 else b
-    tolerance.loose(auto, expected_auto)
-    tolerance.loose(auto, float(CPP[f"{family}_Auto"]["expected"]["npv"]))
-
-
-def test_tiny_volatility_is_quadrature_limited() -> None:
-    """sigma = 1e-6 over 40 years: agreement is capped by the quadrature.
-
-    This is the only pinned number in the reference where the port and C++
-    differ by more than LOOSE (observed: 1.60e-5 absolute on an NPV of
-    ~1.0898e2, i.e. 1.46e-7 relative). The disagreement is localised, and
-    localising it is why the probe pins market ``m4`` at three separate levels:
-
-    * ``boundary_m4_*`` -- the solved boundary agrees to 5e-16 relative;
-    * ``add_on_value_m4_n8`` -- the integrand agrees at TIGHT at every sampled
-      ``z``;
-    * only the *integral* of that integrand differs.
-
-    The integrand is a near-step. ``v = vol sqrt(t)`` is about 6e-6, so
-    ``dp = log(S dq / (b dr)) / v`` is amplified by 1e6 and ``Phi(-dp)`` climbs
-    from 1e-301 to its plateau of 3.76 across ``z`` in [2.76, 3.05]. Neither
-    implementation converges on it inside the 15 refinements QuantLib's
-    ``TanhSinhIntegral`` defaults to: this port reports an absolute error
-    estimate of 1.8e-7 and still moves by 1.6e-7 when allowed 20 refinements,
-    and C++'s answer sits 1.6e-5 from the converged value -- boost stops
-    earlier, so C++ is the *less* accurate of the two here.
-
-    The bound is therefore taken from what upstream itself claims for exactly
-    this parameter set: ``test-suite/americanoption.cpp`` lists
-    ``{Option::Put, 100.0, 120.0, 4*3650, 1e-6, 0.01, 0.50,
-    108.980920365700442, 1e-4}`` -- a precision of 1e-4, not 1e-8. The observed
-    difference is a factor of 6 inside that, and a genuine porting error in
-    this cluster moves the price by percent (FP-A vs FP-B differ in the 5th
-    figure), so nothing is given up by using it.
-    """
-    case = CPP[TINY_VOL_CASE]
-    inputs = case["inputs"]
-    assert float(inputs["volatility"]) == 1e-6
-    option = _american_option(inputs)
-    option.set_pricing_engine(_engine_from(inputs))
-    tolerance.custom(
-        option.npv(),
-        float(case["expected"]["npv"]),
-        abs_tol=1e-4,
-        rel_tol=0.0,
-        reason=(
-            "near-step add-on integrand (v = vol*sqrt(t) ~ 6e-6 amplifies dp by 1e6); "
-            "neither boost's tanh-sinh nor this port converges within the 15-refinement "
-            "budget. Bound is upstream's own precision for this exact parameter set "
-            "(test-suite/americanoption.cpp, 'zero vol put 1': 1e-4)."
-        ),
-    )
+    tolerance.tight(auto, expected_auto)
+    tolerance.tight(auto, float(CPP[f"{family}_Auto"]["expected"]["npv"]))
 
 
 # --- guards, and the results the engines do not fill ------------------------
@@ -648,10 +564,10 @@ def test_guards_raise(name: str) -> None:
 def test_cash_or_nothing_payoff_is_accepted() -> None:
     """The guard is *striked*, not *plain vanilla*.
 
-    ``QdPutCallParityEngine::calculate`` only ever reads ``strike()`` and
-    ``optionType()`` off the payoff, so a ``CashOrNothingPayoff`` is accepted
-    and priced exactly as the plain-vanilla payoff with the same strike -- the
-    cash amount is ignored. Pinned so a port does not "helpfully" tighten the
+    ``QdPutCallParityEngine::calculate`` prices from ``strike()`` and
+    ``optionType()`` alone, so a ``CashOrNothingPayoff`` is accepted and priced
+    as the plain-vanilla payoff with the same strike -- the cash amount counts
+    only as the exercise value, below which the price does not fall. Pinned so a port does not "helpfully" tighten the
     check to plain vanilla, which would turn a wrong-but-C++-faithful answer
     into an exception.
     """
@@ -669,8 +585,8 @@ def test_cash_or_nothing_payoff_is_accepted() -> None:
     plain = _american_option(inputs)
     plain.set_pricing_engine(_engine_from(inputs))
 
-    tolerance.loose(cash.npv(), float(expected["npv"]))
-    tolerance.loose(plain.npv(), float(expected["plain_vanilla_npv"]))
+    tolerance.tight(cash.npv(), float(expected["npv"]))
+    tolerance.tight(plain.npv(), float(expected["plain_vanilla_npv"]))
     tolerance.exact(cash.npv(), plain.npv())
 
 
@@ -687,7 +603,7 @@ def test_no_greeks_are_provided() -> None:
     option.set_pricing_engine(
         QdFpAmericanEngine(_process_from(inputs), None, QdFpAmericanEngine.FixedPointEquation.Auto)
     )
-    tolerance.loose(option.npv(), float(expected["npv"]))
+    tolerance.tight(option.npv(), float(expected["npv"]))
 
     for greek in ("delta", "gamma", "theta", "vega", "rho"):
         assert expected[f"{greek}_throws"] is True

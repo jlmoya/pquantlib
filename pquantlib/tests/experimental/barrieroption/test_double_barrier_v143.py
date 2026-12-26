@@ -1,4 +1,4 @@
-"""Cross-validate the v1.43 ``ql/experimental/barrieroption`` wave.
+"""Cross-validate ``ql/experimental/barrieroption`` with C++ v1.44.1.
 
 Probe source: migration-harness/cpp/probes/v143_experimental_barrier/probe.cpp
 Reference:    migration-harness/references/v143/experimental/barrier.json
@@ -30,7 +30,9 @@ MC assertion therefore pins the C++ NPV and error estimate at TIGHT; a broken
 path pricer or a shifted RNG stream fails loudly instead of hiding inside a
 confidence interval.
 
-.. rubric:: The two assertions that are not TIGHT
+.. rubric:: The assertions that are not TIGHT
+
+:func:`_assert_perturbative_price` says why prices with few points are not.
 
 ``suowang_ki_put_wide`` is a knock-in whose value is built as
 ``european - barrierOut`` from two numbers near 4.70 whose difference is
@@ -40,8 +42,8 @@ docstring for the arithmetic. Everything else in this module is TIGHT.
 
 .. rubric:: Two C++ defects reproduced verbatim
 
-``PNTGND`` squares nothing where Genz's Fortran squares the numerator
-(``std::pow(BA - R*BB, 0.5)`` for ``(BA-R*BB)**2``), which makes ``FT`` NaN
+``PNTGND`` takes a root where Genz's Fortran squares the numerator
+(``std::sqrt(BA - R*BB)`` for ``(BA-R*BB)**2``), which makes ``FT`` NaN
 whenever ``BA - R*BB < 0``. The NaN propagates through the Kronrod rule into
 ``tvtl``'s final ``max(ZRO, min(TVT, ONE))``, and because both C++'s
 ``std::max``/``std::min`` and Python's ``max``/``min`` return their first
@@ -169,7 +171,7 @@ def pinned_evaluation_date() -> Iterator[None]:
 # ---------------------------------------------------------------------------
 #
 # ``PHID``, ``ND2``, ``tvtl`` and friends live in an anonymous namespace inside
-# perturbativebarrieroptionengine.cpp (:50-90), so they are not linkable; the
+# perturbativebarrieroptionengine.cpp, so they are not linkable; the
 # probe reaches them by ``#include``-ing the translation unit itself. The port
 # spells that namespace as module-level underscore names, and the tests reach
 # them through the module dict — the same deliberate breach, made explicit —
@@ -192,7 +194,7 @@ _ff: _Fn5 = _NUMERICS["_ff"]
 _v: _Fn5 = _NUMERICS["_v"]
 _llold: _Fn6 = _NUMERICS["_llold"]
 _tvtl: Callable[[int, list[float], list[float], float], float] = _NUMERICS["_tvtl"]
-_derivn3: Callable[[list[float], list[float], int], float] = _NUMERICS["_derivn3"]
+_derivn3: Callable[[list[float], list[float], list[float], int], float] = _NUMERICS["_derivn3"]
 _pntgnd: Callable[
     [int, float, float, float, float, float, float, float], float
 ] = _NUMERICS["_pntgnd"]
@@ -1648,7 +1650,7 @@ class TestSuoWangDoubleBarrierEngine:
 # ---------------------------------------------------------------------------
 
 # (tag, spot, strike, barrier, q, r, vol@+90d, vol@+180d, days, order,
-#  zeroGamma) — probe.cpp ``PerturbCase cases[12]``.
+#  zeroGamma) — probe.cpp ``PerturbCase``; the numbers of points are recorded.
 _PERT_CASES: list[tuple[str, float, float, float, float, float, float, float, int, int, bool]] = [
     ("ref_o0", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 0, False),
     ("ref_o1", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, False),
@@ -1662,6 +1664,8 @@ _PERT_CASES: list[tuple[str, float, float, float, float, float, float, float, in
     ("near_barrier_o1", 100.0, 105.0, 100.5, 0.02, 0.03, 0.105, 0.11, 180, 1, False),
     ("near_barrier_o1_zg", 100.0, 105.0, 100.5, 0.02, 0.03, 0.105, 0.11, 180, 1, True),
     ("short_o1", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 90, 1, False),
+    ("ref_o1_one_point", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, False),
+    ("ref_o1_coarse", 100.0, 101.0, 101.0, 0.02, 0.03, 0.105, 0.11, 180, 1, False),
 ]
 
 
@@ -1681,9 +1685,49 @@ def _pert_process(
     )
 
 
+def _perturbative_barrier_option_value(
+    order: int, npoint: int = 1000, npoint2: int = 100
+) -> float:
+    """# C++ parity: ``perturbativeBarrierOptionValue`` (test-suite/barrieroption.cpp)."""
+    option = BarrierOption(
+        BarrierType.UpOut,
+        101.0,
+        0.0,
+        PlainVanillaPayoff(OptionType.Put, 101.0),
+        EuropeanExercise(_TODAY + 180),
+    )
+    option.set_pricing_engine(
+        PerturbativeBarrierOptionEngine(
+            _pert_process(100.0, 0.02, 0.03, 0.105, 0.11), order, False, npoint, npoint2
+        )
+    )
+    return option.npv()
+
+
+def _assert_perturbative_price(value: float, cpp: dict[str, Any], tag: str) -> None:
+    """Compare a price with C++.
+
+    The forward rate of a point in time is a difference quotient over 1e-4
+    years, so that the last digit of a discount factor is 1e-12 of a rate.
+    Over 1000 points this averages out, over a few of them it does not: those
+    prices may be as far off as C++ moves with the noise of its own rates.
+    """
+    expected = cpp[f"pert_{tag}_npv"]
+    if cpp[f"pert_{tag}_npoint"] >= 1000:
+        tight(value, expected, reason=tag)
+    else:
+        custom(
+            value,
+            expected,
+            abs_tol=cpp[f"pert_{tag}_change"],
+            rel_tol=1.0e-12,
+            reason=f"{tag}: noise of the forward rates, measured in C++",
+        )
+
+
 class TestPerturbativeBarrierOptionEngine:
     """# C++ parity: ``PerturbativeBarrierOptionEngine``
-    # (perturbativebarrieroptionengine.hpp:40-51 + .cpp:1516-1547)."""
+    # (perturbativebarrieroptionengine.hpp:40-55 + .cpp:1486-1527)."""
 
     @pytest.mark.parametrize(
         (
@@ -1718,33 +1762,51 @@ class TestPerturbativeBarrierOptionEngine:
             EuropeanExercise(ex_date),
         )
         option.set_pricing_engine(
-            PerturbativeBarrierOptionEngine(process, order, zero_gamma)
+            PerturbativeBarrierOptionEngine(
+                process,
+                order,
+                zero_gamma,
+                cpp[f"pert_{tag}_npoint"],
+                cpp[f"pert_{tag}_npoint2"],
+            )
         )
         prefix = f"pert_{tag}"
         assert ex_date.serial_number() == cpp[prefix + "_ex_date_serial"]
         assert order == cpp[prefix + "_order"]
         assert zero_gamma is cpp[prefix + "_zero_gamma"]
         tight(process.time(ex_date), cpp[prefix + "_tau_max"], reason="tau max")
-        tight(option.npv(), cpp[prefix + "_npv"], reason="npv")
+        _assert_perturbative_price(option.npv(), cpp, tag)
 
     @pytest.mark.parametrize(
-        ("key", "barrier_type", "rebate", "option_type", "order", "message"),
+        ("key", "barrier_type", "rebate", "option_type", "order", "npoint", "npoint2"),
         [
             (
                 "pert_down_out_throws", BarrierType.DownOut, 0.0, OptionType.Put, 1,
-                "only manages up-and-out options",
+                1000, 100,
             ),
             (
                 "pert_rebate_throws", BarrierType.UpOut, 1.0, OptionType.Put, 1,
-                "does not manage non-null rebates",
+                1000, 100,
             ),
             (
                 "pert_call_throws", BarrierType.UpOut, 0.0, OptionType.Call, 1,
-                "only manages put options",
+                1000, 100,
             ),
             (
                 "pert_order_3_throws", BarrierType.UpOut, 0.0, OptionType.Put, 3,
-                "order must be <= 2",
+                0, 100,
+            ),
+            (
+                "pert_no_points_throws", BarrierType.UpOut, 0.0, OptionType.Put, 0,
+                0, 100,
+            ),
+            (
+                "pert_no_points2_throws", BarrierType.UpOut, 0.0, OptionType.Put, 0,
+                1000, 0,
+            ),
+            (
+                "pert_no_points_rebate_throws", BarrierType.UpOut, 1.0, OptionType.Put, 1,
+                0, 100,
             ),
         ],
     )
@@ -1756,9 +1818,10 @@ class TestPerturbativeBarrierOptionEngine:
         rebate: float,
         option_type: OptionType,
         order: int,
-        message: str,
+        npoint: int,
+        npoint2: int,
     ) -> None:
-        """# C++ parity: the four QL_REQUIREs of ``calculate`` (.cpp:1518-1536)."""
+        """# C++ parity: the QL_REQUIREs of ``calculate`` (.cpp:1496-1516), in their order."""
         assert cpp[key] is True
         process = _make_bsm(100.0, 0.02, 0.03, 0.11, _ACT360)
         option = BarrierOption(
@@ -1769,19 +1832,37 @@ class TestPerturbativeBarrierOptionEngine:
             EuropeanExercise(_TODAY + 180),
         )
         option.set_pricing_engine(
-            PerturbativeBarrierOptionEngine(process, order, False)
+            PerturbativeBarrierOptionEngine(process, order, False, npoint, npoint2)
         )
-        with pytest.raises(LibraryException, match=message):
+        with pytest.raises(LibraryException) as error:
             option.npv()
+        assert str(error.value) == cpp[f"{key}_message"]
+
+    def test_perturbative_order0(self) -> None:
+        """# C++ parity: testPerturbativeOrder0 (barrieroption.cpp, v1.44.1)."""
+        assert abs(_perturbative_barrier_option_value(0) - 0.897365) <= 1.0e-6
+
+    def test_perturbative_order1(self) -> None:
+        """# C++ parity: testPerturbativeOrder1 (barrieroption.cpp, v1.44.1)."""
+        assert abs(_perturbative_barrier_option_value(1) - 0.894374) <= 1.0e-6
+
+    def test_perturbative_order2_fast(self, cpp: dict[str, Any]) -> None:
+        """# C++ parity: testPerturbativeOrder2Fast (barrieroption.cpp, v1.44.1).
+
+        testPerturbativeOrder2FullResolution is the same with 1000 x 100
+        points, which would take some ten minutes here. What C++ gives for it
+        is recorded and compared with the same number.
+        """
+        value = _perturbative_barrier_option_value(2, 100, 10)
+        assert abs(value - 0.8943769) <= 1.0e-6
+        _assert_perturbative_price(value, cpp, "ref_o2_fast")
+        assert abs(cpp["pert_ref_o2_full_npv"] - 0.8943769) <= 1.0e-6
 
 
 class TestPerturbativeInternals:
     """The transliterated Fortran numerics, pinned one function at a time.
 
-    Order-2 pricing is "Too slow, skip" even in the C++ test suite
-    (test-suite/barrieroption.cpp ``testPerturbative``), so the helpers the
-    second-order term composes can only be cross-validated individually. The
-    probe reaches them by ``#include``-ing the engine's translation unit.
+    The probe reaches them by ``#include``-ing the engine's translation unit.
     """
 
     def test_phid(self, cpp: dict[str, Any]) -> None:
@@ -1850,13 +1931,12 @@ class TestPerturbativeInternals:
     def test_pntgnd_defect_produces_nan(self) -> None:
         """# C++ parity note (DEFECT, reproduced verbatim):
 
-            FT = std::pow(( BA - R*BB ),0.5)/RR + BB*BB;
+            FT = std::sqrt(BA - R*BB)/RR + BB*BB;
 
-        (perturbativebarrieroptionengine.cpp:1263). Genz's Fortran has
-        ``FT = ( (BA-R*BB)**2/RR + BB**2 )`` — the exponent should be 2, not
-        0.5, and the square should be inside the division. With ``BA - R*BB``
-        negative, ``std::pow`` of a negative base to 0.5 is NaN, and the NaN
-        reaches the result.
+        (perturbativebarrieroptionengine.cpp:1260). Genz's Fortran has
+        ``FT = ( (BA-R*BB)**2/RR + BB**2 )`` — a square, not a root. With
+        ``BA - R*BB`` negative the root is NaN, and the NaN reaches the
+        result.
         """
         # BA - R*BB = 0.3 - 0.4 * (-0.6) ... choose arguments that go negative:
         ba, bb, bc, ra, rb, r, rr = -0.6, 0.3, 0.9, 0.35, 0.7, 0.5, 0.84
@@ -1884,9 +1964,10 @@ class TestPerturbativeInternals:
     def test_derivn3(self, cpp: dict[str, Any]) -> None:
         limit = [0.0, 0.3, -0.6, 0.9]
         sigmarho = [0.0, 0.5, 0.35, 0.7]
+        sigma = [0.0, *(math.sqrt(1.0 - rho * rho) for rho in sigmarho[1:])]
         for idx in (1, 2, 3):
             tight(
-                _derivn3(list(limit), list(sigmarho), idx),
+                _derivn3(list(limit), list(sigmarho), sigma, idx),
                 cpp[f"int_derivn3_{idx}"],
                 reason=f"derivn3 idx={idx}",
             )
@@ -1914,8 +1995,8 @@ class TestPerturbativeInternals:
     def test_ddff_uses_tt_minus_p_where_dff_uses_tt_minus_s(self) -> None:
         """# C++ parity note (DEFECT, reproduced verbatim):
 
-            dff  : aa=exp((b*b-(1.0-gm)*(1.0-gm))*(tt-s)/4.0);   // :512
-            ddff : aa=exp((b*b-(1.0-gm)*(1.0-gm))*(tt-p)/4.0);   // :606
+            dff  : aa=exp((b*b-(1.0-gm)*(1.0-gm))*(tt-s)/4.0);   // :523
+            ddff : aa=exp((b*b-(1.0-gm)*(1.0-gm))*(tt-p)/4.0);   // :616
 
         ``ddff`` is documented as d/da of ``dff``, and that derivative cannot
         touch the exponential prefactor (it has no ``a`` in it), so the two
@@ -1988,11 +2069,59 @@ class TestPerturbativeInternals:
 
         tight(
             _barrier_upd(
-                kprice, stock, hbarr, 0.0, 0.5, iord, igm,
+                kprice, stock, hbarr, 0.0, 0.5, iord, igm, 1000, 100,
                 integr, integalpha, integs, alpha, sigmaq,
             ),
             cpp["int_barrierupd_" + tag],
             reason=f"BarrierUPD {tag}",
+        )
+
+    @pytest.mark.parametrize(
+        "tag",
+        [
+            "o0",
+            "o0_gm0",
+            "o1_one_point",
+            "o1",
+            "o1_gm0",
+            "o2_one_point",
+            "o2",
+            "o2_gm0",
+            "o2_strike_below",
+            "o2_strike_below_gm0",
+            "o2_strike_above",
+            "o2_near_barrier",
+            "o2_short",
+        ],
+    )
+    def test_barrier_upd_with_moving_curves(self, cpp: dict[str, Any], tag: str) -> None:
+        """The three orders with rates and a variance that depend on time.
+
+        Their integrals are in closed form, so nothing but the expansion shows.
+        """
+
+        def integr(t1: float, t2: float) -> float:
+            return 0.03 * (t2 - t1) + 0.01 * (t2 * t2 - t1 * t1)
+
+        def integalpha(t1: float, t2: float) -> float:
+            return 0.01 * (t2 - t1) + 0.015 * (t2 * t2 - t1 * t1)
+
+        def integs(t1: float, t2: float) -> float:
+            return 0.01 * (t2 - t1) + 0.005 * (t2 * t2 - t1 * t1)
+
+        def alpha(t: float) -> float:
+            return 0.01 + 0.03 * t
+
+        def sigmaq(t: float) -> float:
+            return 0.01 + 0.01 * t
+
+        kprice, stock, hbarr, taumax, *counts = cpp[f"int_moving_{tag}_inputs"]
+        tight(
+            _barrier_upd(
+                kprice, stock, hbarr, 0.0, taumax, *(int(n) for n in counts),
+                integr, integalpha, integs, alpha, sigmaq,
+            ),
+            cpp[f"int_moving_{tag}"],
         )
 
     def test_first_order_term_vanishes_for_flat_curves(self, cpp: dict[str, Any]) -> None:

@@ -1,7 +1,12 @@
 {
  "cases": [
   {
-   "expected": "delta not provided",
+   "expected": [
+    10.0,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -41,7 +46,12 @@
    "name": "Derman-Kani, JarrowRudd, no drift, 90"
   },
   {
-   "expected": "delta not provided",
+   "expected": [
+    0.0,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -81,7 +91,12 @@
    "name": "Derman-Kani, JarrowRudd, no drift, 100"
   },
   {
-   "expected": "delta not provided",
+   "expected": [
+    12.533933851173414,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -121,7 +136,12 @@
    "name": "Derman-Kani, JarrowRudd, drift, 90"
   },
   {
-   "expected": "delta not provided",
+   "expected": [
+    2.9260394596501857,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.01,
     "r": 0.04,
@@ -281,7 +301,12 @@
    "name": "Derman-Kani, CoxRossRubinstein, drift, 100"
   },
   {
-   "expected": "delta not provided",
+   "expected": [
+    10.0,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.03,
     "r": 0.03,
@@ -321,7 +346,12 @@
    "name": "Derman-Kani, AdditiveEQPBinomialTree, no drift, 90"
   },
   {
-   "expected": "delta not provided",
+   "expected": [
+    0.0,
+    "delta not provided",
+    "gamma not provided",
+    "theta not provided"
+   ],
    "inputs": {
     "q": 0.03,
     "r": 0.03,

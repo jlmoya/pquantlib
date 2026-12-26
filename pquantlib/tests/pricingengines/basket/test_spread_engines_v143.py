@@ -1,4 +1,4 @@
-"""Cross-validate the two v1.43 spread engines against the C++ probe.
+"""Cross-validate the two spread engines that are new in v1.43 against C++ v1.44.1.
 
 Reference: ``migration-harness/references/v143/spread/engines``.
 
@@ -25,7 +25,7 @@ because a Gauss-Lobatto integral of a Black price involves no cancellation.
 The copula engine does, and for a specific reason rather than as a concession.
 Its marginals come from :class:`SmileSectionRNDCalculator`, whose CDF grid is
 built from finite differences of option prices and is therefore
-cancellation-limited at ``2 * eps * max(F, K) / gap`` — see that class's test
+cancellation-limited at ``2 * eps * max(F, K) / gap``, with a gap of 2e-6 of the strike — see that class's test
 for the derivation. Inverting the grid turns that CDF floor into a *strike*
 floor: since the density in strike space is ``pdf(ln S) / S``, a CDF error
 ``dC`` becomes a strike error
@@ -112,9 +112,9 @@ SVI_2 = (0.02, 0.08, 0.25, -0.30, 0.0)
 _REL_TOL = 1.0e-8
 _ABS_TOL = 1.0e-9
 
-# The SmileSection digital-price gap, which sets the CDF floor the copula
-# marginals inherit. Same constant as in the SmileSectionRNDCalculator test.
-_CDF_GAP = 1.0e-5
+# The gap of the digital prices relative to the strike, which sets the CDF floor the
+# copula marginals inherit. Same constant as in the SmileSectionRNDCalculator test.
+_CDF_GAP = 2.0e-6
 _EPS = sys.float_info.epsilon
 
 
@@ -137,7 +137,7 @@ def _leg_strike_floor(
     marginal = SmileSectionRNDCalculator(
         AtmSmileSection(base=process.black_volatility().smile_section_at_time(t), atm=fwd)
     )
-    cdf_floor = 2.0 * _EPS * fwd / _CDF_GAP
+    cdf_floor = 2.0 * _EPS / _CDF_GAP
     return cdf_floor * fwd / abs(marginal.pdf(math.log(fwd)))
 
 
@@ -469,6 +469,34 @@ def test_gaussian_copula_spread_engine(cpp: dict[str, Any]) -> None:
         )
         checked += 1
     assert checked > 20, f"expected the probe to carry copula cases, got {checked}"
+
+
+@pytest.mark.parametrize("c", [0.7, 1.0, 1.5, 2.0])
+def test_gaussian_copula_spread_engine_parity_across_vols(c: float) -> None:
+    """Parity needs each marginal to price its own forward, which fat wings put to the test.
+
+    # C++ parity: testGaussianCopulaSpreadEngineParityAcrossVols (basketoption.cpp, v1.44.1).
+    """
+    f1, f2, strike = 50.0, 30.0, 20.0
+    risk_free = _flat_curve(0.0)
+    engine = GaussianCopulaSpreadEngine(
+        BlackProcess(
+            x0=SimpleQuote(f1),
+            risk_free_ts=risk_free,
+            black_vol_ts=_svi_vol(f1, (c * c * 0.1125, c * c * 0.10, 0.10, 0.525, 0.0)),
+        ),
+        BlackProcess(
+            x0=SimpleQuote(f2),
+            risk_free_ts=risk_free,
+            black_vol_ts=_svi_vol(f2, (c * c * 0.08, c * c * 0.10, 0.10, 0.18, 0.0)),
+        ),
+        0.5,
+    )
+    call, put = _spread_option("Call", strike), _spread_option("Put", strike)
+    call.set_pricing_engine(engine)
+    put.set_pricing_engine(engine)
+    forward = (call.npv() - put.npv()) / risk_free.discount(MATURITY)
+    assert abs(forward - (f1 - f2 - strike)) / f1 <= 1.0e-4
 
 
 def test_atm_override_is_observable(cpp: dict[str, Any]) -> None:
