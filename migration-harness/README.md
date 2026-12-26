@@ -63,6 +63,34 @@ int main() {
 }
 ```
 
+## Legacy Java references
+
+Two files in `references/cluster/` come from Java. They are separate from the C++ probes.
+To check them, build the matching JQuantLib checkout with `mvn test-compile`. From the
+PQuantLib repository root, set `J` to that checkout and `SLF4J` to the SLF4J API jar
+from its Maven classpath. This comparison leaves the saved files intact.
+
+```bash
+set -e
+work=$(mktemp -d)
+cp="$work:$J/jquantlib/target/classes:$J/jquantlib-helpers/target/classes:$SLF4J"
+javac -cp "$cp" -d "$work" \
+  "$J/jquantlib-contrib/src/main/java/org/jquantlib/math/randomnumbers/XorShiftRandom.java" \
+  migration-harness/java/Ws{1,2}Emitter.java
+for n in 1 2; do
+  name=ws1
+  if [ "$n" = 2 ]; then name=ws2_java; fi
+  for r in 1 2 3; do
+    java -cp "$cp" "Ws${n}Emitter" > "$work/$name.$r.json"
+    cmp "migration-harness/references/cluster/$name.json" "$work/$name.$r.json"
+  done
+done
+```
+
+The legacy dividend helpers share a price grid at the first rollback. This affects
+delta and gamma. The Java files preserve that convention. QuantLib v1.44.1 has
+no direct counterpart to those helpers.
+
 ## Notes
 
 - All probe binaries are built with the same C++ standard library and optimization flags as QuantLib v1.44.1's recommended build.

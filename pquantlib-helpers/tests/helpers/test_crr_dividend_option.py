@@ -210,7 +210,7 @@ class TestCRREuropeanGreeksSanity:
         assert rho < 0.0, f"rho expected negative for a put; got {rho}"
 
     def test_rho_order_of_magnitude(self) -> None:
-        """For a ~1Y OTM put, |rho| should be in (0, 100)."""
+        """For this one-year in-the-money put, the magnitude of rho is between 0 and 100."""
         option = _make_european()
         rho = option.rho()
         assert -100.0 < rho < 0.0, f"rho out of expected range: {rho}"

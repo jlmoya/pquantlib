@@ -32,9 +32,8 @@ Both engines reach ``tight`` (abs 1e-14 / rel 1e-12) against the Java reference:
   (Before the swap fix the European path drifted with ``timeSteps`` to a ~7e-8
   relative bias — a real algorithm divergence, NOT a cross-runtime libm floor.)
 
-Greeks: theta is emitted as 0.0 by the Java emitter (the helper's
-date-perturbation theta path is not exercised in the reference), so it is not
-asserted.
+The Java emitter calls the helper's date-perturbation theta method. The settlement
+curves stay fixed, giving zero. The dividend helper tests check this value.
 """
 
 from __future__ import annotations

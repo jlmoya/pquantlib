@@ -1,4 +1,4 @@
-"""VanillaOption — single-asset option with no discrete dividends or barriers.
+"""VanillaOption — single-asset option with a strike and no barrier.
 
 # C++ parity: ql/instruments/vanillaoption.{hpp,cpp} —
 # ``class VanillaOption : public OneAssetOption``.
@@ -8,8 +8,9 @@ A vanilla option is a OneAssetOption whose payoff is a
 exercise is European / American / Bermudan.
 
 C++ exposes an ``impliedVolatility`` helper that constructs an engine
-(``AnalyticEuropeanEngine`` for European; ``FdBlackScholesVanillaEngine``
-for American/Bermudan) and runs a Brent solver on
+for each exercise type. European options use ``AnalyticEuropeanEngine`` or
+``AnalyticDividendEuropeanEngine`` with a dividend schedule. American and
+Bermudan options use ``FdBlackScholesVanillaEngine``. Brent solves
 ``engine_value(vol) - target = 0``. The Python port mirrors this
 behaviour, delegating the process clone and the Brent solve to
 ``ImpliedVolatilityHelper`` — which is what C++'s own
@@ -79,9 +80,8 @@ class VanillaOption(OneAssetOption):
         3. Brent-solve ``f(x) = engine_value(x) - target_value``
            on ``[min_vol, max_vol]``.
 
-        The accuracy default matches C++ at 1e-4 — the FD engine
-        only converges to LOOSE tolerance, so finer thresholds would
-        not be meaningful for American options.
+        The default solver accuracy is 1e-4, as in C++. A smaller value tightens
+        the root search. Finite-difference pricing also depends on the grid.
         """
         qassert.require(not self.is_expired(), "option expired")
 

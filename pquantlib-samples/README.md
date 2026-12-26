@@ -49,7 +49,8 @@ Each module also exposes a `run()` function. The [registry](src/pquantlib_sample
 
 ## Shorter runs
 
-The defaults match the C++ programs. MarketModels can take hours. For the smaller runs used by the
+BasketLosses and LatentModel use 100,000 simulations by default in both Python and C++.
+MarketModels can take hours. For the smaller runs used by the
 [line-by-line comparisons](tests/samples/test_longer_examples.py), pass the sizes explicitly in Python.
 
 ```python

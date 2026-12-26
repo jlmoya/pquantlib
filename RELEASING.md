@@ -31,21 +31,27 @@ reviewers under *Settings → Environments* if you want a manual approval gate b
 
 ## Cutting a release
 
-1. **Bump the version** in [`pquantlib/pyproject.toml`](pquantlib/pyproject.toml) (`version = "X.Y.Z"`)
-   and sync the lockfile:
+1. **Verify the version** in [`pquantlib/pyproject.toml`](pquantlib/pyproject.toml) (`version = "X.Y.Z"`)
+   and sync the lockfile if needed. For 1.44.1 the version is already set. Select the exact
+   qualified commit for the TestPyPI workflow and for the release tag. If the package changes,
+   repeat verification before publishing. For a future version bump:
    ```bash
    uv lock
    git add pquantlib/pyproject.toml uv.lock
    git commit -s -m "release: pquantlib X.Y.Z"
-   git push origin main
    ```
 
 2. **Dry-run on TestPyPI first** — GitHub → *Actions → release → Run workflow* → `target: testpypi`.
-   Then sanity-check it (Python ≥ 3.14; the extra index supplies numpy and scipy, which aren't on TestPyPI):
+   Check the uploaded wheel against the workflow artifact. In a new environment, install
+   dependencies from PyPI and the exact candidate from TestPyPI. Run outside the checkout.
    ```bash
-   uv pip install --index-url https://test.pypi.org/simple/ \
-                  --extra-index-url https://pypi.org/simple/ pquantlib
+   work=$(mktemp -d)
+   uv venv --python 3.14 "$work/venv"
+   uv pip install --python "$work/venv/bin/python" 'numpy>=2.1' 'scipy>=1.13'
+   uv pip install --python "$work/venv/bin/python" --no-deps --index-url https://test.pypi.org/simple/ pquantlib==1.44.1
+   "$work/venv/bin/python" -I -c 'import pquantlib, importlib.metadata as m; assert m.version("pquantlib") == "1.44.1"'
    ```
+   Repeat the instrument pricing check with that installation.
    Confirm <https://test.pypi.org/project/pquantlib/> renders the README, version, and license.
 
 3. **Publish to PyPI** — tag and push:
@@ -58,8 +64,9 @@ reviewers under *Settings → Environments* if you want a manual approval gate b
 ## Notes
 
 - The workflow builds **only** the `pquantlib` package (`python -m build pquantlib`), not the workspace root.
-- `skip-existing: true` makes re-running a publish for an already-uploaded version a safe no-op — but a
-  new upload always needs a **new** version; PyPI/TestPyPI never allow overwriting an existing version.
+- TestPyPI alone uses `skip-existing: true`. Verify the uploaded files because a repeat run
+  can leave an earlier build in place. The PyPI job fails on a duplicate. A pushed tag must
+  match the package version and triggers publication immediately.
 - The wheel is pure-Python (`py3-none-any`), requires **Python ≥ 3.14**, and ships `py.typed` + the
   `BSD-3-Clause` license (`dist-info/licenses/LICENSE.TXT`).
 - **Manual fallback** (no CI): `uv build --package pquantlib` then
