@@ -18,6 +18,7 @@ from enum import IntEnum
 from typing import Final
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 
 _POW10_LUT: Final[tuple[float, ...]] = (
     1.0e0,
@@ -90,10 +91,7 @@ class Rounding:
             return value
         mult = _fast_pow10(self._precision)
         neg = value < 0.0
-        lvalue = math.fabs(value) * mult
-        integral = math.floor(lvalue)
-        mod_val = lvalue - integral
-        lvalue = integral
+        mod_val, lvalue = math.modf(math.fabs(value) * mult)
         threshold = self._digit / 10.0
         if self._type == Type.Down:
             pass
@@ -111,7 +109,8 @@ class Rounding:
                 lvalue += 1.0
         else:
             qassert.fail("unknown rounding method")
-        return -(lvalue / mult) if neg else lvalue / mult
+        rounded = ieee.divide(lvalue, mult)
+        return -rounded if neg else rounded
 
 
 class UpRounding(Rounding):
