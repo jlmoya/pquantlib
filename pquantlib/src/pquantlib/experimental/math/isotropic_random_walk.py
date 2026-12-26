@@ -124,14 +124,16 @@ class IsotropicRandomWalk[Engine]:
             # Isotropic random direction.
             phi = math.pi * self._rng.next_real()
             for _ in range(self._dim - 2):
-                out[widx] = radius * ieee.cos(phi) * weights[widx]
+                sine, cosine = ieee.sincos(phi)
+                out[widx] = radius * cosine * weights[widx]
                 widx += 1
-                radius *= ieee.sin(phi)
+                radius *= sine
                 phi = math.pi * self._rng.next_real()
-            out[widx] = radius * ieee.cos(2.0 * phi) * weights[widx]
+            sine, cosine = ieee.sincos(2.0 * phi)
+            out[widx] = radius * cosine * weights[widx]
             # C++ parity: `*weight++` above is a post-increment, so the final
             # sin term reads the NEXT weight. See the module docstring.
-            out[widx + 1] = radius * ieee.sin(2.0 * phi) * weights[widx + 1]
+            out[widx + 1] = radius * sine * weights[widx + 1]
         elif self._rng.next_real() < 0.5:
             out[0] = -radius * weights[0]
         else:
