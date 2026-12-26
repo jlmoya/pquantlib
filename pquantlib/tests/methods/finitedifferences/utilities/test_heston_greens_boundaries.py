@@ -40,3 +40,8 @@ def test_greens_zero_leverage() -> None:
 def test_greens_gaussian_one_year() -> None:
     values = _greens(1.0).get(1.0, FdmHestonGreensFct.Algorithm.Gaussian)
     tight(float(values[0]), 0.0084771836045628383)
+
+
+def test_greens_gaussian_zero_time() -> None:
+    values = _greens(1.0).get(0.0, FdmHestonGreensFct.Algorithm.Gaussian)
+    assert math.isnan(values[0])
