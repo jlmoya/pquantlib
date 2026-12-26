@@ -81,9 +81,8 @@ def test_swap_fair_rate_makes_npv_vanish() -> None:
 
 def test_repo_clean_forward_matches_fincad() -> None:
     result = repo.compute()
-    # FINCAD reference clean forward price = 88.2408 (BFWD.htm example);
-    # our NullCalendar / 0-settlement-day assumptions reproduce it to ~1e-3.
-    assert abs(result.clean_forward_price - 88.2408) < 1e-2
+    # The price of FINCAD (BFWD.htm example). C++'s Repo example gives 88.24114.
+    assert abs(result.clean_forward_price - 88.2408) < 3.4e-4
     # The bond was priced from its clean price 89.97693786, so re-reading the
     # clean price round-trips to the input.
     tolerance.tight(result.bond_clean_price, 89.97693786)
