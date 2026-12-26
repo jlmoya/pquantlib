@@ -18,7 +18,11 @@ This module hosts two classes:
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import lru_cache
 from typing import TYPE_CHECKING
+
+import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
@@ -52,6 +56,25 @@ def create_lm_integration(
     # ``TrapezoidIntegral<Default>(1e-4, 20)`` over ``[-35, 35]``) live there.
     """
     return LatentModel.IntegrationFactory.create_lm_integration(dimension, integral_type)
+
+
+@lru_cache(maxsize=32)
+def _subsets(n: int, pool_size: int) -> npt.NDArray[np.intp]:
+    """The numbers below ``2^pool_size`` with at least ``n`` bits set, in increasing order."""
+    return np.flatnonzero(np.bitwise_count(np.arange(1 << pool_size)) >= n)
+
+
+def _prob_at_least(n: int, p_def: Sequence[float]) -> float:
+    """Probability of ``n`` or more events that are independent and have the probabilities ``p_def``.
+
+    Bit ``i`` of the index of ``configurations`` says whether event ``i`` happens. The factors of
+    each product and the terms of the sum are in the order of the C++ loops.
+    """
+    configurations = np.ones(1)
+    for p in p_def:
+        configurations = np.concatenate((configurations * (1.0 - p), configurations * p))
+    chosen = configurations[_subsets(n, len(p_def))]
+    return float(np.cumsum(chosen)[-1]) if len(chosen) > 0 else 0.0
 
 
 class DefaultLatentModel(LatentModel):
@@ -198,40 +221,27 @@ class DefaultLatentModel(LatentModel):
     ) -> float:
         """Conditional probability of ``n`` or more defaults by ``date``.
 
-        # C++ parity: defaultprobabilitylatentmodel.hpp:278-330. The C++
-        # walks every bit pattern from the lowest one with ``n`` bits set up
-        # to ``2^poolSize`` and sums the ones with at least ``n`` bits; the
-        # port keeps that traversal (and its cost) verbatim.
+        # C++ parity: defaultprobabilitylatentmodel.hpp:278-330: the sum over
+        # all sets of at least ``n`` names, so the cost grows with
+        # ``2^poolSize``.
         """
+        return _prob_at_least(
+            n,
+            [
+                self.conditional_default_probability(p, i, mkt_factors)
+                for i, p in enumerate(self._default_probabilities(date))
+            ],
+        )
+
+    def _default_probabilities(self, date: Date) -> list[float]:
+        """Unconditional probability of default of each name by ``date``."""
         basket = self.basket()
-        pool_size = basket.size()
         pool = basket.pool()
-
-        limit = int(ieee.power(2.0, pool_size))
-
-        p_def_cond: list[float] = []
-        for i in range(pool_size):
-            p_def_cond.append(
-                self.conditional_default_probability(
-                    pool.get(pool.names()[i])
-                    .default_probability(basket.default_keys()[i])
-                    .default_probability(date),
-                    i,
-                    mkt_factors,
-                )
-            )
-
-        prob_n_events_or_more = 0.0
-        mask = (1 << n) - 1
-        for bits in range(mask, limit):
-            if bin(bits).count("1") >= n:
-                p_config = 1.0
-                for i in range(pool_size):
-                    p_config *= (
-                        p_def_cond[i] if (bits >> i) & 1 else (1.0 - p_def_cond[i])
-                    )
-                prob_n_events_or_more += p_config
-        return prob_n_events_or_more
+        keys = basket.default_keys()
+        return [
+            pool.get(name).default_probability(keys[i]).default_probability(date)
+            for i, name in enumerate(pool.names()[: basket.size()])
+        ]
 
     # ---- integrated quantities ----
 
@@ -289,11 +299,24 @@ class DefaultLatentModel(LatentModel):
     def prob_at_least_n_events(self, n: int, date: Date) -> float:
         """Unconditional probability of ``n`` or more defaults by ``date``.
 
-        # C++ parity: defaultprobabilitylatentmodel.hpp:237-242.
+        # C++ parity: defaultprobabilitylatentmodel.hpp:237-242. Only the
+        # conditional probabilities depend on the market factors.
         """
-        return self.integrated_expected_value(
-            lambda v1: self.conditional_prob_at_least_n_events(n, date, v1)
-        )
+        inverses = [
+            None if p < 1.0e-10 else self.inverse_cumulative_y(p, i)
+            for i, p in enumerate(self._default_probabilities(date))
+        ]
+
+        def conditional(mkt_factors: Sequence[float]) -> float:
+            return _prob_at_least(
+                n,
+                [
+                    0.0 if inverse is None else self.conditional_default_probability_inv_p(inverse, i, mkt_factors)
+                    for i, inverse in enumerate(inverses)
+                ],
+            )
+
+        return self.integrated_expected_value(conditional)
 
 
 class DefaultProbabilityLatentModel:
