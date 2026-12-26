@@ -50,3 +50,13 @@ def load(key: str, *, start: Path | None = None) -> dict[str, Any]:
         path = own if own.exists() else path
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)  # type: ignore[no-any-return]
+
+
+def load_every_system(key: str, *, start: Path | None = None) -> list[dict[str, Any]]:
+    """The reference of macOS and, where C++ gives other values on Linux, that of Linux too.
+
+    For the entries that say how far C++ itself moves: each system shows only a part of it.
+    """
+    root = _find_references_root(start if start is not None else Path(__file__).parent)
+    paths = [folder / f"{key}.json" for folder in (root, root.with_name("references-linux"))]
+    return [json.loads(path.read_text(encoding="utf-8")) for path in paths if path.exists()]

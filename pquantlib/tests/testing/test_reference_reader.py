@@ -88,3 +88,8 @@ def test_load_prefers_the_reference_made_on_linux_there(
 ) -> None:
     monkeypatch.setattr(sys, "platform", platform)
     assert reference_reader.load(key, start=two_systems) == {"value": value}
+
+
+@pytest.mark.parametrize(("key", "values"), [("a/moves", [1.0, 1.5]), ("a/same", [2.0])])
+def test_load_every_system(two_systems: Path, key: str, values: list[float]) -> None:
+    assert [r["value"] for r in reference_reader.load_every_system(key, start=two_systems)] == values

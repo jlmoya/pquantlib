@@ -41,8 +41,15 @@ def test_period_parse_matches_cpp(cpp: dict[str, Any]) -> None:
 def test_period_parse_odd_texts_match_cpp(cpp: dict[str, Any]) -> None:
     for case in cpp["period_parse_odd"]:
         if "message" in case:
-            with pytest.raises(LibraryException, match=f"^{re.escape(case['message'])}$"):
+            with pytest.raises(LibraryException) as error:
                 period_parser.parse(case["input"])
+            # C++ adds what std::stoi says: "stoi" on Linux, "stoi: no conversion" or "stoi: out of range" on macOS and here
+            text = (
+                re.sub("(Error:stoi): .*", r"\1", str(error.value))
+                if case["message"].endswith("Error:stoi")
+                else str(error.value)
+            )
+            assert text == case["message"]
         else:
             p = period_parser.parse(case["input"])
             assert (p.length, p.units.name) == (case["length"], case["units"]), case

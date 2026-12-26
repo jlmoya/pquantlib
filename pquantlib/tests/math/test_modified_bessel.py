@@ -116,6 +116,13 @@ def test_complex_argument_whose_exponential_overflows(case: dict[str, Any]) -> N
 
 
 _ORDERS: list[dict[str, Any]] = reference_reader.load("java/math/modified/bessel")["cases"]
+_MOVED: dict[str, list[float]] = {
+    case["name"]: [max(moved) for moved in zip(*(c["expected"]["moved"] for c in same_case), strict=True)]
+    for same_case in zip(
+        *(r["cases"] for r in reference_reader.load_every_system("java/math/modified/bessel")), strict=True
+    )
+    for case in same_case[:1]
+}
 
 
 def _is_noise_in_cpp(nu: float, x: complex) -> bool:
@@ -125,9 +132,12 @@ def _is_noise_in_cpp(nu: float, x: complex) -> bool:
 
 
 def _check_orders(
-    case: dict[str, Any], rows: list[list[Any]], argument: Callable[[Any], complex], moved: list[float] | None = None
+    case: dict[str, Any],
+    rows: list[list[Any]],
+    argument: Callable[[Any], complex],
+    moved: list[float] | None = None,
 ) -> None:
-    """Each row against C++, to 1e-12 or to what C++ itself moves at a last bit of the argument."""
+    """Each row against C++, to 1e-12 or to what C++ itself moves at a last bit of the argument, on macOS or on Linux."""
     nu = case["inputs"]["nu"]
     for (text, *expected), movement in zip(rows, moved or [0.0] * len(rows), strict=True):
         x = argument(text)
@@ -150,7 +160,7 @@ def _check_orders(
 def test_orders_at_and_next_to_integers(case: dict[str, Any]) -> None:
     _check_orders(case, case["expected"]["real"], float)
     _check_orders(
-        case, case["expected"]["complex"], lambda z: complex(float(z[0]), float(z[1])), case["expected"]["moved"]
+        case, case["expected"]["complex"], lambda z: complex(float(z[0]), float(z[1])), _MOVED[case["name"]]
     )
 
 
@@ -167,7 +177,9 @@ def test_orders_at_and_next_to_integers(case: dict[str, Any]) -> None:
         (1.2, 30.0, 762821352844.8658, 2.183426121339329e-14),
     ],
 )
-def test_modified_bessel_functions_regression_cases(nu: float, x: float, expected_i: float, expected_k: float) -> None:
+def test_modified_bessel_functions_regression_cases(
+    nu: float, x: float, expected_i: float, expected_k: float
+) -> None:
     """``testModifiedBesselFunctionsRegressionCases``, functions.cpp:266-318."""
     tolerance_ = 5e4 * 2.220446049250313e-16
     assert abs(modified_bessel_i(nu, x) - expected_i) <= tolerance_ * expected_i

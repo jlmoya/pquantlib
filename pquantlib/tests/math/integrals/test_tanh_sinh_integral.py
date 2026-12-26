@@ -58,8 +58,9 @@ def test_value_error_and_evaluations_match_cpp(case: dict[str, Any]) -> None:
     value, estimate = integral(f, inputs["a"], inputs["b"]), integral.absolute_error()
     assert integral.number_of_evaluations() == expected["evaluations"]
     assert abs(value - expected["value"]) <= 1.0e-12 * abs(expected["value"]) or abs(value - expected["value"]) < 1.0e-14
-    # the estimate is a difference of two sums and has their rounding error
-    assert abs(estimate - expected["error"]) <= 1.0e-12 * expected["error"] + 4.0e-16 * abs(expected["value"])
+    # the estimate is a difference of two sums and has their rounding error, which grows with the absolute values of the terms
+    size = abs(integral(lambda x: abs(f(x)), inputs["a"], inputs["b"]))
+    assert abs(estimate - expected["error"]) <= 1.0e-12 * expected["error"] + 4.0e-16 * size
 
 
 def test_tanh_sinh() -> None:

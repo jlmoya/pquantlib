@@ -48,6 +48,7 @@ def test_curve_follows_the_evaluation_date_and_its_rate() -> None:
                 settlement_days=days,
                 calendar=TARGET(),
             )
+            flag = _Flag()
             curve.register_with(flag)
         elif step["step"] == "evaluation_date":
             settings.evaluation_date = Date(step["evaluation_date"])
