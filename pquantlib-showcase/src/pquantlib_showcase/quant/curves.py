@@ -74,7 +74,8 @@ def bootstrap_deposit_curve(quotes: list[float], max_years: float = 1.0, n: int 
 
     ``quotes`` aligns with :data:`DEPOSIT_PILLARS`.
     """
-    ref = reference_date()
+    # On a holiday QuantLib v1.44.1 asks deposits for a fixing in the past (its issue 2899).
+    ref = TARGET().adjust(reference_date())
     pin_evaluation_date(ref)
     helpers = [
         DepositRateHelper(

@@ -9,6 +9,10 @@ from __future__ import annotations
 
 import math
 
+import pytest
+from pquantlib.time.date import Date
+from pquantlib.time.month import Month
+
 from pquantlib_showcase.quant import bonds, curves, dates, exotics, heston, options, swaps
 
 
@@ -34,6 +38,12 @@ def test_bootstrap_reprices_inputs() -> None:
     res = curves.bootstrap_deposit_curve([0.02, 0.023, 0.026, 0.028, 0.030])
     assert all(0.0 < df <= 1.0 for df in res.profile.discount_factors)
     assert len(res.pillar_labels) == 5
+
+
+def test_bootstrap_on_a_weekend(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(curves, "reference_date", lambda: Date.from_ymd(17, Month.October, 2026))
+    res = curves.bootstrap_deposit_curve([0.02, 0.023, 0.026, 0.028, 0.030])
+    assert all(0.0 < df <= 1.0 for df in res.profile.discount_factors)
 
 
 def test_bond_premium_when_coupon_exceeds_rate() -> None:
