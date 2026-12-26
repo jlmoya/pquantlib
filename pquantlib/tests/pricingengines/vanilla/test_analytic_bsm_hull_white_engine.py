@@ -292,7 +292,7 @@ def test_american_exercise_throws_from_the_inner_engine() -> None:
         AmericanExercise(TODAY, TODAY + 365),
     )
     option.set_pricing_engine(AnalyticBSMHullWhiteEngine(0.0, process, model))
-    with pytest.raises(LibraryException, match="not a European option"):
+    with pytest.raises(LibraryException, match="not an European option"):
         option.npv()
 
 

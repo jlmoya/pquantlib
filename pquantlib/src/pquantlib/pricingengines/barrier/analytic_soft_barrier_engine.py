@@ -94,7 +94,6 @@ class AnalyticSoftBarrierEngine(
         sigma = self._volatility()
 
         # Barrier band
-        assert args.barrier_type is not None
         barrier_type = args.barrier_type
 
         # Stability tweak for r/q to avoid the mu = 0.5 singularity at
@@ -263,7 +262,7 @@ class AnalyticSoftBarrierEngine(
         U: float | None,
         L: float | None,
         option_type: OptionType,
-        barrier_type: BarrierType,
+        barrier_type: BarrierType | None,
         sigma: float,
     ) -> tuple[float, float]:
         """The barriers, high and low, if all numbers are reasonable.
