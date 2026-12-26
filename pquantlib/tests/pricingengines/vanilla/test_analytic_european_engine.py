@@ -319,3 +319,14 @@ def test_volatility_at_expiry() -> None:
     option.set_pricing_engine(AnalyticEuropeanEngine(_flat_process(today)))
     assert option.npv() == 10.0
     assert math.isnan(option.result("volatility"))
+
+
+def test_editing_returned_dates_preserves_european_expiry() -> None:
+    today = Date.from_ymd(2, Month.January, 2026)
+    ObservableSettings().evaluation_date = today
+    exercise = EuropeanExercise(today + 365)
+    exercise.dates()[0] = today + 180
+    option = VanillaOption(PlainVanillaPayoff(OptionType.Call, 100.0), exercise)
+    option.set_pricing_engine(AnalyticEuropeanEngine(_flat_process(today)))
+    tight(option.npv(), 7.9655674554058038)
+    assert exercise.last_date() == today + 365
