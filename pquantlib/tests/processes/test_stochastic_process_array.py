@@ -80,7 +80,7 @@ def test_correlation_recovery(today: Date) -> None:
     )
     arr = StochasticProcessArray(procs, corr)
     recovered = arr.correlation()
-    np.testing.assert_allclose(recovered, corr, atol=1e-13)
+    np.testing.assert_allclose(recovered, corr, rtol=0.0, atol=1e-14)
 
 
 def test_correlation_size_mismatch_raises(today: Date) -> None:

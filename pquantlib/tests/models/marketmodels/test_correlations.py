@@ -153,7 +153,7 @@ def test_exponential_forward_correlation_gamma1(ref: dict[str, Any]) -> None:
     # base exp correlation.
     base = exponential_forward_correlation(rt, 0.5, 0.2, 1.0, 0.0)
     evolved = TimeHomogeneousForwardCorrelation.evolved_matrices(base)
-    assert np.allclose(efc.correlations()[0], evolved[0])
+    assert np.array_equal(efc.correlations()[0], evolved[0])
 
 
 def test_exponential_forward_correlation_gamma_ne1(ref: dict[str, Any]) -> None:

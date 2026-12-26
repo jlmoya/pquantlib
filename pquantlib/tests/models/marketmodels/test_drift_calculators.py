@@ -104,7 +104,7 @@ def test_lmm_drift_compute_dispatch(ref: dict[str, Any]) -> None:
     # full-factor compute() must equal compute_plain().
     drifts_plain = [0.0] * 5
     dc.compute_plain(cs, drifts_plain)
-    assert np.allclose(drifts, drifts_plain, atol=1e-15)
+    assert np.array_equal(drifts, drifts_plain)
 
 
 def test_lmm_drift_reduced(ref: dict[str, Any]) -> None:
@@ -117,7 +117,7 @@ def test_lmm_drift_reduced(ref: dict[str, Any]) -> None:
     # full-factor: reduced and plain agree (Joshi 2003 consistency).
     drifts_plain = [0.0] * 5
     dc.compute_plain(cs, drifts_plain)
-    assert np.allclose(drifts, drifts_plain, atol=1e-12)
+    assert np.allclose(drifts, drifts_plain, rtol=0.0, atol=1e-14)
 
 
 def test_lmm_drift_displaced_nonterminal(ref: dict[str, Any]) -> None:
