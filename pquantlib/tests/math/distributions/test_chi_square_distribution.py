@@ -13,6 +13,7 @@ is therefore not decoration — it is the whole point.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -102,3 +103,8 @@ def test_inverse_non_central_exhausts_its_budget_where_cpp_does(v143: dict[str, 
         )
         with pytest.raises(LibraryException, match="maximum number of function evaluations"):
             inv(case["x"])
+
+
+def test_sankaran_with_underflowing_squared_degrees_of_freedom() -> None:
+    cdf = NonCentralCumulativeChiSquareSankaranApprox(1e-200, 0.0)
+    assert math.isnan(cdf(1.0))
