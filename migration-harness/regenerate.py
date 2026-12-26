@@ -154,8 +154,6 @@ def platform_report(produced: dict[str, str], references: Path) -> dict[str, dic
 def for_linux(rel: str, text: str, references: Path) -> str | None:
     """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
     text = text.replace("-nan", "nan")  # in messages: only the C library of Linux prints the sign of a NaN
-    if not (references / rel).exists():
-        return None
     mac, new = load_values((references / rel).read_text()), load_values(text)
     if rel in NOT_FOR_LINUX:
         if not NOT_FOR_LINUX[rel]:
@@ -212,7 +210,16 @@ def main() -> None:
     wanted: dict[str, str | None] = dict(produced)
     if sys.platform == "linux":
         folder = args.references.with_name("references-linux")
-        wanted = {rel: for_linux(rel, text, args.references) for rel, text in produced.items()}
+        if not args.pattern:
+            overlays = {str(p.relative_to(folder)) for p in folder.rglob("*.json")}
+            problems += [f"{r}: no probe writes this Linux overlay" for r in sorted(overlays - produced.keys())]
+        wanted = {}
+        for rel, raw in produced.items():
+            if not (args.references / rel).is_file():
+                # None in wanted would remove an existing overlay on --write.
+                problems.append(f"{rel}: missing baseline for Linux comparison")
+                continue
+            wanted[rel] = for_linux(rel, raw, args.references)
 
     moved: list[tuple[float, str, str]] = []
     for rel, text in sorted(wanted.items()):

@@ -1,7 +1,11 @@
 """The platform report records the raw probe differences before Linux reference selection."""
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import regenerate
 
@@ -89,6 +93,71 @@ class PlatformReportTest(unittest.TestCase):
             report = regenerate.platform_report({"known.json": "{}", "new.json": "{}"}, root)
             self.assertEqual(report["known.json"]["numeric_differences"], 0)
             self.assertEqual(report["new.json"], {"missing_baseline": True})
+
+
+class LinuxInventoryTest(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.base = self.root / "references/v143/cf/overnightcoupon.json"
+        self.overlay = self.root / "references-linux/v143/cf/overnightcoupon.json"
+        self.report = self.root / "platform.json"
+        self.base.parent.mkdir(parents=True)
+        self.overlay.parent.mkdir(parents=True)
+        self.probe = self.root / "v143_cf_overnightcoupon_probe"
+        self.probe.write_text("#!/bin/sh\necho 12\n")
+        self.probe.chmod(0o755)
+
+    def invoke(self, *args: str) -> tuple[int, str]:
+        argv = ["regenerate.py", "--probes", str(self.root), "--references", str(self.root / "references"),
+                "--platform-report", str(self.report), "--jobs", "1", *args]
+        output = io.StringIO()
+        with (
+            patch("sys.argv", argv), patch("sys.platform", "linux"),
+            patch.object(regenerate, "targets", return_value={self.probe.name}), redirect_stdout(output),
+        ):
+            try:
+                regenerate.main()
+            except SystemExit as exc:
+                return int(exc.code or 0), output.getvalue()
+        return 0, output.getvalue()
+
+    def test_missing_base_fails_even_on_write_and_preserves_overlay(self) -> None:
+        for args in ((), ("--write", "overnightcoupon")):
+            with self.subTest(args=args):
+                if args:
+                    self.overlay.write_text("42")
+                status, output = self.invoke(*args)
+                self.assertEqual(status, 1, output)
+                self.assertIn("v143/cf/overnightcoupon.json", output)
+                self.assertEqual(json.loads(self.report.read_text())["v143/cf/overnightcoupon.json"],
+                                 {"missing_baseline": True})
+                if args:
+                    self.assertEqual(self.overlay.read_text(), "42")
+
+    def test_unowned_overlay_fails_only_a_full_inventory(self) -> None:
+        self.base.write_text("12")
+        stale = self.root / "references-linux/unowned.json"
+        stale.write_text("42")
+        self.assertEqual(self.invoke("overnightcoupon")[0], 0)
+        for args in ((), ("--write",)):
+            with self.subTest(args=args):
+                status, output = self.invoke(*args)
+                self.assertEqual(status, 1, output)
+                self.assertIn("unowned.json", output)
+                self.assertEqual(stale.read_text(), "42")
+
+    def test_linux_gate_checks_required_and_redundant_overlays(self) -> None:
+        self.base.write_text("NaN")
+        self.assertEqual(self.invoke()[0], 1)
+        self.assertEqual(self.invoke("--write")[0], 0)
+        self.assertEqual(self.overlay.read_text(), "12\n")
+        self.assertEqual(self.invoke()[0], 0)
+        self.base.write_text("12")
+        self.assertEqual(self.invoke()[0], 1)
+        self.assertEqual(self.invoke("--write")[0], 0)
+        self.assertFalse(self.overlay.exists())
 
 
 if __name__ == "__main__":
