@@ -26,6 +26,7 @@ from pquantlib.instruments.risky_notional import NotionalPath
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -60,7 +61,7 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
         return self._discount_curve
 
     def _curve(self) -> YieldTermStructure:
-        curve = self._discount_curve
+        curve = linked(self._discount_curve)
         if curve is None:
             qassert.fail("discounting term structure handle is empty")
         return curve

@@ -43,6 +43,7 @@ from pquantlib.pricingengines.swaption.gaussian1d_roll_back import (
     RollBack,
 )
 from pquantlib.rebated_exercise import RebatedExercise
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.date import Date
 
 if TYPE_CHECKING:
@@ -108,7 +109,7 @@ class Gaussian1dFloatFloatSwaptionEngine(
 
     def discounting_curve(self) -> YieldTermStructureProtocol:
         """The curve given, or else the one of the model."""
-        return self._discount_curve if self._discount_curve is not None else self._onefactormodel.term_structure
+        return linked(self._discount_curve) or self._onefactormodel.term_structure
 
     def calculate(self) -> None:
         """# C++ parity: ``calculate`` (gaussian1dfloatfloatswaptionengine.cpp:27-56)."""

@@ -33,6 +33,7 @@ from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
@@ -80,9 +81,7 @@ class AnalyticEuropeanEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         payoff: StrikedTypePayoff = args.payoff
 
         process = self._process
-        discount_ts: YieldTermStructure = (
-            self._discount_curve if self._discount_curve is not None else process.risk_free_rate()
-        )
+        discount_ts: YieldTermStructure = linked(self._discount_curve) or process.risk_free_rate()
 
         last_date = args.exercise.last_date()
 

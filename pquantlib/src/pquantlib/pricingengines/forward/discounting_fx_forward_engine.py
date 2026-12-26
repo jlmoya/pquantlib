@@ -42,6 +42,7 @@ from pquantlib import qassert
 from pquantlib.instruments.fx_forward import FxForwardArguments, FxForwardResults
 from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 
 if TYPE_CHECKING:
     from pquantlib.quotes.quote import Quote
@@ -83,7 +84,7 @@ class DiscountingFxForwardEngine(GenericEngine[FxForwardArguments, FxForwardResu
 
     def calculate(self) -> None:
         """C++ parity: ``DiscountingFxForwardEngine::calculate`` (cpp:37-121)."""
-        source, target, spot_fx = self._source_discount, self._target_discount, self._spot_fx
+        source, target, spot_fx = linked(self._source_discount), linked(self._target_discount), self._spot_fx
         qassert.require(source is not None, "source currency discount curve handle is empty")
         qassert.require(target is not None, "target currency discount curve handle is empty")
         qassert.require(spot_fx is not None, "spot FX quote handle is empty")

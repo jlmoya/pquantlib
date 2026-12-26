@@ -38,6 +38,7 @@ from pquantlib.math.bspline import BSpline
 from pquantlib.math.constants import QL_EPSILON, QL_MAX_REAL
 from pquantlib.math.ieee import exp
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_.fitted_bond_discount_curve import FittingMethod
 
 if TYPE_CHECKING:
@@ -521,7 +522,7 @@ class SpreadFittingMethod(FittingMethod):
             "Fitting method is empty",
         )
         qassert.require(
-            discount_curve is not None,  # pyright: ignore[reportUnnecessaryComparison]
+            linked(discount_curve) is not None,
             "Discounting curve cannot be empty",
         )
         super().__init__(

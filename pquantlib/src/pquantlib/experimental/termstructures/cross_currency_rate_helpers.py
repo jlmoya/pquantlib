@@ -66,6 +66,7 @@ from pquantlib.termstructures.bootstrap_helper import (
     PillarChoice,
     RelativeDateBootstrapHelper,
 )
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar, EmptyCalendar
 from pquantlib.time.frequency import Frequency
@@ -235,7 +236,7 @@ class CrossCurrencySwapRateHelperBase(
 
     def _require_curves(self) -> None:
         qassert.require(self._term_structure is not None, "term structure not set")
-        qassert.require(self._collateral_handle is not None, "collateral term structure not set")
+        qassert.require(linked(self._collateral_handle) is not None, "collateral term structure not set")
 
     def _initialize_dates_from_legs(
         self, first_leg: list[CashFlow], second_leg: list[CashFlow]

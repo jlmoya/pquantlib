@@ -46,6 +46,7 @@ from pquantlib.termstructures.inflation.interpolated_yoy_inflation_curve import 
     InterpolatedYoYInflationCurve,
 )
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import RelinkableYieldTermStructure
 from pquantlib.termstructures.volatility.inflation.constant_yoy_optionlet_volatility import (
     ConstantYoYOptionletVolatility,
 )
@@ -314,6 +315,11 @@ def test_strike_after_atm_raises(cpp: dict[str, Any]) -> None:
     mk = _make().with_atm_strike(_nominal_curve())
     with pytest.raises(LibraryException, match="ATM strike already given"):
         mk.with_strike(_STRIKE)
+
+
+def test_strike_after_a_link_without_a_curve() -> None:
+    maker = _make().with_atm_strike(RelinkableYieldTermStructure()).with_strike(_STRIKE)
+    assert maker.with_pricing_engine(_engine()).build().cap_rates()[0] == _STRIKE
 
 
 def test_atm_after_strike_raises(cpp: dict[str, Any]) -> None:

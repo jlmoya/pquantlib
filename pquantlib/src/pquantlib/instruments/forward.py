@@ -33,6 +33,7 @@ from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import Payoff
 from pquantlib.position import PositionType
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.compounding import Compounding
@@ -209,7 +210,7 @@ class Forward(Instrument):
         via ``super()._perform_calculations()``.
         """
         qassert.require(
-            self._discount_curve is not None, "null term structure set to Forward"
+            linked(self._discount_curve) is not None, "null term structure set to Forward"
         )
         assert self._discount_curve is not None
         # C++ goes on with a null pointer when the payoff has another type.

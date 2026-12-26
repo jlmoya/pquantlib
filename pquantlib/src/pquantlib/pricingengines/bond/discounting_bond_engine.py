@@ -19,6 +19,7 @@ from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe, stop_observing
 from pquantlib.pricingengines.generic_engine import GenericEngine
 from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 
 
@@ -76,7 +77,7 @@ class DiscountingBondEngine(GenericEngine[BondArguments, BondResults]):
 
         # C++ parity: discountingbondengine.cpp:36-67.
         """
-        discount_curve = self._discount_curve
+        discount_curve = linked(self._discount_curve)
         qassert.require(
             discount_curve is not None, "discounting term structure handle is empty"
         )

@@ -33,6 +33,7 @@ from pquantlib.math import ieee
 from pquantlib.math.matrix import matrix_product
 from pquantlib.processes.forward_measure_process import ForwardMeasureProcess
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
+from pquantlib.termstructures.relinkable_yield_term_structure import linked
 from pquantlib.termstructures.yield_term_structure import YieldTermStructure
 from pquantlib.time.compounding import Compounding
 from pquantlib.time.frequency import Frequency
@@ -105,7 +106,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
         # ``G2Process::phi``.
         """
         qassert.require(
-            self._term_structure is not None,
+            linked(self._term_structure) is not None,
             "no term structure given to G2ForwardProcess",
         )
         assert self._term_structure is not None
@@ -132,7 +133,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
 
     def _shift_drift(self, t: float) -> float:
         """``a*phi(t) + phi'(t)`` — the extra drift in shifted coordinates."""
-        if self._term_structure is None:
+        if linked(self._term_structure) is None:
             return 0.0
         phi_t = self.phi(t)
         phi_th = self.phi(t + _PHI_DERIVATIVE_STEP)
@@ -140,7 +141,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
 
     def _shift_expectation(self, t0: float, dt: float) -> float:
         """``phi(t0+dt) - phi(t0)*exp(-a*dt)`` — the shift's contribution."""
-        if self._term_structure is None:
+        if linked(self._term_structure) is None:
             return 0.0
         return self.phi(t0 + dt) - self.phi(t0) * ieee.exp(-self._a * dt)
 
@@ -201,7 +202,7 @@ class G2ForwardProcess(ForwardMeasureProcess):
     def initial_values(self) -> npt.NDArray[np.float64]:
         # C++ parity: g2process.cpp (v1.43) — the first component starts at
         # phi(0) once a curve is attached.
-        z1_0 = self._x0 if self._term_structure is None else self.phi(0.0)
+        z1_0 = self._x0 if linked(self._term_structure) is None else self.phi(0.0)
         return np.array([z1_0, self._y0], dtype=np.float64)
 
     def drift(self, t: float, x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
