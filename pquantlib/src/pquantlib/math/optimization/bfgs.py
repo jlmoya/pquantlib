@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 
+from pquantlib.math import ieee
 from pquantlib.math.optimization.line_search_based_method import LineSearchBasedMethod
 
 if TYPE_CHECKING:
@@ -93,8 +94,8 @@ class BFGS(LineSearchBasedMethod):
         for i in range(n):
             fac += float(diff_gradient[i]) * float(search_direction[i])
             fae += float(diff_gradient[i]) * float(diff_gradient_with_hessian_applied[i])
-            sumdg += float(diff_gradient[i]) ** 2.0
-            sumxi += float(search_direction[i]) ** 2.0
+            sumdg += ieee.power(float(diff_gradient[i]), 2.0)
+            sumxi += ieee.power(float(search_direction[i]), 2.0)
 
         # Skip the update when ``fac`` is not sufficiently positive.
         if fac > np.sqrt(1e-8 * sumdg * sumxi):

@@ -14,6 +14,7 @@ from __future__ import annotations
 import bisect
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.utilities import check_increasing_times
 
 if TYPE_CHECKING:
@@ -72,7 +73,7 @@ class MarketModelPathwiseDiscounter:
             factors[self._before + 1] = 0.0
             return
 
-        df = pre_df * (post_df / pre_df) ** self._post_weight
+        df = pre_df * ieee.power(post_df / pre_df, self._post_weight)
         factors[0] = df
         for i in range(self._before + 1):
             factors[i + 1] = (

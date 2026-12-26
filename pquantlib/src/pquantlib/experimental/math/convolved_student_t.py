@@ -159,7 +159,7 @@ class CumulativeBehrensFisher:
         if len(pc) > 1:
             integral += pc[1] * x / squared
         for exponent, coefficient in self._sine_terms:
-            integral -= coefficient * math.sin(exponent * atan2xa) / rootsqr**exponent
+            integral -= coefficient * ieee.sin(exponent * atan2xa) / ieee.power(rootsqr, exponent)
         return 0.5 + integral / math.pi
 
     def density(self, x: float) -> float:
@@ -174,7 +174,7 @@ class CumulativeBehrensFisher:
                 pc[exponent]
                 * Factorial.get(exponent)
                 * ieee.cos((exponent + 1) * atan2xa)
-                / rootsqr ** float(exponent + 1)
+                / ieee.power(rootsqr, float(exponent + 1))
             )
         return integral / math.pi
 

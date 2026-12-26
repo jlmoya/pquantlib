@@ -90,6 +90,15 @@ class TestLatentModel : public LatentModel<GaussianCopulaPolicy> {
 int main() {
     std::vector<std::string> out;
 
+    // ---- ConvolvedStudentT far out, where the powers of x are infinite ----
+    {
+        const CumulativeBehrensFisher cbf({9, 7}, {0.6, 0.8});
+        out.push_back(j("convolved_t9_t7_cum_at_1e60", cbf(1e60)));
+        out.push_back(j("convolved_t9_t7_cum_at_minus_1e60", cbf(-1e60)));
+        out.push_back(j("convolved_t9_t7_dens_at_1e60", cbf.density(1e60)));
+        out.push_back(j("convolved_t9_t7_dens_at_1e160", cbf.density(1e160)));
+    }
+
     // ---- ConvolvedStudentT: sum of 2 iid t_3 with unit factors ----
     {
         std::vector<Integer> df = {3, 3};

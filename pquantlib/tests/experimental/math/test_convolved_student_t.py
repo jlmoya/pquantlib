@@ -43,6 +43,14 @@ def test_single_t5(cpp_ref: dict[str, Any]) -> None:
     tolerance.tight(cbf(1.5), cpp_ref["convolved_t5_cum_at_1_5"])
 
 
+def test_far_out(cpp_ref: dict[str, Any]) -> None:
+    cbf = CumulativeBehrensFisher([9, 7], [0.6, 0.8])
+    tolerance.exact(cbf(1e60), cpp_ref["convolved_t9_t7_cum_at_1e60"])
+    tolerance.exact(cbf(-1e60), cpp_ref["convolved_t9_t7_cum_at_minus_1e60"])
+    tolerance.exact(cbf.density(1e60), cpp_ref["convolved_t9_t7_dens_at_1e60"])
+    tolerance.exact(cbf.density(1e160), cpp_ref["convolved_t9_t7_dens_at_1e160"])
+
+
 def test_public_alias_is_cumulative() -> None:
     assert ConvolvedStudentT is CumulativeBehrensFisher
 

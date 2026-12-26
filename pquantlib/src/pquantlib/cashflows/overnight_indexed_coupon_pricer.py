@@ -463,8 +463,8 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         mrs = self._mrs
         return ieee.exp(
             0.5
-            * self._vol**2.0
-            / mrs**3.0
+            * (self._vol * self._vol)
+            / ieee.power(mrs, 3.0)
             * (ieee.exp(2 * mrs * start) - 1)
             * (ieee.exp(-mrs * end) - ieee.exp(-mrs * payment))
             * (ieee.exp(-mrs * end) - ieee.exp(-mrs * start))
@@ -476,9 +476,9 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         return (
             self._vol
             * self._vol
-            / (4.0 * mrs**3.0)
+            / (4.0 * ieee.power(mrs, 3.0))
             * (1.0 - ieee.exp(-2.0 * mrs * ts))
-            * (1.0 - ieee.exp(-mrs * (te - ts))) ** 2.0
+            * ieee.power(1.0 - ieee.exp(-mrs * (te - ts)), 2.0)
         )
 
     def _conv_adj2(self, ts: float, te: float) -> float:
@@ -487,10 +487,10 @@ class ArithmeticAveragedOvernightIndexedCouponPricer(OvernightIndexedCouponPrice
         return (
             self._vol
             * self._vol
-            / (2.0 * mrs**2.0)
+            / (2.0 * (mrs * mrs))
             * (
                 (te - ts)
-                - (1.0 - ieee.exp(-mrs * (te - ts))) ** 2.0 / mrs
+                - ieee.power(1.0 - ieee.exp(-mrs * (te - ts)), 2.0) / mrs
                 - (1.0 - ieee.exp(-2.0 * mrs * (te - ts))) / (2.0 * mrs)
             )
         )

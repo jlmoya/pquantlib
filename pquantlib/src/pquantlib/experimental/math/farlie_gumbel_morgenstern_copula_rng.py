@@ -39,7 +39,7 @@ class FarlieGumbelMorgensternCopulaRng:
         theta = self._theta
         u1 = v1.value
         a = theta * (2.0 * u1 - 1.0)
-        b = (1.0 - theta * (2.0 * u1 - 1.0)) ** 2.0 + 4.0 * theta * v2.value * (
+        b = ieee.power(1.0 - theta * (2.0 * u1 - 1.0), 2.0) + 4.0 * theta * v2.value * (
             2.0 * u1 - 1.0
         )
         u2 = ieee.divide(2.0 * v2.value, ieee.sqrt(b) + 1.0 - a)

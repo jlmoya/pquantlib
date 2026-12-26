@@ -85,7 +85,7 @@ class _Integrand:
         )
         # Precompute the Gamma-pdf denominator (shape = t/nu, scale = nu).
         gf = GammaFunction()
-        self._gamma_denom: float = ieee.exp(gf.log_value(t / nu)) * (nu ** (t / nu))
+        self._gamma_denom: float = ieee.exp(gf.log_value(t / nu)) * (ieee.power(nu, t / nu))
 
     def __call__(self, x: float) -> float:
         # Conditional Black-Scholes price at subordinator value x.
@@ -108,7 +108,7 @@ class _Integrand:
 
         # Weight by the Gamma density.
         gamp = (
-            (x ** (self._t / self._nu - 1.0)) * ieee.exp(-x / self._nu)
+            (ieee.power(x, self._t / self._nu - 1.0)) * ieee.exp(-x / self._nu)
         ) / self._gamma_denom
         return bs_price * gamp
 

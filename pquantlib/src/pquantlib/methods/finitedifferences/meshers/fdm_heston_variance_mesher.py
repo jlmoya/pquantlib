@@ -228,7 +228,7 @@ class FdmHestonLocalVolatilityVarianceMesher(Fdm1dMesher):
                     x = _INV_CUM_NORMAL(u[i])
                     gf = x * vol * ieee.sqrt(t)
                     f = fwd * ieee.exp(gf)
-                    sig[i] = leverage_fct.local_vol_at_time(t, f, True) ** 2
+                    sig[i] = ieee.power(leverage_fct.local_vol_at_time(t, f, True), 2.0)
 
                 leverage_avg = GaussLobattoIntegral(10000, 1e-4)(
                     _interpolated_volatility(u, sig), u[0], u[-1]

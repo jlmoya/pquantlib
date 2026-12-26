@@ -36,6 +36,7 @@ from pquantlib.experimental.math.std_random import (
     StdMt19937,
     StdUniformRealDistribution,
 )
+from pquantlib.math import ieee
 
 
 class LevyFlightDistribution:
@@ -85,7 +86,7 @@ class LevyFlightDistribution:
         """
         if x < self._xm:
             return 0.0
-        return self._alpha * (self._xm / x) ** self._alpha / x
+        return self._alpha * ieee.power(self._xm / x, self._alpha) / x
 
     def __call__(self, engine: StdMt19937) -> float:
         """Draw a random variate via inverse transform off ``engine``.
@@ -95,4 +96,4 @@ class LevyFlightDistribution:
         # ``u`` from ``std::uniform_real_distribution<Real>(0,1)``.
         """
         u = self._uniform(engine)
-        return self._xm * u ** (-1.0 / self._alpha)
+        return self._xm * ieee.power(u, -1.0 / self._alpha)

@@ -19,6 +19,7 @@ from pquantlib.daycounters.day_counter import DayCounter
 from pquantlib.exceptions import LibraryException
 from pquantlib.instruments.bond import Bond
 from pquantlib.instruments.bonds.ex_coupon import with_ex_coupon
+from pquantlib.math import ieee
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendar import Calendar
 from pquantlib.time.date import Date
@@ -156,7 +157,7 @@ def sinking_notionals(
     notionals[0] = initial_notional
     coupon = coupon_rate / float(int(sinking_frequency))
     compounded_interest = 1.0
-    total_value = (1.0 + coupon) ** n_periods
+    total_value = ieee.power(1.0 + coupon, n_periods)
     for i in range(n_periods - 1):
         compounded_interest *= 1.0 + coupon
         if coupon < 1.0e-12:

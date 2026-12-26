@@ -140,7 +140,7 @@ class GemanRoncoroniProcess(StochasticProcess1D):
 
         # C++ parity: ``GemanRoncoroniProcess::diffusion`` (ignores x).
         """
-        return ieee.sqrt(self._sig2 + self._a * (ieee.cos(math.pi * t + self._b) ** 2))
+        return ieee.sqrt(self._sig2 + self._a * (ieee.power(ieee.cos(math.pi * t + self._b), 2.0)))
 
     def std_deviation_1d(self, t0: float, x0: float, dt: float) -> float:
         """Closed-form OU-style standard deviation over ``[t0, t0+dt]``.
@@ -149,7 +149,7 @@ class GemanRoncoroniProcess(StochasticProcess1D):
         # ``sqrt(sig2t / (2 theta1) (1 - exp(-2 theta1 dt)))`` where
         # ``sig2t = sig2 + a cos^2(pi t0 + b)``.
         """
-        sig2t = self._sig2 + self._a * (ieee.cos(math.pi * t0 + self._b) ** 2)
+        sig2t = self._sig2 + self._a * (ieee.power(ieee.cos(math.pi * t0 + self._b), 2.0))
         return ieee.sqrt(
             sig2t / (2.0 * self._theta1) * (1.0 - ieee.exp(-2.0 * self._theta1 * dt))
         )

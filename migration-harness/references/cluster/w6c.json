@@ -1,4 +1,8 @@
 {
+  "convolved_t9_t7_cum_at_1e60": 1,
+  "convolved_t9_t7_cum_at_minus_1e60": 0,
+  "convolved_t9_t7_dens_at_1e60": -8.1749964644817783e-196,
+  "convolved_t9_t7_dens_at_1e160": 0,
   "convolved_t3_t3_cum_at_0": 0.5,
   "convolved_t3_t3_cum_at_1": 0.71342363145202814,
   "convolved_t3_t3_cum_at_2_5": 0.89969521532133356,

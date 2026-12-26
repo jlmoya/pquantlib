@@ -13,6 +13,7 @@ from __future__ import annotations
 import bisect
 from typing import TYPE_CHECKING
 
+from pquantlib.math import ieee
 from pquantlib.models.marketmodels.utilities import check_increasing_times
 
 if TYPE_CHECKING:
@@ -46,4 +47,4 @@ class MarketModelDiscounter:
         post_df = curve_state.discount_ratio(self._before + 1, numeraire)
         if self._before_weight == 0.0:
             return post_df
-        return pre_df**self._before_weight * post_df ** (1.0 - self._before_weight)
+        return ieee.power(pre_df, self._before_weight) * ieee.power(post_df, 1.0 - self._before_weight)

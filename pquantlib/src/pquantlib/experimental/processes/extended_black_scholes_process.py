@@ -145,7 +145,7 @@ class ExtendedBlackScholesMertonProcess(GeneralizedBlackScholesProcess):
             return self.apply_1d(
                 x0,
                 self.drift_1d(t0, x0) * dt
-                + 0.5 * (sigma**2) * (dw * dw - 1.0) * dt
+                + 0.5 * (sigma * sigma) * (dw * dw - 1.0) * dt
                 + sigma * ieee.sqrt(dt) * dw,
             )
         if self._evol_disc == Discretization.Euler:
@@ -170,7 +170,7 @@ class ExtendedBlackScholesMertonProcess(GeneralizedBlackScholesProcess):
                 - self.dividend_yield()
                 .forward_rate(t0, t1, Compounding.Continuous, Frequency.NoFrequency, True)
                 .rate()
-                - 0.5 * (sigma0**2)
+                - 0.5 * (sigma0 * sigma0)
             )
             rate1 = (
                 self.risk_free_rate()
@@ -183,7 +183,7 @@ class ExtendedBlackScholesMertonProcess(GeneralizedBlackScholesProcess):
                     t0 + dt, t1 + dt, Compounding.Continuous, Frequency.NoFrequency, True
                 )
                 .rate()
-                - 0.5 * (sigma1**2)
+                - 0.5 * (sigma1 * sigma1)
             )
             drift_term = 0.5 * rate1 + 0.5 * rate0
             diffusion_term = 0.5 * (sigma1 + sigma0)

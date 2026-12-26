@@ -13,6 +13,7 @@ where C(n, i) = n! / (i! (n-i)!).
 from __future__ import annotations
 
 from pquantlib import qassert
+from pquantlib.math import ieee
 from pquantlib.math.factorial import Factorial
 
 
@@ -26,4 +27,4 @@ class BernsteinPolynomial:
         qassert.require(n >= 0, f"BernsteinPolynomial.get requires n >= 0, got {n}")
         qassert.require(i <= n, f"BernsteinPolynomial.get requires i <= n, got i={i}, n={n}")
         coeff = Factorial.get(n) / (Factorial.get(n - i) * Factorial.get(i))
-        return coeff * (x**i) * ((1.0 - x) ** (n - i))
+        return coeff * (ieee.power(x, i)) * (ieee.power(1.0 - x, n - i))
