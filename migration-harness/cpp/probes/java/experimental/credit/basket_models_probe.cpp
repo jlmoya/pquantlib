@@ -31,13 +31,13 @@ namespace {
     typedef RandomSequenceGenerator<BoxMullerGaussianRng<MersenneTwisterUniformRng>> BoxMuller;
     typedef RandomSequenceGenerator<PolarStudentTRng<MersenneTwisterUniformRng>> PolarT;
 
-    ext::shared_ptr<Basket> makeBasket(const Date& today) {
+    ext::shared_ptr<Basket> makeBasket(const Date& today, Real scale = 1.0) {
         auto pool = ext::make_shared<Pool>();
         const NorthAmericaCorpDefaultKey key(EURCurrency(), SeniorSec, Period(), 1.0);
         std::vector<std::string> issuers;
         for (Size i = 0; i < names; i++) {
             Handle<DefaultProbabilityTermStructure> curve(
-                ext::make_shared<FlatHazardRate>(0, TARGET(), i == 0 ? 0.001 : 0.01 * Real(i), Actual365Fixed()));
+                ext::make_shared<FlatHazardRate>(0, TARGET(), scale * (i == 0 ? 0.001 : 0.01 * Real(i)), Actual365Fixed()));
             curve->enableExtrapolation();
             issuers.push_back("Acme" + std::to_string(i));
             pool->add(issuers.back(), Issuer({{key, curve}}), key);
@@ -59,6 +59,42 @@ namespace {
                      {"at least n", atLeast},
                      {"percentile", basket->percentile(d, 0.9)},
                      {"correlation", basket->defaultCorrelation(d, 8, 9)}});
+    }
+
+    template <class Model>
+    struct Inspect : Model {
+        using Model::Model;
+        using Model::update;
+
+        json state(const ext::shared_ptr<Basket>& basket) const {
+            const Real loss = basket->expectedTrancheLoss(after(5));
+            Size events = 0, days = 0;
+            for (const auto& path : this->simsBuffer_)
+                for (const auto& event : path) {
+                    ++events;
+                    days += event.dayFromRef;
+                }
+            return {{"paths", this->simsBuffer_.size()}, {"events", events}, {"days", days}, {"loss", loss}};
+        }
+    };
+
+    template <class Factory>
+    void resets(ReferenceWriter& out, const std::string& name, Factory make) {
+        const Date today = Settings::instance().evaluationDate();
+        auto initial = makeBasket(today);
+        auto changed = makeBasket(today, 4.0);
+        auto model = make();
+        initial->setLossModel(model);
+        json states;
+        states["initial"] = model->state(initial);
+        changed->setLossModel(model);
+        states["reset"] = model->state(changed);
+        model->update();
+        states["updated"] = model->state(changed);
+        auto fresh = make();
+        changed->setLossModel(fresh);
+        states["fresh"] = fresh->state(changed);
+        out.addCase(name, {{"simulations", simulations}, {"hazard scale", 4.0}}, states);
     }
 
     template <class Base>
@@ -124,6 +160,15 @@ int main() {
     baseCorrelation<GaussianBinomialLossModel>(out, "Gaussian binomial", basket, none);
     baseCorrelation<TBinomialLossModel>(out, "Student binomial", basket, orders);
     baseCorrelation<IHGaussPoolLossModel>(out, "Gaussian inhomogeneous pool", basket, none);
+
+    resets(out, "reset defaults", [&] {
+        return ext::make_shared<Inspect<RandomDefaultLM<GaussianCopulaPolicy>>>(
+            gaussian, recoveries, simulations, 1e-6, seed);
+    });
+    resets(out, "reset losses", [&] {
+        return ext::make_shared<Inspect<RandomLossLM<GaussianCopulaPolicy, BoxMuller>>>(
+            gaussianSpot, simulations, 1e-6, seed);
+    });
     out.write();
     return 0;
 }

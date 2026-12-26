@@ -173,6 +173,72 @@
     "base correlation": true
    },
    "name": "Gaussian inhomogeneous pool"
+  },
+  {
+   "expected": {
+    "fresh": {
+     "days": 4747713,
+     "events": 3649,
+     "loss": 30.0,
+     "paths": 500
+    },
+    "initial": {
+     "days": 3284315,
+     "events": 1811,
+     "loss": 26.52,
+     "paths": 500
+    },
+    "reset": {
+     "days": 4105403,
+     "events": 3622,
+     "loss": 26.52,
+     "paths": 1000
+    },
+    "updated": {
+     "days": 821088,
+     "events": 1811,
+     "loss": 29.88,
+     "paths": 500
+    }
+   },
+   "inputs": {
+    "hazard scale": 4.0,
+    "simulations": 500
+   },
+   "name": "reset defaults"
+  },
+  {
+   "expected": {
+    "fresh": {
+     "days": 4740846,
+     "events": 3629,
+     "loss": 29.9396875,
+     "paths": 500
+    },
+    "initial": {
+     "days": 3310832,
+     "events": 1811,
+     "loss": 24.740625,
+     "paths": 500
+    },
+    "reset": {
+     "days": 4138528,
+     "events": 3622,
+     "loss": 24.740625,
+     "paths": 1000
+    },
+    "updated": {
+     "days": 827696,
+     "events": 1811,
+     "loss": 29.32796875,
+     "paths": 500
+    }
+   },
+   "inputs": {
+    "hazard scale": 4.0,
+    "simulations": 500
+   },
+   "name": "reset losses"
   }
  ],
  "cpp_version": "1.44.1",
