@@ -106,3 +106,26 @@ def test_cir_zero_speed_evolution() -> None:
 def test_cir_positive_speed_evolution() -> None:
     process = CoxIngersollRossProcess(1.0, 0.1, 0.04, 0.04)
     tight(process.evolve_1d(0.0, 0.04, 1.0, 0.0), 0.038904158239494932)
+
+
+@pytest.mark.parametrize(
+    ("state", "level", "dt", "dw"),
+    [
+        (0.0, 0.0, 1.0, 0.0),
+        (0.0, 0.0, 1.0, 9.0),
+        (0.0, 0.04, 0.0, 0.0),
+        (1e-200, 0.0, 1.0, 0.0),
+        (-1e-200, 0.0, 1.0, 0.0),
+    ],
+)
+def test_cir_zero_squared_conditional_mean(state: float, level: float, dt: float, dw: float) -> None:
+    # QuantLib v1.44.1 coxingersollrossprocess.hpp:116-134.
+    process = CoxIngersollRossProcess(1.0, 0.1, state, level)
+    assert math.isnan(process.evolve_1d(0.0, state, dt, dw))
+
+
+def test_cir_zero_state_or_level_with_positive_mean() -> None:
+    from_zero = CoxIngersollRossProcess(1.0, 0.1, 0.0, 0.04)
+    to_zero = CoxIngersollRossProcess(1.0, 0.1, 0.04, 0.0)
+    tight(from_zero.evolve_1d(0.0, 0.0, 1.0, 0.0), 0.024481923971383299)
+    tight(to_zero.evolve_1d(0.0, 0.04, 1.0, 0.0), 0.013039464007067715)
