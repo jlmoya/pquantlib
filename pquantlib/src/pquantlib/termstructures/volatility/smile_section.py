@@ -289,19 +289,22 @@ class SmileSection(Observable, ABC):
     ) -> float:
         """Digital option price via call-spread approximation.
 
-        # C++ parity: SmileSection::digitalOptionPrice (smilesection.cpp:88-97).
+        A gap below ``1e-10`` of the strike is widened to that, since the digits of a large strike would swallow it.
+
+        # C++ parity: SmileSection::digitalOptionPrice (smilesection.cpp:91-104, v1.44.1).
         """
-        if self._volatility_type == VolatilityType.ShiftedLognormal:
-            lower_bound = -self._shift
-        else:
-            lower_bound = -QL_MAX_REAL
-        kl = max(strike - gap / 2.0, lower_bound)
-        kr = kl + gap
+        g = max(gap, abs(strike) * 1.0e-10)
+        kl = max(strike - g / 2.0, self._lowest_strike())
+        kr = kl + g
         sign = 1.0 if option_type == 1 else -1.0
         return sign * (
             self.option_price(kl, option_type, discount)
             - self.option_price(kr, option_type, discount)
-        ) / gap
+        ) / g
+
+    def _lowest_strike(self) -> float:
+        """The lowest strike a difference quotient can reach."""
+        return -self.shift() if self.volatility_type() == VolatilityType.ShiftedLognormal else -QL_MAX_REAL
 
     def vega(self, strike: float, discount: float = 1.0) -> float:
         """Black vega of the option struck at ``strike``, per 1% of vol.
@@ -341,18 +344,16 @@ class SmileSection(Observable, ABC):
     def density(self, strike: float, discount: float = 1.0, gap: float = 1.0e-4) -> float:
         """Risk-neutral density of the underlying at ``strike``.
 
-        # C++ parity: SmileSection::density (smilesection.cpp:99-105).
+        # C++ parity: SmileSection::density (smilesection.cpp:106-117, v1.44.1).
 
         Computed as the (centered) finite difference of the digital
-        call price wrt strike.
+        call price wrt strike. As a second difference it needs a wider gap
+        than the digital price, at least ``1e-6`` of the strike.
         """
-        if self._volatility_type == VolatilityType.ShiftedLognormal:
-            lower_bound = -self._shift
-        else:
-            lower_bound = -QL_MAX_REAL
-        kl = max(strike - gap / 2.0, lower_bound)
-        kr = kl + gap
+        g = max(gap, abs(strike) * 1.0e-6)
+        kl = max(strike - g / 2.0, self._lowest_strike())
+        kr = kl + g
         return (
-            self.digital_option_price(kl, 1, discount, gap)
-            - self.digital_option_price(kr, 1, discount, gap)
-        ) / gap
+            self.digital_option_price(kl, 1, discount, g)
+            - self.digital_option_price(kr, 1, discount, g)
+        ) / g

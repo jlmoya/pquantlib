@@ -1,0 +1,1956 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "call": {
+     "change": 1.4210854715202004e-09,
+     "value": 0.8584638408137834
+    },
+    "density": {
+     "change": 1.4210854715202004e-06,
+     "value": 0.006217248937900877
+    },
+    "put": {
+     "change": 3.191891195797325e-10,
+     "value": 0.04153615827395818
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 70.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/70"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.41415494651531043
+    },
+    "density": {
+     "change": 1.865174681370263e-06,
+     "value": 0.01786091274880164
+    },
+    "put": {
+     "change": 0.0,
+     "value": 0.4858450537881253
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/100"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.547918011776346e-10,
+     "value": 0.1008416064207651
+    },
+    "density": {
+     "change": 5.258016244624741e-07,
+     "value": 0.006859210088805412
+    },
+    "put": {
+     "change": 2.4868995751603507e-09,
+     "value": 0.7991583931499234
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 125.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/125"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.217248937900877e-14,
+     "value": 0.4141550580933995
+    },
+    "density": {
+     "change": 1.1546319456101628e-12,
+     "value": 0.01786283300289071
+    },
+    "put": {
+     "change": 8.881784197001252e-15,
+     "value": 0.4858449419065547
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "gap": 0.1,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/100/0.1"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.216449660063518e-16,
+     "value": 0.41525528329093353
+    },
+    "density": {
+     "change": 2.6020852139652106e-16,
+     "value": 0.01754985731987772
+    },
+    "put": {
+     "change": 7.771561172376096e-16,
+     "value": 0.4847447167090664
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "gap": 10.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/100/10"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.105427357601002e-08,
+     "value": 0.4141548526348515
+    },
+    "density": {
+     "change": 1.8651746813737324e-06,
+     "value": 0.01786091274880164
+    },
+    "put": {
+     "change": 1.865174681370263e-07,
+     "value": 0.4858448399147619
+    }
+   },
+   "inputs": {
+    "forward": 100.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100/100/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.2737367544323206e-08,
+     "value": 0.8584638521824671
+    },
+    "density": {
+     "change": 9.280557275052675e-07,
+     "value": 0.0006223774330825295
+    },
+    "put": {
+     "change": 3.8191672047105385e-09,
+     "value": 0.04153616108837355
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 700.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/700"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.4210854715202004e-09,
+     "value": 0.41415494109742207
+    },
+    "density": {
+     "change": 1.9895196601282805e-07,
+     "value": 0.001786318648555607
+    },
+    "put": {
+     "change": 4.263256414560601e-09,
+     "value": 0.48584506231463814
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/1000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.638334409421077e-09,
+     "value": 0.10084160582124467
+    },
+    "density": {
+     "change": 3.296918293926865e-08,
+     "value": 0.0006859238510514842
+    },
+    "put": {
+     "change": 3.126388037344441e-08,
+     "value": 0.7991583657940281
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1250.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/1250"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.947598300641403e-14,
+     "value": 0.4141550580933995
+    },
+    "density": {
+     "change": 2.842170943040401e-14,
+     "value": 0.0017862833003619016
+    },
+    "put": {
+     "change": 5.684341886080802e-14,
+     "value": 0.4858449419066062
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "gap": 1.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/1000/1"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.992007221626409e-16,
+     "value": 0.41525528329093364
+    },
+    "density": {
+     "change": 1.496198998029996e-17,
+     "value": 0.0017549857319877943
+    },
+    "put": {
+     "change": 9.992007221626409e-16,
+     "value": 0.4847447167090669
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "gap": 100.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/1000/100"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.1368683772161603e-06,
+     "value": 0.4141553233694139
+    },
+    "density": {
+     "change": 1.9895196601282805e-07,
+     "value": 0.001786318648555607
+    },
+    "put": {
+     "change": 5.684341886080801e-07,
+     "value": 0.4858449642597406
+    }
+   },
+   "inputs": {
+    "forward": 1000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1000/1000/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.958078640513122e-08,
+     "value": 0.8584637953390483
+    },
+    "density": {
+     "change": 1.4848890371259825e-07,
+     "value": 0.00024875608144776204
+    },
+    "put": {
+     "change": 8.881784197001252e-09,
+     "value": 0.04153615948965239
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1750.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/1750"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.9895196601282805e-08,
+     "value": 0.41415497094021697
+    },
+    "density": {
+     "change": 3.183231456216091e-08,
+     "value": 0.0007144626579247415
+    },
+    "put": {
+     "change": 2.2737367544323206e-08,
+     "value": 0.485845043840527
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 2500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/2500"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.5579538487363607e-08,
+     "value": 0.10084159569601069
+    },
+    "density": {
+     "change": 2.6193447411006123e-08,
+     "value": 0.0002743654476944357
+    },
+    "put": {
+     "change": 3.410605131648481e-08,
+     "value": 0.7991584311639598
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 3125.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/3125"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.098277686803158e-14,
+     "value": 0.41415505809333125
+    },
+    "density": {
+     "change": 3.1819056937887336e-14,
+     "value": 0.0007145133201129416
+    },
+    "put": {
+     "change": 9.092726571680032e-14,
+     "value": 0.4858449419066687
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "gap": 2.5,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 2500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/2500/2.5"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.609823385706477e-15,
+     "value": 0.4152552832909337
+    },
+    "density": {
+     "change": 6.7220534694101275e-18,
+     "value": 0.0007019942927951169
+    },
+    "put": {
+     "change": 5.551115123125783e-16,
+     "value": 0.4847447167090671
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "gap": 250.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 2500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/2500/250"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.958078640513122e-07,
+     "value": 0.4141544422964216
+    },
+    "density": {
+     "change": 3.183231456216091e-08,
+     "value": 0.0007144626579247415
+    },
+    "put": {
+     "change": 1.1368683772161603e-07,
+     "value": 0.4858458169110236
+    }
+   },
+   "inputs": {
+    "forward": 2500.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 2500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/2500/2500/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.547473508864641e-08,
+     "value": 0.8584637953390483
+    },
+    "density": {
+     "change": 7.424445185629912e-08,
+     "value": 0.00012437804072388102
+    },
+    "put": {
+     "change": 5.151434834260726e-09,
+     "value": 0.041536149275600565
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 3500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/3500"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.547473508864641e-08,
+     "value": 0.4141549538871913
+    },
+    "density": {
+     "change": 1.5916157281080454e-08,
+     "value": 0.00035723132896237075
+    },
+    "put": {
+     "change": 3.979039320256561e-08,
+     "value": 0.48584502678750136
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 5000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/5000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.263256414560601e-08,
+     "value": 0.10084158930112606
+    },
+    "density": {
+     "change": 1.3096723705503062e-08,
+     "value": 0.00013718272384721786
+    },
+    "put": {
+     "change": 6.821210263296962e-08,
+     "value": 0.7991583970579085
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 6250.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/6250"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.098277686803158e-14,
+     "value": 0.41415505809333125
+    },
+    "density": {
+     "change": 1.5909528468943668e-14,
+     "value": 0.0003572566600564708
+    },
+    "put": {
+     "change": 9.092726571680032e-14,
+     "value": 0.4858449419066687
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "gap": 5.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 5000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/5000/5"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.609823385706477e-15,
+     "value": 0.4152552832909337
+    },
+    "density": {
+     "change": 3.3610267347050637e-18,
+     "value": 0.00035099714639755844
+    },
+    "put": {
+     "change": 5.551115123125783e-16,
+     "value": 0.4847447167090671
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "gap": 500.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 5000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/5000/500"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.958078640513122e-07,
+     "value": 0.4141544422964216
+    },
+    "density": {
+     "change": 1.5916157281080454e-08,
+     "value": 0.00035723132896237075
+    },
+    "put": {
+     "change": 1.1368683772161603e-07,
+     "value": 0.4858458169110236
+    }
+   },
+   "inputs": {
+    "forward": 5000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 5000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/5000/5000/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 5.456968210637569e-07,
+     "value": 0.8584642273490316
+    },
+    "density": {
+     "change": 2.570791950245492e-08,
+     "value": 1.6345093883219812e-05
+    },
+    "put": {
+     "change": 1.4352963262354024e-07,
+     "value": 0.04153619812541365
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 26600.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/26600"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.821210263296962e-07,
+     "value": 0.414154419559054
+    },
+    "density": {
+     "change": 2.204454455235333e-09,
+     "value": 4.7006200716935785e-05
+    },
+    "put": {
+     "change": 3.637978807091713e-07,
+     "value": 0.4858445663558086
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 38000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/38000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.4442670110147446e-07,
+     "value": 0.10084157793244229
+    },
+    "density": {
+     "change": 2.5445695258471317e-09,
+     "value": 1.8051353554324628e-05
+    },
+    "put": {
+     "change": 3.637978807091713e-07,
+     "value": 0.7991588063305243
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 47500.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/47500"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.7946755193065655e-13,
+     "value": 0.41415505809326486
+    },
+    "density": {
+     "change": 6.281528574202111e-16,
+     "value": 4.700745527394231e-05
+    },
+    "put": {
+     "change": 8.376632720796806e-14,
+     "value": 0.4858449419066466
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "gap": 38.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 38000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/38000/38"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.6653345369377348e-15,
+     "value": 0.4152552832909334
+    },
+    "density": {
+     "change": 2.371692252312041e-19,
+     "value": 4.6183835052310186e-05
+    },
+    "put": {
+     "change": 4.996003610813204e-16,
+     "value": 0.48474471670906744
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "gap": 3800.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 38000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/38000/3800"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 8.376924885422632e-07,
+     "value": 0.41415540564278336
+    },
+    "density": {
+     "change": 2.204454455235333e-09,
+     "value": 4.7006200716935785e-05
+    },
+    "put": {
+     "change": 8.376924885422632e-07,
+     "value": 0.485844530454702
+    }
+   },
+   "inputs": {
+    "forward": 38000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 38000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/38000/38000/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.637978807091713e-06,
+     "value": 0.8584629540564491
+    },
+    "density": {
+     "change": 5.197112581560195e-09,
+     "value": 6.220201315925473e-06
+    },
+    "put": {
+     "change": 4.092726157978177e-07,
+     "value": 0.041535972172823676
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 70000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/70000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.275957614738537e-07,
+     "value": 0.4141557838011067
+    },
+    "density": {
+     "change": 1.1823431123014186e-09,
+     "value": 1.7862566892290488e-05
+    },
+    "put": {
+     "change": 7.275957614183426e-07,
+     "value": 0.4858452484768349
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/100000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.2732925826208774e-07,
+     "value": 0.10084162568091415
+    },
+    "density": {
+     "change": 4.3655745685100555e-10,
+     "value": 6.859234417788684e-06
+    },
+    "put": {
+     "change": 8.731149137020111e-07,
+     "value": 0.7991588790901005
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 125000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/125000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.41415505809341996
+    },
+    "density": {
+     "change": 1.9101406112213837e-15,
+     "value": 1.7862833004801404e-05
+    },
+    "put": {
+     "change": 6.367129046225273e-14,
+     "value": 0.48584494190658006
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "gap": 100.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/100000/100"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.216449660063518e-16,
+     "value": 0.4152552832909335
+    },
+    "density": {
+     "change": 1.9989977555201488e-19,
+     "value": 1.7549857319878064e-05
+    },
+    "put": {
+     "change": 1.27675647831893e-15,
+     "value": 0.48474471670906777
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "gap": 10000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/100000/10000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.275957614738537e-07,
+     "value": 0.4141557838011067
+    },
+    "density": {
+     "change": 1.1823431123014186e-09,
+     "value": 1.7862566892290488e-05
+    },
+    "put": {
+     "change": 7.275957614183426e-07,
+     "value": 0.4858452484768349
+    }
+   },
+   "inputs": {
+    "forward": 100000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/100000/100000/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.546585164964199e-06,
+     "value": 0.8584640454500913
+    },
+    "density": {
+     "change": 7.218212799963439e-09,
+     "value": 5.1857696774304e-06
+    },
+    "put": {
+     "change": 4.490630090003833e-07,
+     "value": 0.04153597501499462
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 84000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/84000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.063298012004559e-07,
+     "value": 0.41415554126918624
+    },
+    "density": {
+     "change": 6.315933887002245e-10,
+     "value": 1.4884638706765449e-05
+    },
+    "put": {
+     "change": 1.2126596023454006e-06,
+     "value": 0.4858447937294841
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 120000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/120000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.1221543040905733e-07,
+     "value": 0.10084171056708631
+    },
+    "density": {
+     "change": 8.690725916685039e-10,
+     "value": 5.715557765406665e-06
+    },
+    "put": {
+     "change": 1.6977234432724586e-06,
+     "value": 0.7991586850645641
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 150000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/150000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.4141550580933654
+    },
+    "density": {
+     "change": 3.793250707029988e-16,
+     "value": 1.4885694169556225e-05
+    },
+    "put": {
+     "change": 1.0608181000293371e-13,
+     "value": 0.48584494190663463
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "gap": 120.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 120000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/120000/120"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.0547118733938987e-15,
+     "value": 0.4152552832909329
+    },
+    "density": {
+     "change": 1.0672615135404184e-19,
+     "value": 1.462488109989816e-05
+    },
+    "put": {
+     "change": 1.4988010832439613e-15,
+     "value": 0.4847447167090667
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "gap": 12000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 120000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/120000/12000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.063298012004559e-07,
+     "value": 0.41415554126918624
+    },
+    "density": {
+     "change": 6.315933887002245e-10,
+     "value": 1.4884638706765449e-05
+    },
+    "put": {
+     "change": 1.2126596023454006e-06,
+     "value": 0.4858447937294841
+    }
+   },
+   "inputs": {
+    "forward": 120000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 120000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/120000/120000/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.6630760261149291e-06,
+     "value": 0.8584640454500913
+    },
+    "density": {
+     "change": 5.939555196884166e-10,
+     "value": 6.222280159372064e-07
+    },
+    "put": {
+     "change": 7.016101985085621e-07,
+     "value": 0.04153639565629418
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 700000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/700000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.365574569065167e-07,
+     "value": 0.4141546378377825
+    },
+    "density": {
+     "change": 1.0186340659856796e-10,
+     "value": 1.7862912500277162e-06
+    },
+    "put": {
+     "change": 5.820766091901852e-07,
+     "value": 0.48584435717202723
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/1e+06"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.220055416226387e-07,
+     "value": 0.10084162931889296
+    },
+    "density": {
+     "change": 1.0128133887109043e-10,
+     "value": 6.859586574203824e-07
+    },
+    "put": {
+     "change": 9.313225747265008e-07,
+     "value": 0.7991574238985777
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1250000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/1.25e+06"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.7463808177353712e-13,
+     "value": 0.4141550580934418
+    },
+    "density": {
+     "change": 2.0372603513299937e-16,
+     "value": 1.7862833004910762e-06
+    },
+    "put": {
+     "change": 1.1640688413194766e-13,
+     "value": 0.4858449419065728
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "gap": 1000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/1e+06/1000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 9.992007221626409e-16,
+     "value": 0.41525528329093314
+    },
+    "density": {
+     "change": 1.0164395367051604e-20,
+     "value": 1.7549857319877932e-06
+    },
+    "put": {
+     "change": 6.106226635438361e-16,
+     "value": 0.48474471670906694
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "gap": 100000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/1e+06/100000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.365574569065167e-07,
+     "value": 0.4141546378377825
+    },
+    "density": {
+     "change": 1.0186340659856796e-10,
+     "value": 1.7862912500277162e-06
+    },
+    "put": {
+     "change": 5.820766091901852e-07,
+     "value": 0.48584435717202723
+    }
+   },
+   "inputs": {
+    "forward": 1000000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+06/1e+06/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.4059797012764292e-06,
+     "value": 0.8584618568420409
+    },
+    "density": {
+     "change": 3.649263431120877e-13,
+     "value": 6.221995062029504e-10
+    },
+    "put": {
+     "change": 1.243980867517147e-06,
+     "value": 0.041535736194678714
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 700000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/7e+08"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.043081283624847e-06,
+     "value": 0.4141555726528168
+    },
+    "density": {
+     "change": 7.450579042617549e-14,
+     "value": 1.7861872911306698e-09
+    },
+    "put": {
+     "change": 5.960464477539063e-07,
+     "value": 0.4858456552028656
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/1e+09"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.2351741789383706e-07,
+     "value": 0.10084162652492523
+    },
+    "density": {
+     "change": 8.583068700201692e-14,
+     "value": 6.859242916101848e-10
+    },
+    "put": {
+     "change": 1.6689300537109375e-06,
+     "value": 0.7991573810577393
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1250000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/1.25e+09"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 5.956346527113965e-14,
+     "value": 0.4141550580934137
+    },
+    "density": {
+     "change": 1.1918245740332475e-19,
+     "value": 1.7862833003699507e-09
+    },
+    "put": {
+     "change": 2.0866641747829817e-13,
+     "value": 0.48584494190673533
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "gap": 1000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/1e+09/1e+06"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.106226635438361e-16,
+     "value": 0.41525528329093286
+    },
+    "density": {
+     "change": 1.1166938269465874e-23,
+     "value": 1.7549857319877832e-09
+    },
+    "put": {
+     "change": 1.0547118733938987e-15,
+     "value": 0.4847447167090667
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "gap": 100000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/1e+09/1e+08"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.043081283624847e-06,
+     "value": 0.4141555726528168
+    },
+    "density": {
+     "change": 7.450579042617549e-14,
+     "value": 1.7861872911306698e-09
+    },
+    "put": {
+     "change": 5.960464477539063e-07,
+     "value": 0.4858456552028656
+    }
+   },
+   "inputs": {
+    "forward": 1000000000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 1000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+09/1e+09/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.6348702567281492e-06,
+     "value": 0.8584638323102679
+    },
+    "density": {
+     "change": 9.342115969701618e-15,
+     "value": 6.22184909149226e-12
+    },
+    "put": {
+     "change": 4.896095820786095e-07,
+     "value": 0.04153622899736677
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 70000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/7e+10"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.675720214399661e-07,
+     "value": 0.4141544342041016
+    },
+    "density": {
+     "change": 7.6293915629808e-16,
+     "value": 1.786308288564964e-11
+    },
+    "put": {
+     "change": 7.629394531138978e-07,
+     "value": 0.48584556579589844
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/1e+11"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 5.531311035172903e-07,
+     "value": 0.10084157943725586
+    },
+    "density": {
+     "change": 5.340576869641022e-16,
+     "value": 6.859207153375735e-12
+    },
+    "put": {
+     "change": 2.1362304687411182e-06,
+     "value": 0.7991586303710938
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 125000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/1.25e+11"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 7.632783294297951e-14,
+     "value": 0.41415505809335706
+    },
+    "density": {
+     "change": 1.2395624596533898e-21,
+     "value": 1.7862833005046762e-11
+    },
+    "put": {
+     "change": 7.632783294297951e-14,
+     "value": 0.48584494190663335
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "gap": 100000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/1e+11/1e+08"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.4988010832439613e-15,
+     "value": 0.41525528329093425
+    },
+    "density": {
+     "change": 1.3247814497919584e-25,
+     "value": 1.7549857319878e-11
+    },
+    "put": {
+     "change": 1.3877787807814457e-15,
+     "value": 0.4847447167090666
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "gap": 10000000000.0,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/1e+11/1e+10"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.675720214399661e-07,
+     "value": 0.4141544342041016
+    },
+    "density": {
+     "change": 7.6293915629808e-16,
+     "value": 1.786308288564964e-11
+    },
+    "put": {
+     "change": 7.629394531138978e-07,
+     "value": 0.48584556579589844
+    }
+   },
+   "inputs": {
+    "forward": 100000000000.0,
+    "gap": 1e-07,
+    "kind": "interpolated",
+    "shift": 0.0,
+    "strike": 100000000000.0,
+    "volatility": 0.2
+   },
+   "name": "interpolated/1e+11/1e+11/1e-07"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.8999999999998591
+    },
+    "density": {
+     "change": 3.47499806707674e-10,
+     "value": 0.0
+    },
+    "put": {
+     "change": 2.5044936792057037e-238,
+     "value": 9.185928665530024e-226
+    }
+   },
+   "inputs": {
+    "forward": 0.03,
+    "kind": "lognormal",
+    "shift": 0.0,
+    "strike": 0.0,
+    "volatility": 0.25
+   },
+   "name": "lognormal/0.03/0"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.8999999999998591
+    },
+    "density": {
+     "change": 3.47499806707674e-10,
+     "value": 0.0
+    },
+    "put": {
+     "change": 2.5044936792057037e-238,
+     "value": 9.185928665530024e-226
+    }
+   },
+   "inputs": {
+    "forward": 0.03,
+    "kind": "lognormal",
+    "shift": 0.0,
+    "strike": 1e-06,
+    "volatility": 0.25
+   },
+   "name": "lognormal/0.03/1e-06"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.938893903907228e-13,
+     "value": 0.8395066657191501
+    },
+    "density": {
+     "change": 1.2145839889399213e-09,
+     "value": 23.42329027717249
+    },
+    "put": {
+     "change": 1.3687662114847399e-13,
+     "value": 0.0604933342812728
+    }
+   },
+   "inputs": {
+    "forward": 0.03,
+    "kind": "lognormal",
+    "shift": 0.0,
+    "strike": 0.02,
+    "volatility": 0.25
+   },
+   "name": "lognormal/0.03/0.02"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.469446951953614e-13,
+     "value": 0.4052356075489021
+    },
+    "density": {
+     "change": 6.072937708268e-10,
+     "value": 47.4999836537221
+    },
+    "put": {
+     "change": 1.734723475976807e-13,
+     "value": 0.49476439245108716
+    }
+   },
+   "inputs": {
+    "forward": 0.03,
+    "kind": "lognormal",
+    "shift": 0.0,
+    "strike": 0.03,
+    "volatility": 0.25
+   },
+   "name": "lognormal/0.03/0.03"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 2.425906697745006e-13,
+     "value": 0.01356105763423049
+    },
+    "density": {
+     "change": 3.618634281110644e-10,
+     "value": 2.7373459290786806
+    },
+    "put": {
+     "change": 3.469446951953614e-13,
+     "value": 0.8864389423660772
+    }
+   },
+   "inputs": {
+    "forward": 0.03,
+    "kind": "lognormal",
+    "shift": 0.0,
+    "strike": 0.05,
+    "volatility": 0.25
+   },
+   "name": "lognormal/0.03/0.05"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.8999999999998591
+    },
+    "density": {
+     "change": 3.47499806707674e-10,
+     "value": 3.47499806707674e-10
+    },
+    "put": {
+     "change": 8.89821868598439e-169,
+     "value": 1.777405128887997e-157
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": -0.02,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/-0.02"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.8999999999998591
+    },
+    "density": {
+     "change": 3.47499806707674e-10,
+     "value": 3.47499806707674e-10
+    },
+    "put": {
+     "change": 8.89821868598439e-169,
+     "value": 1.777405128887997e-157
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": -0.019999,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/-0.019999"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.469446951953614e-13,
+     "value": 0.8861693670097689
+    },
+    "density": {
+     "change": 5.206945985491984e-10,
+     "value": 7.733776780267654
+    },
+    "put": {
+     "change": 7.318277928103356e-14,
+     "value": 0.013830632989976116
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": -0.005,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/-0.005"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.469446951953614e-13,
+     "value": 0.7967079791277101
+    },
+    "density": {
+     "change": 1.3877787807814457e-09,
+     "value": 29.07342517548983
+    },
+    "put": {
+     "change": 1.138533711753098e-13,
+     "value": 0.1032920208726099
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": 0.0,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/0"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.0359048608374906e-13,
+     "value": 0.39634408508480706
+    },
+    "density": {
+     "change": 6.505942451440205e-10,
+     "value": 39.447664217616136
+    },
+    "put": {
+     "change": 3.035349749325178e-13,
+     "value": 0.5036559149147052
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": 0.01,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/0.01"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.734723475976807e-13,
+     "value": 0.028763058315057544
+    },
+    "density": {
+     "change": 1.3010392763135314e-10,
+     "value": 4.301985876713661
+    },
+    "put": {
+     "change": 3.469446951953614e-13,
+     "value": 0.8712369416845333
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "lognormal",
+    "shift": 0.02,
+    "strike": 0.03,
+    "volatility": 0.3
+   },
+   "name": "lognormal/0.01/0.03"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 6.938893903907228e-13,
+     "value": 0.8999997420128246
+    },
+    "density": {
+     "change": 1.3877787807814457e-09,
+     "value": 0.00016730714036405914
+    },
+    "put": {
+     "change": 6.1056252420458104e-18,
+     "value": 2.5798676474704156e-07
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": -0.03,
+    "volatility": 0.008
+   },
+   "name": "normal/0.01/-0.03"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.469446951953614e-13,
+     "value": 0.8944112986398327
+    },
+    "density": {
+     "change": 6.938893903907228e-10,
+     "value": 1.9720686063318116
+    },
+    "put": {
+     "change": 8.521135186345674e-14,
+     "value": 0.005588701360779439
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": -0.01,
+    "volatility": 0.008
+   },
+   "name": "normal/0.01/-0.01"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.469446951953614e-13,
+     "value": 0.804915190322393
+    },
+    "density": {
+     "change": 5.206963749060378e-10,
+     "value": 20.54817259886099
+    },
+    "put": {
+     "change": 8.13099587659849e-14,
+     "value": 0.09508480967773723
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": 0.0,
+    "volatility": 0.008
+   },
+   "name": "normal/0.01/0"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 4.335420911161236e-14,
+     "value": 0.449999999999973
+    },
+    "density": {
+     "change": 1.3100986961944727e-10,
+     "value": 44.880422166116425
+    },
+    "put": {
+     "change": 4.335420911161236e-14,
+     "value": 0.449999999999973
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": 0.01,
+    "volatility": 0.008
+   },
+   "name": "normal/0.01/0.01"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 8.13099587659849e-14,
+     "value": 0.09508480967773723
+    },
+    "density": {
+     "change": 1.0838618891284568e-10,
+     "value": 20.548172599083173
+    },
+    "put": {
+     "change": 3.469446951953614e-13,
+     "value": 0.804915190322393
+    }
+   },
+   "inputs": {
+    "forward": 0.01,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": 0.02,
+    "volatility": 0.008
+   },
+   "name": "normal/0.01/0.02"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.8189894035458565e-07,
+     "value": 0.879525214259047
+    },
+    "density": {
+     "change": 2.2737367544323206e-09,
+     "value": 9.719087756820954e-06
+    },
+    "put": {
+     "change": 5.4001247917767614e-08,
+     "value": 0.02047509255476143
+    }
+   },
+   "inputs": {
+    "forward": -30000.0,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": -40000.0,
+    "volatility": 5000.0
+   },
+   "name": "normal/-30000/-40000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 0.0,
+     "value": 0.4499999931795173
+    },
+    "density": {
+     "change": 5.052773014850879e-10,
+     "value": 7.180890153983081e-05
+    },
+    "put": {
+     "change": 2.2737367544323206e-08,
+     "value": 0.4499999931795173
+    }
+   },
+   "inputs": {
+    "forward": -30000.0,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": -30000.0,
+    "volatility": 5000.0
+   },
+   "name": "normal/-30000/-30000"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 1.2176098616780567e-15,
+     "value": 1.0041180554708955e-09
+    },
+    "density": {
+     "change": 1.2176098616780567e-12,
+     "value": 1.2281977735187355e-12
+    },
+    "put": {
+     "change": 0.0,
+     "value": 0.9000003046821802
+    }
+   },
+   "inputs": {
+    "forward": -30000.0,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": -100.0,
+    "volatility": 5000.0
+   },
+   "name": "normal/-30000/-100"
+  },
+  {
+   "expected": {
+    "call": {
+     "change": 3.0704944337968387e-16,
+     "value": 8.879277297114734e-10
+    },
+    "density": {
+     "change": 1.5140713932170619e-12,
+     "value": 1.2176098616780567e-12
+    },
+    "put": {
+     "change": 0.0,
+     "value": 0.9000003046821802
+    }
+   },
+   "inputs": {
+    "forward": -30000.0,
+    "kind": "normal",
+    "shift": 0.0,
+    "strike": 0.0,
+    "volatility": 5000.0
+   },
+   "name": "normal/-30000/0"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "termstructures/volatility/smile_section_gaps"
+}
