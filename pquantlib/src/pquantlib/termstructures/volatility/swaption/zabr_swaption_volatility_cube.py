@@ -68,8 +68,8 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             cells.
         is_atm_calibrated / end_criteria / max_error_tolerance /
             optimization_method / error_accept / use_max_error /
-            max_guesses / backward_flat / cutoff_strike: see
-            :class:`XabrSwaptionVolatilityCube`.
+            max_guesses / backward_flat / cutoff_strike /
+            single_pass_calibration: see :class:`XabrSwaptionVolatilityCube`.
         zabr_evaluation: ZABR evaluation mode (default
             :attr:`ZabrEvaluation.ShortMaturityLognormal`). The FD
             modes raise ``LibraryException``.
@@ -99,6 +99,7 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
         max_guesses: int = 50,
         backward_flat: bool = False,
         cutoff_strike: float = 0.0001,
+        single_pass_calibration: bool = False,
         zabr_evaluation: ZabrEvaluation = ZabrEvaluation.ShortMaturityLognormal,
     ) -> None:
         super().__init__(
@@ -122,6 +123,7 @@ class ZabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             max_guesses=max_guesses,
             backward_flat=backward_flat,
             cutoff_strike=cutoff_strike,
+            single_pass_calibration=single_pass_calibration,
             zabr_evaluation=zabr_evaluation,
         )
 

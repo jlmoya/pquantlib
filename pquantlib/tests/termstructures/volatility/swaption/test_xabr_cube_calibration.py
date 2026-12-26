@@ -169,6 +169,7 @@ class _Market:
             "max_guesses": c["max_guesses"],
             "backward_flat": c["backward_flat"],
             "cutoff_strike": c["cutoff_strike"],
+            "single_pass_calibration": c["single_pass"],
         }
         self.cube: _ComparedStrikes
         if c["model"] == "sabr":

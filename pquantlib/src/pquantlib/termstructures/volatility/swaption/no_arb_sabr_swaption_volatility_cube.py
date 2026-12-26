@@ -187,8 +187,8 @@ class NoArbSabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             nu_fixed, rho_fixed)`` mask shared across grid cells.
         is_atm_calibrated / end_criteria / max_error_tolerance /
             optimization_method / error_accept / use_max_error /
-            max_guesses / backward_flat / cutoff_strike: see
-            :class:`XabrSwaptionVolatilityCube`.
+            max_guesses / backward_flat / cutoff_strike /
+            single_pass_calibration: see :class:`XabrSwaptionVolatilityCube`.
     """
 
     def __init__(
@@ -217,6 +217,7 @@ class NoArbSabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
         max_guesses: int = 50,
         backward_flat: bool = False,
         cutoff_strike: float = 0.0001,
+        single_pass_calibration: bool = False,
     ) -> None:
         super().__init__(
             model_kind=XabrModelKind.NOARB_SABR,
@@ -239,6 +240,7 @@ class NoArbSabrSwaptionVolatilityCube(XabrSwaptionVolatilityCube):
             max_guesses=max_guesses,
             backward_flat=backward_flat,
             cutoff_strike=cutoff_strike,
+            single_pass_calibration=single_pass_calibration,
         )
 
     def no_arb_sabr_parameters(
