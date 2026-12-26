@@ -101,7 +101,7 @@ class CEVRNDCalculator(RiskNeutralDensityCalculator):
         y = self._x(f)
         if self._delta < 2.0:
             base = BoostNonCentralChiSquared(4.0 - self._delta, y / t).pdf(self._x0 / t)
-            return base / t * 2.0 * (1.0 - self._beta) * y / f
+            return ieee.divide(base / t * 2.0 * (1.0 - self._beta) * y, f)
         base = BoostNonCentralChiSquared(self._delta, self._x0 / t).pdf(y / t)
         return base / t * 2.0 * (self._beta - 1.0) * y / f
 
