@@ -1,6 +1,6 @@
 """Perpetual futures with constant parameters against the formulas for them.
 
-# C++ parity: test-suite/perpetualfutures.cpp (v1.44.1).
+# C++ parity: test-suite/perpetualfutures.cpp:70-167 (v1.44.1).
 """
 
 from __future__ import annotations
@@ -15,12 +15,12 @@ from pquantlib.instruments.perpetual_futures import (
     PerpetualFuturesFundingType,
     PerpetualFuturesPayoffType,
 )
-from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.pricingengines.futures.discounting_perpetual_futures_engine import (
     DiscountingPerpetualFuturesEngine,
 )
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.time.calendars.null_calendar import NullCalendar
+from pquantlib.time.date import Date
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
 from tests.cpp_suite.utilities import flat_rate
@@ -76,6 +76,7 @@ def _expected(
         (_LINEAR, _CURRENT, 3, 0.01),
         (_INVERSE, _PREVIOUS, 3, 0.01),
         (_INVERSE, _CURRENT, 3, 0.01),
+        pytest.param(_LINEAR, _PREVIOUS, 3, 0.01, id="linear-previous-spot-repeat"),
         (_LINEAR, _PREVIOUS, 0, 0.2),
         (_INVERSE, _PREVIOUS, 0, 0.2),
     ],
@@ -85,7 +86,7 @@ def test_perpetual_futures_values(
 ) -> None:
     s, r, q, i_diff, tolerance = 10000.0, 0.04, 0.02, 0.005, 1.0e-6
     dc = ActualActual(Convention.ISDA)
-    today = ObservableSettings().evaluation_date_or_today()
+    today = Date.todays_date()
     frequency = Period(months, TimeUnit.Months)
 
     trade = PerpetualFutures(payoff, funding, frequency, NullCalendar(), dc)
