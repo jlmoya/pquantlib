@@ -609,20 +609,14 @@ class HestonProcess(StochasticProcess):
 
         # C++ parity: the ``riskFreeRate_->forwardRate(t0, t0+dt, Continuous)
         # - dividendYield_->forwardRate(t0, t0+dt, Continuous)`` pair that
-        # every branch of ``HestonProcess::evolve`` computes. Unlike
-        # :meth:`drift`, this uses the *actual* step, so no zero-window
-        # workaround is needed and the result is bit-comparable with C++.
+        # every branch of ``HestonProcess::evolve`` computes.
 
         Every path asks for the same steps, so they are kept until a curve changes.
         """
         spread = self._forward_rate_spreads.get((t0, dt))
         if spread is None:
-            r = self._risk_free_rate.forward_rate(
-                t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-            ).rate()
-            q = self.dividend_yield().forward_rate(
-                t0, t0 + dt, Compounding.Continuous, Frequency.NoFrequency, True
-            ).rate()
+            r = self._risk_free_rate.forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.Annual).rate()
+            q = self.dividend_yield().forward_rate(t0, t0 + dt, Compounding.Continuous, Frequency.Annual).rate()
             spread = r - q
             self._forward_rate_spreads[t0, dt] = spread
         return spread

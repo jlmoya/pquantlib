@@ -58,6 +58,25 @@ int main() {
         }
         out.addCase(name, json{{"variances", states}, {"factors", process.factors()}}, values);
     }
+
+    // the curves end after three years
+    json refused = json::object();
+    for (const auto& [name, scheme] : schemes) {
+        const HestonProcess process(r, q, s0, 0.04, 1.2, 0.05, 0.3, -0.6, scheme);
+        const auto refuses = [](const auto& f) {
+            try {
+                f();
+                return false;
+            } catch (const Error&) {
+                return true;
+            }
+        };
+        const Array x = {95.0, 0.04}, dw = {0.3, -0.8, 0.4};
+        refused[name] = {
+            {"drift", refuses([&] { process.drift(3.1, x); })},
+            {"step", refuses([&] { process.evolve(2.9, x, 0.25, Array(dw.begin(), dw.begin() + process.factors())); })}};
+    }
+    out.addCase("after the end of the curves", json::object(), refused);
     out.write();
     return 0;
 }

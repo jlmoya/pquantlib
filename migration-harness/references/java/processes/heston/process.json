@@ -656,6 +656,48 @@
     ]
    },
    "name": "BroadieKayaExactSchemeTrapezoidal"
+  },
+  {
+   "expected": {
+    "BroadieKayaExactSchemeLaguerre": {
+     "drift": true,
+     "step": true
+    },
+    "BroadieKayaExactSchemeLobatto": {
+     "drift": true,
+     "step": true
+    },
+    "BroadieKayaExactSchemeTrapezoidal": {
+     "drift": true,
+     "step": true
+    },
+    "FullTruncation": {
+     "drift": true,
+     "step": true
+    },
+    "NonCentralChiSquareVariance": {
+     "drift": true,
+     "step": true
+    },
+    "PartialTruncation": {
+     "drift": true,
+     "step": true
+    },
+    "QuadraticExponential": {
+     "drift": true,
+     "step": true
+    },
+    "QuadraticExponentialMartingale": {
+     "drift": true,
+     "step": true
+    },
+    "Reflection": {
+     "drift": true,
+     "step": true
+    }
+   },
+   "inputs": {},
+   "name": "after the end of the curves"
   }
  ],
  "cpp_version": "1.44.1",
