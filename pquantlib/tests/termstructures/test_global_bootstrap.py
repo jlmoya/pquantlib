@@ -1,11 +1,11 @@
 """Cross-validated tests for GlobalBootstrap / MultiCurveBootstrap / SimpleQuoteVariables.
 
 # C++ parity: ql/termstructures/globalbootstrap.{hpp,cpp} and
-   ql/termstructures/globalbootstrapvars.{hpp,cpp} (v1.43).
+   ql/termstructures/globalbootstrapvars.{hpp,cpp} (v1.44.1).
 
 Reference values come from
 ``migration-harness/cpp/probes/v143_ts_globalbootstrap/probe.cpp``, run
-against QuantLib v1.43 and stored verbatim at
+against QuantLib v1.44.1 and stored verbatim at
 ``migration-harness/references/v143/ts/globalbootstrap.json``.
 
 **Why the layers are tested separately.** A wrong converged curve does not say
@@ -25,15 +25,19 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
+from pquantlib.cashflows.ibor_coupon import IborCoupon
 from pquantlib.daycounters.actual_360 import Actual360
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.daycounters.thirty_360 import Convention, Thirty360
 from pquantlib.exceptions import LibraryException
+from pquantlib.indexes.ibor.euribor import Euribor
 from pquantlib.math.optimization.end_criteria import EndCriteria, Type
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.optimization_method import OptimizationMethod
 from pquantlib.math.optimization.problem import Problem
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
+from pquantlib.termstructures.bootstrap_helper import BootstrapHelper
 from pquantlib.termstructures.global_bootstrap import (
     GlobalBootstrap,
     MultiCurveBootstrap,
@@ -41,12 +45,14 @@ from pquantlib.termstructures.global_bootstrap import (
 from pquantlib.termstructures.global_bootstrap_vars import SimpleQuoteVariables
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
+from pquantlib.termstructures.yield_.swap_rate_helper import SwapRateHelper
 from pquantlib.termstructures.yield_.yield_traits import Discount
 from pquantlib.testing import reference_reader
 from pquantlib.testing.tolerance import exact, tight
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
+from pquantlib.time.frequency import Frequency
 from pquantlib.time.month import Month
 from pquantlib.time.period import Period
 from pquantlib.time.time_unit import TimeUnit
@@ -413,12 +419,11 @@ def test_initialize_requires_enough_curve_points() -> None:
 
 
 def test_setup_cost_function_guess() -> None:
-    """The initial guess, i.e. traits ``guess`` -> ``updateGuess`` -> ``transformInverse``.
+    """The initial guess, i.e. ``Discount::globalGuess``: the logarithms at a rate of 5%.
 
-    # C++ parity: globalbootstrap.hpp:366-374. For ``Discount`` the
-    # transform is ``log``, so ``guess[i] == log(data[i+1])`` and the guesses
-    # are chained: ``Discount::guess`` for pillar i reads ``data[i-1]``,
-    # which the previous ``updateGuess`` has just written. Tier: TIGHT.
+    # C++ parity: globalbootstrap.hpp:404-436. The nodes of the curve keep
+    # their initial value until the optimizer asks for its first residuals.
+    # Tier: TIGHT.
     """
     ref = REF["single_curve"]
     curve = _make_curve(_make_instruments())
@@ -430,9 +435,7 @@ def test_setup_cost_function_guess() -> None:
     assert len(guess) == len(curve.times()) - 1
     for got, want in zip(guess, ref["guess"], strict=True):
         tight(float(got), want)
-    # The guess really is log of the data the traits wrote back.
-    for i, g in enumerate(guess):
-        tight(float(np.exp(g)), curve.data()[i + 1])
+    assert curve.data() == [1.0] * len(curve.times())
 
 
 # ---------------------------------------------------------------------------
@@ -741,3 +744,114 @@ def test_calculate_delegates_to_parent_bootstrapper() -> None:
     # only ever sees a problem raised by run_multi_curve_bootstrap.
     assert len(method.guess) == len(curve.times()) - 1
     assert gb.valid_curve()
+
+
+# ---------------------------------------------------------------------------
+# a guess of the caller
+# ---------------------------------------------------------------------------
+
+
+def test_global_bootstrap_initial_guess_fn() -> None:
+    """# C++ parity: ``testGlobalBootstrapInitialGuessFn``, test-suite/piecewiseyieldcurve.cpp:1552-1628 (v1.44.1)."""
+    today = Date.from_ymd(25, Month.September, 2019)
+    ObservableSettings().evaluation_date = today
+    IborCoupon.Settings().create_at_par_coupons()
+    settlement = TARGET().advance(today, 2, TimeUnit.Days)
+    deposits = [
+        (1, TimeUnit.Weeks, 4.559),
+        (1, TimeUnit.Months, 4.581),
+        (2, TimeUnit.Months, 4.573),
+        (3, TimeUnit.Months, 4.557),
+        (6, TimeUnit.Months, 4.496),
+        (9, TimeUnit.Months, 4.490),
+    ]
+    swaps = [
+        (1, 4.54), (2, 4.63), (3, 4.75), (4, 4.86), (5, 4.99), (6, 5.11), (7, 5.23), (8, 5.33),
+        (9, 5.41), (10, 5.47), (12, 5.60), (15, 5.75), (20, 5.89), (25, 5.95), (30, 5.96),
+    ]  # fmt: skip
+    instruments: list[BootstrapHelper[Any]] = [
+        DepositRateHelper(SimpleQuote(rate / 100), ibor_index=Euribor(Period(n, unit))) for n, unit, rate in deposits
+    ]
+    euribor_6m = Euribor(Period(6, TimeUnit.Months))
+    instruments += [
+        SwapRateHelper(
+            SimpleQuote(rate / 100),
+            Period(n, TimeUnit.Years),
+            TARGET(),
+            Frequency.Annual,
+            BusinessDayConvention.Unadjusted,
+            Thirty360(Convention.BondBasis),
+            euribor_6m,
+        )
+        for n, rate in swaps
+    ]
+
+    # a setup that is sensitive to the initial guess
+    calendar = euribor_6m.fixing_calendar()
+    pillar_dates = [Date.from_ymd(1, Month.October, 2019)]
+    for _ in range(8):
+        pillar_dates.append(calendar.adjust(pillar_dates[-1] + 45))
+    for helper in instruments:
+        if helper.pillar_date() > pillar_dates[-1]:
+            pillar_dates.append(helper.pillar_date())
+
+    def penalties(times: list[float], data: list[float]) -> npt.NDArray[np.float64]:
+        errors = [h.quote_error() for h in instruments]
+        rates = [(data[i] / data[i + 1] - 1.0) / (times[i + 1] - times[i]) for i in range(len(times) - 1)]
+        errors += [1e-2 * (rates[i + 1] - rates[i]) / (times[i + 1] - times[i]) for i in range(len(times) - 2)]
+        return np.array(errors)
+
+    calls = 0
+
+    def initial_guess(times: list[float], data: list[float]) -> npt.NDArray[np.float64]:
+        nonlocal calls
+        del data
+        calls += 1
+        return np.ones(len(times) - 1)
+
+    curve = PiecewiseYieldCurve(
+        Discount,
+        settlement,
+        [],
+        Actual365Fixed(),
+        bootstrap=GlobalBootstrap(
+            Discount,
+            1e-12,
+            additional_helpers=instruments,
+            additional_dates=lambda: pillar_dates,
+            additional_penalties=penalties,
+            initial_guess_fn=initial_guess,
+        ),
+    )
+
+    expected = [
+        ((27, 9, 2019), 1.0),
+        ((1, 10, 2019), 0.9994923431162580),
+        ((15, 11, 2019), 0.9938069118457880),
+        ((30, 12, 2019), 0.9882401711181712),
+        ((13, 2, 2020), 0.9828381250775845),
+        ((30, 3, 2020), 0.9774079566030049),
+        ((14, 5, 2020), 0.9721182498392723),
+        ((29, 6, 2020), 0.9667951580943512),
+        ((13, 8, 2020), 0.9617336341824015),
+        ((28, 9, 2020), 0.9564548068987965),
+        ((27, 9, 2021), 0.9135007024272714),
+        ((27, 9, 2022), 0.8698607442445871),
+        ((27, 9, 2023), 0.8266650007699866),
+        ((27, 9, 2024), 0.7829682196126155),
+        ((29, 9, 2025), 0.7399209887960153),
+        ((28, 9, 2026), 0.6973589159124343),
+        ((27, 9, 2027), 0.6565792747227167),
+        ((27, 9, 2028), 0.6180250998622848),
+        ((27, 9, 2029), 0.5818438569698231),
+        ((29, 9, 2031), 0.5127051907762759),
+        ((27, 9, 2034), 0.4218543471337612),
+        ((27, 9, 2039), 0.3050840671400172),
+        ((27, 9, 2044), 0.2225943633033588),
+        ((27, 9, 2049), 0.165544906093695),
+    ]
+    nodes = curve.nodes()
+    assert [d for d, _ in nodes] == [Date.from_ymd(d, Month(m), y) for (d, m, y), _ in expected]
+    for (d, discount), (_, want) in zip(nodes, expected, strict=True):
+        assert abs(discount - want) < 1e-10, d
+    assert calls == 1

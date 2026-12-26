@@ -1,4 +1,4 @@
-"""Cross-validation of the yield-curve bootstrap traits against C++ v1.43.
+"""Cross-validation of the yield-curve bootstrap traits against C++ v1.44.1.
 
 # C++ parity: ql/termstructures/yield/bootstraptraits.hpp.
 
@@ -17,6 +17,9 @@ in range. The node data deliberately contains a negative rate so the
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
@@ -28,12 +31,17 @@ from pquantlib.termstructures.yield_.interpolated_discount_curve import (
 from pquantlib.termstructures.yield_.interpolated_forward_curve import (
     InterpolatedForwardCurve,
 )
+from pquantlib.termstructures.yield_.interpolated_simple_zero_curve import (
+    InterpolatedSimpleZeroCurve,
+)
 from pquantlib.termstructures.yield_.interpolated_zero_curve import (
     InterpolatedZeroCurve,
 )
+from pquantlib.termstructures.yield_.piecewise_spread_yield_curve import SpreadTraits
 from pquantlib.termstructures.yield_.yield_traits import (
     Discount,
     ForwardRate,
+    SimpleZeroYield,
     ZeroYield,
 )
 from pquantlib.testing import reference_reader
@@ -105,10 +113,53 @@ def _forward_curve() -> InterpolatedForwardCurve:
     return c
 
 
+def _simple_zero_curve() -> InterpolatedSimpleZeroCurve:
+    c = InterpolatedSimpleZeroCurve(
+        dates=NODE_DATES,
+        yields=NODE_RATES,
+        day_counter=Actual365Fixed(),
+        calendar=TARGET(),
+        interpolator=LinearInterpolation,
+    )
+    c.enable_extrapolation()
+    return c
+
+
 def test_node_dates_match_the_probe() -> None:
     """Guard: the whole file is meaningless if the grids differ."""
     assert [d.serial_number() for d in NODE_DATES] == CPP["discount_dates"]
     assert REF_DATE.serial_number() == CPP["ref_date"]
+
+
+# --- the guess for the whole curve ------------------------------------------
+
+
+@pytest.mark.parametrize("valid", [True, False])
+@pytest.mark.parametrize(
+    ("name", "traits", "curve"),
+    [
+        ("discount", Discount(), _discount_curve),
+        ("spreadtraits", SpreadTraits(), _discount_curve),
+        ("zeroyield", ZeroYield(), _zero_curve),
+        ("forwardrate", ForwardRate(), _forward_curve),
+        ("simplezero", SimpleZeroYield(), _simple_zero_curve),
+    ],
+)
+def test_global_guess(name: str, traits: Any, curve: Callable[[], Any], valid: bool) -> None:
+    guess, needs_transform = traits.global_guess(curve(), valid)
+    key = f"{name}_global_guess_{'valid' if valid else 'invalid'}"
+    assert needs_transform is CPP[f"{key}_needs_transform"]
+    for got, want in zip(guess, CPP[key], strict=True):
+        exact(float(got), want)
+
+
+@pytest.mark.parametrize(
+    ("name", "traits"),
+    [("discount", Discount), ("zeroyield", ZeroYield), ("forwardrate", ForwardRate), ("simplezero", SimpleZeroYield)],
+)
+def test_transforms_exist_where_cpp_has_them(name: str, traits: type) -> None:
+    for member in ("transform_direct", "transform_inverse"):
+        assert hasattr(traits, member) == (f"{name}_i1_{member}" in CPP)
 
 
 # --- Discount ---------------------------------------------------------------
@@ -213,20 +264,6 @@ def test_zero_yield_bracket(i: int) -> None:
     )
 
 
-@pytest.mark.parametrize("i", PILLARS)
-def test_zero_yield_transforms_are_identity(i: int) -> None:
-    """# C++ parity: bootstraptraits.hpp:194-203."""
-    c = _zero_curve()
-    exact(
-        ZeroYield().transform_direct(TRANSFORM_DIRECT_X, i, c),
-        CPP[f"zeroyield_i{i}_transform_direct"],
-    )
-    exact(
-        ZeroYield().transform_inverse(TRANSFORM_INVERSE_X, i, c),
-        CPP[f"zeroyield_i{i}_transform_inverse"],
-    )
-
-
 @pytest.mark.parametrize("i", [1, 2])
 def test_zero_yield_update_guess(i: int) -> None:
     """Pillar 1 is mirrored into pillar 0. # C++ parity: bootstraptraits.hpp:206-212."""
@@ -279,20 +316,6 @@ def test_forward_rate_bracket(i: int) -> None:
     tight(
         ForwardRate().max_value_after(i, c, False, 0),
         CPP[f"forwardrate_i{i}_max_invalid"],
-    )
-
-
-@pytest.mark.parametrize("i", PILLARS)
-def test_forward_rate_transforms_are_identity(i: int) -> None:
-    """# C++ parity: bootstraptraits.hpp:287-296."""
-    c = _forward_curve()
-    exact(
-        ForwardRate().transform_direct(TRANSFORM_DIRECT_X, i, c),
-        CPP[f"forwardrate_i{i}_transform_direct"],
-    )
-    exact(
-        ForwardRate().transform_inverse(TRANSFORM_INVERSE_X, i, c),
-        CPP[f"forwardrate_i{i}_transform_inverse"],
     )
 
 

@@ -1,8 +1,9 @@
 // migration-harness/cpp/probes/v143_ts_traits/probe.cpp
 //
-// Pins ql/termstructures/yield/bootstraptraits.hpp (v1.43) — the four yield
+// Pins ql/termstructures/yield/bootstraptraits.hpp (v1.44.1) — the four yield
 // bootstrap traits (Discount, ZeroYield, ForwardRate, SimpleZeroYield) plus
-// detail::SpreadTraits<Discount> from spreadbootstraptraits.hpp.
+// detail::SpreadTraits<Discount> from spreadbootstraptraits.hpp, and the two of
+// ql/termstructures/inflation/inflationtraits.hpp.
 //
 // Why the trait members need a probe at all: every one of guess /
 // minValueAfter / maxValueAfter takes the CURVE, not a bare data vector, so
@@ -32,6 +33,7 @@
 #include <ql/math/interpolations/loginterpolation.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
+#include <ql/termstructures/inflation/inflationtraits.hpp>
 #include <ql/termstructures/yield/bootstraptraits.hpp>
 #include <ql/termstructures/yield/discountcurve.hpp>
 #include <ql/termstructures/yield/flatforward.hpp>
@@ -129,6 +131,11 @@ void emitDateVec(const std::string& k, const std::vector<Date>& v) {
     std::cout << "]";
 }
 
+void emitBool(const std::string& k, bool v) {
+    key(k);
+    std::cout << (v ? "true" : "false");
+}
+
 std::string pillarKey(const std::string& prefix, Size i, const std::string& suffix) {
     return prefix + "_i" + std::to_string(i) + "_" + suffix;
 }
@@ -172,6 +179,14 @@ void emitTrait(const std::string& prefix, const Curve& curve, Real inverseX) {
             emit(pillarKey(prefix, i, "transform_inverse"),
                  Traits::transformInverse(inverseX, i, c));
         }
+    }
+
+    // The guess for the whole curve, and whether transformInverse still has to be applied to it.
+    for (bool valid : {true, false}) {
+        const std::pair<Array, bool> guess = Traits::globalGuess(c, valid);
+        const std::string name = prefix + (valid ? "_global_guess_valid" : "_global_guess_invalid");
+        emitVec(name, std::vector<Real>(guess.first.begin(), guess.first.end()));
+        emitBool(name + "_needs_transform", guess.second);
     }
 
     // updateGuess: Discount writes only data[i]; the rate traits also mirror
@@ -237,6 +252,14 @@ int main() {
     // swaps the curve type, so its arithmetic must equal "discount_*" above.
     emitTrait<detail::SpreadTraits<Discount>>("spreadtraits", discCurve,
                                               kTransformInverseX);
+
+    InterpolatedZeroInflationCurve<Linear> zeroInflation(kRef, nodeDates(), nodeRates(), Monthly,
+                                                         Actual365Fixed());
+    emitTrait<ZeroInflationTraits>("zeroinflation", zeroInflation, kTransformInverseX);
+
+    InterpolatedYoYInflationCurve<Linear> yoyInflation(kRef, nodeDates(), nodeRates(), Monthly,
+                                                       Actual365Fixed());
+    emitTrait<YoYInflationTraits>("yoyinflation", yoyInflation, kTransformInverseX);
 
     // ---- bootstrapped curves ----------------------------------------------
 
