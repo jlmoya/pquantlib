@@ -138,15 +138,10 @@ class RandomizedLDS[
         # C++ parity: ``nextSequence`` (randomizedlds.hpp:126-140).
         """
         values, weight = sequence_parts(self._ldsg.next_sequence())
-        x = self._x
-        rnd = self._randomizer
-        for i in range(self._dimension):
-            v = float(rnd[i]) + float(values[i])
-            if v > 1.0:
-                v -= 1.0
-            x[i] = v
+        x = self._randomizer + np.asarray(values)
+        self._x = np.where(x > 1.0, x - 1.0, x)
         self._x_weight = self._randomizer_weight * weight
-        return SequenceSample(value=x.copy(), weight=self._x_weight)
+        return SequenceSample(value=self._x.copy(), weight=self._x_weight)
 
     def last_sequence(self) -> SequenceSample:
         """Most recent shifted point.

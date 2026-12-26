@@ -83,7 +83,7 @@ class GeneralStatistics:
         # not on the value alone.
         """
         if not self._sorted:
-            self._samples.sort()
+            self._samples = sorted(self._samples)
             self._sorted = True
 
     # --- Inspectors -----------------------------------------------------

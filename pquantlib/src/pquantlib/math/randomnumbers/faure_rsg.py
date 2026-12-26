@@ -29,33 +29,10 @@ import numpy as np
 from pquantlib import qassert
 from pquantlib.math import ieee
 from pquantlib.math.array import Array
+from pquantlib.math.prime_numbers import PrimeNumbers
 
 #: ``std::numeric_limits<long int>::max()`` on the LP64 reference build.
 _LONG_MAX: Final[int] = (1 << 63) - 1
-
-#: # C++ parity: ``firstPrimes`` (ql/math/primenumbers.cpp:37-41) — the seed
-#: of ``PrimeNumbers``' lazily-grown sieve.
-_FIRST_PRIMES: Final[tuple[int, ...]] = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47)
-
-
-def _prime(absolute_index: int) -> int:
-    """The ``absolute_index``-th prime, counting ``get(0) == 2``.
-
-    # C++ parity: ``PrimeNumbers::get`` (ql/math/primenumbers.cpp:45-56).
-    ``PrimeNumbers`` is a lazily-grown static vector; here the growth is a
-    plain trial-division loop, which produces the same primes in the same
-    order — the only observable of that class.
-    """
-    primes: list[int] = list(_FIRST_PRIMES)
-    while len(primes) <= absolute_index:
-        m = primes[-1]
-        while True:
-            m += 2
-            limit = int(ieee.sqrt(m))
-            if all(m % p for p in primes if p <= limit):
-                break
-        primes.append(m)
-    return primes[absolute_index]
 
 
 class FaureRsg:
@@ -89,7 +66,7 @@ class FaureRsg:
         base = 2
         k = 1
         while base < dimensionality:
-            base = _prime(k)
+            base = PrimeNumbers.get(k)
             k += 1
         self._base: int = base
 

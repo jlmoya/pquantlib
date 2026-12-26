@@ -43,7 +43,7 @@ from pquantlib.math.interpolations.cubic_interpolation import (
     Cubic,
     DerivativeApprox,
 )
-from pquantlib.math.interpolations.interpolation import Interpolation
+from pquantlib.math.interpolations.interpolation import Interpolation, interpolate_without_update
 from pquantlib.math.interpolations.linear import Linear
 from pquantlib.math.interpolations.mixed_interpolation import (
     MixedInterpolation,
@@ -84,7 +84,7 @@ class LogInterpolation(Interpolation):
         super().__init__(x_seq, y_seq, required_points=factory.required_points)
         self._factory: Interpolator = factory
         self._log_y: Array = np.zeros(int(self._xs.shape[0]), dtype=np.float64)
-        self._inner: Interpolation = factory.interpolate(self._xs, self._log_y, False)
+        self._inner: Interpolation = interpolate_without_update(factory, self._xs, self._log_y)
         if update:
             self.update()
 

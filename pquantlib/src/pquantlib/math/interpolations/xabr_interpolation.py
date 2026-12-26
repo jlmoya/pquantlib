@@ -200,7 +200,7 @@ class XabrInterpolation(Interpolation):
         iterations = 0
         while True:
             if iterations > 0:
-                draws = halton.next_sequence().value
+                draws = halton.next_sequence().value.tolist()
                 specs.guess(
                     guess, self._param_is_fixed, self._forward, self._t, draws, self._add_params
                 )

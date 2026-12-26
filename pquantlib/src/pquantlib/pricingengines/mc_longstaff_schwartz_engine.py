@@ -1,6 +1,6 @@
 """MCLongstaffSchwartzEngine — Monte Carlo engine for early-exercise options.
 
-# C++ parity: ql/pricingengines/mclongstaffschwartzengine.hpp (v1.42.1).
+# C++ parity: ql/pricingengines/mclongstaffschwartzengine.hpp (v1.44.1).
 
 C++ template chain:
 
@@ -14,10 +14,10 @@ C++ template chain:
 *second* MC pass for the regression-coefficient calibration of the
 ``LongstaffSchwartzPathPricer``.
 
-The Python port uses multiple inheritance ``MCVanillaEngine + ...``
-through the concrete subclass — we don't redo the full ``GenericEngine
-+ McSimulation`` glue, just specialise ``MCVanillaEngine`` enough to
-plug in the LSM machinery.
+The template parameters are the type of the results (``GenericEngine``), of
+the path and of the regression state, and the flag ``multi_variate``
+(``MC``); the two random-number policies are arguments, as in
+:class:`~pquantlib.pricingengines.vanilla.mc_vanilla_engine.MCVanillaEngine`.
 
 Algorithm in ``calculate()``:
 
@@ -41,8 +41,7 @@ from __future__ import annotations
 from abc import abstractmethod
 
 from pquantlib import qassert
-from pquantlib.exceptions import LibraryException
-from pquantlib.instruments.one_asset_option import OneAssetOptionResults
+from pquantlib.instruments.instrument import InstrumentResults
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.math.statistics.general_statistics import GeneralStatistics
 from pquantlib.methods.montecarlo.longstaff_schwartz_path_pricer import (
@@ -52,13 +51,14 @@ from pquantlib.methods.montecarlo.monte_carlo_model import (
     MonteCarloModel,
     PathGeneratorTypeProtocol,
 )
-from pquantlib.methods.montecarlo.path import Path
+from pquantlib.methods.montecarlo.multi_path_generator import MultiPathGenerator
 from pquantlib.methods.montecarlo.path_generator import PathGenerator
 from pquantlib.methods.montecarlo.path_pricer import PathPricer
 from pquantlib.option import OptionArguments
 from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.mc_simulation import McSimulation
-from pquantlib.pricingengines.vanilla.mc_vanilla_engine import RngTraits
+from pquantlib.processes.stochastic_process import StochasticProcess
 from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
 from pquantlib.time.time_grid import TimeGrid
 
@@ -89,9 +89,9 @@ from pquantlib.time.time_grid import TimeGrid
 _NULL_SIZE = 2147483647
 
 
-class MCLongstaffSchwartzEngine(
-    GenericEngine[OptionArguments, OneAssetOptionResults],
-    McSimulation[Path],
+class MCLongstaffSchwartzEngine[PathT, StateT, ResultsT: InstrumentResults](
+    GenericEngine[OptionArguments, ResultsT],
+    McSimulation[PathT],
 ):
     """Abstract MC engine for early-exercise options via Longstaff-Schwartz.
 
@@ -103,13 +103,10 @@ class MCLongstaffSchwartzEngine(
     :class:`LongstaffSchwartzPathPricer`.
     """
 
-    # Suppress pyright's unknown-base warning on the explicit Generic
-    # base init: PEP-695 generic class hierarchies aren't yet fully
-    # tracked.
-
     def __init__(
         self,
-        process: StochasticProcess1D,
+        process: StochasticProcess,
+        results: ResultsT,
         *,
         time_steps: int | None = None,
         time_steps_per_year: int | None = None,
@@ -120,15 +117,16 @@ class MCLongstaffSchwartzEngine(
         required_tolerance: float | None = None,
         max_samples: int | None = None,
         seed: int = 0,
-        calibration_samples: int = 2048,
+        calibration_samples: int | None = None,
         brownian_bridge_calibration: bool | None = None,
         antithetic_variate_calibration: bool | None = None,
         seed_calibration: int | None = None,
         rng_traits: RngTraits = PseudoRandom,
         rng_traits_calibration: RngTraits | None = None,
+        multi_variate: bool = False,
     ) -> None:
         GenericEngine.__init__(  # pyright: ignore[reportUnknownMemberType]
-            self, OptionArguments(), OneAssetOptionResults()
+            self, OptionArguments(), results
         )
         McSimulation.__init__(  # pyright: ignore[reportUnknownMemberType]
             self,
@@ -151,7 +149,8 @@ class MCLongstaffSchwartzEngine(
                 f"timeStepsPerYear must be positive, {time_steps_per_year} not allowed",
             )
 
-        self._process: StochasticProcess1D = process
+        self._process: StochasticProcess = process
+        self._multi_variate: bool = multi_variate
         self._time_steps: int | None = time_steps
         self._time_steps_per_year: int | None = time_steps_per_year
         self._required_samples: int | None = required_samples
@@ -159,7 +158,7 @@ class MCLongstaffSchwartzEngine(
         self._max_samples: int | None = max_samples
         self._brownian_bridge: bool = brownian_bridge
         self._seed: int = seed
-        self._calibration_samples: int = calibration_samples
+        self._calibration_samples: int = 2048 if calibration_samples is None else calibration_samples
         # C++ defaults: brownianBridgeCalibration = brownianBridge,
         #               antitheticVariateCalibration = antitheticVariate
         # if not given. seedCalibration = seed + offset (if seed != 0
@@ -188,7 +187,7 @@ class MCLongstaffSchwartzEngine(
         )
 
         # LSM pricer cache: built in ``calculate()``, consumed by ``path_pricer``.
-        self._cached_lsm_pricer: LongstaffSchwartzPathPricer[Path, float] | None = None
+        self._cached_lsm_pricer: LongstaffSchwartzPathPricer[PathT, StateT] | None = None
 
         process.register_with(self)
 
@@ -211,7 +210,7 @@ class MCLongstaffSchwartzEngine(
             traits=self._rng_traits_calibration,
             brownian_bridge=self._brownian_bridge_calibration,
         )
-        cal_model = MonteCarloModel[Path](
+        cal_model = MonteCarloModel[PathT](
             path_generator=cal_pg,
             path_pricer=self._cached_lsm_pricer,
             sample_accumulator=GeneralStatistics(),
@@ -271,7 +270,7 @@ class MCLongstaffSchwartzEngine(
         steps = int(self._time_steps_per_year * required_times[-1])
         return TimeGrid.with_mandatory_and_steps(required_times, max(steps, 1))
 
-    def path_generator(self) -> PathGeneratorTypeProtocol[Path]:
+    def path_generator(self) -> PathGeneratorTypeProtocol[PathT]:
         """Build a fresh pricing-phase path generator per ``calculate()``.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::pathGenerator``
@@ -279,7 +278,7 @@ class MCLongstaffSchwartzEngine(
         """
         return self._build_path_generator(self._seed, self.time_grid())
 
-    def path_pricer(self) -> PathPricer[Path]:
+    def path_pricer(self) -> PathPricer[PathT]:
         """Return the cached LSM pricer (already calibrated by ``calculate()``).
 
         # C++ parity: ``MCLongstaffSchwartzEngine::pathPricer``
@@ -314,19 +313,12 @@ class MCLongstaffSchwartzEngine(
     # --- subclass contract --------------------------------------------------
 
     @abstractmethod
-    def lsm_path_pricer(self) -> LongstaffSchwartzPathPricer[Path, float]:
+    def lsm_path_pricer(self) -> LongstaffSchwartzPathPricer[PathT, StateT]:
         """Build a fresh, uncalibrated LSM path pricer per ``calculate()``.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::lsmPathPricer``
         # (mclongstaffschwartzengine.hpp:91-92, pure-virtual).
         """
-
-    # --- control variate (default no-op) ------------------------------------
-
-    def control_variate_value(self) -> float | None:
-        if not self._control_variate:
-            return None
-        raise LibraryException("control variate value not provided")
 
     # --- helpers ------------------------------------------------------------
 
@@ -337,8 +329,8 @@ class MCLongstaffSchwartzEngine(
         *,
         traits: RngTraits | None = None,
         brownian_bridge: bool | None = None,
-    ) -> PathGenerator:
-        """Build a 1-D PathGenerator over ``grid`` with the given seed.
+    ) -> PathGeneratorTypeProtocol[PathT]:
+        """Build a path generator over ``grid`` with the given seed.
 
         # C++ parity: ``MCLongstaffSchwartzEngine::pathGenerator``
         # (mclongstaffschwartzengine.hpp:247-256) for the pricing pass and
@@ -353,7 +345,16 @@ class MCLongstaffSchwartzEngine(
         bb = brownian_bridge if brownian_bridge is not None else self._brownian_bridge
         total_dim = self._process.factors() * (len(grid) - 1)
         gsg = rng.make_sequence_generator(total_dim, seed)
-        return PathGenerator.with_time_grid(
+        if self._multi_variate:
+            # C++ ``MultiVariate<RNG>::path_generator_type``.
+            return MultiPathGenerator(self._process, grid, gsg, bb)  # type: ignore[return-value]
+        # C++ ``SingleVariate<RNG>::path_generator_type``.
+        qassert.require(
+            isinstance(self._process, StochasticProcess1D),
+            "1-D process required for a single-variate MC engine",
+        )
+        assert isinstance(self._process, StochasticProcess1D)
+        return PathGenerator.with_time_grid(  # type: ignore[return-value]
             self._process, grid, gsg, brownian_bridge=bb
         )
 

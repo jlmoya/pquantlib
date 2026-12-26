@@ -17,8 +17,11 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.statistics.sequence_statistics import SequenceStatistics
 
 
@@ -33,6 +36,7 @@ class DiscrepancyStatistics(SequenceStatistics):
     _bdiscr: float
     _cdiscr: float
     _ddiscr: float
+    _table: Array
 
     def __init__(self, dimension: int) -> None:
         """Build over ``dimension``-dimensional points.
@@ -54,6 +58,8 @@ class DiscrepancyStatistics(SequenceStatistics):
 
         super().reset(dimension)
 
+        self._table = np.zeros((dimension, 64))
+        self._tabulated: list[list[tuple[float, float]]] = [s.data() for s in self._stats]
         self._adiscr = 0.0
         self._bdiscr = 1.0 / 2.0 ** (dimension - 1)
         self._cdiscr = 0.0
@@ -67,38 +73,29 @@ class DiscrepancyStatistics(SequenceStatistics):
         super().add(sample, weight)
 
         n = self.samples()
+        x = np.array(sample, dtype=np.float64)
+        self._cdiscr += float(np.multiply.reduce(1.0 - x * x))
 
-        temp = 1.0
-        for k in range(self._dimension):
-            r_ik = sample[k]  # i=N
-            temp *= 1.0 - r_ik * r_ik
-        self._cdiscr += temp
+        # C++ has two loops, which differ in the order of the two points only
+        others = self._components(n - 1)
+        products = np.multiply.reduce(1.0 - np.maximum(others, x[:, np.newaxis]), axis=0)
+        terms = np.concatenate(([self._adiscr], np.repeat(products, 2), [np.multiply.reduce(1.0 - x)]))
+        self._adiscr = float(np.add.accumulate(terms)[-1])
+        self._table[:, n - 1] = x
 
-        for m in range(n - 1):
-            temp = 1.0
-            for k in range(self._dimension):
-                # running i=1..(N-1)
-                r_ik = self._stats[k].data()[m][0]
-                # fixed j=N
-                r_jk = sample[k]
-                temp *= 1.0 - max(r_ik, r_jk)
-            self._adiscr += temp
+    def _components(self, count: int) -> Array:
+        """The first ``count`` samples as columns, in the order in which each component has them.
 
-            temp = 1.0
-            for k in range(self._dimension):
-                # fixed i=N
-                r_ik = sample[k]
-                # running j=1..(N-1)
-                r_jk = self._stats[k].data()[m][0]
-                temp *= 1.0 - max(r_ik, r_jk)
-            self._adiscr += temp
-
-        temp = 1.0
-        for k in range(self._dimension):
-            # fixed i=N, j=N
-            r_ik = r_jk = sample[k]
-            temp *= 1.0 - max(r_ik, r_jk)
-        self._adiscr += temp
+        A percentile sorts the samples of a component for itself.
+        """
+        data = [s.data() for s in self._stats]
+        if self._table.shape[1] <= count:
+            self._table = np.concatenate((self._table, np.zeros((self._dimension, count + 64))), axis=1)
+        for row, component in enumerate(data):
+            if component is not self._tabulated[row]:
+                self._table[row, :count] = [value for value, _ in component[:count]]
+        self._tabulated = data
+        return self._table[:, :count]
 
     def discrepancy(self) -> float:
         """The L2 discrepancy of the accumulated point set.

@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from pquantlib.math import ieee
 from pquantlib.math.array import Array
 
 
@@ -35,7 +34,7 @@ class LatticeRsg:
         # C++ parity: latticersg.cpp:26-28.
         self._dim: int = dimensionality
         self._n: int = n
-        self._z: Array = np.asarray(z, dtype=np.float64)
+        self._z: Array = np.array(z[:dimensionality], dtype=np.float64)
         self._i: int = 0
         self._sequence: Array = np.zeros(dimensionality, dtype=np.float64)
 
@@ -54,15 +53,9 @@ class LatticeRsg:
         # C++ parity: ``nextSequence`` (latticersg.cpp:35-47). The C++
         # ``Sample::weight`` is always 1 and is not exposed.
         """
-        seq = self._sequence
-        z = self._z
-        i = self._i
-        n = self._n
-        for j in range(self._dim):
-            theta = i * float(z[j]) / n
-            seq[j] = ieee.fmod(theta, 1.0)
-        self._i = i + 1
-        return seq.copy()
+        self._sequence = np.fmod(self._i * self._z / self._n, 1.0)
+        self._i += 1
+        return self._sequence.copy()
 
     def last_sequence(self) -> Array:
         """Most recent point.

@@ -34,11 +34,14 @@ from __future__ import annotations
 from typing import Final
 
 import numpy as np
+import numpy.typing as npt
 
 from pquantlib import qassert
 from pquantlib.math.array import Array
 from pquantlib.math.randomnumbers.mersenne_twister import MersenneTwisterUniformRng
 from pquantlib.math.randomnumbers.sobol_rsg import DirectionIntegers, SobolRsg
+
+type _Words = npt.NDArray[np.uint32]
 
 _MASK32: Final[int] = 0xFFFFFFFF
 _MASK64: Final[int] = (1 << 64) - 1
@@ -56,41 +59,40 @@ _LK_MULTIPLIERS: Final[tuple[int, ...]] = (
     0x8D22F6E6,
 )
 
-
-# C++ parity: ``bitReverseTable`` (burley2020sobolrsg.cpp:56-74) — byte b
-# reversed. Built here rather than pasted: the C++ table is itself generated
-# (http://graphics.stanford.edu/~seander/bithacks.html#BitReverseTable) and the
-# construction is checkable at a glance, unlike 256 magic numbers.
-_BIT_REVERSE_TABLE: Final[tuple[int, ...]] = tuple(
-    int(f"{b:08b}"[::-1], 2) for b in range(256)
+# neighbouring bits, pairs of bits, groups of four and bytes
+_BIT_SWAPS: Final = tuple(
+    (np.uint32(shift), np.uint32(mask))
+    for shift, mask in ((1, 0x55555555), (2, 0x33333333), (4, 0x0F0F0F0F), (8, 0x00FF00FF))
 )
+_HALF: Final = np.uint32(16)
 
+# from here on arrays are faster than a loop over the dimensions
+_MANY_DIMENSIONS: Final[int] = 14
 
-def _reverse_bits(x: int) -> int:
-    """Reverse the 32 bits of ``x``.
+def _reverse_bits(x: _Words) -> _Words:
+    """The bits of each word from the last one to the first.
 
-    # C++ parity: ``reverseBits`` (burley2020sobolrsg.cpp:76-79).
+    # C++ parity: ``reverseBits`` (burley2020sobolrsg.cpp:76-79), which reads the bytes from a table.
     """
-    t = _BIT_REVERSE_TABLE
-    return (
-        (t[x & 0xFF] << 24)
-        | (t[(x >> 8) & 0xFF] << 16)
-        | (t[(x >> 16) & 0xFF] << 8)
-        | t[(x >> 24) & 0xFF]
-    )
+    for shift, mask in _BIT_SWAPS:
+        x = ((x >> shift) & mask) | ((x & mask) << shift)
+    return (x >> _HALF) | (x << _HALF)
 
 
-def _laine_karras_permutation(x: int, seed: int) -> int:
-    """# C++ parity: ``laine_karras_permutation`` (cpp:81-88)."""
-    x = (x + seed) & _MASK32
+def _nested_uniform_scramble(x: _Words, seed: _Words) -> _Words:
+    """# C++ parity: ``nested_uniform_scramble`` and ``laine_karras_permutation`` (cpp:81-95)."""
+    x = _reverse_bits(x) + seed
+    for m in _LK_MULTIPLIERS:
+        x ^= x * m
+    return _reverse_bits(x)
+
+
+def _scramble_integer(x: int, seed: int) -> int:
+    """:func:`_nested_uniform_scramble` for one integer."""
+    x = (int(f"{x:032b}"[::-1], 2) + seed) & _MASK32
     for m in _LK_MULTIPLIERS:
         x ^= (x * m) & _MASK32
-    return x & _MASK32
-
-
-def _nested_uniform_scramble(x: int, seed: int) -> int:
-    """# C++ parity: ``nested_uniform_scramble`` (cpp:90-95)."""
-    return _reverse_bits(_laine_karras_permutation(_reverse_bits(x), seed))
+    return int(f"{x:032b}"[::-1], 2)
 
 
 def _local_hash_mix(x: int) -> int:
@@ -133,9 +135,10 @@ class Burley2020SobolRsg:
 
     __slots__ = (
         "_dim",
-        "_group4_seeds",
+        "_index_seed",
         "_integer_sequence",
         "_next_sequence_counter",
+        "_seeds",
         "_sequence",
         "_sobol",
     )
@@ -149,16 +152,23 @@ class Burley2020SobolRsg:
     ) -> None:
         # C++ parity: burley2020sobolrsg.cpp:27-37.
         self._dim: int = dimensionality
-        self._integer_sequence: list[int] = [0] * dimensionality
+        self._integer_sequence: _Words = np.zeros(dimensionality, dtype=np.uint32)
         self._sequence: Array = np.zeros(dimensionality, dtype=np.float64)
         # reset(): the underlying generator must NOT use the Gray code —
         # Burley addresses it by a scrambled (arbitrary) index.
         self._sobol: SobolRsg = SobolRsg(dimensionality, seed, direction_integers, False)
         self._next_sequence_counter: int = 0
         mt = MersenneTwisterUniformRng(scramble_seed)
-        self._group4_seeds: list[int] = [
-            mt.next_int32() & _MASK32 for _ in range((dimensionality - 1) // 4 + 1)
-        ]
+        # one number for each group of four dimensions; C++ derives the seeds of the dimensions at each draw
+        group4_seeds = [mt.next_int32() for _ in range((dimensionality - 1) // 4 + 1)]
+        self._index_seed: int = group4_seeds[0]
+        seeds: list[int] = []
+        for seed4 in group4_seeds:
+            combined = seed4
+            for g in range(4):
+                combined = _local_hash_combine(combined, g)
+                seeds.append(combined & _MASK32)
+        self._seeds: _Words = np.array(seeds[:dimensionality], dtype=np.uint32)
 
     def skip_to(self, n: int) -> list[int]:
         """Position the generator so the next draw is sample ``n``.
@@ -168,9 +178,9 @@ class Burley2020SobolRsg:
         # also what the next ``next_int32_sequence`` call produces.
         """
         self._next_sequence_counter = n
-        self.next_int32_sequence()
+        self._advance()
         self._next_sequence_counter = (self._next_sequence_counter - 1) & _MASK32
-        return list(self._integer_sequence)
+        return self._integer_sequence.tolist()
 
     def next_int32_sequence(self) -> list[int]:
         """Next scrambled draw as raw 32-bit integers.
@@ -178,29 +188,22 @@ class Burley2020SobolRsg:
         # C++ parity: ``Burley2020SobolRsg::nextInt32Sequence``
         # (cpp:118-136).
         """
-        n = _nested_uniform_scramble(self._next_sequence_counter, self._group4_seeds[0])
-        seq = self._sobol.skip_to(n)
-        out = self._integer_sequence
-        out[:] = seq
-        i = 0
-        group = 0
-        while True:
-            seed = self._group4_seeds[group]
-            group += 1
-            g = 0
-            while g < 4 and i < self._dim:
-                seed = _local_hash_combine(seed, g)
-                out[i] = _nested_uniform_scramble(out[i], seed & _MASK32)
-                g += 1
-                i += 1
-            if i >= self._dim:
-                break
+        self._advance()
+        return self._integer_sequence.tolist()
+
+    def _advance(self) -> None:
+        n = _scramble_integer(self._next_sequence_counter, self._index_seed)
+        words = self._sobol.skip_to_words(n)
+        if self._dim < _MANY_DIMENSIONS:
+            pairs = zip(words.tolist(), self._seeds.tolist(), strict=True)
+            self._integer_sequence = np.array([_scramble_integer(x, seed) for x, seed in pairs], dtype=np.uint32)
+        else:
+            self._integer_sequence = _nested_uniform_scramble(words, self._seeds)
         self._next_sequence_counter = (self._next_sequence_counter + 1) & _MASK32
         qassert.require(
             self._next_sequence_counter != 0,
             "Burley2020SobolRsg::nextInt32Sequence(): period exceeded",
         )
-        return list(out)
 
     def next_sequence(self) -> Array:
         """Next draw, normalised into ``(0, 1)``.
@@ -209,11 +212,9 @@ class Burley2020SobolRsg:
         Note the normalisation is ``(v + 0.5) / 2^32`` here, *not* the
         ``v * 2^-32`` that plain ``SobolRsg`` uses.
         """
-        v = self.next_int32_sequence()
-        seq = self._sequence
-        for k in range(self._dim):
-            seq[k] = (float(v[k]) + 0.5) / 4294967296.0
-        return seq.copy()
+        self._advance()
+        self._sequence = (self._integer_sequence.astype(np.float64) + 0.5) / 4294967296.0
+        return self._sequence.copy()
 
     def last_sequence(self) -> Array:
         """Most recent normalised draw.
