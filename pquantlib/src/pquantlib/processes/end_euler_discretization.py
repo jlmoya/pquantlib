@@ -30,6 +30,7 @@ import numpy as np
 import numpy.typing as npt
 
 from pquantlib.math import ieee
+from pquantlib.math.matrix import matrix_product
 from pquantlib.processes.stochastic_process import (
     StochasticProcess,
     StochasticProcessDiscretization,
@@ -139,7 +140,7 @@ class EndEulerDiscretization(StochasticProcessDiscretization, StochasticProcess1
         # (endeulerdiscretization.cpp:47-54).
         """
         sigma = process.diffusion(t0 + dt, x0)
-        return sigma @ sigma.T * dt
+        return matrix_product(sigma, sigma.T) * dt
 
     # --- variance (1-D only) --------------------------------------------
 
