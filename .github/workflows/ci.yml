@@ -26,7 +26,7 @@ jobs:
       - run: uv run --no-sync pyright
 
   coverage-gate:
-    name: C++ class coverage (0 unflagged)
+    name: C++ classes and test cases (0 missing)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,6 +34,7 @@ jobs:
         with:
           submodules: true          # the denominator is the pinned QuantLib source
       - run: python3 migration-harness/check_coverage.py
+      - run: python3 migration-harness/check_test_cases.py
       - run: python3 migration-harness/check_probe_registration.py
 
   tests:
@@ -66,6 +67,8 @@ jobs:
             paths: >-
               pquantlib/tests/cpp_suite/basics pquantlib/tests/cpp_suite/cashflows pquantlib/tests/cpp_suite/curves
               pquantlib/tests/cpp_suite/swaps pquantlib/tests/cpp_suite/bonds pquantlib/tests/cpp_suite/inflation_credit
+          - name: suite-energy
+            paths: pquantlib/tests/cpp_suite/energy
           - name: suite-maths
             paths: >-
               pquantlib/tests/cpp_suite/linear_algebra pquantlib/tests/cpp_suite/interpolation pquantlib/tests/cpp_suite/volatility
