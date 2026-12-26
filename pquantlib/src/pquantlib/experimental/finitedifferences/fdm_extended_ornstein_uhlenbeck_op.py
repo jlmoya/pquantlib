@@ -110,12 +110,8 @@ class FdmExtendedOrnsteinUhlenbeckOp(MatrixDecomposition):
         r = self._r_ts.forward_rate(t1, t2, Compounding.Continuous).rate()
         t_mid = 0.5 * (t1 + t2)
 
-        # Drift per grid node: drift(t_mid, x_i).
-        layout_size = self._mesher.layout().size()
-        drift = np.empty(layout_size, dtype=np.float64)
-        for iter_ in self._mesher.layout().iter():
-            i = iter_.index
-            drift[i] = self._process.drift_1d(t_mid, float(self._x[i]))
+        # The moving mean is the same at every point on this time slice.
+        drift = self._process.speed() * (self._process.b(t_mid) - self._x)
 
         # mapX = drift * D_x + dxxMap - r * I
         self._map_x.axpyb(
