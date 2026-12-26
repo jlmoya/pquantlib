@@ -9,6 +9,7 @@ import numpy as np
 import numpy.typing as npt
 import pytest
 
+from pquantlib.math import elementwise
 from pquantlib.math.optimization.cost_function import (
     CostFunction,
     ParametersTransformation,
@@ -191,10 +192,10 @@ def test_parameters_transformation_is_abstract() -> None:
 
     class _Exp(ParametersTransformation):
         def direct(self, x: np.ndarray[tuple[int, ...], np.dtype[np.float64]]) -> np.ndarray[tuple[int, ...], np.dtype[np.float64]]:
-            return np.exp(x)
+            return elementwise.exp(x)
 
         def inverse(self, x: np.ndarray[tuple[int, ...], np.dtype[np.float64]]) -> np.ndarray[tuple[int, ...], np.dtype[np.float64]]:
-            return np.log(x)
+            return elementwise.log(x)
 
     t = _Exp()
     x = np.array([0.5, 1.5], dtype=np.float64)

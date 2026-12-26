@@ -153,7 +153,7 @@ def test_operator_factory_constant_path_returns_bsm_operator() -> None:
     proc = _flat_process(s0=100.0, r=0.05, q=0.01, sigma=0.20)
     h = 0.1
     n = 7
-    grid = np.exp(math.log(100.0) + (np.arange(n) - n // 2) * h)
+    grid = elementwise.exp(math.log(100.0) + (np.arange(n, dtype=np.float64) - n // 2) * h)
     op = OperatorFactory.get_operator(proc, grid, 0.0, time_dependent=False)
     assert isinstance(op, BSMOperator)
     assert op.size() == n
@@ -163,7 +163,7 @@ def test_operator_factory_time_dependent_path_returns_term_operator() -> None:
     proc = _flat_process(s0=100.0, r=0.05, q=0.01, sigma=0.20)
     h = 0.1
     n = 7
-    grid = np.exp(math.log(100.0) + (np.arange(n) - n // 2) * h)
+    grid = elementwise.exp(math.log(100.0) + (np.arange(n, dtype=np.float64) - n // 2) * h)
     op = OperatorFactory.get_operator(proc, grid, 0.5, time_dependent=True)
     assert isinstance(op, BSMTermOperator)
     assert op.is_time_dependent()
@@ -175,7 +175,7 @@ def test_bsm_term_operator_resets_on_set_time() -> None:
     proc = _flat_process(s0=100.0, r=0.05, q=0.01, sigma=0.20)
     h = 0.1
     n = 7
-    grid = np.exp(math.log(100.0) + (np.arange(n) - n // 2) * h)
+    grid = elementwise.exp(math.log(100.0) + (np.arange(n, dtype=np.float64) - n // 2) * h)
     op = BSMTermOperator(grid, proc, 0.5)
     before = float(op.diagonal()[n // 2])
     op.set_time(1.0)  # flat curve -> same discount, coefficients unchanged
