@@ -25,6 +25,7 @@
 #include <iomanip>
 #include <iostream>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include <ql/math/interpolations/linearinterpolation.hpp>
@@ -132,8 +133,16 @@ std::string pillarKey(const std::string& prefix, Size i, const std::string& suff
     return prefix + "_i" + std::to_string(i) + "_" + suffix;
 }
 
+// Since v1.44 only the traits that constrain their values have transforms.
+template <class Traits, class Curve, class = void>
+struct HasTransforms : std::false_type {};
+template <class Traits, class Curve>
+struct HasTransforms<Traits, Curve,
+                     std::void_t<decltype(Traits::transformDirect(Real(), Size(), (const Curve*)nullptr))>>
+: std::true_type {};
+
 // Emit guess / minValueAfter / maxValueAfter in BOTH validData branches, plus
-// transformDirect / transformInverse, for one trait against one curve.
+// transformDirect / transformInverse where they exist, for one trait against one curve.
 template <class Traits, class Curve>
 void emitTrait(const std::string& prefix, const Curve& curve, Real inverseX) {
     const Curve* c = &curve;
@@ -157,10 +166,12 @@ void emitTrait(const std::string& prefix, const Curve& curve, Real inverseX) {
         emit(pillarKey(prefix, i, "min_invalid"), Traits::minValueAfter(i, c, false, 0));
         emit(pillarKey(prefix, i, "max_valid"), Traits::maxValueAfter(i, c, true, 0));
         emit(pillarKey(prefix, i, "max_invalid"), Traits::maxValueAfter(i, c, false, 0));
-        emit(pillarKey(prefix, i, "transform_direct"),
-             Traits::transformDirect(kTransformDirectX, i, c));
-        emit(pillarKey(prefix, i, "transform_inverse"),
-             Traits::transformInverse(inverseX, i, c));
+        if constexpr (HasTransforms<Traits, Curve>::value) {
+            emit(pillarKey(prefix, i, "transform_direct"),
+                 Traits::transformDirect(kTransformDirectX, i, c));
+            emit(pillarKey(prefix, i, "transform_inverse"),
+                 Traits::transformInverse(inverseX, i, c));
+        }
     }
 
     // updateGuess: Discount writes only data[i]; the rate traits also mirror

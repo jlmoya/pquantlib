@@ -1291,9 +1291,11 @@ void run_perturbative_internals() {
         Real limit[4], sr[4];
         limit[1] = 0.3; limit[2] = -0.6; limit[3] = 0.9;
         sr[1] = 0.5; sr[2] = 0.35; sr[3] = 0.7;
-        emit("int_derivn3_1", QuantLib::derivn3(limit, sr, 1));
-        emit("int_derivn3_2", QuantLib::derivn3(limit, sr, 2));
-        emit("int_derivn3_3", QuantLib::derivn3(limit, sr, 3));
+        const Real sigma[4] = {0.0, std::sqrt(1.0 - sr[1] * sr[1]), std::sqrt(1.0 - sr[2] * sr[2]),
+                               std::sqrt(1.0 - sr[3] * sr[3])};
+        emit("int_derivn3_1", QuantLib::derivn3(limit, sr, sigma, 1));
+        emit("int_derivn3_2", QuantLib::derivn3(limit, sr, sigma, 2));
+        emit("int_derivn3_3", QuantLib::derivn3(limit, sr, sigma, 3));
     }
 
     // Second-order helpers, at s < p < tt (the regime the double loop hits).
@@ -1325,19 +1327,19 @@ void run_perturbative_internals() {
         auto sigmaq = [sg](Real) { return sg * sg; };
 
         emit("int_barrierupd_o0", QuantLib::BarrierUPD(101.0, 100.0, 101.0, 0.0, 0.5,
-                                                       0, 1, integr, integalpha, integs,
+                                                       0, 1, 1000, 100, integr, integalpha, integs,
                                                        alpha, sigmaq));
         emit("int_barrierupd_o0_gm0", QuantLib::BarrierUPD(101.0, 100.0, 101.0, 0.0, 0.5,
-                                                           0, 0, integr, integalpha, integs,
+                                                           0, 0, 1000, 100, integr, integalpha, integs,
                                                            alpha, sigmaq));
         emit("int_barrierupd_o1", QuantLib::BarrierUPD(101.0, 100.0, 101.0, 0.0, 0.5,
-                                                       1, 1, integr, integalpha, integs,
+                                                       1, 1, 1000, 100, integr, integalpha, integs,
                                                        alpha, sigmaq));
         emit("int_barrierupd_o1_gm0", QuantLib::BarrierUPD(101.0, 100.0, 101.0, 0.0, 0.5,
-                                                           1, 0, integr, integalpha, integs,
+                                                           1, 0, 1000, 100, integr, integalpha, integs,
                                                            alpha, sigmaq));
         emit("int_barrierupd_o1_kbelow", QuantLib::BarrierUPD(95.0, 100.0, 110.0, 0.0, 0.5,
-                                                              1, 1, integr, integalpha, integs,
+                                                              1, 1, 1000, 100, integr, integalpha, integs,
                                                               alpha, sigmaq));
     }
 }

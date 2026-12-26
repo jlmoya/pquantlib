@@ -164,7 +164,7 @@ int main() {
         for (auto& z : zciisData) {
             Handle<Quote> q(ext::make_shared<SimpleQuote>(z.r / 100.0));
             helpers.push_back(ext::make_shared<ZeroCouponInflationSwapHelper>(
-                q, observationLag, z.d, cal, bdc, dc, ii, CPI::AsIndex, nominalUK));
+                q, observationLag, z.d, cal, bdc, dc, ii, CPI::AsIndex));
         }
         Real baseZeroRate = zciisData[0].r / 100.0;
         Date baseDate = ii->lastFixingDate();
