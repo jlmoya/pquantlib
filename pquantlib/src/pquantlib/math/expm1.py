@@ -18,6 +18,8 @@ def expm1(z: complex) -> complex:
         s = ieee.sin(0.5 * b)
         cos_1 = -2 * s * s
         return complex(exp_1 * cos_1 + exp_1 + cos_1, ieee.sin(b) * ieee.exp(a))
+    if z.imag == 0.0:
+        return complex(ieee.exp(z.real) - 1.0, z.imag)
     return cmath.exp(z) - 1.0
 
 
@@ -26,6 +28,8 @@ def log1p(z: complex) -> complex:
     a, b = z.real, z.imag
     if abs(a) < 0.5 and abs(b) < 0.5:
         return complex(0.5 * ieee.log1p(a * a + 2 * a + b * b), cmath.phase(1.0 + z))
+    if a == -1.0 and b == 0.0:
+        return complex(ieee.log(0.0), b)
     return cmath.log(1.0 + z)
 
 
