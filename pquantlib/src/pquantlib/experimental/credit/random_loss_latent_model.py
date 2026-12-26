@@ -24,14 +24,12 @@ from pquantlib import qassert
 from pquantlib.experimental.credit.one_factor_copula import OneFactorCopula
 from pquantlib.experimental.credit.random_default_latent_model import (
     RandomLM,
-    Root,
     factor_inverters,
 )
 from pquantlib.math.array import total
 from pquantlib.math.randomnumbers.mersenne_twister import (
     MersenneTwisterUniformRng,
 )
-from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.patterns.lazy_object import LazyObject
 from pquantlib.time.date import Date
 from pquantlib.time.period import Period
@@ -112,30 +110,15 @@ class RandomLossLM(RandomLM[LossSimEvent]):
         seed: int = 2863311530,
     ) -> None:
         super().__init__(
-            copula.num_factors(), copula.size(), copula.copula(), n_sims, seed
+            copula.num_factors(), copula.size(), copula.copula(), n_sims, seed, accuracy
         )
         self._spot_model = copula
-        self._accuracy = accuracy
-        self._horizon_default_ps: list[float] = []
 
     def spot_model(self) -> SpotRecoveryLatentModel:
         """The underlying spot-recovery latent model."""
         return self._spot_model
 
     # ---- RandomLM hooks ----
-
-    def _init_dates(self) -> None:
-        """# C++ parity: randomlosslatentmodel.hpp:107-120."""
-        basket = self.basket()
-        today = self._today()
-        max_horizon_date = today + Period(self.MAX_HORIZON, TimeUnit.Days)
-        pool = basket.pool()
-        self._horizon_default_ps = [
-            pool.get(pool.names()[i])
-            .default_probability(basket.default_keys()[i])
-            .default_probability(max_horizon_date, True)
-            for i in range(basket.size())
-        ]
 
     def get_event_recovery(self, evt: object) -> float:
         """# C++ parity: randomlosslatentmodel.hpp:121-123."""
@@ -173,8 +156,6 @@ class RandomLossLM(RandomLM[LossSimEvent]):
 
     def _next_sample(self, values: Sequence[float]) -> None:
         """# C++ parity: randomlosslatentmodel.hpp:156-229."""
-        basket = self.basket()
-        pool = basket.pool()
         self._sims_buffer.append([])
         today = self._today()
         # C++ parity note: "half the model is defaults, the other half are RRs"
@@ -186,20 +167,13 @@ class RandomLossLM(RandomLM[LossSimEvent]):
                 latent_var_sample, i_name
             )
             if self._horizon_default_ps[i_name] >= sim_default_prob:
-                dfts = pool.get(pool.names()[i_name]).default_probability(
-                    basket.default_keys()[i_name]
-                )
-                date_stride = int(
-                    Brent().solve(
-                        Root(dfts, sim_default_prob), self._accuracy, 0.0, 1.0
-                    )
-                )
+                date_stride = self._days_to_default(i_name, sim_default_prob)
                 # C++ parity: the event date is clamped up to the curve
                 # reference date so a negative-time probability is never
                 # requested (randomlosslatentmodel.hpp:198-209).
                 event_date = max(
-                    today + Period(int(date_stride), TimeUnit.Days),
-                    dfts.reference_date(),
+                    today + Period(date_stride, TimeUnit.Days),
+                    self._default_curves[i_name].reference_date(),
                 )
                 latent_rr_var_sample = self._spot_model.latent_rr_var_value(
                     values, i_name

@@ -25,7 +25,7 @@ HARNESS = Path(__file__).resolve().parent
 PORT = HARNESS.parent
 REASONS = HARNESS / "cases-without-a-test.csv"
 
-CASE = re.compile(r"BOOST_(?:AUTO|FIXTURE|DATA)_TEST_CASE\s*\(\s*(\w+)")
+CASE = re.compile(r"BOOST_(?:AUTO|FIXTURE|DATA)_TEST_CASE(?:_TEMPLATE)?\s*\(\s*(\w+)")
 COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 TEST = re.compile(r"^\s*def (test|test_\w+)\s*\(", re.MULTILINE)
 SOURCE = re.compile(r"test-suite/(\w+)\.cpp")
