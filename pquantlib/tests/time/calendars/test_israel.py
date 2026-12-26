@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from pquantlib.exceptions import LibraryException
 from pquantlib.testing import reference_reader
 from pquantlib.time.calendars.israel import Israel, IsraelMarket
 from pquantlib.time.date import Date
@@ -82,3 +83,46 @@ def test_settlement_market_is_deprecated() -> None:
     """C++ v1.43 marked ``Israel::Settlement`` ``[[deprecated]]``."""
     with pytest.deprecated_call():
         Israel(IsraelMarket.Settlement)
+
+
+# QuantLib v1.44.1 israel.cpp:436-552, serials 367-403. Entries other than
+# 0 (closed) and 1 (open) are the rejected serial in Date's range check.
+_TASE = (
+    362, 363, 364, 0, 0, 366, 365, 366, 366, 363, 0, 0, 366, 366,
+    361, 362, 363, 0, 0, 366, 366, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1,
+)
+_TELBOR = (
+    0, 362, 363, 364, 0, 0, 364, 365, 366, 362, 363, 0, 0, 366,
+    360, 361, 362, 363, 0, 0, 366, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1,
+)
+_SHIR = (
+    366, 362, 363, 364, 0, 0, 365, 366, 366, 362, 363, 0, 0, 366,
+    360, 361, 362, 363, 0, 0, 366, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1,
+)
+
+
+@pytest.mark.parametrize(
+    ("market", "expected"),
+    [
+        (IsraelMarket.TASE, _TASE),
+        (IsraelMarket.Settlement, _TASE),
+        (IsraelMarket.Telbor, _TELBOR),
+        (IsraelMarket.SHIR, _SHIR),
+    ],
+)
+def test_israel_at_date_lower_bound(market: IsraelMarket, expected: tuple[int, ...]) -> None:
+    if market == IsraelMarket.Settlement:
+        with pytest.deprecated_call():
+            calendar = Israel(market)
+    else:
+        calendar = Israel(market)
+    for serial, result in enumerate(expected, 367):
+        if result in (0, 1):
+            assert calendar.is_business_day(Date(serial)) is bool(result), serial
+        else:
+            with pytest.raises(LibraryException) as error:
+                calendar.is_business_day(Date(serial))
+            assert str(error.value) == (
+                f"Date's serial number ({result}) outside allowed range [367-109574], "
+                "i.e. [January 1st, 1901-December 31st, 2199]"
+            ), serial
