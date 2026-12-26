@@ -24,6 +24,8 @@ from pquantlib.models.equity.heston_model_helper import HestonModelHelper
 from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
     AnalyticHestonEngine,
+    ComplexLogFormula,
+    Integration,
 )
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
@@ -270,3 +272,29 @@ def test_engine_holds_model_reference(setup: tuple[HestonModel, Date]) -> None:
     model, _expiry = setup
     engine = AnalyticHestonEngine(model)
     assert engine.model() is model
+
+
+@pytest.mark.parametrize(
+    "case", load_reference("java/pricingengines/vanilla/heston/calculation")["cases"], ids=lambda c: c["name"]
+)
+def test_do_calculation(case: dict[str, Any], setup: tuple[HestonModel, Date]) -> None:
+    inputs = case["inputs"]
+    formula = ComplexLogFormula(inputs["formula"])
+    engine = None if formula == ComplexLogFormula.Gatheral else AnalyticHestonEngine(setup[0])
+    payoff = PlainVanillaPayoff(OptionType.Call if inputs["call"] else OptionType.Put, 105.0)
+
+    def price() -> tuple[float, int]:
+        return AnalyticHestonEngine.do_calculation(
+            0.96, 0.99, 102.0, 105.0, 1.25, 1.8, 0.05, 0.32, 0.043, -0.6, payoff,
+            Integration.gauss_laguerre(144), formula, engine,
+        )
+
+    expected = case["expected"]
+    if isinstance(expected, str):
+        with pytest.raises(LibraryException) as refused:
+            price()
+        assert str(refused.value) == expected
+    else:
+        value, evaluations = price()
+        tight(value, expected["value"])
+        assert evaluations == expected["evaluations"]

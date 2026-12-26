@@ -57,7 +57,7 @@ import cmath
 import math
 from collections.abc import Callable
 from enum import IntEnum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
@@ -73,7 +73,7 @@ from pquantlib.math.optimization.boost_minima import brent_find_minima
 from pquantlib.math.solvers1d.brent import Brent
 from pquantlib.models.equity.heston_model import HestonModel
 from pquantlib.option import OptionArguments
-from pquantlib.payoffs import OptionType, PlainVanillaPayoff
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff, TypePayoff
 from pquantlib.pricingengines.black_calculator import BlackCalculator
 from pquantlib.pricingengines.generic_engine import GenericEngine
 
@@ -332,6 +332,14 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         raise LibraryException("unknown control variate")
 
 
+class _Parameters(NamedTuple):
+    kappa: float
+    theta: float
+    sigma: float
+    v0: float
+    rho: float
+
+
 class _BranchCorrectedFj:
     """Integrand of the classic form with the older complex logarithm, for ``j = 1`` or ``j = 2``.
 
@@ -345,28 +353,28 @@ class _BranchCorrectedFj:
 
     def __init__(
         self,
-        model: HestonModel,
+        model: _Parameters,
         add_on_term: Callable[[float, float, int], complex],
         *,
         j: int,
         term: float,
         log_moneyness: float,
     ) -> None:
-        self._model: HestonModel = model
+        self._model: _Parameters = model
         self._add_on_term: Callable[[float, float, int], complex] = add_on_term
         self._j: int = j
         self._term: float = term
         self._log_moneyness: float = log_moneyness
-        self._t0: float = model.kappa() - (model.rho() * model.sigma() if j == 1 else 0.0)
+        self._t0: float = model.kappa - (model.rho * model.sigma if j == 1 else 0.0)
         self._b: int = 0
         self._g_km1: float = 0.0
 
     def __call__(self, phi: float) -> float:
         model = self._model
         term = self._term
-        sigma2 = model.sigma() * model.sigma()
+        sigma2 = model.sigma * model.sigma
 
-        t1 = complex(self._t0, -model.rho() * model.sigma() * phi)
+        t1 = complex(self._t0, -model.rho * model.sigma * phi)
         d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, 1.0 if self._j == 1 else -1.0))
         if phi == 0.0 or t1 == d:  # 0/0 in C++
             return math.nan
@@ -397,8 +405,8 @@ class _BranchCorrectedFj:
 
         return (
             cmath.exp(
-                model.v0() * (t1 + d) * (ex - 1.0) / (sigma2 * (ex - p))
-                + (model.kappa() * model.theta()) / sigma2 * ((t1 + d) * term - 2.0 * g)
+                model.v0 * (t1 + d) * (ex - 1.0) / (sigma2 * (ex - p))
+                + (model.kappa * model.theta) / sigma2 * ((t1 + d) * term - 2.0 * g)
                 + complex(0.0, phi * self._log_moneyness)
                 + self._add_on_term(phi, term, self._j)
             ).imag
@@ -802,29 +810,20 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         del phi, t, j  # default is parameter-independent
         return 0 + 0j
 
+    @staticmethod
     def _fj(
-        self,
         phi: float,
         *,
+        model: _Parameters,
+        add_on_term: Callable[[float, float, int], complex],
         j: int,
         term: float,
         spot: float,
         strike: float,
         ratio: float,
     ) -> float:
-        """Gatheral-form integrand for ``j = 1`` or ``j = 2``.
-
-        # C++ parity: ``AnalyticHestonEngine::Fj_Helper::operator()(phi)``
-        # (.cpp:181-243, Gatheral branch). Returns a real integrand on
-        # ``(0, inf)``.
-        """
-        model = self._model
-        kappa = model.kappa()
-        theta = model.theta()
-        sigma = model.sigma()
-        v0 = model.v0()
-        rho = model.rho()
-
+        """Gatheral integrand of v1.44.1 analytichestonengine.cpp."""
+        kappa, theta, sigma, v0, rho = model
         x = ieee.log(spot)
         sx = ieee.log(strike)
         dd = x - ieee.log(ratio)
@@ -838,7 +837,7 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         d = cmath.sqrt(t1 * t1 - sigma2 * phi * complex(-phi, sgn))
         ex = cmath.exp(-d * term)
 
-        add_on = self.add_on_term(phi, term, j)
+        add_on = add_on_term(phi, term, j)
 
         if phi != 0.0:
             if sigma > 1e-5:
@@ -886,6 +885,101 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
 
     # --- pricing ---------------------------------------------------------
 
+    @staticmethod
+    def _classic_price(
+        dr: float, dd: float, df: float, spot: float, strike: float, maturity: float,
+        model: _Parameters, payoff: TypePayoff, integration: Integration,
+        formula: ComplexLogFormula, add_on_term: Callable[[float, float, int], complex],
+    ) -> tuple[float, int]:
+        kappa, theta, sigma, v0, rho = model
+        c_inf = min(0.2, max(0.0001, ieee.sqrt(1.0 - rho * rho) / sigma)) * (
+            v0 + kappa * theta * maturity
+        )
+
+        def make(j: int) -> Callable[[float], float]:
+            if formula == ComplexLogFormula.BranchCorrection:
+                return _BranchCorrectedFj(
+                    model,
+                    add_on_term,
+                    j=j,
+                    term=maturity,
+                    log_moneyness=ieee.log(spot) - ieee.log(df) - ieee.log(strike),
+                )
+
+            def g(phi: float) -> float:
+                return AnalyticHestonEngine._fj(
+                    phi, model=model, add_on_term=add_on_term, j=j, term=maturity, spot=spot, strike=strike, ratio=df
+                )
+
+            return g
+
+        p1 = integration.calculate(c_inf, make(1)) / math.pi
+        evaluations = integration.number_of_evaluations()
+        p2 = integration.calculate(c_inf, make(2)) / math.pi
+        evaluations += integration.number_of_evaluations()
+
+        if payoff.option_type() == OptionType.Call:
+            return spot * dd * (p1 + 0.5) - strike * dr * (p2 + 0.5), evaluations
+        if payoff.option_type() == OptionType.Put:
+            return spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5), evaluations
+        raise LibraryException("unknown option type")
+
+    @staticmethod
+    def do_calculation(
+        risk_free_discount: float,
+        dividend_discount: float,
+        spot_price: float,
+        strike_price: float,
+        term: float,
+        kappa: float,
+        theta: float,
+        sigma: float,
+        v0: float,
+        rho: float,
+        payoff: TypePayoff,
+        integration: Integration,
+        cpx_log: ComplexLogFormula,
+        engine: AnalyticHestonEngine | None,
+    ) -> tuple[float, int]:
+        """Return price and evaluation count as in the deprecated v1.44.1 static interface."""
+        ratio = risk_free_discount / dividend_discount
+        if cpx_log in (ComplexLogFormula.Gatheral, ComplexLogFormula.BranchCorrection):
+            return AnalyticHestonEngine._classic_price(
+                risk_free_discount, dividend_discount, ratio, spot_price, strike_price, term,
+                _Parameters(kappa, theta, sigma, v0, rho), payoff, integration, cpx_log,
+                engine.add_on_term if engine is not None else lambda phi, t, j: 0j,
+            )
+
+        # v1.44.1 analytichestonengine.cpp:845-889 uses the supplied parameters
+        # for the integration bounds, but the engine model for the control variate.
+        if cpx_log not in (
+            ComplexLogFormula.AndersenPiterbarg, ComplexLogFormula.AndersenPiterbargOptCV,
+            ComplexLogFormula.AsymptoticChF, ComplexLogFormula.OptimalCV,
+        ):
+            raise LibraryException("unknown complex log formula")
+        if engine is None:
+            raise LibraryException("pricing engine required")
+        c_inf = ieee.sqrt(1.0 - rho * rho) * (v0 + kappa * theta * term) / sigma
+        fwd = spot_price / ratio
+        scale = ieee.sqrt(strike_price * fwd)
+        epsilon = engine._andersen_piterbarg_epsilon * math.pi / (scale * risk_free_discount)
+
+        def upper_bound() -> float:
+            return Integration.andersen_piterbarg_integration_limit(c_inf, epsilon, v0, term)
+
+        formula = (
+            AnalyticHestonEngine.optimal_control_variate(term, v0, kappa, theta, sigma, rho)
+            if cpx_log == ComplexLogFormula.OptimalCV else cpx_log
+        )
+        helper = AP_Helper(term, fwd, strike_price, formula, engine)
+        cv = helper.control_variate_value()
+        value = cv + integration.calculate(c_inf, helper, upper_bound) * scale / math.pi
+        if payoff.option_type() == OptionType.Put:
+            value -= fwd - strike_price
+        elif payoff.option_type() != OptionType.Call:
+            raise LibraryException("unknown option type")
+        return value * risk_free_discount, integration.number_of_evaluations()
+
     def price_vanilla_payoff(
         self,
         *,
@@ -923,37 +1017,11 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         self._evaluations = 0
 
         if self._cpx_log in (ComplexLogFormula.Gatheral, ComplexLogFormula.BranchCorrection):
-            c_inf = min(0.2, max(0.0001, ieee.sqrt(1.0 - rho * rho) / sigma)) * (
-                v0 + kappa * theta * maturity
+            value, self._evaluations = self._classic_price(
+                dr, dd, df, spot, strike, maturity, _Parameters(kappa, theta, sigma, v0, rho),
+                payoff, self._integration, self._cpx_log, self.add_on_term,
             )
-
-            def make(j: int) -> Callable[[float], float]:
-                if self._cpx_log == ComplexLogFormula.BranchCorrection:
-                    return _BranchCorrectedFj(
-                        model,
-                        self.add_on_term,
-                        j=j,
-                        term=maturity,
-                        log_moneyness=ieee.log(spot) - ieee.log(df) - ieee.log(strike),
-                    )
-
-                def g(phi: float) -> float:
-                    return self._fj(
-                        phi, j=j, term=maturity, spot=spot, strike=strike, ratio=df
-                    )
-
-                return g
-
-            p1 = self._integration.calculate(c_inf, make(1)) / math.pi
-            self._evaluations += self._integration.number_of_evaluations()
-            p2 = self._integration.calculate(c_inf, make(2)) / math.pi
-            self._evaluations += self._integration.number_of_evaluations()
-
-            if payoff.option_type() == OptionType.Call:
-                return spot * dd * (p1 + 0.5) - strike * dr * (p2 + 0.5)
-            if payoff.option_type() == OptionType.Put:
-                return spot * dd * (p1 - 0.5) - strike * dr * (p2 - 0.5)
-            raise LibraryException("unknown option type")
+            return value
 
         qassert.require(self._cpx_log in ComplexLogFormula, "unknown complex log formula")
 

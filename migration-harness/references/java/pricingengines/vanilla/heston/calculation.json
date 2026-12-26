@@ -1,0 +1,170 @@
+{
+ "cases": [
+  {
+   "expected": {
+    "evaluations": 288,
+    "value": 9.418048354758433
+   },
+   "inputs": {
+    "call": true,
+    "formula": 0
+   },
+   "name": "0 call"
+  },
+  {
+   "expected": {
+    "evaluations": 288,
+    "value": 9.238048354758433
+   },
+   "inputs": {
+    "call": false,
+    "formula": 0
+   },
+   "name": "0 put"
+  },
+  {
+   "expected": {
+    "evaluations": 288,
+    "value": 9.418048354758419
+   },
+   "inputs": {
+    "call": true,
+    "formula": 1
+   },
+   "name": "1 call"
+  },
+  {
+   "expected": {
+    "evaluations": 288,
+    "value": 9.238048354758426
+   },
+   "inputs": {
+    "call": false,
+    "formula": 1
+   },
+   "name": "1 put"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.674110647984756
+   },
+   "inputs": {
+    "call": true,
+    "formula": 2
+   },
+   "name": "2 call"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.494110647984757
+   },
+   "inputs": {
+    "call": false,
+    "formula": 2
+   },
+   "name": "2 put"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.673978408936293
+   },
+   "inputs": {
+    "call": true,
+    "formula": 3
+   },
+   "name": "3 call"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.493978408936293
+   },
+   "inputs": {
+    "call": false,
+    "formula": 3
+   },
+   "name": "3 put"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 9.765929065288438
+   },
+   "inputs": {
+    "call": true,
+    "formula": 4
+   },
+   "name": "4 call"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 9.585929065288438
+   },
+   "inputs": {
+    "call": false,
+    "formula": 4
+   },
+   "name": "4 put"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.674110647984746
+   },
+   "inputs": {
+    "call": true,
+    "formula": 7
+   },
+   "name": "7 call"
+  },
+  {
+   "expected": {
+    "evaluations": 144,
+    "value": 8.494110647984746
+   },
+   "inputs": {
+    "call": false,
+    "formula": 7
+   },
+   "name": "7 put"
+  },
+  {
+   "expected": "unknown complex log formula",
+   "inputs": {
+    "call": true,
+    "formula": 5
+   },
+   "name": "5 call"
+  },
+  {
+   "expected": "unknown complex log formula",
+   "inputs": {
+    "call": false,
+    "formula": 5
+   },
+   "name": "5 put"
+  },
+  {
+   "expected": "unknown complex log formula",
+   "inputs": {
+    "call": true,
+    "formula": 6
+   },
+   "name": "6 call"
+  },
+  {
+   "expected": "unknown complex log formula",
+   "inputs": {
+    "call": false,
+    "formula": 6
+   },
+   "name": "6 put"
+  }
+ ],
+ "cpp_version": "1.44.1",
+ "test_group": "java/pricingengines/vanilla/heston/calculation"
+}
