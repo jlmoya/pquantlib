@@ -21,6 +21,7 @@ import argparse
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -35,8 +36,9 @@ FROM_JAVA = {"cluster/ws1.json", "cluster/ws2_java.json"}
 
 # A reference is kept for Linux if a value moves by more than this, a tenth of what the tight tier allows.
 LINUX_MOVE = 1e-13
-# The distributions of the C++ standard library are implemented differently on the two systems, and the port follows macOS.
-NOT_FOR_LINUX = {"v143/experimental/pso.json"}
+# The distributions of the C++ standard library are implemented differently on the two systems, and the port follows macOS:
+# cases with these names (a regular expression) keep the numbers of macOS.
+NOT_FOR_LINUX = {"v143/experimental/pso.json": "", "java/experimental/math/annealing/functors.json": "Gaussian|LogNormal"}
 
 
 def targets(build: Path) -> set[str]:
@@ -91,11 +93,16 @@ def differences(old: Any, new: Any, path: str = "") -> Iterator[tuple[str, float
 def for_linux(rel: str, text: str, references: Path) -> str | None:
     """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
     text = text.replace("-nan", "nan")  # in messages: only the C library of Linux prints the sign of a NaN
-    mac = references / rel
-    if rel in NOT_FOR_LINUX or not mac.exists():
+    if not (references / rel).exists():
         return None
-    found = differences(json.loads(mac.read_text()), json.loads(text))
-    return text if any(size is None or size > LINUX_MOVE for _, size in found) else None
+    mac, new = json.loads((references / rel).read_text()), json.loads(text)
+    if rel in NOT_FOR_LINUX:
+        if not NOT_FOR_LINUX[rel]:
+            return None
+        same = {c["name"]: c for c in mac["cases"] if re.search(NOT_FOR_LINUX[rel], c["name"])}
+        new["cases"] = [same.get(c["name"], c) for c in new["cases"]]
+        text = json.dumps(new, indent=1) + "\n"
+    return text if any(size is None or size > LINUX_MOVE for _, size in differences(mac, new)) else None
 
 
 def main() -> None:
