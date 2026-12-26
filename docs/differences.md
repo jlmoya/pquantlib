@@ -42,6 +42,8 @@ C++ reaches quotes and curves through `Handle` and `RelinkableHandle`. Here obje
   may use it and then differs in the last digits.
 - Where C++ divides by zero or takes the logarithm of a negative number, the result is an infinity or a NaN here too, and not an exception.
 
+- `KlugeExtOUProcess::diffusion` writes the entries of the second asset behind the end of its matrix. Here they are in the last row.
+
 ## Speed
 
 Python code is much slower than C++. Sparse matrices of the finite difference methods use scipy; everything else is Python and numpy.
