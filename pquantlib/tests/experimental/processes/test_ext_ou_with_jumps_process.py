@@ -17,6 +17,7 @@ from pquantlib.experimental.processes.ext_ou_with_jumps_process import (
     ExtOUWithJumpsProcess,
 )
 from pquantlib.experimental.processes.extended_ornstein_uhlenbeck_process import (
+    Discretization,
     ExtendedOrnsteinUhlenbeckProcess,
 )
 from pquantlib.experimental.processes.kluge_ext_ou_process import KlugeExtOUProcess
@@ -125,3 +126,23 @@ def test_paths_of_both_assets() -> None:
     for i in range(4):
         state = both.evolve(grid[i], state, grid.dt(i), draws[4 * i : 4 * (i + 1)])
         check([paths[j][i + 1] for j in range(3)], state.tolist())
+
+
+@pytest.mark.parametrize("mode", Discretization)
+@pytest.mark.parametrize("intensity", [0.0, 1.0, 4.0])
+def test_batched_steps_match_single_paths(mode: Discretization, intensity: float) -> None:
+    ou = ExtendedOrnsteinUhlenbeckProcess(1.2, 0.6, 3.1, _level, mode)
+    jumps = ExtOUWithJumpsProcess(ou, 0.25, 5.0, intensity, 2.5)
+    gas = ExtendedOrnsteinUhlenbeckProcess(0.8, 0.35, 2.7, math.sin, mode)
+    both = KlugeExtOUProcess(-0.4, jumps, gas)
+    draws = make_pseudo_random_rsg(4 * 512, 421).next_sequence().value.reshape(4, 512)
+    draws[1, :5] = [-10.0, 0.0, 1e-15, 10.0, 10.0]
+    draws[2, 3:5] = [-10.0, 10.0]
+    for process in (ou, jumps, both):
+        assert process.evolves_many_paths()
+        dw = draws[: process.factors()]
+        state = np.repeat(process.initial_values()[:, None], dw.shape[1], axis=1)
+        for dt in (0.001, math.log(2.0), 0.25):
+            expected = np.array([process.evolve(0.75, x, dt, w) for x, w in zip(state.T, dw.T, strict=True)])
+            state = process.evolve_paths(0.75, state, dt, dw)
+            np.testing.assert_array_equal(state, expected.T)
