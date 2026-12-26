@@ -16,6 +16,7 @@ artifact; no Series module is created here. Documented divergence.
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
+from typing import cast
 
 from pquantlib import qassert
 from pquantlib.time.date import Date
@@ -57,6 +58,10 @@ class TimeSeries[T]:
 
     def __getitem__(self, d: Date) -> T | None:
         return self._values.get(d)
+
+    def find(self, d: Date) -> tuple[Date, T]:
+        """The date and its value; a missing date gets ``None`` in the series, as C++ enters ``Null<T>()``."""
+        return d, self._values.setdefault(d, cast("T", None))
 
     def __contains__(self, d: object) -> bool:
         return d in self._values
