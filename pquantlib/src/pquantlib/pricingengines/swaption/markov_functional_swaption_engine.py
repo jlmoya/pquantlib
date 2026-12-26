@@ -39,16 +39,9 @@ Algorithm (matches ``swaptionPriceInternal``):
 
 5) Return ``numeraire(reference_time, y=0) * unscaled_npv``.
 
-Carve-outs:
-
-- Payoff extrapolation flags (``ExtrapolatePayoffFlat`` /
-  ``NoPayoffExtrapolation``) follow the model's
-  ``MarkovFunctionalSettings``.
-- Cash-settled swaptions are not supported (matches the C++ engine
-  behaviour for physical-only pricing).
-- Only European exercise is supported — Bermudan / American exercise
-  would need a backward-induction sweep that's deferred along with the
-  ``Gaussian1dSwaptionEngine`` Bermudan path.
+As that method of C++ it prices European swaptions with physical settlement, and
+extrapolates the payoff as the ``MarkovFunctionalSettings`` of the model say.
+``Gaussian1dSwaptionEngine`` takes this model too, and Bermudan swaptions.
 """
 
 from __future__ import annotations
@@ -82,29 +75,17 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
     - ``integration_points`` — number of standardized-grid points for
       payoff integration (default 64, matching the C++
       ``yGridPoints_`` default).
-    - ``lower_rate_bound`` / ``upper_rate_bound`` — bounds for the
-      bracketed-Brent inversion used internally by the model's
-      digital-price helper (passed through for forward compatibility
-      with non-default settings).
     """
 
     def __init__(
         self,
         model: MarkovFunctional,
         integration_points: int = 64,
-        lower_rate_bound: float = 0.001,
-        upper_rate_bound: float = 1.5,
     ) -> None:
         super().__init__(SwaptionArguments(), SwaptionResults())
         self._model: MarkovFunctional = model
-        # The integration_points / bounds are passed to the engine for
-        # configurability — the calibrated model has its own settings
-        # (typically tighter for calibration than for engine pricing).
-        # We mirror the C++ design where the engine has its own
-        # numerical parameters distinct from the model's.
+        # The settings of the model have a number of points of their own.
         self._integration_points: int = integration_points
-        self._lower_rate_bound: float = lower_rate_bound
-        self._upper_rate_bound: float = upper_rate_bound
         observe(self, model)
 
     def calculate(self) -> None:  # noqa: PLR0915 — faithful port of C++ swaptionPriceInternal
@@ -223,9 +204,7 @@ class MarkovFunctionalSwaptionEngine(GenericEngine[SwaptionArguments, SwaptionRe
         # ``CubicInterpolation::cCoefficients()`` / ``bCoefficients()`` /
         # ``aCoefficients()``, where the segment is
         #   s(z) = p[i] + a[i] (z-z_i) + b[i] (z-z_i)^2 + c[i] (z-z_i)^3
-        # so c = cubic, b = quadratic, a = linear. This used to read scipy's
-        # private ``PPoly.c`` matrix off the interpolation; ``CubicNaturalSpline``
-        # is now a transcription of the C++ class and exposes C++'s accessors.
+        # so c = cubic, b = quadratic, a = linear.
         cubic_coefs = payoff_interp.c_coefficients()
         quadratic_coefs = payoff_interp.b_coefficients()
         linear_coefs = payoff_interp.a_coefficients()
