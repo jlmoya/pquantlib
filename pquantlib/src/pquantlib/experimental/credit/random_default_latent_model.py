@@ -687,6 +687,8 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
         ):
             self._sims_buffer.extend(path.copy() for path in self._sims_buffer[-self._n_sims :])
             return
+        # A failed inversion leaves a partial block, which cannot be replayed.
+        self._last_flat_curves = []
         super()._perform_simulations()
         self._last_flat_curves = curves
 
@@ -737,6 +739,7 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
     def _next_sample(self, values: Sequence[float]) -> None:
         """# C++ parity: randomdefaultlatentmodel.hpp:919-963."""
         events: list[DefaultSimEvent] = []
+        self._sims_buffer.append(events)
         for i_name in range(self._model.size()):
             latent_var_sample = self._model.latent_var_value(values, i_name)
             sim_default_prob = self._model.cumulative_y(latent_var_sample, i_name)
@@ -744,7 +747,6 @@ class RandomDefaultLM(RandomLM[DefaultSimEvent]):
                 events.append(
                     DefaultSimEvent.make(i_name, self._days_to_default(i_name, sim_default_prob))
                 )
-        self._sims_buffer.append(events)
 
 
 # ---------------------------------------------------------------------------
