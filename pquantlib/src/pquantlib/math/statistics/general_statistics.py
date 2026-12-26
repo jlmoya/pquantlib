@@ -133,7 +133,7 @@ class GeneralStatistics:
                 n += 1
         if n == 0:
             return (NULL_REAL, 0)
-        return (num / den, n)
+        return (ieee.divide(num, den), n)
 
     def mean(self) -> float:
         """Weighted mean.

@@ -189,3 +189,15 @@ def test_constant_sample_moments(
     assert math.isnan(value)
     assert stats.samples() == 4
     assert stats.weight_sum() == 4.0
+
+
+def test_zero_weight_is_a_nonempty_sample() -> None:
+    stats = GeneralStatistics()
+    stats.add(1.0, 0.0)
+    assert math.isnan(stats.mean())
+    value, count = stats.expectation_value(lambda x: x)
+    assert math.isnan(value)
+    assert count == stats.samples() == 1
+    assert stats.data() == [(1.0, 0.0)]
+    with pytest.raises(LibraryException, match="empty sample set"):
+        stats.percentile(0.5)
