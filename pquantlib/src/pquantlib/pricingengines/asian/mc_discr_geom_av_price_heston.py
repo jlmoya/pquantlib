@@ -113,7 +113,12 @@ class GeometricAPOHestonPathPricer(PathPricer[MultiPath]):
         # care must be taken not to overflow product
         for index in self._fixing_indices:
             price = spot[index]
-            if product < _QL_MAX_REAL / price:
+            # Keep ordinary fixings on the fast path and preserve the sign of zero.
+            try:
+                limit = _QL_MAX_REAL / price
+            except ZeroDivisionError:
+                limit = ieee.divide(_QL_MAX_REAL, price)
+            if product < limit:
                 product *= price
             else:
                 average_price *= ieee.power(product, 1.0 / fixings)

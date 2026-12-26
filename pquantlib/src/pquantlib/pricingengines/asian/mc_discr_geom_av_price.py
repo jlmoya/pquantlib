@@ -92,7 +92,12 @@ class GeometricAPOPathPricer(PathPricer[Path]):
         average_price = 1.0
         for i in range(1, n + 1):
             price = path[i]
-            if product < _QL_MAX_REAL / price:
+            # Keep ordinary fixings on the fast path and preserve the sign of zero.
+            try:
+                limit = _QL_MAX_REAL / price
+            except ZeroDivisionError:
+                limit = ieee.divide(_QL_MAX_REAL, price)
+            if product < limit:
                 product *= price
             else:
                 average_price *= ieee.power(product, 1.0 / fixings)
