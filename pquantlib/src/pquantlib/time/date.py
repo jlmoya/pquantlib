@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date as _stdlib_date
+from functools import cache
 from typing import Final, overload
 
 from pquantlib import qassert
@@ -164,6 +165,41 @@ def _year_offset(year: int) -> int:
     return _YEAR_OFFSET[year - 1900]
 
 
+# --- the parts of a date, kept since calendars ask for them again and again ---
+
+
+@cache
+def _year(serial: int) -> int:
+    y = int(serial) // 365 + 1900
+    # yearOffset[y - 1900] is Dec 31 of (y - 1); if the serial is at or
+    # before that, the date is still in year (y - 1).
+    if serial <= _year_offset(y):
+        y -= 1
+    return y
+
+
+@cache
+def _day_of_year(serial: int) -> int:
+    return int(serial) - _year_offset(_year(serial))
+
+
+@cache
+def _month(serial: int) -> Month:
+    d = _day_of_year(serial)
+    m = d // 30 + 1
+    leap = is_leap(_year(serial))
+    while d <= _month_offset(m, leap):
+        m -= 1
+    while d > _month_offset(m + 1, leap):
+        m += 1
+    return Month(m)
+
+
+@cache
+def _day_of_month(serial: int) -> int:
+    return _day_of_year(serial) - _month_offset(_month(serial), is_leap(_year(serial)))
+
+
 # --- the class -------------------------------------------------------------
 
 
@@ -224,28 +260,16 @@ class Date:
         return Weekday(7 if w == 0 else w)
 
     def day_of_year(self) -> int:
-        return self.serial - _year_offset(self.year())
+        return _day_of_year(self.serial)
 
     def year(self) -> int:
-        y = (self.serial // 365) + 1900
-        # yearOffset[y - 1900] is Dec 31 of (y - 1); if our serial is at or
-        # before that, we're still in year (y - 1).
-        if self.serial <= _year_offset(y):
-            y -= 1
-        return y
+        return _year(self.serial)
 
     def month(self) -> Month:
-        d = self.day_of_year()
-        m = d // 30 + 1
-        leap = is_leap(self.year())
-        while d <= _month_offset(m, leap):
-            m -= 1
-        while d > _month_offset(m + 1, leap):
-            m += 1
-        return Month(m)
+        return _month(self.serial)
 
     def day_of_month(self) -> int:
-        return self.day_of_year() - _month_offset(self.month(), is_leap(self.year()))
+        return _day_of_month(self.serial)
 
     def serial_number(self) -> int:
         """C++ ``serialNumber()`` accessor (alias for the ``serial`` field)."""
