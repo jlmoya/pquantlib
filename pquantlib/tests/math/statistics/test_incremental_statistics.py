@@ -25,6 +25,7 @@ recorded.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -120,6 +121,32 @@ def test_zero_weight_sample_still_counts(cpp: dict[str, Any]) -> None:
     tolerance.exact(stats.weight_sum(), float(block["zero_weight_weight_sum"]))
     tolerance.tight(stats.mean(), float(block["zero_weight_mean"]))
     tolerance.exact(stats.max(), float(block["zero_weight_max"]))
+
+
+@pytest.mark.parametrize("moment", ["skewness", "kurtosis"])
+def test_zero_total_weight_moments(moment: str) -> None:
+    stats = IncrementalStatistics()
+    for _ in range(4):
+        stats.add(1.0, 0.0)
+    assert stats.samples() == 4
+    assert stats.weight_sum() == 0.0
+    assert math.isnan(stats.skewness() if moment == "skewness" else stats.kurtosis())
+
+
+def test_zero_total_weight_guards() -> None:
+    stats = IncrementalStatistics()
+    stats.add(1.0, 0.0)
+    stats.add(1.0, 0.0)
+    with pytest.raises(LibraryException, match=r"^sample number <= 2, unsufficient$"):
+        stats.skewness()
+    stats.add(1.0, 0.0)
+    with pytest.raises(LibraryException, match=r"^sample number <= 3, unsufficient$"):
+        stats.kurtosis()
+    assert math.isnan(stats.skewness())
+    stats.add(1.0, 0.0)
+    for inspect in (stats.mean, stats.variance, stats.standard_deviation, stats.error_estimate):
+        with pytest.raises(LibraryException, match=r"^sampleWeight_= 0, unsufficient$"):
+            inspect()
 
 
 def test_reset_clears_every_accumulator(cpp: dict[str, Any]) -> None:
