@@ -1,6 +1,6 @@
 """TwoFactorModel — abstract two-factor short-rate model.
 
-# C++ parity: ql/models/shortrate/twofactormodel.{hpp,cpp} (v1.42.1).
+# C++ parity: ql/models/shortrate/twofactormodel.{hpp,cpp} (v1.44.1).
 
 The model describes a short-rate as a deterministic function of two
 state variables ``x_t``, ``y_t`` driven by correlated 1-D processes:
@@ -13,14 +13,8 @@ Subclasses MUST implement ``dynamics()`` returning a
 ``ShortRateDynamics`` instance that wraps the two 1-D processes plus
 the correlation and the ``r_t = f(t, x, y)`` mapping.
 
-Nested ``ShortRateDynamics`` is preserved as a standalone class (not
-inlined) to mirror the C++ nested-class structure and because G2's
-``Dynamics`` subclass adds a fitting parameter.
-
-Deferred from L4-D: ``ShortRateTree`` (TreeLattice2D-based) — the
-Python port has not landed Lattice2D / TrinomialTree yet (per L4
-carve-outs). ``tree()`` raises ``LibraryException`` with a clear
-deferral message.
+The nested classes ``ShortRateDynamics`` and ``ShortRateTree`` of C++ are
+classes of this module.
 """
 
 from __future__ import annotations
@@ -28,10 +22,14 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import TYPE_CHECKING
 
-from pquantlib.models.shortrate.short_rate_model import (
-    ShortRateModel,
-    _tree_not_implemented,
-)
+import numpy as np
+
+from pquantlib.math import elementwise, ieee
+from pquantlib.math.array import Array
+from pquantlib.methods.lattices.tree_lattice_2d import TreeLattice2D
+from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
+from pquantlib.models.shortrate.short_rate_model import ShortRateModel
+from pquantlib.processes.stochastic_process_array import StochasticProcessArray
 
 if TYPE_CHECKING:
     from pquantlib.processes.stochastic_process_1d import StochasticProcess1D
@@ -95,17 +93,51 @@ class ShortRateDynamics:
         # C++ parity: pure-virtual ``shortRate(Time, Real, Real)``.
         """
 
-    # C++ ``process()`` returns a StochasticProcessArray with the
-    # 2x2 correlation matrix. The ``StochasticProcessArray`` class is
-    # deferred per L4 carve-out; if a caller needs the joint
-    # multi-D representation, point them at ``G2Process`` directly.
+    def short_rates(self, t: float, x: Array, y: Array) -> Array:
+        """``short_rate`` for each pair of states; dynamics that can work on arrays override it."""
+        return np.array(
+            [self.short_rate(t, a, b) for a, b in zip(x.tolist(), y.tolist(), strict=True)], dtype=np.float64
+        )
+
+    def process(self) -> StochasticProcessArray:
+        """Joint process of the two variables.
+
+        # C++ parity: ``ShortRateDynamics::process`` (twofactormodel.cpp:51-61).
+        """
+        rho = self._correlation
+        return StochasticProcessArray([self._x_process, self._y_process], [[1.0, rho], [rho, 1.0]])
+
+
+class ShortRateTree(TreeLattice2D):
+    """Recombining two-dimensional tree discretizing the state variables.
+
+    # C++ parity: ``TwoFactorModel::ShortRateTree`` (twofactormodel.hpp:107-130, twofactormodel.cpp:42-49).
+    """
+
+    def __init__(self, tree1: TrinomialTree, tree2: TrinomialTree, dynamics: ShortRateDynamics) -> None:
+        super().__init__(tree1, tree2, dynamics.correlation)
+        self._dynamics: ShortRateDynamics = dynamics
+
+    def discount(self, i: int, index: int) -> float:
+        modulo = self._tree1.size(i)
+        x = self._tree1.underlying(i, index % modulo)
+        y = self._tree2.underlying(i, index // modulo)
+        r = self._dynamics.short_rate(self._time_grid[i], x, y)
+        return ieee.exp(-r * self._time_grid.dt(i))
+
+    def discounts(self, i: int) -> Array:
+        size1, size2 = self._tree1.size(i), self._tree2.size(i)
+        x = np.array([self._tree1.underlying(i, j) for j in range(size1)], dtype=np.float64)
+        y = np.array([self._tree2.underlying(i, j) for j in range(size2)], dtype=np.float64)
+        r = self._dynamics.short_rates(self._time_grid[i], np.tile(x, size2), np.repeat(y, size1))
+        return elementwise.exp(-r * self._time_grid.dt(i))
 
 
 class TwoFactorModel(ShortRateModel):
     """Abstract two-factor short-rate model.
 
     # C++ parity: ``class TwoFactorModel`` in
-    # ql/models/shortrate/twofactormodel.hpp:37-49 (v1.42.1).
+    # ql/models/shortrate/twofactormodel.hpp:37-49.
     """
 
     def __init__(self, n_params: int) -> None:
@@ -119,11 +151,15 @@ class TwoFactorModel(ShortRateModel):
         # C++ parity: pure-virtual ``TwoFactorModel::dynamics``.
         """
 
-    def tree(self, grid: TimeGrid) -> object:
-        # C++ parity: twofactormodel.cpp:29-40 — builds two trinomial
-        # trees and wraps them in a TreeLattice2D. Deferred per L4
-        # carve-out (TrinomialTree / TreeLattice2D not ported).
-        raise _tree_not_implemented(type(self).__name__)
+    def tree(self, grid: TimeGrid) -> ShortRateTree:
+        """A two-dimensional trinomial tree.
+
+        # C++ parity: ``TwoFactorModel::tree`` (twofactormodel.cpp:28-40).
+        """
+        dynamics = self.dynamics()
+        return ShortRateTree(
+            TrinomialTree(dynamics.x_process, grid), TrinomialTree(dynamics.y_process, grid), dynamics
+        )
 
 
-__all__ = ["ShortRateDynamics", "TwoFactorModel"]
+__all__ = ["ShortRateDynamics", "ShortRateTree", "TwoFactorModel"]
