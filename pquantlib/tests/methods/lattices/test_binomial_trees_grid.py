@@ -1,4 +1,4 @@
-"""Nodes and probabilities of the binomial trees, also for parameters that some trees refuse."""
+"""Nodes and probabilities of the binomial trees and of the extended ones, also for parameters that some refuse."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
+from pquantlib.experimental.lattices import extended_binomial_tree
+from pquantlib.experimental.lattices.extended_binomial_tree import ExtendedBinomialTree
 from pquantlib.methods.lattices import binomial_tree
 from pquantlib.methods.lattices.binomial_tree import BinomialTree
 from pquantlib.patterns.observable_settings import ObservableSettings
@@ -25,7 +27,7 @@ from pquantlib.time.month import Month
 _TODAY = Date.from_ymd(15, Month.June, 2026)
 
 
-def _tree(inputs: dict[str, Any]) -> BinomialTree:
+def _tree(inputs: dict[str, Any]) -> BinomialTree | ExtendedBinomialTree:
     dc = Actual365Fixed()
     process = BlackScholesMertonProcess(
         x0=SimpleQuote(100.0),
@@ -35,7 +37,8 @@ def _tree(inputs: dict[str, Any]) -> BinomialTree:
             reference_date=_TODAY, calendar=NullCalendar(), day_counter=dc, volatility=inputs["vol"]
         ),
     )
-    return getattr(binomial_tree, inputs["tree"])(process, inputs["end"], inputs["steps"], inputs["strike"])
+    module = extended_binomial_tree if inputs["tree"].startswith("Extended") else binomial_tree
+    return getattr(module, inputs["tree"])(process, inputs["end"], inputs["steps"], inputs["strike"])
 
 
 def _check(actual: float, expected: Any, what: str) -> None:
@@ -52,8 +55,9 @@ def test_matches_cpp(subtests: pytest.Subtests) -> None:
         with subtests.test(case["name"]):
             inputs, expected = case["inputs"], case["expected"]
             if "throws" in expected:
-                with pytest.raises(LibraryException):
+                with pytest.raises(LibraryException) as refused:
                     _tree(inputs)
+                assert str(refused.value) == expected["throws"]
                 continue
             tree = _tree(inputs)
             _check(tree.probability(0, 0, 0), expected["down"], "down")

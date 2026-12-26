@@ -1,7 +1,7 @@
 """ExtendedBinomialTree — time-dependent binomial trees.
 
 # C++ parity: ql/experimental/lattices/extendedbinomialtree.{hpp,cpp}
-#             (v1.42.1).
+#             (v1.44.1).
 
 Unlike the plain :mod:`~pquantlib.methods.lattices.binomial_tree`
 concretes (which freeze the drift / std / variance at ``t = 0`` and reuse
@@ -152,7 +152,7 @@ class ExtendedCoxRossRubinstein(ExtendedEqualJumpsBinomialTree):
         del strike
         super().__init__(process, end, steps)
         dx = process.std_deviation_1d(0.0, self._x0, self._dt)
-        pu = 0.5 + 0.5 * self._drift_step(0.0) / dx
+        pu = 0.5 + ieee.divide(0.5 * self._drift_step(0.0), dx)
         qassert.require(pu <= 1.0, "negative probability")
         qassert.require(pu >= 0.0, "negative probability")
 
@@ -160,13 +160,13 @@ class ExtendedCoxRossRubinstein(ExtendedEqualJumpsBinomialTree):
         return self._tree_process.std_deviation_1d(step_time, self._x0, self._dt)
 
     def _prob_up(self, step_time: float) -> float:
-        return 0.5 + 0.5 * self._drift_step(step_time) / self._dx_step(step_time)
+        return 0.5 + ieee.divide(0.5 * self._drift_step(step_time), self._dx_step(step_time))
 
 
 class ExtendedAdditiveEQPBinomialTree(ExtendedEqualProbabilitiesBinomialTree):
     """Time-dependent additive equal-probabilities tree.
 
-    # C++ parity: ``ExtendedAdditiveEQPBinomialTree`` (cpp:66-81).
+    # C++ parity: ``ExtendedAdditiveEQPBinomialTree`` (cpp:66-84).
     """
 
     def __init__(
@@ -174,10 +174,15 @@ class ExtendedAdditiveEQPBinomialTree(ExtendedEqualProbabilitiesBinomialTree):
     ) -> None:
         del strike
         super().__init__(process, end, steps)
-        self._up: float = -0.5 * self._drift_step(0.0) + 0.5 * ieee.sqrt(
+        radicand = (
             4.0 * process.variance_1d(0.0, self._x0, self._dt)
             - 3.0 * self._drift_step(0.0) * self._drift_step(0.0)
         )
+        qassert.require(
+            radicand >= 0.0,
+            "drift per step too large for the additive EQP tree: more steps are needed",
+        )
+        self._up: float = -0.5 * self._drift_step(0.0) + 0.5 * ieee.sqrt(radicand)
 
     def _up_step(self, step_time: float) -> float:
         return -0.5 * self._drift_step(step_time) + 0.5 * ieee.sqrt(
@@ -189,7 +194,7 @@ class ExtendedAdditiveEQPBinomialTree(ExtendedEqualProbabilitiesBinomialTree):
 class ExtendedTrigeorgis(ExtendedEqualJumpsBinomialTree):
     """Time-dependent Trigeorgis (additive equal-jumps).
 
-    # C++ parity: ``ExtendedTrigeorgis`` (cpp:86-107).
+    # C++ parity: ``ExtendedTrigeorgis`` (cpp:89-110).
     """
 
     def __init__(
@@ -201,7 +206,7 @@ class ExtendedTrigeorgis(ExtendedEqualJumpsBinomialTree):
             process.variance_1d(0.0, self._x0, self._dt)
             + self._drift_step(0.0) * self._drift_step(0.0)
         )
-        pu = 0.5 + 0.5 * self._drift_step(0.0) / dx
+        pu = 0.5 + ieee.divide(0.5 * self._drift_step(0.0), dx)
         qassert.require(pu <= 1.0, "negative probability")
         qassert.require(pu >= 0.0, "negative probability")
 
@@ -212,13 +217,13 @@ class ExtendedTrigeorgis(ExtendedEqualJumpsBinomialTree):
         )
 
     def _prob_up(self, step_time: float) -> float:
-        return 0.5 + 0.5 * self._drift_step(step_time) / self._dx_step(step_time)
+        return 0.5 + ieee.divide(0.5 * self._drift_step(step_time), self._dx_step(step_time))
 
 
 class ExtendedTian(ExtendedBinomialTree):
     """Time-dependent Tian (third-moment-matching multiplicative).
 
-    # C++ parity: ``ExtendedTian`` (cpp:110-157).
+    # C++ parity: ``ExtendedTian`` (cpp:113-160).
     """
 
     def __init__(
@@ -231,7 +236,7 @@ class ExtendedTian(ExtendedBinomialTree):
         disc = ieee.sqrt(q * q + 2 * q - 3)
         up = 0.5 * r * q * (q + 1 + disc)
         down = 0.5 * r * q * (q + 1 - disc)
-        pu = (r - down) / (up - down)
+        pu = ieee.divide(r - down, up - down)
         qassert.require(pu <= 1.0, "negative probability")
         qassert.require(pu >= 0.0, "negative probability")
 
@@ -242,7 +247,7 @@ class ExtendedTian(ExtendedBinomialTree):
         disc = ieee.sqrt(q * q + 2 * q - 3)
         up = 0.5 * r * q * (q + 1 + disc)
         down = 0.5 * r * q * (q + 1 - disc)
-        return self._x0 * down ** float(i - index) * up ** float(index)
+        return self._x0 * ieee.power(down, i - index) * ieee.power(up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         del index
@@ -252,7 +257,7 @@ class ExtendedTian(ExtendedBinomialTree):
         disc = ieee.sqrt(q * q + 2 * q - 3)
         up = 0.5 * r * q * (q + 1 + disc)
         down = 0.5 * r * q * (q + 1 - disc)
-        pu = (r - down) / (up - down)
+        pu = ieee.divide(r - down, up - down)
         pd = 1.0 - pu
         return pu if branch == 1 else pd
 
@@ -260,7 +265,7 @@ class ExtendedTian(ExtendedBinomialTree):
 class ExtendedLeisenReimer(ExtendedBinomialTree):
     """Time-dependent Leisen-Reimer (Peizer-Pratt method-2 inversion).
 
-    # C++ parity: ``ExtendedLeisenReimer`` (cpp:160-210).
+    # C++ parity: ``ExtendedLeisenReimer`` (cpp:163-214).
     """
 
     def __init__(
@@ -275,10 +280,11 @@ class ExtendedLeisenReimer(ExtendedBinomialTree):
 
         variance = process.variance_1d(0.0, self._x0, end)
         ermqdt = ieee.exp(self._drift_step(0.0) + 0.5 * variance / odd_steps)
-        d2 = (ieee.log(self._x0 / strike) + self._drift_step(0.0) * odd_steps) / ieee.sqrt(
-            variance
+        d2 = ieee.divide(
+            ieee.log(self._x0 / strike) + self._drift_step(0.0) * odd_steps, ieee.sqrt(variance)
         )
         pu = peizer_pratt_method2_inversion(d2, odd_steps)
+        qassert.require(0.0 < pu < 1.0, f"invalid up probability: {pu:g}")
         pdash = peizer_pratt_method2_inversion(d2 + ieee.sqrt(variance), odd_steps)
         _up = ermqdt * pdash / pu
         _ = (ermqdt - pu * _up) / (1.0 - pu)  # down (unused at construction)
@@ -287,22 +293,24 @@ class ExtendedLeisenReimer(ExtendedBinomialTree):
         step_time = i * self._dt
         variance = self._tree_process.variance_1d(step_time, self._x0, self._end)
         ermqdt = ieee.exp(self._drift_step(step_time) + 0.5 * variance / self._odd_steps)
-        d2 = (
-            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps
-        ) / ieee.sqrt(variance)
+        d2 = ieee.divide(
+            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps,
+            ieee.sqrt(variance),
+        )
         pu = peizer_pratt_method2_inversion(d2, self._odd_steps)
         pdash = peizer_pratt_method2_inversion(d2 + ieee.sqrt(variance), self._odd_steps)
-        up = ermqdt * pdash / pu
-        down = (ermqdt - pu * up) / (1.0 - pu)
-        return self._x0 * down ** float(i - index) * up ** float(index)
+        up = ieee.divide(ermqdt * pdash, pu)
+        down = ieee.divide(ermqdt - pu * up, 1.0 - pu)
+        return self._x0 * ieee.power(down, i - index) * ieee.power(up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         del index
         step_time = i * self._dt
         variance = self._tree_process.variance_1d(step_time, self._x0, self._end)
-        d2 = (
-            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps
-        ) / ieee.sqrt(variance)
+        d2 = ieee.divide(
+            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps,
+            ieee.sqrt(variance),
+        )
         pu = peizer_pratt_method2_inversion(d2, self._odd_steps)
         pd = 1.0 - pu
         return pu if branch == 1 else pd
@@ -311,7 +319,7 @@ class ExtendedLeisenReimer(ExtendedBinomialTree):
 class ExtendedJoshi4(ExtendedBinomialTree):
     """Time-dependent Joshi-4 (method-4 inversion).
 
-    # C++ parity: ``ExtendedJoshi4`` (cpp:214-282).
+    # C++ parity: ``ExtendedJoshi4`` (cpp:218-287).
     """
 
     def __init__(
@@ -326,10 +334,11 @@ class ExtendedJoshi4(ExtendedBinomialTree):
 
         variance = process.variance_1d(0.0, self._x0, end)
         ermqdt = ieee.exp(self._drift_step(0.0) + 0.5 * variance / odd_steps)
-        d2 = (ieee.log(self._x0 / strike) + self._drift_step(0.0) * odd_steps) / ieee.sqrt(
-            variance
+        d2 = ieee.divide(
+            ieee.log(self._x0 / strike) + self._drift_step(0.0) * odd_steps, ieee.sqrt(variance)
         )
         pu = self._compute_up_prob((odd_steps - 1.0) / 2.0, d2)
+        qassert.require(0.0 < pu < 1.0, f"invalid up probability: {pu:g}")
         pdash = self._compute_up_prob((odd_steps - 1.0) / 2.0, d2 + ieee.sqrt(variance))
         _up = ermqdt * pdash / pu
         _ = (ermqdt - pu * _up) / (1.0 - pu)  # down (unused at construction)
@@ -346,34 +355,36 @@ class ExtendedJoshi4(ExtendedBinomialTree):
         delta = -0.1025 * alpha - 0.9285 * alpha3 - 1.43 * alpha5 - 0.5 * alpha7
         p = 0.5
         rootk = ieee.sqrt(k)
-        p += alpha / rootk
-        p += beta / (k * rootk)
-        p += gamma / (k * k * rootk)
-        p += delta / (k * k * k * rootk)
+        p += ieee.divide(alpha, rootk)
+        p += ieee.divide(beta, k * rootk)
+        p += ieee.divide(gamma, k * k * rootk)
+        p += ieee.divide(delta, k * k * k * rootk)
         return p
 
     def underlying(self, i: int, index: int) -> float:
         step_time = i * self._dt
         variance = self._tree_process.variance_1d(step_time, self._x0, self._end)
         ermqdt = ieee.exp(self._drift_step(step_time) + 0.5 * variance / self._odd_steps)
-        d2 = (
-            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps
-        ) / ieee.sqrt(variance)
+        d2 = ieee.divide(
+            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps,
+            ieee.sqrt(variance),
+        )
         pu = self._compute_up_prob((self._odd_steps - 1.0) / 2.0, d2)
         pdash = self._compute_up_prob(
             (self._odd_steps - 1.0) / 2.0, d2 + ieee.sqrt(variance)
         )
-        up = ermqdt * pdash / pu
-        down = (ermqdt - pu * up) / (1.0 - pu)
-        return self._x0 * down ** float(i - index) * up ** float(index)
+        up = ieee.divide(ermqdt * pdash, pu)
+        down = ieee.divide(ermqdt - pu * up, 1.0 - pu)
+        return self._x0 * ieee.power(down, i - index) * ieee.power(up, index)
 
     def probability(self, i: int, index: int, branch: int) -> float:
         del index
         step_time = i * self._dt
         variance = self._tree_process.variance_1d(step_time, self._x0, self._end)
-        d2 = (
-            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps
-        ) / ieee.sqrt(variance)
+        d2 = ieee.divide(
+            ieee.log(self._x0 / self._strike) + self._drift_step(step_time) * self._odd_steps,
+            ieee.sqrt(variance),
+        )
         pu = self._compute_up_prob((self._odd_steps - 1.0) / 2.0, d2)
         pd = 1.0 - pu
         return pu if branch == 1 else pd
