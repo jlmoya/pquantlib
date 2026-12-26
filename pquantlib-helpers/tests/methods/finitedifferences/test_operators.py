@@ -3,18 +3,24 @@
 # Retired-API compat layer — see package docstring.
 
 The BSMOperator coefficient bands + applyTo are cross-validated TIGHT against
-``cluster/ws3fd1.json`` (``bsm_operator`` block). The D-operators (DPlus /
-DMinus / DZero / DPlusMinus) have no C++ v1.44.1 class, so their matrix
-structure is checked against hand-derived first-/second-order stencils with an
-inline derivation comment.
+``cluster/ws3fd1.json`` (``bsm_operator`` block). The matrix structure of the
+D-operators (DPlus / DMinus / DZero / DPlusMinus, which C++ v1.44.1 deprecates)
+is checked against hand-derived first-/second-order stencils with an inline
+derivation comment, and with the case of C++.
+
+# C++ parity: test-suite/operators.cpp (v1.44.1), testConsistency. The other
+# case is in ``pquantlib/tests/cpp_suite/linear_algebra/test_operators.py``.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 
+from pquantlib.math.distributions.cumulative_normal_distribution import CumulativeNormalDistribution
+from pquantlib.math.distributions.normal_distribution import NormalDistribution
 from pquantlib.testing import reference_reader, tolerance
 from pquantlib_helpers.methods.finitedifferences.bsm_operator import BSMOperator
 from pquantlib_helpers.methods.finitedifferences.d_minus import DMinus
@@ -127,3 +133,30 @@ def test_d_plus_minus_applied_to_quadratic_recovers_second_derivative() -> None:
     result = op.apply_to(u)
     for i in range(1, n - 1):
         tolerance.tight(float(result[i]), 2.0)
+
+
+def _norm(f: list[float], h: float) -> float:
+    """The root of the numeric integral of the square of f."""
+    squares = [x * x for x in f]
+    total = 0.0
+    for square in squares:
+        total += square
+    return math.sqrt(h * (total - 0.5 * squares[0] - 0.5 * squares[-1]))
+
+
+def test_consistency() -> None:
+    normal = NormalDistribution(0.0, 1.0)
+    cumulative = CumulativeNormalDistribution(0.0, 1.0)
+    x_min, x_max = -4.0, 4.0
+    n = 10001
+    h = (x_max - x_min) / (n - 1)
+    x = [x_min + h * i for i in range(n)]
+    yi = np.array([cumulative(v) for v in x])
+
+    # the derivative of the cumulative distribution is the density
+    first = DZero(n, h).apply_to(yi).tolist()
+    assert _norm([normal(v) - d for v, d in zip(x, first, strict=True)], h) <= 1.0e-6
+
+    # the second derivative of the cumulative distribution is the derivative of the density
+    second = DPlusMinus(n, h).apply_to(yi).tolist()
+    assert _norm([normal.derivative(v) - d for v, d in zip(x, second, strict=True)], h) <= 1.0e-4
