@@ -65,7 +65,7 @@ class IborCoupon(FloatingRateCoupon):
         nominal: float,
         accrual_start_date: Date,
         accrual_end_date: Date,
-        fixing_days: int,
+        fixing_days: int | None,
         index: IborIndexProtocol,
         gearing: float = 1.0,
         spread: float = 0.0,

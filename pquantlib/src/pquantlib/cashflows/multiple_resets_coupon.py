@@ -87,7 +87,7 @@ class MultipleResetsCoupon(FloatingRateCoupon):
         payment_date: Date,
         nominal: float,
         reset_schedule: Schedule,
-        fixing_days: int,
+        fixing_days: int | None,
         index: IborIndexProtocol,
         gearing: float = 1.0,
         coupon_spread: float = 0.0,

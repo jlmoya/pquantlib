@@ -41,7 +41,7 @@ class CmsSpreadCoupon(FloatingRateCoupon):
         nominal: float,
         start_date: Date,
         end_date: Date,
-        fixing_days: int,
+        fixing_days: int | None,
         index: SwapSpreadIndex,
         gearing: float = 1.0,
         spread: float = 0.0,
