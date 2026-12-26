@@ -26,6 +26,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -73,12 +74,31 @@ def run_probe(binary: Path, runs: int, timeout: int) -> tuple[str, str | None]:
 JsonValue = dict[str, Any] | list[Any] | int | float | str | None
 
 
-def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tuple[str, float | None]]:
-    """Yield (path, size) for each value that differs; the size is None when it is not a number that moved."""
+def load_values(text: str) -> Any:
+    # C++ streams can print negative floating-point zero without a decimal point.
+    return json.loads(text, parse_int=lambda token: -0.0 if token == "-0" else int(token))
+
+
+def scaled_difference(old: int | float, new: int | float) -> float:
+    """Distance between finite values, scaled by their magnitude with a floor near zero."""
+    scale = max(abs(old), abs(new), 1e-2)
+    if type(old) is not type(new) and scale >= 2**53:
+        # Subtracting a float would first round the integer or overflow converting it.
+        return float(abs(Fraction(old) - Fraction(new)) / Fraction(scale))
+    delta = abs(old - new)
+    if delta == math.inf:
+        return abs(old / scale - new / scale)
+    return delta / scale
+
+
+def differences(
+    old: JsonValue, new: JsonValue, path: str = "", *, exact_integers: bool = False
+) -> Iterator[tuple[str, float | None]]:
+    """Yield (path, size) for each value that differs; None means the change is not subject to a threshold."""
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
             if key in old and key in new:
-                yield from differences(old[key], new[key], f"{path}/{key}")
+                yield from differences(old[key], new[key], f"{path}/{key}", exact_integers=exact_integers)
             else:
                 yield f"{path}/{key}", None
     elif isinstance(old, list) and isinstance(new, list):
@@ -86,13 +106,23 @@ def differences(old: JsonValue, new: JsonValue, path: str = "") -> Iterator[tupl
             yield path, None
         else:
             for i, (a, b) in enumerate(zip(old, new, strict=True)):
-                yield from differences(a, b, f"{path}[{i}]")
-    elif (
-        isinstance(old, (int, float)) and not isinstance(old, bool)
-        and isinstance(new, (int, float)) and not isinstance(new, bool)
-    ):
-        if old != new and not (math.isnan(old) and math.isnan(new)):
-            yield path, abs(old - new) / max(abs(old), abs(new), 1e-2)
+                yield from differences(a, b, f"{path}[{i}]", exact_integers=exact_integers)
+    elif isinstance(old, bool) or isinstance(new, bool):
+        if old is not new:
+            yield path, None
+    elif isinstance(old, (int, float)) and isinstance(new, (int, float)):
+        if old == new:
+            if old == 0 and math.copysign(1, old) != math.copysign(1, new):
+                yield path, None
+            return
+        if exact_integers and isinstance(old, int) and isinstance(new, int):
+            yield path, None
+            return
+        if (isinstance(old, float) and not math.isfinite(old)) or (isinstance(new, float) and not math.isfinite(new)):
+            if not (isinstance(old, float) and isinstance(new, float) and math.isnan(old) and math.isnan(new)):
+                yield path, None
+        else:
+            yield path, scaled_difference(old, new)
     elif old != new:
         yield path, None
 
@@ -107,7 +137,7 @@ def platform_report(produced: dict[str, str], references: Path) -> dict[str, dic
             continue
         numeric = other = 0
         largest, location = 0.0, ""
-        for path, size in differences(json.loads(base.read_text()), json.loads(raw)):
+        for path, size in differences(load_values(base.read_text()), load_values(raw)):
             if size is None or not math.isfinite(size):
                 other += 1
             else:
@@ -124,9 +154,7 @@ def platform_report(produced: dict[str, str], references: Path) -> dict[str, dic
 def for_linux(rel: str, text: str, references: Path) -> str | None:
     """The text to keep in references-linux, or None if the reference made on macOS serves there too."""
     text = text.replace("-nan", "nan")  # in messages: only the C library of Linux prints the sign of a NaN
-    if not (references / rel).exists():
-        return None
-    mac, new = json.loads((references / rel).read_text()), json.loads(text)
+    mac, new = load_values((references / rel).read_text()), load_values(text)
     if rel in NOT_FOR_LINUX:
         if not NOT_FOR_LINUX[rel]:
             return None
@@ -135,7 +163,8 @@ def for_linux(rel: str, text: str, references: Path) -> str | None:
         text = json.dumps(new, indent=1) + "\n"
     # The isotropic walk driving GlobalOptimizer is checked bit for bit.
     threshold = 0.0 if rel == "java/experimental/math/isotropic/walk.json" else LINUX_MOVE
-    return text if any(size is None or size > threshold for _, size in differences(mac, new)) else None
+    changes = differences(mac, new, exact_integers=True)
+    return text if any(size is None or size > threshold for _, size in changes) else None
 
 
 def main() -> None:
@@ -181,7 +210,16 @@ def main() -> None:
     wanted: dict[str, str | None] = dict(produced)
     if sys.platform == "linux":
         folder = args.references.with_name("references-linux")
-        wanted = {rel: for_linux(rel, text, args.references) for rel, text in produced.items()}
+        if not args.pattern:
+            overlays = {str(p.relative_to(folder)) for p in folder.rglob("*.json")}
+            problems += [f"{r}: no probe writes this Linux overlay" for r in sorted(overlays - produced.keys())]
+        wanted = {}
+        for rel, raw in produced.items():
+            if not (args.references / rel).is_file():
+                # None in wanted would remove an existing overlay on --write.
+                problems.append(f"{rel}: missing baseline for Linux comparison")
+                continue
+            wanted[rel] = for_linux(rel, raw, args.references)
 
     moved: list[tuple[float, str, str]] = []
     for rel, text in sorted(wanted.items()):
@@ -194,7 +232,7 @@ def main() -> None:
             if args.write:
                 target.unlink()
             continue
-        found = [] if old is None else list(differences(json.loads(old), json.loads(text)))
+        found = [] if old is None else list(differences(load_values(old), load_values(text)))
         numbers = [(path, size) for path, size in found if size is not None]
         worst = max(numbers, key=lambda d: d[1], default=None)
         note = "new" if old is None else f"{len(found)} values"
