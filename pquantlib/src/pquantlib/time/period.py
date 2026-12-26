@@ -1,6 +1,6 @@
 """Period — integer length * TimeUnit.
 
-# C++ parity: ql/time/period.hpp + ql/time/period.cpp (v1.42.1).
+# C++ parity: ql/time/period.hpp + ql/time/period.cpp (v1.44.1).
 
 The Python port is a frozen, slotted dataclass over
 ``(length: int, units: TimeUnit)``. Its relations are the C++ ones, not the
@@ -221,7 +221,6 @@ class Period:
             return hash((self.length * _DAYS_PER_WEEK, TimeUnit.Days))
         return hash((self.length, self.units))
 
-    # Negations, as in period.hpp: ``self < other or self == other`` differs for negative periods.
     def __le__(self, other: Period) -> bool:
         return not other < self
 
@@ -318,13 +317,15 @@ def days(p: Period) -> float:
 
 
 def _days_min_max(p: Period) -> tuple[int, int]:
-    """Mirrors the anonymous-namespace ``daysMinMax`` helper in period.cpp."""
+    """Fewest and most days of ``p`` (``daysMinMax``, period.cpp:262-278 in v1.44.1)."""
+    n = p.length
     if p.units == TimeUnit.Days:
-        return p.length, p.length
+        return n, n
     if p.units == TimeUnit.Weeks:
-        return 7 * p.length, 7 * p.length
+        return 7 * n, 7 * n
+    # For negative lengths, the longer month or year gives the minimum.
     if p.units == TimeUnit.Months:
-        return 28 * p.length, 31 * p.length
+        return (28 * n, 31 * n) if n >= 0 else (31 * n, 28 * n)
     if p.units == TimeUnit.Years:
-        return 365 * p.length, 366 * p.length
+        return (365 * n, 366 * n) if n >= 0 else (366 * n, 365 * n)
     _unknown_unit(p.units)

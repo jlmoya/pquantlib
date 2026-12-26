@@ -1,4 +1,4 @@
-// v1.43 reference: every market variant of every multi-market calendar.
+// Reference: every market of every calendar, those with a single market included.
 //
 // WHY THIS PROBE EXISTS
 // ---------------------
@@ -29,8 +29,8 @@
 // (Calendar::easterMonday indexes easterMondayTable[y - 1901]), so no
 // Western/Orthodox calendar is defined before it. 2099 keeps the reference
 // around 1 MB while still covering ~80 years past the last hard-coded
-// holiday table. Russia's MOEX impl is the one exception: russia.cpp:231
-// QL_FAILs for years before 2012, so its range starts there.
+// holiday table. Exceptions: Russia's MOEX fails for years before 2012, and
+// Israel's markets for the first days of 1901.
 //
 // Output shape:
 //   {
@@ -46,24 +46,33 @@
 #include <ql/time/calendars/argentina.hpp>
 #include <ql/time/calendars/australia.hpp>
 #include <ql/time/calendars/austria.hpp>
+#include <ql/time/calendars/botswana.hpp>
 #include <ql/time/calendars/brazil.hpp>
 #include <ql/time/calendars/canada.hpp>
 #include <ql/time/calendars/chile.hpp>
 #include <ql/time/calendars/china.hpp>
 #include <ql/time/calendars/croatia.hpp>
 #include <ql/time/calendars/czechrepublic.hpp>
+#include <ql/time/calendars/denmark.hpp>
+#include <ql/time/calendars/finland.hpp>
 #include <ql/time/calendars/france.hpp>
 #include <ql/time/calendars/germany.hpp>
 #include <ql/time/calendars/hongkong.hpp>
+#include <ql/time/calendars/hungary.hpp>
 #include <ql/time/calendars/iceland.hpp>
 #include <ql/time/calendars/india.hpp>
 #include <ql/time/calendars/indonesia.hpp>
+#include <ql/time/calendars/israel.hpp>
 #include <ql/time/calendars/italy.hpp>
+#include <ql/time/calendars/japan.hpp>
+#include <ql/time/calendars/malaysia.hpp>
 #include <ql/time/calendars/malta.hpp>
 #include <ql/time/calendars/mexico.hpp>
 #include <ql/time/calendars/montenegro.hpp>
 #include <ql/time/calendars/newzealand.hpp>
 #include <ql/time/calendars/northmacedonia.hpp>
+#include <ql/time/calendars/norway.hpp>
+#include <ql/time/calendars/philippines.hpp>
 #include <ql/time/calendars/poland.hpp>
 #include <ql/time/calendars/romania.hpp>
 #include <ql/time/calendars/russia.hpp>
@@ -72,12 +81,18 @@
 #include <ql/time/calendars/singapore.hpp>
 #include <ql/time/calendars/slovakia.hpp>
 #include <ql/time/calendars/slovenia.hpp>
+#include <ql/time/calendars/southafrica.hpp>
 #include <ql/time/calendars/southkorea.hpp>
+#include <ql/time/calendars/sweden.hpp>
+#include <ql/time/calendars/switzerland.hpp>
 #include <ql/time/calendars/taiwan.hpp>
+#include <ql/time/calendars/target.hpp>
 #include <ql/time/calendars/thailand.hpp>
+#include <ql/time/calendars/turkey.hpp>
 #include <ql/time/calendars/ukraine.hpp>
 #include <ql/time/calendars/unitedkingdom.hpp>
 #include <ql/time/calendars/unitedstates.hpp>
+#include <ql/time/calendars/uzbekistan.hpp>
 #include <ql/time/calendar.hpp>
 #include <ql/time/date.hpp>
 
@@ -262,6 +277,32 @@ int main() {
     emit("united_states_libor_impact", UnitedStates(UnitedStates::LiborImpact));
     emit("united_states_federal_reserve", UnitedStates(UnitedStates::FederalReserve));
     emit("united_states_sofr", UnitedStates(UnitedStates::SOFR));
+
+    // --- Israel: TelAvivImpl / ShirImpl / TelborImpl ----------------------
+    // They look at days up to three weeks earlier, so the first days of 1901 are out of reach.
+    emit("israel_tase", Israel(Israel::TASE), 1902, kDefaultToYear);
+    emit("israel_shir", Israel(Israel::SHIR), 1902, kDefaultToYear);
+    emit("israel_telbor", Israel(Israel::Telbor), 1902, kDefaultToYear);
+
+    // --- Malaysia::KlseImpl -----------------------------------------------
+    emit("malaysia_klse", Malaysia(Malaysia::KLSE));
+
+    // --- Philippines::PseImpl ---------------------------------------------
+    emit("philippines_pse", Philippines(Philippines::PSE));
+
+    // --- Calendars without a market ---------------------------------------
+    emit("botswana", Botswana());
+    emit("denmark", Denmark());
+    emit("finland", Finland());
+    emit("hungary", Hungary());
+    emit("japan", Japan());
+    emit("norway", Norway());
+    emit("south_africa", SouthAfrica());
+    emit("sweden", Sweden());
+    emit("switzerland", Switzerland());
+    emit("target", TARGET());
+    emit("turkey", Turkey());
+    emit("uzbekistan", Uzbekistan());
 
     std::cout << "\n}\n";
     return 0;

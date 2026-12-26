@@ -3392,6 +3392,570 @@
      "clean price": 97.22397799039402,
      "convexity": 9.356547054300764,
      "dirty price": 99.07603278491457,
+     "macaulay duration": "error",
+     "modified duration": 2.7615206904751792,
+     "simple duration": 2.8305587077370578,
+     "yield": 0.05081976871975995,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.654963887596138e-05
+    },
+    "bond engine": {
+     "npv": 104.66524520847534,
+     "settlement value": 104.67384818491132
+    },
+    "cash flows": {
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "convexity": 9.356547054300764,
+     "macaulay duration": "error",
+     "modified duration": 2.7615206904751792,
+     "npv": 99.07603278491456,
+     "simple duration": 2.8305587077370578,
+     "yield": 0.046400854921736484,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.654963887596138e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 104.66524520847534
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45719
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.02718986508688225,
+     "bps": 0.03250164156341259,
+     "clean price": 97.24435476341033,
+     "convexity": 9.431142784560233,
+     "dirty price": 97.18956024286237,
+     "macaulay duration": "error",
+     "modified duration": 2.7980832572990795,
+     "simple duration": 2.8680353387315556,
+     "yield": 0.05089990972569364,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.67722115639302e-05
+    },
+    "bond engine": {
+     "npv": 102.74306015032114,
+     "settlement value": 102.7515051324513
+    },
+    "cash flows": {
+     "basis point value": -0.02718986508688225,
+     "bps": 0.03250164156341259,
+     "convexity": 9.431142784560233,
+     "macaulay duration": "error",
+     "modified duration": 2.7980832572990795,
+     "npv": 97.18956024286237,
+     "simple duration": 2.8680353387315556,
+     "yield": 0.046447491943987194,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.67722115639302e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.028487502726827915,
+     "npv": 102.74306015032114
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45726
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
+     "clean price": 97.25386409612203,
+     "convexity": 9.365309383104995,
+     "dirty price": 97.24290519201244,
+     "macaulay duration": "error",
+     "modified duration": 2.7872431488979954,
+     "simple duration": 2.8569242276204454,
+     "yield": 0.05093810765927591,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.689497481196701e-05
+    },
+    "bond engine": {
+     "npv": 102.77684424388985,
+     "settlement value": 102.77684424388985
+    },
+    "cash flows": {
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
+     "convexity": 9.365309383104995,
+     "macaulay duration": "error",
+     "modified duration": 2.7872431488979954,
+     "npv": 97.24290519201244,
+     "simple duration": 2.8569242276204454,
+     "yield": 0.046433691769123375,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.689497481196701e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.028496870020893853,
+     "npv": 102.77684424388985
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45730
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "clean price": 97.26101530959666,
+     "convexity": 9.316088561198132,
+     "dirty price": 97.28293311781584,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "simple duration": 2.848590894287112,
+     "yield": 0.050967000499184345,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    },
+    "bond engine": {
+     "npv": 102.80218960409888,
+     "settlement value": 102.81063944638387
+    },
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "convexity": 9.316088561198132,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "npv": 97.28293311781584,
+     "simple duration": 2.848590894287112,
+     "yield": 0.04642327108187836,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 102.80218960409888
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "clean price": 97.63336840640895,
+     "convexity": 6.8264945306209315,
+     "dirty price": 99.49638210503909,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "simple duration": 2.393035338731556,
+     "yield": 0.05273753733414575,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    },
+    "bond engine": {
+     "npv": 104.23155052365547,
+     "settlement value": 104.24011785248803
+    },
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 104.23155052365547
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.00013869599590729948,
+     "bps": 0.004982841063568869,
+     "clean price": 99.98539826794557,
+     "convexity": 0.000385267190020039,
+     "dirty price": 99.93060374739761,
+     "macaulay duration": "error",
+     "modified duration": 0.013879250520471901,
+     "simple duration": 0.013888888888888897,
+     "yield": 2.2687579482831848,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.007210003472222219
+    },
+    "bond engine": {
+     "npv": 99.95891255279345,
+     "settlement value": 99.95891255279345
+    },
+    "cash flows": {
+     "basis point value": -0.00013869599590729948,
+     "bps": 0.004982841063568869,
+     "convexity": 0.000385267190020039,
+     "macaulay duration": "error",
+     "modified duration": 0.013879250520471901,
+     "npv": 99.93060374739763,
+     "simple duration": 0.013888888888888897,
+     "yield": -0.6633663366336422,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.007210003472222219
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.95891255279345
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46822
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": "error",
+     "bps": "error",
+     "clean price": "error",
+     "convexity": "error",
+     "dirty price": "error",
+     "macaulay duration": "error",
+     "modified duration": "error",
+     "simple duration": "error",
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "error"
+    },
+    "bond engine": {
+     "npv": 0.0,
+     "settlement value": 0.0
+    },
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46828
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "convexity": 9.316088561198132,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "npv": 97.28293311781584,
+     "simple duration": 2.848590894287112,
+     "yield": 0.04642327108187836,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.03253286684837016,
+     "convexity": 9.316088561198132,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "npv": 97.28293311781584,
+     "simple duration": 2.848590894287112,
+     "yield": 0.04642327108187836,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.004986301369863015,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": -0.0,
+     "npv": 100.0,
+     "simple duration": 0.0,
+     "yield": "no root",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027099408578075225,
+     "bps": 0.03251948091171463,
+     "convexity": 9.365309383104995,
+     "macaulay duration": "error",
+     "modified duration": 2.7872431488979954,
+     "npv": 97.24290519201244,
+     "simple duration": 2.8569242276204454,
+     "yield": 0.046433691769123375,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.689497481196701e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.02849687002089385,
+     "npv": 102.77684424388984
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 45730,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45728
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02714465027734149,
+     "bps": 0.03251056001395219,
+     "convexity": 9.398196706845077,
+     "macaulay duration": "error",
+     "modified duration": 2.792663203098538,
+     "npv": 97.21622905847586,
+     "simple duration": 2.862479783176001,
+     "yield": 0.046440605230699955,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.683347267100335e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "ex-coupon",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 0
+   },
+   "name": "ex-coupon/30/360 semiannual then simple/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "clean price": 97.22397799039402,
+     "convexity": 9.356547054300764,
+     "dirty price": 99.07603278491457,
      "macaulay duration": 2.8305587077370586,
      "modified duration": 2.7615206904751792,
      "simple duration": 2.8305587077370578,
@@ -6770,6 +7334,570 @@
   },
   {
    "expected": {
+    "bond": {
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "clean price": 97.22397799039402,
+     "convexity": 9.356547054300764,
+     "dirty price": 99.07603278491457,
+     "macaulay duration": "error",
+     "modified duration": 2.7615206904751792,
+     "simple duration": 2.8305587077370578,
+     "yield": 0.05081976871975995,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.654963887596138e-05
+    },
+    "bond engine": {
+     "npv": 104.66524520847534,
+     "settlement value": 104.67384818491132
+    },
+    "cash flows": {
+     "basis point value": -0.027355416398760348,
+     "bps": 0.03247044624871327,
+     "convexity": 9.356547054300764,
+     "macaulay duration": "error",
+     "modified duration": 2.7615206904751792,
+     "npv": 99.07603278491456,
+     "simple duration": 2.8305587077370578,
+     "yield": 0.046400854921736484,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.654963887596138e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 104.66524520847534
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45719
+   },
+   "name": "plain/30/360 semiannual then simple/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.027193624234079613,
+     "bps": 0.03250164156341259,
+     "clean price": 97.24245092635076,
+     "convexity": 9.242880028595936,
+     "dirty price": 99.17121804963843,
+     "macaulay duration": "error",
+     "modified duration": 2.742550500773282,
+     "simple duration": 2.811114263292614,
+     "yield": 0.050892763960834295,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.6767129035627224e-05
+    },
+    "bond engine": {
+     "npv": 104.72548089514491,
+     "settlement value": 104.73408882266273
+    },
+    "cash flows": {
+     "basis point value": -0.027193624234079613,
+     "bps": 0.03250164156341259,
+     "convexity": 9.242880028595936,
+     "macaulay duration": "error",
+     "modified duration": 2.742550500773282,
+     "npv": 99.17121804963843,
+     "simple duration": 2.811114263292614,
+     "yield": 0.04637599421496905,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.6767129035627224e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 104.72548089514491
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45726
+   },
+   "name": "plain/30/360 semiannual then simple/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.02710102052630625,
+     "bps": 0.03251948091171463,
+     "clean price": 97.25304794208797,
+     "convexity": 9.1782505893418,
+     "dirty price": 99.22565068181402,
+     "macaulay duration": "error",
+     "modified duration": 2.7317103923721984,
+     "simple duration": 2.800003152181503,
+     "yield": 0.05093503119974515,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.6892780640985934e-05
+    },
+    "bond engine": {
+     "npv": 104.75991685062857,
+     "settlement value": 104.75991685062857
+    },
+    "cash flows": {
+     "basis point value": -0.02710102052630625,
+     "bps": 0.03251948091171463,
+     "convexity": 9.1782505893418,
+     "macaulay duration": "error",
+     "modified duration": 2.7317103923721984,
+     "npv": 99.22565068181403,
+     "simple duration": 2.800003152181503,
+     "yield": 0.04636163332516971,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.6892780640985934e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 104.75991685062857
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45730
+   },
+   "name": "plain/30/360 semiannual then simple/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "clean price": 97.26101530959666,
+     "convexity": 9.316088561198132,
+     "dirty price": 97.28293311781584,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "simple duration": 2.848590894287112,
+     "yield": 0.050967000499184345,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    },
+    "bond engine": {
+     "npv": 102.80218960409888,
+     "settlement value": 102.81063944638387
+    },
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "convexity": 9.316088561198132,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "npv": 97.28293311781584,
+     "simple duration": 2.848590894287112,
+     "yield": 0.04642327108187836,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 102.80218960409888
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "plain/30/360 semiannual then simple/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "clean price": 97.63336840640895,
+     "convexity": 6.8264945306209315,
+     "dirty price": 99.49638210503909,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "simple duration": 2.393035338731556,
+     "yield": 0.05273753733414575,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    },
+    "bond engine": {
+     "npv": 104.23155052365547,
+     "settlement value": 104.24011785248803
+    },
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 104.23155052365547
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "plain/30/360 semiannual then simple/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": -0.0001414623160448478,
+     "bps": 0.004982841063568869,
+     "clean price": 99.98401414542789,
+     "convexity": 0.000385267190020039,
+     "dirty price": 101.92374017282516,
+     "macaulay duration": "error",
+     "modified duration": 0.013879250520471903,
+     "simple duration": 0.013888888888888897,
+     "yield": 2.22302218037824,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.007069010603204874
+    },
+    "bond engine": {
+     "npv": 101.9526136031615,
+     "settlement value": 101.9526136031615
+    },
+    "cash flows": {
+     "basis point value": -0.0001414623160448478,
+     "bps": 0.004982841063568869,
+     "convexity": 0.000385267190020039,
+     "macaulay duration": "error",
+     "modified duration": 0.013879250520471903,
+     "npv": 101.92374017282516,
+     "simple duration": 0.013888888888888897,
+     "yield": -0.6633663366336376,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.007069010603204874
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.9526136031615
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46822
+   },
+   "name": "plain/30/360 semiannual then simple/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "plain/30/360 semiannual then simple/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "bond": {
+     "basis point value": "error",
+     "bps": "error",
+     "clean price": "error",
+     "convexity": "error",
+     "dirty price": "error",
+     "macaulay duration": "error",
+     "modified duration": "error",
+     "simple duration": "error",
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "error"
+    },
+    "bond engine": {
+     "npv": 0.0,
+     "settlement value": 0.0
+    },
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46828
+   },
+   "name": "plain/30/360 semiannual then simple/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.02757396273878111,
+     "convexity": 9.316088561198132,
+     "macaulay duration": "error",
+     "modified duration": 2.7791130675971827,
+     "npv": 97.28293311781584,
+     "simple duration": 2.848590894287112,
+     "yield": 0.04642327108187836,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "plain/30/360 semiannual then simple/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027031495586088382,
+     "bps": 0.03253286684837016,
+     "convexity": 9.129932739085763,
+     "macaulay duration": "error",
+     "modified duration": 2.7235803110713857,
+     "npv": 99.26649476165146,
+     "simple duration": 2.79166981884817,
+     "yield": 0.0463507877624859,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.698768304521194e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "plain/30/360 semiannual then simple/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "plain/30/360 semiannual then simple/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02322571208424375,
+     "bps": 0.028201344725958356,
+     "convexity": 6.8264945306209315,
+     "macaulay duration": "error",
+     "modified duration": 2.334668623152738,
+     "npv": 99.49638210503907,
+     "simple duration": 2.393035338731556,
+     "yield": 0.0457433560077789,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.3049435815453374e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "plain/30/360 semiannual then simple/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "plain/30/360 semiannual then simple/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.004986301369863015,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": -0.0,
+     "npv": 101.9945205479452,
+     "simple duration": 0.0,
+     "yield": "no root",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "plain/30/360 semiannual then simple/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02710102052630625,
+     "bps": 0.03251948091171463,
+     "convexity": 9.1782505893418,
+     "macaulay duration": "error",
+     "modified duration": 2.7317103923721984,
+     "npv": 99.22565068181403,
+     "simple duration": 2.800003152181503,
+     "yield": 0.04636163332516971,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.6892780640985934e-05
+    },
+    "curve": {
+     "atm rate": 0.03999999999999998,
+     "bps": 0.03345455153774062,
+     "npv": 104.75991685062854
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "plain",
+    "npv": 45730,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45728
+   },
+   "name": "plain/30/360 semiannual then simple/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02714733612000321,
+     "bps": 0.03251056001395219,
+     "convexity": 9.210535931981331,
+     "macaulay duration": "error",
+     "modified duration": 2.7371304465727406,
+     "npv": 99.19843063215987,
+     "simple duration": 2.8055587077370587,
+     "yield": 0.04636882796535917,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.682982904473901e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "plain",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 0
+   },
+   "name": "plain/30/360 semiannual then simple/45728/0/0/-1"
+  },
+  {
+   "expected": {
     "cash flows": {
      "basis point value": -0.025198235837416944,
      "bps": 0.0,
@@ -9441,6 +10569,3566 @@
   {
    "expected": {
     "cash flows": {
+     "basis point value": -0.024351562312781894,
+     "bps": 0.0,
+     "convexity": 8.36211888101496,
+     "macaulay duration": "error",
+     "modified duration": 2.28485170587394,
+     "npv": 106.59781187568446,
+     "simple duration": 2.4301035382963603,
+     "yield": 0.04565811666568494,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.105761251580993e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 111.4979160915614
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45719
+   },
+   "name": "amounts/30/360 semiannual then simple/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02417259622134595,
+     "bps": 0.0,
+     "convexity": 8.266536857435929,
+     "macaulay duration": "error",
+     "modified duration": 2.265881516172043,
+     "npv": 106.70022353526714,
+     "simple duration": 2.4106590938519163,
+     "yield": 0.04562194719727046,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.136161368770323e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 111.56208403503322
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45726
+   },
+   "name": "amounts/30/360 semiannual then simple/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024070165260624506,
+     "bps": 0.0,
+     "convexity": 8.212241705110815,
+     "macaulay duration": "error",
+     "modified duration": 2.255041407770959,
+     "npv": 106.7587886525963,
+     "simple duration": 2.399547982740805,
+     "yield": 0.04560100762147685,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.153764225967447e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 111.5987680103815
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45730
+   },
+   "name": "amounts/30/360 semiannual then simple/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02399326339304449,
+     "bps": 0.0,
+     "convexity": 8.171674570051547,
+     "macaulay duration": "error",
+     "modified duration": 2.246911326470146,
+     "npv": 106.80273358474955,
+     "simple duration": 2.3912146494074715,
+     "yield": 0.04558517128497988,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.1670786554971294e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 111.62628890767033
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "amounts/30/360 semiannual then simple/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.019685485784263802,
+     "bps": 0.0,
+     "convexity": 5.2025810573232985,
+     "macaulay duration": "error",
+     "modified duration": 1.5235180223834035,
+     "npv": 129.23278369641233,
+     "simple duration": 1.6360974751222483,
+     "yield": 0.04350902523147741,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -5.079017447695715e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 133.17834004173875
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "amounts/30/360 semiannual then simple/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.00011095679672583952,
+     "bps": 0.0,
+     "convexity": 0.0003852671900200386,
+     "macaulay duration": "error",
+     "modified duration": 0.013879250520471892,
+     "npv": 79.9444829979181,
+     "simple duration": 0.013888888888888892,
+     "yield": -0.6633663366336447,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.009012504340277781
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 79.96713004223476
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46822
+   },
+   "name": "amounts/30/360 semiannual then simple/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "amounts/30/360 semiannual then simple/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46828
+   },
+   "name": "amounts/30/360 semiannual then simple/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02399326339304449,
+     "bps": 0.0,
+     "convexity": 8.171674570051547,
+     "macaulay duration": "error",
+     "modified duration": 2.246911326470146,
+     "npv": 106.80273358474955,
+     "simple duration": 2.3912146494074715,
+     "yield": 0.04558517128497988,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.1670786554971294e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "amounts/30/360 semiannual then simple/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02399326339304449,
+     "bps": 0.0,
+     "convexity": 8.171674570051547,
+     "macaulay duration": "error",
+     "modified duration": 2.246911326470146,
+     "npv": 106.80273358474955,
+     "simple duration": 2.3912146494074715,
+     "yield": 0.04558517128497988,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.1670786554971294e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "amounts/30/360 semiannual then simple/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.019685485784263802,
+     "bps": 0.0,
+     "convexity": 5.2025810573232985,
+     "macaulay duration": "error",
+     "modified duration": 1.5235180223834035,
+     "npv": 129.23278369641233,
+     "simple duration": 1.6360974751222483,
+     "yield": 0.04350902523147741,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -5.079017447695715e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "amounts/30/360 semiannual then simple/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.019685485784263802,
+     "bps": 0.0,
+     "convexity": 6.155148753809491,
+     "macaulay duration": "error",
+     "modified duration": 1.802466882025702,
+     "npv": 109.23278369641233,
+     "simple duration": 1.9356590938519163,
+     "yield": 0.04450413027786052,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -5.079017447695715e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "amounts/30/360 semiannual then simple/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "-inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "amounts/30/360 semiannual then simple/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": "error",
+     "modified duration": -0.0,
+     "npv": 80.0,
+     "simple duration": 0.0,
+     "yield": "no root",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": "inf"
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "amounts/30/360 semiannual then simple/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024070165260624506,
+     "bps": 0.0,
+     "convexity": 8.212241705110815,
+     "macaulay duration": "error",
+     "modified duration": 2.255041407770959,
+     "npv": 106.7587886525963,
+     "simple duration": 2.399547982740805,
+     "yield": 0.04560100762147685,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.153764225967447e-05
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 111.59876801038148
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 45730,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45728
+   },
+   "name": "amounts/30/360 semiannual then simple/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024121395716127442,
+     "bps": 0.0,
+     "convexity": 8.239359904285836,
+     "macaulay duration": "error",
+     "modified duration": 2.260461461971501,
+     "npv": 106.72950207691574,
+     "simple duration": 2.405103538296361,
+     "yield": 0.045611502337484004,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -4.1449415376113966e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "amounts",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 0
+   },
+   "name": "amounts/30/360 semiannual then simple/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028686898289073275,
+     "bps": 0.03247044624871327,
+     "convexity": 9.51773792531515,
+     "macaulay duration": 2.873472593976731,
+     "modified duration": 2.8033878965626644,
+     "npv": 102.34676718406003,
+     "simple duration": 2.8734725939767314,
+     "yield": 0.046454327963867316,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.485320147599731e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028520177386407268,
+     "bps": 0.03250164156341259,
+     "convexity": 9.402482441926788,
+     "macaulay duration": 2.8540281495322866,
+     "modified duration": 2.7844177068607676,
+     "npv": 102.4450947397182,
+     "simple duration": 2.8540281495322866,
+     "yield": 0.04643020137004683,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.505697546558731e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0284247524488823,
+     "bps": 0.03251948091171463,
+     "convexity": 9.336945312567774,
+     "macaulay duration": 2.842917038421176,
+     "modified duration": 2.773577598459684,
+     "npv": 102.50132432194809,
+     "simple duration": 2.8429170384211755,
+     "yield": 0.046416266779500864,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.517468383488772e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028353109289310827,
+     "bps": 0.02757396273878111,
+     "convexity": 9.471152969955607,
+     "macaulay duration": 2.890496334594007,
+     "modified duration": 2.8199964239941533,
+     "npv": 100.55995511772139,
+     "simple duration": 2.8904963345940073,
+     "yield": 0.046474859676216645,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.526357766764728e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024355251562294632,
+     "bps": 0.028201344725958356,
+     "convexity": 6.744318420832823,
+     "macaulay duration": 2.3580144360180593,
+     "modified duration": 2.300501888798107,
+     "npv": 105.8848170719485,
+     "simple duration": 2.3580144360180584,
+     "yield": 0.04568060745261449,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.1052888072667406e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0006509514224314981,
+     "bps": 0.004982882408984649,
+     "convexity": 0.03538566634770376,
+     "macaulay duration": 0.06563194730953867,
+     "modified duration": 0.064031168106867,
+     "npv": 101.66445951263285,
+     "simple duration": 0.06563194730953868,
+     "yield": -0.09964549867126248,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0015361704943659287
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005135509777574981,
+     "bps": 0.0,
+     "convexity": 0.027768597469172533,
+     "macaulay duration": 0.052777777777777785,
+     "modified duration": 0.05149051490514906,
+     "npv": 99.7396951381761,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.13441719388155432,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019471738513611508
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.00048658879110110475,
+     "bps": 0.0,
+     "convexity": 0.026174895895300424,
+     "macaulay duration": 0.05,
+     "modified duration": 0.04878048780487806,
+     "npv": 99.75337848588094,
+     "simple duration": 0.049999999999999996,
+     "yield": -0.14416174287938346,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0020550682404106803
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028353109289310827,
+     "bps": 0.02757396273878111,
+     "convexity": 9.471152969955607,
+     "macaulay duration": 2.890496334594007,
+     "modified duration": 2.8199964239941533,
+     "npv": 100.55995511772139,
+     "simple duration": 2.8904963345940073,
+     "yield": 0.046474859676216645,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.526357766764728e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028353109289310827,
+     "bps": 0.03253286684837016,
+     "convexity": 9.28794669473308,
+     "macaulay duration": 2.834583705087842,
+     "modified duration": 2.765447517158871,
+     "npv": 102.543516761557,
+     "simple duration": 2.8345837050878426,
+     "yield": 0.04640574424940217,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.526357766764728e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024355251562294632,
+     "bps": 0.028201344725958356,
+     "convexity": 6.744318420832823,
+     "macaulay duration": 2.3580144360180593,
+     "modified duration": 2.300501888798107,
+     "npv": 105.8848170719485,
+     "simple duration": 2.3580144360180584,
+     "yield": 0.04568060745261449,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.1052888072667406e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024355251562294632,
+     "bps": 0.028201344725958356,
+     "convexity": 6.744318420832823,
+     "macaulay duration": 2.3580144360180593,
+     "modified duration": 2.300501888798107,
+     "npv": 105.8848170719485,
+     "simple duration": 2.3580144360180584,
+     "yield": 0.04568060745261449,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.1052888072667406e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005135509777574981,
+     "bps": 0.0,
+     "convexity": 0.027768597469172533,
+     "macaulay duration": 0.052777777777777785,
+     "modified duration": 0.05149051490514906,
+     "npv": 99.7396951381761,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.13441719388155432,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019471738513611508
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005135509777574981,
+     "bps": 0.004986301369863015,
+     "convexity": 0.02722418831570973,
+     "macaulay duration": 0.0517430584206498,
+     "modified duration": 0.050481032605512004,
+     "npv": 101.7342156861213,
+     "simple duration": 0.051743058420649794,
+     "yield": -0.13791287932293445,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019471738513611508
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0284247524488823,
+     "bps": 0.03251948091171463,
+     "convexity": 9.336945312567774,
+     "macaulay duration": 2.842917038421176,
+     "modified duration": 2.773577598459684,
+     "npv": 102.50132432194809,
+     "simple duration": 2.8429170384211755,
+     "yield": 0.046416266779500864,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.517468383488772e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "30/360 semiannual",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028472479094830565,
+     "bps": 0.03251056001395219,
+     "convexity": 9.369684500259744,
+     "macaulay duration": 2.8484725939767315,
+     "modified duration": 2.7789976526602262,
+     "npv": 102.4732056740129,
+     "simple duration": 2.848472593976731,
+     "yield": 0.046423247644050335,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.5115713541550835e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/30/360 semiannual/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03546365837334473,
+     "bps": 0.03553226236222856,
+     "convexity": 11.762871973159205,
+     "macaulay duration": 2.8908952825602467,
+     "modified duration": 2.9200962450103503,
+     "npv": 121.47134771161181,
+     "simple duration": 2.890895282560246,
+     "yield": -0.01340111151489105,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.819220107166135e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03521827662737479,
+     "bps": 0.035525319212364084,
+     "convexity": 11.628712128798847,
+     "macaulay duration": 2.8714508381158024,
+     "modified duration": 2.900455392036164,
+     "npv": 121.44761171183777,
+     "simple duration": 2.8714508381158015,
+     "yield": -0.013424095022275965,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.838865589650414e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.035078100726188374,
+     "bps": 0.035521352307312404,
+     "convexity": 11.552395760116275,
+     "macaulay duration": 2.8603397270046904,
+     "modified duration": 2.8892320474794855,
+     "npv": 121.43405036587113,
+     "simple duration": 2.86033972700469,
+     "yield": -0.013437368437760588,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.8502115500516797e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03497298895609588,
+     "bps": 0.03055947330963053,
+     "convexity": 11.686228219154522,
+     "macaulay duration": 2.8993700523733175,
+     "modified duration": 2.9286566185589065,
+     "npv": 119.44031870633982,
+     "simple duration": 2.8993700523733175,
+     "yield": -0.013391455404584545,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.858779059717418e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029269232301371722,
+     "bps": 0.030419876992503442,
+     "convexity": 8.51869023430674,
+     "macaulay duration": 2.3777446258735457,
+     "modified duration": 2.401762248357117,
+     "npv": 121.8872680707567,
+     "simple duration": 2.3777446258735453,
+     "yield": -0.014133122013188547,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.415951082041974e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0006766141125545728,
+     "bps": 0.004986997446269311,
+     "convexity": 0.07141768460120905,
+     "macaulay duration": 0.06563512467168517,
+     "modified duration": 0.06629810572897492,
+     "npv": 102.06182366904528,
+     "simple duration": 0.06563512467168517,
+     "yield": -0.14925404100799028,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0014778676950664763
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005333633599759007,
+     "bps": 0.0,
+     "convexity": 0.05669143108349992,
+     "macaulay duration": 0.05277777777777778,
+     "modified duration": 0.05331088664421998,
+     "npv": 100.05305750974675,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.18010821786557876,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018747947542747296
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005052775687459828,
+     "bps": 0.0,
+     "convexity": 0.05356596265687176,
+     "macaulay duration": 0.05,
+     "modified duration": 0.05050505050505051,
+     "npv": 100.05026430753907,
+     "simple duration": 0.05000000000000001,
+     "yield": -0.1886509743660756,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019790052667065282
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03497298895609588,
+     "bps": 0.03055947330963053,
+     "convexity": 11.686228219154522,
+     "macaulay duration": 2.8993700523733175,
+     "modified duration": 2.9286566185589065,
+     "npv": 119.44031870633982,
+     "simple duration": 2.8993700523733175,
+     "yield": -0.013391455404584545,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.858779059717418e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03497298895609588,
+     "bps": 0.03551837741921958,
+     "convexity": 11.495323810649586,
+     "macaulay duration": 2.852006393671357,
+     "modified duration": 2.880814539061977,
+     "npv": 121.42388035017544,
+     "simple duration": 2.8520063936713576,
+     "yield": -0.013447391218081998,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.858779059717418e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029269232301371722,
+     "bps": 0.030419876992503442,
+     "convexity": 8.51869023430674,
+     "macaulay duration": 2.3777446258735457,
+     "modified duration": 2.401762248357117,
+     "npv": 121.8872680707567,
+     "simple duration": 2.3777446258735453,
+     "yield": -0.014133122013188547,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.415951082041974e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029269232301371722,
+     "bps": 0.030419876992503442,
+     "convexity": 8.51869023430674,
+     "macaulay duration": 2.3777446258735457,
+     "modified duration": 2.401762248357117,
+     "npv": 121.8872680707567,
+     "simple duration": 2.3777446258735453,
+     "yield": -0.014133122013188547,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.415951082041974e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005333633599759007,
+     "bps": 0.0,
+     "convexity": 0.05669143108349992,
+     "macaulay duration": 0.05277777777777778,
+     "modified duration": 0.05331088664421998,
+     "npv": 100.05305750974675,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.18010821786557876,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018747947542747296
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005333633599759007,
+     "bps": 0.004986301369863015,
+     "convexity": 0.0555833967103124,
+     "macaulay duration": 0.05174623578279627,
+     "modified duration": 0.05226892503312754,
+     "npv": 102.04757805769195,
+     "simple duration": 0.05174623578279627,
+     "yield": -0.18316833199310656,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018747947542747296
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.035078100726188374,
+     "bps": 0.035521352307312404,
+     "convexity": 11.552395760116275,
+     "macaulay duration": 2.8603397270046904,
+     "modified duration": 2.8892320474794855,
+     "npv": 121.43405036587113,
+     "simple duration": 2.86033972700469,
+     "yield": -0.013437368437760588,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.8502115500516797e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "30/360 US annual negative",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.035148184837316736,
+     "bps": 0.035523335704465,
+     "convexity": 11.590522453591802,
+     "macaulay duration": 2.865895282560246,
+     "modified duration": 2.8948437197578243,
+     "npv": 121.44083084955432,
+     "simple duration": 2.8658952825602464,
+     "yield": -0.013430718893576938,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -2.8445275683101825e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 US annual negative",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/30/360 US annual negative/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02964044462640458,
+     "bps": 0.03270774272506665,
+     "convexity": 9.90013438388425,
+     "macaulay duration": 2.927319994327456,
+     "modified duration": 2.8629046399290528,
+     "npv": 103.55067381870944,
+     "simple duration": 2.927319994327456,
+     "yield": 0.04152798388438888,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.3731852167942615e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029470024017648033,
+     "bps": 0.03273590053104602,
+     "convexity": 9.78296066199006,
+     "macaulay duration": 2.9079829777528707,
+     "modified duration": 2.8439931322766463,
+     "npv": 103.63981967652455,
+     "simple duration": 2.9079829777528707,
+     "yield": 0.0415049245662506,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.392694916049729e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029372499067071248,
+     "bps": 0.03275200158818034,
+     "convexity": 9.716325400200608,
+     "macaulay duration": 2.896933253995966,
+     "modified duration": 2.833186556475272,
+     "npv": 103.6907946193528,
+     "simple duration": 2.8969332539959654,
+     "yield": 0.0414916097944388,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.4039613866974455e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028961995565594832,
+     "bps": 0.0278050471291848,
+     "convexity": 9.61834576850148,
+     "macaulay duration": 2.9060120349138416,
+     "modified duration": 2.842065559817938,
+     "npv": 101.92198793632812,
+     "simple duration": 2.906012034913841,
+     "yield": 0.04150222946056016,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.452216487407219e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024824823153561163,
+     "bps": 0.028375705218351942,
+     "convexity": 6.851137667829043,
+     "macaulay duration": 2.371411387796414,
+     "modified duration": 2.3192287411211874,
+     "npv": 107.05494440522071,
+     "simple duration": 2.3714113877964142,
+     "yield": 0.0407154712136078,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.027631096841395e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0009478940324731955,
+     "bps": 0.0049832542726521885,
+     "convexity": 0.05447916910842408,
+     "macaulay duration": 0.09543406362682663,
+     "modified duration": 0.09333404755679867,
+     "npv": 101.5622618353204,
+     "simple duration": 0.09543406362682665,
+     "yield": -0.058871282842009535,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0010549394559907703
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.000533111086709495,
+     "bps": 0.0,
+     "convexity": 0.02898926667742279,
+     "macaulay duration": 0.05464480874316939,
+     "modified duration": 0.05344235573904097,
+     "npv": 99.75711937951058,
+     "simple duration": 0.0546448087431694,
+     "yield": -0.1329637842759862,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018757307865731399
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.000506517182722235,
+     "bps": 0.0,
+     "convexity": 0.02740413928767209,
+     "macaulay duration": 0.051912568306010924,
+     "modified duration": 0.050770237952088924,
+     "npv": 99.76924938824877,
+     "simple duration": 0.051912568306010924,
+     "yield": -0.14188897758159497,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.001974213404244411
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028961995565594832,
+     "bps": 0.0278050471291848,
+     "convexity": 9.61834576850148,
+     "macaulay duration": 2.9060120349138416,
+     "modified duration": 2.842065559817938,
+     "npv": 101.92198793632812,
+     "simple duration": 2.906012034913841,
+     "yield": 0.04150222946056016,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.452216487407219e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028961995565594832,
+     "bps": 0.03276395123877384,
+     "convexity": 9.434731112492862,
+     "macaulay duration": 2.8505361336528354,
+     "modified duration": 2.787810399660475,
+     "npv": 103.90554958016374,
+     "simple duration": 2.850536133652835,
+     "yield": 0.04143456693340725,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.452216487407219e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024824823153561163,
+     "bps": 0.028375705218351942,
+     "convexity": 6.851137667829043,
+     "macaulay duration": 2.371411387796414,
+     "modified duration": 2.3192287411211874,
+     "npv": 107.05494440522071,
+     "simple duration": 2.3714113877964142,
+     "yield": 0.0407154712136078,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.027631096841395e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024824823153561163,
+     "bps": 0.028375705218351942,
+     "convexity": 6.851137667829043,
+     "macaulay duration": 2.371411387796414,
+     "modified duration": 2.3192287411211874,
+     "npv": 107.05494440522071,
+     "simple duration": 2.3714113877964142,
+     "yield": 0.0407154712136078,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.027631096841395e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.000533111086709495,
+     "bps": 0.0,
+     "convexity": 0.02898926667742279,
+     "macaulay duration": 0.05464480874316939,
+     "modified duration": 0.05344235573904097,
+     "npv": 99.75711937951058,
+     "simple duration": 0.0546448087431694,
+     "yield": -0.1329637842759862,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018757307865731399
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.000533111086709495,
+     "bps": 0.004986301369863015,
+     "convexity": 0.02842102337344061,
+     "macaulay duration": 0.0535736693103849,
+     "modified duration": 0.052394786611623376,
+     "npv": 101.75163992745578,
+     "simple duration": 0.05357366931038491,
+     "yield": -0.13634218273995286,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018757307865731399
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029372499067071248,
+     "bps": 0.03275200158818034,
+     "convexity": 9.716325400200608,
+     "macaulay duration": 2.896933253995966,
+     "modified duration": 2.833186556475272,
+     "npv": 103.6907946193528,
+     "simple duration": 2.8969332539959654,
+     "yield": 0.0414916097944388,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.4039613866974455e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029421274435622896,
+     "bps": 0.032743950069949304,
+     "convexity": 9.749613835575197,
+     "macaulay duration": 2.9024581158744187,
+     "modified duration": 2.8385898443759596,
+     "npv": 103.66530401472454,
+     "simple duration": 2.9024581158744174,
+     "yield": 0.04149827983479291,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.398317325734525e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/act ISMA semiannual",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/act/act ISMA semiannual/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03119265605319229,
+     "bps": 0.03342431862589042,
+     "convexity": 8.611502708917198,
+     "macaulay duration": "error",
+     "modified duration": 2.8832206901958974,
+     "npv": 108.20300753160514,
+     "simple duration": 2.883220690195898,
+     "yield": 0.026549498741316215,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.205404054223082e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.031003035299953945,
+     "bps": 0.03344355458888735,
+     "convexity": 8.50128122100651,
+     "macaulay duration": "error",
+     "modified duration": 2.8640426080041164,
+     "npv": 108.26527922881849,
+     "simple duration": 2.8640426080041164,
+     "yield": 0.026526401953336557,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.22501192645167e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03089457778655089,
+     "bps": 0.03345455153774063,
+     "convexity": 8.43862778197201,
+     "macaulay duration": "error",
+     "modified duration": 2.8530837038945274,
+     "npv": 108.30087914494285,
+     "simple duration": 2.853083703894528,
+     "yield": 0.02651306445284231,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.2363352586315974e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.030813185560461483,
+     "bps": 0.02850389751274595,
+     "convexity": 8.548321692473227,
+     "macaulay duration": "error",
+     "modified duration": 2.897927818733018,
+     "npv": 106.34402512005656,
+     "simple duration": 2.897927818733018,
+     "yield": 0.02656670362775113,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.244885238473222e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.026204783763242746,
+     "bps": 0.0289002155028264,
+     "convexity": 5.928057340473297,
+     "macaulay duration": "error",
+     "modified duration": 2.3643856549723004,
+     "npv": 110.84515417472826,
+     "simple duration": 2.3643856549723,
+     "yield": 0.025792840347132567,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.815618734202718e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.000686254312922158,
+     "bps": 0.0049842526259201115,
+     "convexity": 0.0046030997996962765,
+     "macaulay duration": "error",
+     "modified duration": 0.06741990601045995,
+     "npv": 101.78843256281837,
+     "simple duration": 0.06741990601045995,
+     "yield": -0.11757814435359489,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0014571807672692765
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/act/365 continuous/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005470437148028699,
+     "bps": 0.0,
+     "convexity": 0.0030024394820791886,
+     "macaulay duration": "error",
+     "modified duration": 0.0547945205479452,
+     "npv": 99.83575147413053,
+     "simple duration": 0.0547945205479452,
+     "yield": -0.1515935380703213,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018280024671050777
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 continuous/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005197343163870783,
+     "bps": 0.0,
+     "convexity": 0.0027097016325764683,
+     "macaulay duration": "error",
+     "modified duration": 0.052054794520547946,
+     "npv": 99.84395748956275,
+     "simple duration": 0.052054794520547946,
+     "yield": -0.16115109270559724,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019240549752645429
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/act/365 continuous/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.030813185560461483,
+     "bps": 0.02850389751274595,
+     "convexity": 8.548321692473227,
+     "macaulay duration": "error",
+     "modified duration": 2.897927818733018,
+     "npv": 106.34402512005656,
+     "simple duration": 2.897927818733018,
+     "yield": 0.02656670362775113,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.244885238473222e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.030813185560461483,
+     "bps": 0.03346280162233499,
+     "convexity": 8.391795330768936,
+     "macaulay duration": "error",
+     "modified duration": 2.8448645258123353,
+     "npv": 108.32758676389219,
+     "simple duration": 2.8448645258123353,
+     "yield": 0.026502993930272025,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.244885238473222e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.026204783763242746,
+     "bps": 0.0289002155028264,
+     "convexity": 5.928057340473297,
+     "macaulay duration": "error",
+     "modified duration": 2.3643856549723004,
+     "npv": 110.84515417472826,
+     "simple duration": 2.3643856549723,
+     "yield": 0.025792840347132567,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.815618734202718e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.026204783763242746,
+     "bps": 0.0289002155028264,
+     "convexity": 5.928057340473297,
+     "macaulay duration": "error",
+     "modified duration": 2.3643856549723004,
+     "npv": 110.84515417472826,
+     "simple duration": 2.3643856549723,
+     "yield": 0.025792840347132567,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.815618734202718e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005470437148028699,
+     "bps": 0.0,
+     "convexity": 0.0030024394820791886,
+     "macaulay duration": "error",
+     "modified duration": 0.0547945205479452,
+     "npv": 99.83575147413053,
+     "simple duration": 0.0547945205479452,
+     "yield": -0.1515935380703213,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018280024671050777
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 continuous/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005470437148028699,
+     "bps": 0.004986301369863015,
+     "convexity": 0.0029436315547108844,
+     "macaulay duration": "error",
+     "modified duration": 0.05372127587347365,
+     "npv": 101.83027202207573,
+     "simple duration": 0.05372127587347365,
+     "yield": -0.1552030706818683,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018280024671050777
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 continuous/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.03089457778655089,
+     "bps": 0.03345455153774063,
+     "convexity": 8.43862778197201,
+     "macaulay duration": "error",
+     "modified duration": 2.8530837038945274,
+     "npv": 108.30087914494285,
+     "simple duration": 2.853083703894528,
+     "yield": 0.02651306445284231,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.2363352586315974e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "act/365 continuous",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.030948815891972938,
+     "bps": 0.03344905261138458,
+     "convexity": 8.469924477094438,
+     "macaulay duration": "error",
+     "modified duration": 2.8585631559493216,
+     "npv": 108.28307772387043,
+     "simple duration": 2.8585631559493225,
+     "yield": 0.026519745979176453,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.2306626962973344e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 continuous",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/act/365 continuous/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.030162623782933568,
+     "bps": 0.03291798675204609,
+     "convexity": 9.742912503631935,
+     "macaulay duration": "error",
+     "modified duration": 2.8713560431738703,
+     "npv": 105.06444167021397,
+     "simple duration": 2.9201576527649453,
+     "yield": 0.03653775302221053,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.3147989717497105e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/act/360 simple/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029982149780978507,
+     "bps": 0.03294356973275714,
+     "convexity": 9.630754909097107,
+     "macaulay duration": "error",
+     "modified duration": 2.8519568868979865,
+     "npv": 105.14609495007313,
+     "simple duration": 2.9007132083205014,
+     "yield": 0.03651424319225575,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.3347547211414186e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/act/360 simple/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02987875298742697,
+     "bps": 0.032958206440402475,
+     "convexity": 9.567263528350239,
+     "macaulay duration": "error",
+     "modified duration": 2.8408581106379587,
+     "npv": 105.19281097582015,
+     "simple duration": 2.8896020972093903,
+     "yield": 0.03650064928728991,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.3462963248865185e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/act/360 simple/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029801076799097107,
+     "bps": 0.0280102883996269,
+     "convexity": 9.702831538302428,
+     "macaulay duration": "error",
+     "modified duration": 2.8869469484604267,
+     "npv": 103.2443136023098,
+     "simple duration": 2.9366245893563896,
+     "yield": 0.03655615162352762,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.355019552330048e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/360 simple/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.025430707989183322,
+     "bps": 0.028532335043862236,
+     "convexity": 6.92428455154767,
+     "macaulay duration": "error",
+     "modified duration": 2.3504907555513808,
+     "npv": 108.2091230646544,
+     "simple duration": 2.393710483988999,
+     "yield": 0.03577202759683284,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.9316746744993e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/360 simple/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0006939776668464058,
+     "bps": 0.004983532740562701,
+     "convexity": 0.007919205429784928,
+     "macaulay duration": "error",
+     "modified duration": 0.06822719830859891,
+     "npv": 101.7162820123606,
+     "simple duration": 0.06835567900963387,
+     "yield": -0.10533323406539215,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0014409601983153013
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/act/360 simple/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005530915599520618,
+     "bps": 0.0,
+     "convexity": 0.0061454958431866125,
+     "macaulay duration": "error",
+     "modified duration": 0.05543237250554323,
+     "npv": 99.77827050997784,
+     "simple duration": 0.05555555555555555,
+     "yield": -0.13861386138614085,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018080088888888888
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/360 simple/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005255536515631258,
+     "bps": 0.0,
+     "convexity": 0.005547539983502568,
+     "macaulay duration": "error",
+     "modified duration": 0.05266659274864176,
+     "npv": 99.78933362900543,
+     "simple duration": 0.052777777777777785,
+     "yield": -0.14799374674309423,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019027452865497077
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/act/360 simple/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029801076799097107,
+     "bps": 0.0280102883996269,
+     "convexity": 9.702831538302428,
+     "macaulay duration": "error",
+     "modified duration": 2.8869469484604267,
+     "npv": 103.2443136023098,
+     "simple duration": 2.9366245893563896,
+     "yield": 0.03655615162352762,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.355019552330048e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/360 simple/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029801076799097107,
+     "bps": 0.032969192509215935,
+     "convexity": 9.5199316704589,
+     "macaulay duration": "error",
+     "modified duration": 2.832527554156785,
+     "npv": 105.22787524614542,
+     "simple duration": 2.881268763876057,
+     "yield": 0.03649037647865907,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.355019552330048e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/360 simple/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.025430707989183322,
+     "bps": 0.028532335043862236,
+     "convexity": 6.92428455154767,
+     "macaulay duration": "error",
+     "modified duration": 2.3504907555513808,
+     "npv": 108.2091230646544,
+     "simple duration": 2.393710483988999,
+     "yield": 0.03577202759683284,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.9316746744993e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/360 simple/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.025430707989183322,
+     "bps": 0.028532335043862236,
+     "convexity": 6.92428455154767,
+     "macaulay duration": "error",
+     "modified duration": 2.3504907555513808,
+     "npv": 108.2091230646544,
+     "simple duration": 2.393710483988999,
+     "yield": 0.03577202759683284,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -3.9316746744993e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/360 simple/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005530915599520618,
+     "bps": 0.0,
+     "convexity": 0.0061454958431866125,
+     "macaulay duration": "error",
+     "modified duration": 0.05543237250554323,
+     "npv": 99.77827050997784,
+     "simple duration": 0.05555555555555555,
+     "yield": -0.13861386138614085,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018080088888888888
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/360 simple/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005530915599520618,
+     "bps": 0.004986301369863015,
+     "convexity": 0.006025057781017605,
+     "macaulay duration": "error",
+     "modified duration": 0.05434602118477879,
+     "npv": 101.77279105792304,
+     "simple duration": 0.054466790120744964,
+     "yield": -0.1421482181291154,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018080088888888888
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/360 simple/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02987875298742697,
+     "bps": 0.032958206440402475,
+     "convexity": 9.567263528350239,
+     "macaulay duration": "error",
+     "modified duration": 2.8408581106379587,
+     "npv": 105.19281097582015,
+     "simple duration": 2.8896020972093903,
+     "yield": 0.03650064928728991,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.3462963248865185e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "act/360 simple",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/act/360 simple/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.029930475857303764,
+     "bps": 0.03295088646118195,
+     "convexity": 9.598954677990292,
+     "macaulay duration": "error",
+     "modified duration": 2.8464087312806057,
+     "npv": 105.16944777515918,
+     "simple duration": 2.895157652764946,
+     "yield": 0.0365074608997086,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.340512825730223e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/360 simple",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/act/360 simple/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028140990611719912,
+     "bps": 0.031981308992594625,
+     "convexity": 9.013549094006242,
+     "macaulay duration": "error",
+     "modified duration": 2.832207651176337,
+     "npv": 99.37643262774634,
+     "simple duration": 2.8742048135551848,
+     "yield": 0.05648888232722969,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.552969715756522e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027983241936708786,
+     "bps": 0.03201806710593513,
+     "convexity": 8.904558250552506,
+     "macaulay duration": "error",
+     "modified duration": 2.8130955954597474,
+     "npv": 99.49065216062263,
+     "simple duration": 2.855026731363403,
+     "yield": 0.056465055113434436,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.573001771988966e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02789274014391558,
+     "bps": 0.03203910970439459,
+     "convexity": 8.842822821145703,
+     "macaulay duration": "error",
+     "modified duration": 2.8021546826209005,
+     "npv": 99.55603842635064,
+     "simple duration": 2.8440678272538142,
+     "yield": 0.05645126964694964,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.584596596504724e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02782898231477799,
+     "bps": 0.02710187648160944,
+     "convexity": 8.970470517757512,
+     "macaulay duration": "error",
+     "modified duration": 2.851190071753837,
+     "npv": 97.62015196388735,
+     "simple duration": 2.8934699355377527,
+     "yield": 0.05651190893982959,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.592810824711697e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.023979129606031192,
+     "bps": 0.027848615260678493,
+     "convexity": 6.287430697156688,
+     "macaulay duration": "error",
+     "modified duration": 2.3198747007174436,
+     "npv": 103.37790875429158,
+     "simple duration": 2.354186868839407,
+     "yield": 0.055714417702381634,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.169728026566086e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0006766813723398185,
+     "bps": 0.004982206405693951,
+     "convexity": 0.01771657963660567,
+     "macaulay duration": "error",
+     "modified duration": 0.06661306550989507,
+     "npv": 101.58523194726081,
+     "simple duration": 0.06741820069057551,
+     "yield": -0.08716340128487426,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0014777807440089703
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005443569953742763,
+     "bps": 0.0,
+     "convexity": 0.005965588694732177,
+     "macaulay duration": "error",
+     "modified duration": 0.05461496450027308,
+     "npv": 99.67231021299837,
+     "simple duration": 0.0547945205479452,
+     "yield": -0.12128712871287316,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018370197260273971
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005173087893040711,
+     "bps": 0.0,
+     "convexity": 0.005385708494084921,
+     "macaulay duration": "error",
+     "modified duration": 0.05189271863221719,
+     "npv": 99.6886436882067,
+     "simple duration": 0.052054794520547946,
+     "yield": -0.1307972902553397,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019330713713049746
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02782898231477799,
+     "bps": 0.02710187648160944,
+     "convexity": 8.970470517757512,
+     "macaulay duration": "error",
+     "modified duration": 2.851190071753837,
+     "npv": 97.62015196388735,
+     "simple duration": 2.8934699355377527,
+     "yield": 0.05651190893982959,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.592810824711697e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02782469151608155,
+     "bps": 0.032054909813289914,
+     "convexity": 8.796782709157846,
+     "macaulay duration": "error",
+     "modified duration": 2.793939555834112,
+     "npv": 99.60513455488963,
+     "simple duration": 2.835848649171623,
+     "yield": 0.05644084816384026,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.593364452132308e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.023979129606031192,
+     "bps": 0.027848615260678493,
+     "convexity": 6.287430697156688,
+     "macaulay duration": "error",
+     "modified duration": 2.3198747007174436,
+     "npv": 103.37790875429158,
+     "simple duration": 2.354186868839407,
+     "yield": 0.055714417702381634,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.169728026566086e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.023979129606031192,
+     "bps": 0.027848615260678493,
+     "convexity": 6.287430697156688,
+     "macaulay duration": "error",
+     "modified duration": 2.3198747007174436,
+     "npv": 103.37790875429158,
+     "simple duration": 2.354186868839407,
+     "yield": 0.055714417702381634,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.169728026566086e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005443569953742763,
+     "bps": 0.0,
+     "convexity": 0.005965588694732177,
+     "macaulay duration": "error",
+     "modified duration": 0.05461496450027308,
+     "npv": 99.67231021299837,
+     "simple duration": 0.0547945205479452,
+     "yield": -0.12128712871287316,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0018370197260273971
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005380806238007967,
+     "bps": 0.004986301369863015,
+     "convexity": 0.015893062924043525,
+     "macaulay duration": "error",
+     "modified duration": 0.05292568527447213,
+     "npv": 101.66872665845034,
+     "simple duration": 0.05371957055358921,
+     "yield": -0.12370134449082518,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.001858429650241046
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02789274014391558,
+     "bps": 0.03203910970439459,
+     "convexity": 8.842822821145703,
+     "macaulay duration": "error",
+     "modified duration": 2.8021546826209005,
+     "npv": 99.55603842635064,
+     "simple duration": 2.8440678272538142,
+     "yield": 0.05645126964694964,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.584596596504724e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.027938023814472943,
+     "bps": 0.032028584948948315,
+     "convexity": 8.873640824024243,
+     "macaulay duration": "error",
+     "modified duration": 2.807626936069534,
+     "npv": 99.52333455388647,
+     "simple duration": 2.849547279308609,
+     "yield": 0.056458177983796355,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.578785597791578e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "act/365 simple then quarterly",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/act/365 simple then quarterly/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02869601601916505,
+     "bps": 0.03247044624871327,
+     "convexity": 9.504768189694143,
+     "macaulay duration": "error",
+     "modified duration": 2.804346261476989,
+     "npv": 102.34427968719793,
+     "simple duration": 2.873467425757796,
+     "yield": 0.04645549604206619,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.4842137472271566e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000001,
+     "bps": 0.033424318625890445,
+     "npv": 108.2030075316052
+    }
+   },
+   "inputs": {
+    "evaluation": 45717,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45719
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45717/45719/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028529308616722888,
+     "bps": 0.03250164156341259,
+     "convexity": 9.389476345577322,
+     "macaulay duration": "error",
+     "modified duration": 2.7853760717750924,
+     "npv": 102.44260485304454,
+     "simple duration": 2.8540229813133515,
+     "yield": 0.04643138510223536,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.504576517804923e-05
+    },
+    "curve": {
+     "atm rate": 0.04,
+     "bps": 0.03344355458888735,
+     "npv": 108.26527922881851
+    }
+   },
+   "inputs": {
+    "evaluation": 45724,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45726
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45724/45726/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028433891401482336,
+     "bps": 0.03251948091171463,
+     "convexity": 9.32391843865919,
+     "macaulay duration": "error",
+     "modified duration": 2.7745359633740088,
+     "npv": 102.49883306863714,
+     "simple duration": 2.842911870202241,
+     "yield": 0.04641745959844045,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.516338862150852e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774063,
+     "npv": 108.30087914494285
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45730
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45728/45730/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02836225403738372,
+     "bps": 0.02757396273878111,
+     "convexity": 9.457857782590233,
+     "macaulay duration": "error",
+     "modified duration": 2.8209750452565436,
+     "npv": 100.55746283894022,
+     "simple duration": 2.890492450202007,
+     "yield": 0.04647603884617578,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.525221811107503e-05
+    },
+    "curve": {
+     "atm rate": 0.040000000000000036,
+     "bps": 0.028503897512745954,
+     "npv": 106.34402512005659
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45731/45733/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024364718081379994,
+     "bps": 0.028201344725958356,
+     "convexity": 6.730554785636646,
+     "macaulay duration": "error",
+     "modified duration": 2.3014506350925394,
+     "npv": 105.8822680871063,
+     "simple duration": 2.35800881112916,
+     "yield": 0.045682309803640415,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.103695238652947e-05
+    },
+    "curve": {
+     "atm rate": 0.039999999999999994,
+     "bps": 0.028900215502826405,
+     "npv": 110.8451541747283
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45899/45901/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0006623891737058363,
+     "bps": 0.004982882408984649,
+     "convexity": 0.013625039734722712,
+     "macaulay duration": "error",
+     "modified duration": 0.06515697980473047,
+     "npv": 101.66157200744532,
+     "simple duration": 0.06563191792028715,
+     "yield": -0.10100913136152301,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0015096707255291251
+    },
+    "curve": {
+     "atm rate": 0.040000000000000015,
+     "bps": 0.0049842526259201115,
+     "npv": 101.78843256281836
+    }
+   },
+   "inputs": {
+    "evaluation": 46820,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46822
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/46820/46822/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005250005076384933,
+     "bps": 0.0,
+     "convexity": 0.0055417011959616735,
+     "macaulay duration": "error",
+     "modified duration": 0.05263886964953595,
+     "npv": 99.73680565175232,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.1380927566440853,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019047500365497075
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.83575147413053
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/46825/46827/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0004975068625040033,
+     "bps": 0.0,
+     "convexity": 0.0049750934384736436,
+     "macaulay duration": "error",
+     "modified duration": 0.04987531172069826,
+     "npv": 99.75062344139651,
+     "simple duration": 0.05,
+     "yield": -0.1485148514851466,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0020100125
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 99.84395748956275
+    }
+   },
+   "inputs": {
+    "evaluation": 46826,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46828
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/46826/46828/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02836225403738372,
+     "bps": 0.02757396273878111,
+     "convexity": 9.457857782590233,
+     "macaulay duration": "error",
+     "modified duration": 2.8209750452565436,
+     "npv": 100.55746283894022,
+     "simple duration": 2.890492450202007,
+     "yield": 0.04647603884617578,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.525221811107503e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45731/45733/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.02836225403738372,
+     "bps": 0.03253286684837016,
+     "convexity": 9.274904237655159,
+     "macaulay duration": "error",
+     "modified duration": 2.7664058820731956,
+     "npv": 102.54102448277584,
+     "simple duration": 2.8345785368689076,
+     "yield": 0.04640694395220606,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.525221811107503e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45731,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45733
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45731/45733/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024364718081379994,
+     "bps": 0.028201344725958356,
+     "convexity": 6.730554785636646,
+     "macaulay duration": "error",
+     "modified duration": 2.3014506350925394,
+     "npv": 105.8822680871063,
+     "simple duration": 2.35800881112916,
+     "yield": 0.045682309803640415,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.103695238652947e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45899/45901/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.024364718081379994,
+     "bps": 0.028201344725958356,
+     "convexity": 6.730554785636646,
+     "macaulay duration": "error",
+     "modified duration": 2.3014506350925394,
+     "npv": 105.8822680871063,
+     "simple duration": 2.35800881112916,
+     "yield": 0.045682309803640415,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -4.103695238652947e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45899,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45901
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45899/45901/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005250005076384933,
+     "bps": 0.0,
+     "convexity": 0.0055417011959616735,
+     "macaulay duration": "error",
+     "modified duration": 0.05263886964953595,
+     "npv": 99.73680565175232,
+     "simple duration": 0.05277777777777778,
+     "yield": -0.1380927566440853,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019047500365497075
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 0,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/46825/46827/0/0"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.0005250005076384933,
+     "bps": 0.004986301369863015,
+     "convexity": 0.005433051900618556,
+     "macaulay duration": "error",
+     "modified duration": 0.05160684430337546,
+     "npv": 101.73132619969752,
+     "simple duration": 0.051743029031398255,
+     "yield": -0.14181622593835413,
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": -0.0019047500365497075
+    }
+   },
+   "inputs": {
+    "evaluation": 46825,
+    "include": 1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 46827
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/46825/46827/0/1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028433891401482336,
+     "bps": 0.03251948091171463,
+     "convexity": 9.32391843865919,
+     "macaulay duration": "error",
+     "modified duration": 2.7745359633740088,
+     "npv": 102.49883306863714,
+     "simple duration": 2.842911870202241,
+     "yield": 0.04641745959844045,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.516338862150852e-05
+    },
+    "curve": {
+     "atm rate": 0.04000000000000003,
+     "bps": 0.03345455153774062,
+     "npv": 108.30087914494284
+    }
+   },
+   "inputs": {
+    "evaluation": 45726,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 45730,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45728
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45726/45728/45730/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": -0.028481614185572497,
+     "bps": 0.03251056001395219,
+     "convexity": 9.356668015130722,
+     "macaulay duration": "error",
+     "modified duration": 2.7799560175745506,
+     "npv": 102.47071510411435,
+     "simple duration": 2.8484674257577964,
+     "yield": 0.0464244359065929,
+     "yield for a price of the wrong sign": "no root",
+     "yield value of a basis point": -3.510446091387707e-05
+    }
+   },
+   "inputs": {
+    "evaluation": 45728,
+    "include": -1,
+    "leg": "with amounts between the coupons",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 0
+   },
+   "name": "with amounts between the coupons/30/360 semiannual then simple/45728/0/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
      "basis point value": 0.0,
      "bps": 0.0,
      "convexity": 0.0,
@@ -9617,6 +14305,36 @@
     "settlement": 45721
    },
    "name": "empty/act/365 simple then quarterly/45719/45721/0/-1"
+  },
+  {
+   "expected": {
+    "cash flows": {
+     "basis point value": 0.0,
+     "bps": 0.0,
+     "convexity": 0.0,
+     "macaulay duration": 0.0,
+     "modified duration": 0.0,
+     "npv": 0.0,
+     "simple duration": 0.0,
+     "yield": "error",
+     "yield for a price of the wrong sign": "error",
+     "yield value of a basis point": 0.0
+    },
+    "curve": {
+     "atm rate": 0.0,
+     "bps": 0.0,
+     "npv": 0.0
+    }
+   },
+   "inputs": {
+    "evaluation": 45719,
+    "include": -1,
+    "leg": "empty",
+    "npv": 0,
+    "rate": "30/360 semiannual then simple",
+    "settlement": 45721
+   },
+   "name": "empty/30/360 semiannual then simple/45719/45721/0/-1"
   }
  ],
  "cpp_version": "1.44.1",

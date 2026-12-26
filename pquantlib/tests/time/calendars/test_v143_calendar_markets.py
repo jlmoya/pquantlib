@@ -18,7 +18,8 @@ is implemented and pinned. ``time/calendars/all.json`` covers each calendar's
 DEFAULT market for 2020-2030 only — it would not catch a market variant that
 exists in name but has the wrong holiday rules. This module is the missing
 half: every (calendar, market) pair, every non-weekend holiday over
-1901-2099, plus the weekend mask, diffed against C++ v1.43.
+1901-2099, plus the weekend mask, diffed against C++. The calendars without a market are
+here too.
 
 Tolerance tier: EXACT. Calendars are pure integer/date logic; there is no
 floating point anywhere in the comparison, so set equality is the only
@@ -37,6 +38,7 @@ from pquantlib.time.calendar import Calendar
 from pquantlib.time.calendars.argentina import Argentina
 from pquantlib.time.calendars.australia import Australia
 from pquantlib.time.calendars.austria import Austria, AustriaMarket
+from pquantlib.time.calendars.botswana import Botswana
 from pquantlib.time.calendars.brazil import Brazil
 from pquantlib.time.calendars.canada import Canada
 from pquantlib.time.calendars.chile import Chile
@@ -44,19 +46,27 @@ from pquantlib.time.calendars.china import China
 from pquantlib.time.calendars.croatia import Croatia, CroatiaMarket
 from pquantlib.time.calendars.czech_republic import CzechRepublic
 from pquantlib.time.calendars.czech_republic import Market as CzechMarket
+from pquantlib.time.calendars.denmark import Denmark
+from pquantlib.time.calendars.finland import Finland
 from pquantlib.time.calendars.france import France, FranceMarket
 from pquantlib.time.calendars.germany import Germany, GermanyMarket
 from pquantlib.time.calendars.hong_kong import HongKong
+from pquantlib.time.calendars.hungary import Hungary
 from pquantlib.time.calendars.iceland import Iceland
 from pquantlib.time.calendars.iceland import Market as IcelandMarket
 from pquantlib.time.calendars.india import India
 from pquantlib.time.calendars.indonesia import Indonesia
+from pquantlib.time.calendars.israel import Israel, IsraelMarket
 from pquantlib.time.calendars.italy import Italy, ItalyMarket
+from pquantlib.time.calendars.japan import Japan
+from pquantlib.time.calendars.malaysia import Malaysia
 from pquantlib.time.calendars.malta import Malta, MaltaMarket
 from pquantlib.time.calendars.mexico import Mexico, MexicoMarket
 from pquantlib.time.calendars.montenegro import Montenegro, MontenegroMarket
 from pquantlib.time.calendars.new_zealand import NewZealand
 from pquantlib.time.calendars.north_macedonia import NorthMacedonia, NorthMacedoniaMarket
+from pquantlib.time.calendars.norway import Norway
+from pquantlib.time.calendars.philippines import Philippines
 from pquantlib.time.calendars.poland import Poland, PolandMarket
 from pquantlib.time.calendars.romania import Romania, RomaniaMarket
 from pquantlib.time.calendars.russia import Russia, RussiaMarket
@@ -65,13 +75,19 @@ from pquantlib.time.calendars.serbia import Serbia, SerbiaMarket
 from pquantlib.time.calendars.singapore import Singapore, SingaporeMarket
 from pquantlib.time.calendars.slovakia import Slovakia, SlovakiaMarket
 from pquantlib.time.calendars.slovenia import Slovenia, SloveniaMarket
+from pquantlib.time.calendars.south_africa import SouthAfrica
 from pquantlib.time.calendars.south_korea import SouthKorea
+from pquantlib.time.calendars.sweden import Sweden
+from pquantlib.time.calendars.switzerland import Switzerland
 from pquantlib.time.calendars.taiwan import Taiwan, TaiwanMarket
+from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.calendars.thailand import Thailand
+from pquantlib.time.calendars.turkey import Turkey
 from pquantlib.time.calendars.ukraine import Market as UkraineMarket
 from pquantlib.time.calendars.ukraine import Ukraine
 from pquantlib.time.calendars.united_kingdom import UnitedKingdom
 from pquantlib.time.calendars.united_states import UnitedStates
+from pquantlib.time.calendars.uzbekistan import Uzbekistan
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
 from pquantlib.time.weekday import Weekday
@@ -177,6 +193,27 @@ CASES: dict[str, Callable[[], Calendar]] = {
     "united_states_libor_impact": lambda: UnitedStates(UnitedStates.Market.LiborImpact),
     "united_states_federal_reserve": lambda: UnitedStates(UnitedStates.Market.FederalReserve),
     "united_states_sofr": lambda: UnitedStates(UnitedStates.Market.SOFR),
+    # Israel::TelAvivImpl / Israel::ShirImpl / Israel::TelborImpl
+    "israel_tase": lambda: Israel(IsraelMarket.TASE),
+    "israel_shir": lambda: Israel(IsraelMarket.SHIR),
+    "israel_telbor": lambda: Israel(IsraelMarket.Telbor),
+    # Malaysia::KlseImpl
+    "malaysia_klse": lambda: Malaysia(Malaysia.Market.KLSE),
+    # Philippines::PseImpl
+    "philippines_pse": lambda: Philippines(Philippines.Market.PSE),
+    # Calendars without a market
+    "botswana": Botswana,
+    "denmark": Denmark,
+    "finland": Finland,
+    "hungary": Hungary,
+    "japan": Japan,
+    "norway": Norway,
+    "south_africa": SouthAfrica,
+    "sweden": Sweden,
+    "switzerland": Switzerland,
+    "target": TARGET,
+    "turkey": Turkey,
+    "uzbekistan": Uzbekistan,
 }
 
 _WEEKDAYS: tuple[Weekday, ...] = (

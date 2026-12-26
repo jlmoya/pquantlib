@@ -9,6 +9,7 @@ across the board.
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pytest
@@ -244,9 +245,20 @@ def test_radd_int() -> None:
     assert r == Date.from_ymd(20, Month.March, 2024)
 
 
-def test_todays_date_is_in_valid_range() -> None:
-    t = Date.todays_date()
-    assert Date.min_date() <= t <= Date.max_date()
+def test_todays_date() -> None:
+    """``todaysDate`` of test-suite/dates.cpp."""
+
+    def local_day() -> Date:
+        now = time.localtime()
+        return Date.from_ymd(now.tm_mday, Month(now.tm_mon), now.tm_year)
+
+    today = Date.todays_date()
+    assert today != Date()
+    expected = local_day()
+    if today != expected:
+        # The two calls straddled midnight; it has passed now.
+        today, expected = Date.todays_date(), local_day()
+    assert today == expected
 
 
 def test_excel_1900_leap_bug_is_preserved() -> None:

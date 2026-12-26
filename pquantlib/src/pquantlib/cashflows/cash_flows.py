@@ -1,6 +1,6 @@
 """CashFlows — namespace-style aggregator of cashflow-analysis functions.
 
-# C++ parity: ql/cashflows/cashflows.hpp + .cpp (v1.42.1).
+# C++ parity: ql/cashflows/cashflows.hpp + .cpp (v1.44.1).
 
 The C++ class is delete-constructor + all-static-methods — a namespace
 pattern. The Python port matches by exposing a class with classmethods
@@ -32,7 +32,7 @@ missing ``include_settlement_date_flows`` leaves the choice to the settings.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, NamedTuple, NoReturn
 
 from pquantlib import qassert
 from pquantlib.cashflows.coupon import Coupon
@@ -45,7 +45,6 @@ from pquantlib.math.solvers1d.newton_safe import NewtonSafe
 from pquantlib.math.solvers1d.solver_1d import Solver1D
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
-from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.termstructures.yield_.zero_spreaded_term_structure import (
     ZeroSpreadedTermStructure,
 )
@@ -73,7 +72,7 @@ def _sign(x: float) -> int:
     return 1 if x > 0.0 else -1
 
 
-# Default IRR solver settings (match C++ ql/cashflows/cashflows.cpp:911).
+# Default IRR solver settings (match C++ ql/cashflows/cashflows.hpp:264-287).
 _DEFAULT_IRR_GUESS: float = 0.05
 _DEFAULT_IRR_ACCURACY: float = 1.0e-10
 _DEFAULT_IRR_MAX_ITER: int = 100
@@ -97,7 +96,7 @@ def _stepwise_discount_time(
     npv_date: Date,
     last_date: Date,
 ) -> float:
-    """Mirror of C++ ``getStepwiseDiscountTime`` (cashflows.cpp:568-600).
+    """Mirror of C++ ``getStepwiseDiscountTime`` (cashflows.cpp:561-593).
 
     Handles Coupon vs non-Coupon split: for a coupon, use its
     reference-period dates as the ref args; for a plain cashflow,
@@ -118,95 +117,89 @@ def _stepwise_discount_time(
     return dc.year_fraction(last_date, cf_date, ref_start, ref_end)
 
 
-def _simple_duration_impl(
+def _stepwise_yields(y: InterestRate) -> tuple[InterestRate, InterestRate]:
+    """The yield of the normal periods and that of the exceptional one.
+
+    # C++ parity: ``stepwiseYields`` (cashflows.cpp:595-609).
+    """
+    if y.compounding() in (Compounding.SimpleThenCompounded, Compounding.CompoundedThenSimple):
+        return (
+            InterestRate(y.rate(), y.day_counter(), Compounding.Compounded, y.frequency()),
+            InterestRate(y.rate(), y.day_counter(), Compounding.Simple, y.frequency()),
+        )
+    return y, y
+
+
+def _choose(
+    main: InterestRate,
+    exception: InterestRate,
+    compounding: Compounding,
+    in_first_period: bool,
+    cash_flow_date: Date,
+    final_cash_flow_date: Date,
+) -> InterestRate:
+    """The yield of one period.
+
+    # C++ parity: ``choose`` (cashflows.cpp:611-629). The exceptions are positional: the first
+    period is simple for ``SimpleThenCompounded``, the last one for ``CompoundedThenSimple``.
+    """
+    if compounding == Compounding.SimpleThenCompounded:
+        return exception if in_first_period else main
+    if compounding == Compounding.CompoundedThenSimple:
+        return exception if cash_flow_date == final_cash_flow_date else main
+    return main
+
+
+class _YieldResults(NamedTuple):
+    npv: float
+    first_derivative: float
+    second_derivative: float
+    weighted_time: float
+
+
+def _yield_results(
     leg: Sequence[CashFlow],
     y: InterestRate,
     include_settlement_date_flows: bool | None,
     settlement_date: Date,
     npv_date: Date,
-) -> float:
-    """C++ parity: cashflows.cpp:602-640."""
-    p_val = 0.0
-    dpdy = 0.0
+) -> _YieldResults:
+    """NPV of a leg, its derivatives with respect to the yield and the time weighted by the flows.
+
+    # C++ parity: ``cashFlowResults`` (cashflows.cpp:637-713). The discount factor of a flow is the
+    product of those of the periods up to it, and is differentiated as such.
+    """
+    npv = first_sum = second_sum = weighted_time = 0.0
+    discount, first, second = 1.0, 0.0, 0.0
     t = 0.0
     last_date = npv_date
-    dc = y.day_counter()
+    in_first_period = True
+    main, exception = _stepwise_yields(y)
     for cf in leg:
         if cf.has_occurred(settlement_date, include_settlement_date_flows):
             continue
-        c = cf.amount()
+        amount = cf.amount()
         if cf.trading_ex_coupon(settlement_date):
-            c = 0.0
-        t += _stepwise_discount_time(cf, dc, npv_date, last_date)
-        b = y.discount_factor(t)
-        p_val += c * b
-        dpdy += t * c * b
+            amount = 0.0
+        dt = _stepwise_discount_time(cf, y.day_counter(), npv_date, last_date)
+        t += dt
+        y_i = _choose(main, exception, y.compounding(), in_first_period, cf.date(), leg[-1].date())
+
+        this_discount = y_i.discount_factor(dt)
+        this_first = y_i.discount_factor_first_derivative(dt)
+        this_second = y_i.discount_factor_second_derivative(dt)
+        second = second * this_discount + 2.0 * first * this_first + discount * this_second
+        first = first * this_discount + discount * this_first
+        discount *= this_discount
+
+        npv += amount * discount
+        first_sum += amount * first
+        second_sum += amount * second
+        weighted_time += t * amount * discount
+
         last_date = cf.date()
-    if p_val == 0.0:
-        return 0.0
-    return dpdy / p_val
-
-
-def _modified_duration_impl(
-    leg: Sequence[CashFlow],
-    y: InterestRate,
-    include_settlement_date_flows: bool | None,
-    settlement_date: Date,
-    npv_date: Date,
-) -> float:
-    """C++ parity: cashflows.cpp:642-707."""
-    p_val = 0.0
-    t = 0.0
-    dpdy = 0.0
-    r = y.rate()
-    n = float(y.frequency())
-    last_date = npv_date
-    dc = y.day_counter()
-    for cf in leg:
-        if cf.has_occurred(settlement_date, include_settlement_date_flows):
-            continue
-        c = cf.amount()
-        if cf.trading_ex_coupon(settlement_date):
-            c = 0.0
-        t += _stepwise_discount_time(cf, dc, npv_date, last_date)
-        b = y.discount_factor(t)
-        p_val += c * b
-        if y.compounding() == Compounding.Simple:
-            dpdy -= c * b * b * t
-        elif y.compounding() == Compounding.Compounded:
-            dpdy -= divide(c * t * b, 1.0 + r / n)
-        elif y.compounding() == Compounding.Continuous:
-            dpdy -= c * b * t
-        elif y.compounding() == Compounding.SimpleThenCompounded:
-            if t <= 1.0 / n:
-                dpdy -= c * b * b * t
-            else:
-                dpdy -= divide(c * t * b, 1.0 + r / n)
-        elif y.compounding() == Compounding.CompoundedThenSimple:
-            if t > 1.0 / n:
-                dpdy -= c * b * b * t
-            else:
-                dpdy -= divide(c * t * b, 1.0 + r / n)
-        else:
-            qassert.fail(f"unknown compounding convention ({int(y.compounding())})")
-        last_date = cf.date()
-    if p_val == 0.0:
-        return 0.0
-    return -dpdy / p_val
-
-
-def _macaulay_duration_impl(
-    leg: Sequence[CashFlow],
-    y: InterestRate,
-    include_settlement_date_flows: bool | None,
-    settlement_date: Date,
-    npv_date: Date,
-) -> float:
-    """C++ parity: cashflows.cpp:709-722."""
-    qassert.require(y.compounding() == Compounding.Compounded, "compounded rate required")
-    return (1.0 + y.rate() / float(y.frequency())) * _modified_duration_impl(
-        leg, y, include_settlement_date_flows, settlement_date, npv_date
-    )
+        in_first_period = False
+    return _YieldResults(npv, first_sum, second_sum, weighted_time)
 
 
 class CashFlows:
@@ -227,7 +220,7 @@ class CashFlows:
         """Objective for the yield solve: ``f(y) = NPV(leg, y) - target``.
 
         C++ parity: ``CashFlows::IrrFinder``
-        (ql/cashflows/cashflows.hpp:43-66, .cpp:733-800).
+        (ql/cashflows/cashflows.hpp:43-66, .cpp:781-859).
 
         Nested exactly as in C++. It carries the derivative that
         ``NewtonSafe`` needs (``-modifiedDuration * P``) and runs the
@@ -259,7 +252,7 @@ class CashFlows:
             return InterestRate(y, self._day_counter, self._compounding, self._frequency)
 
         def __call__(self, y: float) -> float:
-            # C++ parity: cashflows.cpp:754-760 — ``NPV - npv_``, in that order.
+            # C++ parity: cashflows.cpp:802-808 — ``NPV - npv_``, in that order.
             npv = CashFlows.npv_yield(
                 self._leg,
                 self._rate(y),
@@ -270,7 +263,7 @@ class CashFlows:
             return npv - self._npv
 
         def derivative(self, y: float) -> float:
-            # C++ parity: cashflows.cpp:762-769.
+            # C++ parity: cashflows.cpp:810-817.
             rate = self._rate(y)
             p = CashFlows.npv_yield(
                 self._leg,
@@ -294,7 +287,7 @@ class CashFlows:
         def _check_sign(self) -> None:
             """Reject a (leg, price) pair for which an IRR is nonsensical.
 
-            C++ parity: cashflows.cpp:771-790 ``IrrFinder::checkSign``.
+            C++ parity: cashflows.cpp:819-859 ``IrrFinder::checkSign``.
             Cash flows of the sign opposite to the market price must be
             present, otherwise no yield reproduces it.
             """
@@ -330,7 +323,7 @@ class CashFlows:
     ) -> float:
         """NPV of a leg against a discount curve.
 
-        C++ parity: ql/cashflows/cashflows.cpp:424-447 ``npv(leg, YieldTermStructure&, ...)``.
+        C++ parity: ql/cashflows/cashflows.cpp:420-443 ``npv(leg, YieldTermStructure&, ...)``.
         """
         if not leg:
             return 0.0
@@ -388,7 +381,7 @@ class CashFlows:
     ) -> float:
         """NPV of a leg against a flat yield curve (InterestRate-based).
 
-        C++ parity: ql/cashflows/cashflows.cpp:811-853 ``npv(leg, InterestRate&, ...)``.
+        C++ parity: ql/cashflows/cashflows.cpp:861-911 ``npv(leg, InterestRate&, ...)``.
         """
         if not leg:
             return 0.0
@@ -397,16 +390,21 @@ class CashFlows:
         discount = 1.0
         last_date = npv_d
         dc = yield_rate.day_counter()
+        in_first_period = True
+        main, exception = _stepwise_yields(yield_rate)
         for cf in leg:
             if cf.has_occurred(settlement_date, include_settlement_date_flows):
                 continue
             amount = cf.amount()
             if cf.trading_ex_coupon(settlement_date):
                 amount = 0.0
-            b = yield_rate.discount_factor(_stepwise_discount_time(cf, dc, npv_d, last_date))
-            discount *= b
-            last_date = cf.date()
+            y_i = _choose(
+                main, exception, yield_rate.compounding(), in_first_period, cf.date(), leg[-1].date()
+            )
+            discount *= y_i.discount_factor(_stepwise_discount_time(cf, dc, npv_d, last_date))
             npv += amount * discount
+            last_date = cf.date()
+            in_first_period = False
         return npv
 
     # ===================================================================
@@ -424,13 +422,13 @@ class CashFlows:
     ) -> float:
         """Basis-Point Sensitivity — derivative of NPV w.r.t. a parallel rate shift.
 
-        C++ parity: ql/cashflows/cashflows.cpp:449-470 ``bps(leg, YieldTermStructure&, ...)``.
+        C++ parity: ql/cashflows/cashflows.cpp:445-466 ``bps(leg, YieldTermStructure&, ...)``.
 
         This implementation foregoes the C++ Visitor-based BPSCalculator
         (visitor dispatch is deferred carve-out in this port) and walks
         the leg directly, summing ``nominal * accrual_period * df`` for
         each Coupon. Non-Coupon cashflows contribute zero (matching the
-        C++ visitor's ``visit(Coupon&)`` body — see cashflows.cpp:400-419).
+        C++ visitor's ``visit(Coupon&)`` body — see cashflows.cpp:398-416).
         """
         if not leg:
             return 0.0
@@ -459,17 +457,23 @@ class CashFlows:
     ) -> float:
         """Duration of a leg.
 
-        C++ parity: ql/cashflows/cashflows.cpp:924-956.
+        C++ parity: ql/cashflows/cashflows.cpp:1003-1035, and the durations at :715-770.
         """
         if not leg:
             return 0.0
         settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
-        if duration_type == Duration.Simple:
-            return _simple_duration_impl(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
-        if duration_type == Duration.Modified:
-            return _modified_duration_impl(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
         if duration_type == Duration.Macaulay:
-            return _macaulay_duration_impl(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
+            qassert.require(rate.compounding() == Compounding.Compounded, "compounded rate required")
+        if duration_type in (Duration.Simple, Duration.Modified, Duration.Macaulay):
+            results = _yield_results(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
+            if results.npv == 0.0:
+                return 0.0
+            if duration_type == Duration.Simple:
+                return results.weighted_time / results.npv
+            modified = -results.first_derivative / results.npv
+            if duration_type == Duration.Modified:
+                return modified
+            return (1.0 + rate.rate() / float(rate.frequency())) * modified
         qassert.fail(f"unknown duration type ({int(duration_type)})")
 
     # ===================================================================
@@ -487,49 +491,15 @@ class CashFlows:
     ) -> float:
         """Convexity — second derivative of NPV w.r.t. yield.
 
-        C++ parity: ql/cashflows/cashflows.cpp:973-1041.
+        C++ parity: ql/cashflows/cashflows.cpp:1052-1073.
         """
         if not leg:
             return 0.0
         settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
-        dc = rate.day_counter()
-        p_val = 0.0
-        t = 0.0
-        d2pdy2 = 0.0
-        r = rate.rate()
-        n = float(rate.frequency())
-        last_date = npv_d
-        for cf in leg:
-            if cf.has_occurred(settlement_date, include_settlement_date_flows):
-                continue
-            c = cf.amount()
-            if cf.trading_ex_coupon(settlement_date):
-                c = 0.0
-            t += _stepwise_discount_time(cf, dc, npv_d, last_date)
-            b = rate.discount_factor(t)
-            p_val += c * b
-            if rate.compounding() == Compounding.Simple:
-                d2pdy2 += c * 2.0 * b * b * b * t * t
-            elif rate.compounding() == Compounding.Compounded:
-                d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
-            elif rate.compounding() == Compounding.Continuous:
-                d2pdy2 += c * b * t * t
-            elif rate.compounding() == Compounding.SimpleThenCompounded:
-                if t <= 1.0 / n:
-                    d2pdy2 += c * 2.0 * b * b * b * t * t
-                else:
-                    d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
-            elif rate.compounding() == Compounding.CompoundedThenSimple:
-                if t > 1.0 / n:
-                    d2pdy2 += c * 2.0 * b * b * b * t * t
-                else:
-                    d2pdy2 += divide(c * b * t * (n * t + 1.0), n * (1.0 + r / n) * (1.0 + r / n))
-            else:
-                qassert.fail(f"unknown compounding convention ({int(rate.compounding())})")
-            last_date = cf.date()
-        if p_val == 0.0:
+        results = _yield_results(leg, rate, include_settlement_date_flows, settlement_date, npv_d)
+        if results.npv == 0.0:
             return 0.0
-        return d2pdy2 / p_val
+        return results.second_derivative / results.npv
 
     # ===================================================================
     # Leg-walking helpers used by the Bond base class
@@ -984,7 +954,7 @@ class CashFlows:
     ) -> float:
         """At-the-money rate reproducing ``target_npv``.
 
-        C++ parity: cashflows.cpp:509-551. ``target_npv=None`` is C++'s
+        C++ parity: cashflows.cpp:505-544. ``target_npv=None`` is C++'s
         ``Null<Real>()``: the target becomes the leg's own NPV minus the
         non-rate-sensitive NPV (i.e. the par coupon). With a target the
         C++ multiplies it by ``discount(npvDate)`` FIRST and only then
@@ -1028,23 +998,34 @@ class CashFlows:
         settlement_date: Date | None = None,
         npv_date: Date | None = None,
     ) -> float:
-        """BPS against a flat yield.
+        """BPS against a flat yield, discounting period by period.
 
-        C++ parity: cashflows.cpp:870-890 — builds a ``FlatForward`` anchored
-        at the settlement date from the ``InterestRate`` and delegates to the
-        discount-curve ``bps``.
+        C++ parity: cashflows.cpp:926-967. The periods are those between coupons: a flow that is
+        not a coupon neither counts nor ends one. Unlike the other functions this one keeps the
+        coupon of a leg that is trading ex-coupon, as C++ does.
         """
         if not leg:
             return 0.0
-        settlement_date, npv_date = _settlement_and_npv_dates(settlement_date, npv_date)
-        flat_rate = FlatForward.from_rate(
-            settlement_date,
-            yield_rate.rate(),
-            yield_rate.day_counter(),
-            yield_rate.compounding(),
-            yield_rate.frequency(),
-        )
-        return cls.bps(leg, flat_rate, include_settlement_date_flows, settlement_date, npv_date)
+        settlement_date, npv_d = _settlement_and_npv_dates(settlement_date, npv_date)
+        bps = 0.0
+        discount = 1.0
+        last_date = npv_d
+        dc = yield_rate.day_counter()
+        in_first_period = True
+        main, exception = _stepwise_yields(yield_rate)
+        for cf in leg:
+            if cf.has_occurred(settlement_date, include_settlement_date_flows):
+                continue
+            if not isinstance(cf, Coupon):
+                continue
+            y_i = _choose(
+                main, exception, yield_rate.compounding(), in_first_period, cf.date(), leg[-1].date()
+            )
+            discount *= y_i.discount_factor(_stepwise_discount_time(cf, dc, npv_d, last_date))
+            bps += cf.nominal() * cf.accrual_period() * discount
+            last_date = cf.date()
+            in_first_period = False
+        return _BASIS_POINT * bps
 
     @classmethod
     def basis_point_value(
@@ -1057,7 +1038,7 @@ class CashFlows:
     ) -> float:
         """Second-order price change for a one-basis-point yield shift.
 
-        C++ parity: cashflows.cpp:1059-1091.
+        C++ parity: cashflows.cpp:1089-1121.
         """
         if not leg:
             return 0.0
@@ -1070,7 +1051,7 @@ class CashFlows:
             leg, yield_rate, include_settlement_date_flows, settlement_date, npv_d
         )
         delta = -modified_duration * npv
-        gamma = (convexity / 100.0) * npv
+        gamma = convexity * npv
         shift = 0.0001
         delta *= shift
         gamma *= shift * shift
@@ -1087,7 +1068,7 @@ class CashFlows:
     ) -> float:
         """Yield change for a one-price-point move.
 
-        C++ parity: cashflows.cpp:1106-1130 — note the ``shift`` is 0.01,
+        C++ parity: cashflows.cpp:1136-1160 — note the ``shift`` is 0.01,
         not 0.0001, and the result is ``shift / (-npv * modifiedDuration)``.
         """
         if not leg:
@@ -1114,7 +1095,7 @@ class CashFlows:
     ) -> float:
         """NPV against ``discount_curve`` shifted by a zero-rate spread.
 
-        C++ parity: cashflows.cpp:1146-1175.
+        C++ parity: cashflows.cpp:1176-1205.
         """
         if not leg:
             return 0.0
@@ -1142,7 +1123,7 @@ class CashFlows:
     ) -> float:
         """Solve for the zero-rate spread reproducing ``npv``.
 
-        C++ parity: cashflows.cpp:1190-1225. The solver is ``Brent`` with a
+        C++ parity: cashflows.cpp:1220-1255. The solver is ``Brent`` with a
         step of 0.01 and the objective is ``npv - NPV(spread)`` — that sign
         order matters for a bracketing solver's first step.
         """
@@ -1181,7 +1162,7 @@ class CashFlows:
     ) -> float:
         """Solve for the yield that reproduces ``target_npv``.
 
-        C++ parity: ql/cashflows/cashflows.cpp:905-923 (``CashFlows::yield``)
+        C++ parity: ql/cashflows/cashflows.cpp:982-1000 (``CashFlows::yield``)
         plus the ``template <typename Solver> yield(solver, ...)`` overload
         at cashflows.hpp:276-292. Defaults to ``NewtonSafe`` exactly as C++
         does; ``solver`` is the Python spelling of the template parameter.

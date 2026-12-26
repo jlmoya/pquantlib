@@ -9,6 +9,7 @@ date_parser module docstring for the documented divergence.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -37,27 +38,14 @@ def test_period_parse_matches_cpp(cpp: dict[str, Any]) -> None:
         assert p.units.name == case["units"], case
 
 
-def test_period_parse_too_short_raises() -> None:
-    with pytest.raises(LibraryException, match="at least 2"):
-        period_parser.parse("")
-    with pytest.raises(LibraryException, match="at least 2"):
-        period_parser.parse("M")
-
-
-def test_period_parse_no_unit_letter_raises() -> None:
-    with pytest.raises(LibraryException, match="unknown"):
-        period_parser.parse("123")
-
-
-def test_period_parse_non_numeric_prefix_raises() -> None:
-    with pytest.raises(LibraryException, match="no numbers"):
-        period_parser.parse("xM")
-
-
-def test_period_parse_unit_only_raises() -> None:
-    # "1Mx" — invalid trailing unit "x"
-    with pytest.raises(LibraryException, match="unknown"):
-        period_parser.parse("1Mx")
+def test_period_parse_odd_texts_match_cpp(cpp: dict[str, Any]) -> None:
+    for case in cpp["period_parse_odd"]:
+        if "message" in case:
+            with pytest.raises(LibraryException, match=f"^{re.escape(case['message'])}$"):
+                period_parser.parse(case["input"])
+        else:
+            p = period_parser.parse(case["input"])
+            assert (p.length, p.units.name) == (case["length"], case["units"]), case
 
 
 # --- DateParser.parse_iso ---------------------------------------------------

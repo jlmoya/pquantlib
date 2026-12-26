@@ -1,6 +1,6 @@
 """Italy — Settlement + Milan Stock Exchange calendars.
 
-# C++ parity: ql/time/calendars/italy.hpp + italy.cpp (v1.42.1).
+# C++ parity: ql/time/calendars/italy.hpp + italy.cpp (v1.44.1).
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ class ItalyMarket(IntEnum):
     # C++ parity: ``Italy::Market`` in ql/time/calendars/italy.hpp.
     """
 
-    Settlement = 0
-    Exchange = 1
+    Settlement = 0  # public holidays, also used for MOT (Mercato Obbligazionario Telematico)
+    Exchange = 1  # old Milan stock-exchange calendar; deprecated in C++ v1.44, use TARGET instead
 
 
 class Italy(WesternCalendar):
@@ -68,6 +68,8 @@ class Italy(WesternCalendar):
             or (day == 2 and m == Month.June and y >= 2000)
             # Assumption
             or (day == 15 and m == Month.August)
+            # Saint Francis of Assisi
+            or (day == 4 and m == Month.October and y >= 2026)
             # All Saints' Day
             or (day == 1 and m == Month.November)
             # Immaculate Conception

@@ -1,4 +1,4 @@
-"""The tests of C++'s test-suite/observable.cpp (v1.43) that need more than an observer and a quote."""
+"""The tests of C++'s test-suite/observable.cpp (v1.44.1) that need more than an observer and a quote."""
 
 from __future__ import annotations
 
@@ -129,3 +129,30 @@ def test_deferred_observer_lifetime() -> None:
     settings.evaluation_date = Date.from_ymd(29, Month.December, 2025)
     settings.enable_updates()
     assert helper.swap() is not None
+
+
+def test_duplicate_registration() -> None:
+    """testDuplicateRegistration: an observer that registers twice is notified once, and unregisters at once."""
+
+    class UpdateCounter:
+        counter = 0
+
+        def update(self) -> None:
+            self.counter += 1
+
+    observable = Observable()
+    first, second = UpdateCounter(), UpdateCounter()
+    observable.register_with(first)
+    observable.register_with(first)
+    observable.register_with(second)
+
+    observable.notify_observers()
+    assert (first.counter, second.counter) == (1, 1)
+
+    observable.unregister_with(first)
+    observable.notify_observers()
+    assert (first.counter, second.counter) == (1, 2)
+
+    observable.register_with(first)
+    observable.notify_observers()
+    assert (first.counter, second.counter) == (2, 3)

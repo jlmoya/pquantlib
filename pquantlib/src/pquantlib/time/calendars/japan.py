@@ -1,6 +1,6 @@
 """Japan calendar.
 
-# C++ parity: ql/time/calendars/japan.hpp + .cpp (v1.42.1).
+# C++ parity: ql/time/calendars/japan.hpp + .cpp (v1.44.1).
 
 Sat+Sun weekend (``WesternCalendar``). The equinox-day calculation
 mirrors the C++ formula verbatim, including its ``Day(double)``
@@ -21,18 +21,11 @@ _EXACT_AUTUMNAL_EQUINOX_TIME: float = 23.09
 _DIFF_PER_YEAR: float = 0.242194
 
 
-def _vernal_equinox_day(year: int) -> int:
-    # C++ ``Day ve = Day(exact_vernal_equinox_time + moving_amount - number_of_leap_years);``
-    moving_amount = (year - 2000) * _DIFF_PER_YEAR
-    number_of_leap_years = (year - 2000) // 4 + (year - 2000) // 100 - (year - 2000) // 400
-    return int(_EXACT_VERNAL_EQUINOX_TIME + moving_amount - number_of_leap_years)
-
-
-def _autumnal_equinox_day(year: int) -> int:
-    # C++ ``Day ae = Day(exact_autumnal_equinox_time + moving_amount - number_of_leap_years);``
-    moving_amount = (year - 2000) * _DIFF_PER_YEAR
-    number_of_leap_years = (year - 2000) // 4 + (year - 2000) // 100 - (year - 2000) // 400
-    return int(_EXACT_AUTUMNAL_EQUINOX_TIME + moving_amount - number_of_leap_years)
+def _equinox_day(equinox_time_2000: float, year: int) -> int:
+    years = year - 2000
+    # As in C++, each quotient is cut towards zero, also for years before 2000.
+    number_of_leap_years = int(years / 4) + int(years / 100) - int(years / 400)
+    return int(equinox_time_2000 + years * _DIFF_PER_YEAR - number_of_leap_years)
 
 
 class Japan(WesternCalendar):
@@ -46,8 +39,8 @@ class Japan(WesternCalendar):
         day = d.day_of_month()
         m = d.month()
         y = d.year()
-        ve = _vernal_equinox_day(y)
-        ae = _autumnal_equinox_day(y)
+        ve = _equinox_day(_EXACT_VERNAL_EQUINOX_TIME, y)
+        ae = _equinox_day(_EXACT_AUTUMNAL_EQUINOX_TIME, y)
 
         return not (
             self._is_weekend(w)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -27,8 +28,8 @@ _CASES: dict[str, Any] = {
 
 
 def _check(action: Callable[[], float], expected: Any) -> None:
-    if expected == "error":
-        with pytest.raises(LibraryException):
+    if isinstance(expected, str):
+        with pytest.raises(LibraryException, match=f"^{re.escape(expected)}$"):
             action()
     else:
         tolerance.tight(action(), expected)
@@ -38,6 +39,13 @@ def _check_factors(c: dict[str, Any]) -> None:
     dc, compounding, f, t = Actual360(), Compounding[c["compounding"]], Frequency(c["frequency"]), c["time"]
     _check(lambda: InterestRate(0.04, dc, compounding, f).compound_factor(t), c["compoundFactor"])
     _check(lambda: InterestRate(-0.01, dc, compounding, f).discount_factor(t), c["discountFactor"])
+    for r, suffix in ((0.04, ""), (-0.01, "OfNegativeRate")):
+
+        def rate(r: float = r) -> InterestRate:
+            return InterestRate(r, dc, compounding, f)
+
+        _check(lambda rate=rate: rate().discount_factor_first_derivative(t), c[f"firstDerivative{suffix}"])
+        _check(lambda rate=rate: rate().discount_factor_second_derivative(t), c[f"secondDerivative{suffix}"])
     _check(lambda: InterestRate.implied_rate(1.03, dc, compounding, f, t).rate(), c["impliedRate"])
     _check(lambda: InterestRate.implied_rate(1.0, dc, compounding, f, t).rate(), c["impliedFromOne"])
 

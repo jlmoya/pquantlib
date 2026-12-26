@@ -76,6 +76,13 @@ namespace {
                     ext::make_shared<SimpleCashFlow>(60.0, Date(16, March, 2026)),
                     ext::make_shared<SimpleCashFlow>(80.0, end)};
         Leg result = coupons(name == "ex-coupon");
+        if (name == "with amounts between the coupons") {
+            // none of the coupons after them starts on the date of the flow before it
+            result.insert(result.begin() + 5, ext::make_shared<SimpleCashFlow>(7.0, Date(20, October, 2026)));
+            result.insert(result.begin() + 2, ext::make_shared<SimpleCashFlow>(-3.0, Date(2, June, 2025)));
+            result.push_back(ext::make_shared<Redemption>(100.0, end + 20));
+            return result;
+        }
         result.push_back(ext::make_shared<Redemption>(100.0, end));
         return result;
     }
@@ -143,7 +150,9 @@ int main() {
         {"act/act ISMA semiannual", InterestRate(0.045, ActualActual(ActualActual::ISMA), Compounded, Semiannual)},
         {"act/365 continuous", InterestRate(0.03, Actual365Fixed(), Continuous, Annual)},
         {"act/360 simple", InterestRate(0.04, Actual360(), Simple, Annual)},
-        {"act/365 simple then quarterly", InterestRate(0.06, Actual365Fixed(), SimpleThenCompounded, Quarterly)}};
+        {"act/365 simple then quarterly", InterestRate(0.06, Actual365Fixed(), SimpleThenCompounded, Quarterly)},
+        {"30/360 semiannual then simple",
+         InterestRate(0.05, Thirty360(Thirty360::BondBasis), CompoundedThenSimple, Semiannual)}};
 
     // a coupon is paid on Monday 17 March 2025 and trades ex-coupon from the 10th; the last one from 8 March 2028
     const std::vector<Date> settlements = {Date(3, March, 2025),   Date(10, March, 2025), Date(14, March, 2025),
@@ -178,7 +187,7 @@ int main() {
                     expected);
     };
 
-    for (const std::string legName : {"ex-coupon", "plain", "amounts"}) {
+    for (const std::string legName : {"ex-coupon", "plain", "amounts", "with amounts between the coupons"}) {
         for (const auto& rate : rates) {
             for (const auto& settlement : settlements)
                 add(legName, rate, settlement - 2, -1, settlement, Date());

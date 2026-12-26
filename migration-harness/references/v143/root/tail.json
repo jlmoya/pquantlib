@@ -396,7 +396,7 @@
     "pinned_restore": {"evaluation_date": 45823, "include_reference_date_events": false, "include_todays_cash_flows": null, "enforces_todays_historic_fixings": false},
     "optional_false_restore": false,
     "optional_unset_restore": null,
-    "unset_entry_restores_to_today": true
+    "unset_entry_restores_to_unset": true
   },
   "rebated_exercise": {
     "bermudan_date_serials": [45764, 45777, 46015],
