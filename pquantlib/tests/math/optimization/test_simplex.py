@@ -3,23 +3,11 @@
 Reference: ``migration-harness/references/v143/math/optimization.json``,
 block C.
 
-The converged POINT, the evaluation count and the ``EndCriteria.Type`` are
-asserted EXACT. That is not optimism: ``Simplex`` only ever calls
-``Problem.value`` and does arithmetic on vertex coordinates, so the whole
-reflect / expand / contract / shrink sequence is reproduced operation for
-operation — including the initial simplex built through
-``Constraint.update``, the ``computeSimplexSize`` stopping rule, and both
-exit paths. The reported f(x) is TIGHT rather than EXACT because the probe's
-Rosenbrock objective is compiled with FP contraction; see the inline comment
-in ``test_simplex_matches_cpp_exactly``.
-
-This replaces an earlier scipy-backed implementation. Measured against this
-same reference, that version agreed on the converged ``x`` to ~1e-12 on
-well-conditioned problems but differed in function-evaluation count on 6 of
-these 8 cases (319 vs 149 on the box-constrained one), followed a completely
-different iterate path (max|dx| = 0.70 at a truncated cap of 20 iterations),
-and landed 6.6e-5 away in ``x`` once ``root_epsilon`` was loosened to 1e-4 —
-i.e. exactly where a real calibration would sit.
+The comparisons are exact: ``Simplex`` only ever calls ``Problem.value`` and
+does arithmetic on vertex coordinates, so the whole reflect / expand /
+contract / shrink sequence is reproduced operation for operation — including
+the initial simplex built through ``Constraint.update``, the
+``computeSimplexSize`` stopping rule, and both exit paths.
 """
 
 from __future__ import annotations
@@ -144,13 +132,7 @@ def test_simplex_matches_cpp_exactly(name: str, cpp: dict[str, Any]) -> None:
 
     for got, expected in zip(problem.current_value, cpp[f"{name}_x"], strict=True):
         tolerance.exact(float(got), float(expected))
-    # ``x`` is bit-exact but the REPORTED objective is only TIGHT: the probe's
-    # Rosenbrock ``value`` contains ``x[i+1] - x[i]*x[i]``, which clang
-    # contracts into a single fused multiply-add (one rounding instead of
-    # two). That last-bit difference never flips a simplex comparison, so the
-    # vertex sequence is identical while the published f(x) can differ by an
-    # ulp.
-    tolerance.tight(problem.function_value, float(cpp[f"{name}_f"]))
+    tolerance.exact(problem.function_value, float(cpp[f"{name}_f"]))
     assert int(ec_type) == cpp[f"{name}_ec"]
     assert problem.function_evaluation == cpp[f"{name}_nfev"]
     # Simplex never touches the gradient.
@@ -192,8 +174,7 @@ def test_simplex_trajectory_matches_cpp(cpp: dict[str, Any]) -> None:
                 float(problem.current_value[i]),
                 float(cpp["simplex_traj_x"][dim * step + i]),
             )
-        # TIGHT for f, EXACT for x — see test_simplex_matches_cpp_exactly.
-        tolerance.tight(problem.function_value, float(cpp["simplex_traj_f"][step]))
+        tolerance.exact(problem.function_value, float(cpp["simplex_traj_f"][step]))
         assert int(ec_type) == cpp["simplex_traj_ec"][step]
         assert problem.function_evaluation == cpp["simplex_traj_nfev"][step]
 

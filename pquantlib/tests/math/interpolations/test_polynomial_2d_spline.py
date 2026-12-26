@@ -35,25 +35,21 @@ def _make() -> Polynomial2DSpline:
     return Polynomial2DSpline(xs, ys, z)
 
 
-def test_pillars_tight(cpp: dict[str, Any]) -> None:
+def test_pillars_match_cpp(cpp: dict[str, Any]) -> None:
     # At the grid pillars, the parabolic-then-spline construction must
-    # reproduce the input surface to TIGHT (both 1-D interpolations are
-    # exact at their nodes).
+    # reproduce the input surface (both 1-D interpolations are exact at
+    # their nodes).
     s = _make()
     tolerance.tight(s(1.0, 0.01), cpp["poly2d_pillar_x1_y0.01"])
     tolerance.tight(s(3.0, 0.02), cpp["poly2d_pillar_x3_y0.02"])
     tolerance.tight(s(5.0, 0.04), cpp["poly2d_pillar_x5_y0.04"])
 
 
-def test_interior_loose(cpp: dict[str, Any]) -> None:
-    # Interior (off-grid) points: LOOSE — the exact value depends on the
-    # parabolic Hermite slopes and the natural-cubic-spline coefficients,
-    # which we reproduce from the C++ algorithm but accumulate fp
-    # differently (numpy vectorised vs C++ scalar; scipy spline solve).
+def test_interior_matches_cpp(cpp: dict[str, Any]) -> None:
     s = _make()
-    tolerance.loose(s(2.5, 0.025), cpp["poly2d_interior_x2.5_y0.025"])
-    tolerance.loose(s(4.2, 0.015), cpp["poly2d_interior_x4.2_y0.015"])
-    tolerance.loose(s(1.5, 0.035), cpp["poly2d_interior_x1.5_y0.035"])
+    tolerance.tight(s(2.5, 0.025), cpp["poly2d_interior_x2.5_y0.025"])
+    tolerance.tight(s(4.2, 0.015), cpp["poly2d_interior_x4.2_y0.015"])
+    tolerance.tight(s(1.5, 0.035), cpp["poly2d_interior_x1.5_y0.035"])
 
 
 def test_pillars_reproduce_input() -> None:
@@ -64,7 +60,7 @@ def test_pillars_reproduce_input() -> None:
     for y in ys:
         for x in xs:
             expected = 100.0 * y * y + 5.0 * x + 2.0 * y * x
-            tolerance.loose(s(x, y), expected)
+            tolerance.tight(s(x, y), expected)
 
 
 def test_extrapolation_allowed_by_default_in_value() -> None:

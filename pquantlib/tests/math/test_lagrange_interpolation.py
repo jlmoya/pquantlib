@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from pquantlib.math.interpolations.lagrange_interpolation import LagrangeInterpolation
-from pquantlib.testing.tolerance import loose, tight
+from pquantlib.testing.tolerance import tight
 
 
 def _quad_interp() -> LagrangeInterpolation:
@@ -46,7 +46,7 @@ def test_value_with_fresh_y() -> None:
 def test_derivative_of_quadratic() -> None:
     f = _quad_interp()
     # d/dx x^2 = 2x
-    loose(f.derivative(1.5), 3.0)
-    loose(f.derivative(2.5), 5.0)
+    tight(f.derivative(1.5), 3.0)
+    tight(f.derivative(2.5), 5.0)
     # at a node
-    loose(f.derivative(2.0), 4.0)
+    tight(f.derivative(2.0), 4.0)

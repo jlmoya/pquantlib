@@ -7,17 +7,8 @@ sections ``seed_generator``, ``mt19937_by_array``,
 ``cl_gaussian_rng``, ``pseudo_random``, ``poisson_pseudo_random``,
 ``low_discrepancy``.
 
-Two tiers appear here, and the split is not arbitrary:
-
-* **EXACT** wherever the value is a uniform deviate or an integer. Those come
-  out of shifts, XORs and one exact division by a power of two.
-* **TIGHT** wherever the value has been through ``InverseCumulativeNormal``.
-  Both sides evaluate the *same* Acklam rational approximation with the same
-  constants (C++ leaves its optional Halley refinement ``#ifdef``-ed out), so
-  the only difference is that the C++ Release build contracts the Horner
-  multiply-adds into FMAs and Python cannot. Measured over these cases the
-  discrepancy peaks at ~5e-15 relative; TIGHT's 1e-12 is a 200x margin and is
-  not tuned to the data.
+The comparison is exact wherever the value is a uniform deviate or an integer:
+those come out of shifts, XORs and one exact division by a power of two.
 """
 
 from __future__ import annotations
@@ -136,7 +127,7 @@ def test_random_sequence_generator_rejects_zero_dimension() -> None:
 
 
 def test_inverse_cumulative_rng_tight(cpp: dict[str, Any]) -> None:
-    """Gaussian draws — TIGHT because of FMA contraction (see module docstring)."""
+    """Gaussian draws."""
     for case in cpp["inverse_cumulative_rng"]:
         g = InverseCumulativeRng(MersenneTwisterUniformRng(case["seed"]))
         for expected in case["draws"]:

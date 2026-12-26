@@ -124,21 +124,14 @@ def test_projected_cost_function_is_also_a_projection(cpp: dict[str, Any]) -> No
 def test_projected_cost_function_inherits_the_finite_difference_gradient(
     cpp: dict[str, Any],
 ) -> None:
-    """Only ``value``/``values`` are overridden; ``gradient`` falls through.
-
-    LOOSE tier: the inherited gradient is a central difference with
-    ``h = 1e-8``, so its rounding floor is ``|f| * 2^-53 / (2h)``, i.e. about
-    ``|f| * 5.5e-9`` in absolute terms. With ``|f|`` around 5 here that is a
-    few times 1e-8 relative in the worst case; the observed difference is well
-    inside LOOSE.
-    """
+    """Only ``value``/``values`` are overridden; ``gradient`` falls through."""
     pcf = ProjectedCostFunction(
         RosenbrockResiduals(), _arr(cpp["pcf_base"]), [False, True]
     )
     grad = np.zeros(1, dtype=np.float64)
     pcf.gradient(grad, _arr(cpp["pcf_free"]))
     for a, b in zip(grad, cpp["pcf_gradient"], strict=True):
-        tolerance.loose(float(a), float(b))
+        tolerance.tight(float(a), float(b))
 
 
 def test_projected_cost_function_from_an_existing_projection(

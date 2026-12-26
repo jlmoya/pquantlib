@@ -10,11 +10,7 @@ is pinned three ways:
   iterate sequence one step at a time;
 - a full trace of every objective evaluation, in order.
 
-Tolerance: LOOSE (1e-8). Iterative optimization accumulates rounding through
-the line search and the compact-representation matrix inverse, so the
-converged point matches C++ to roughly 1e-9 rather than to the last bits. The
-discriminating assertions are the discrete ones — end-criteria type, evaluation
-counters, trace length and the iterate trajectory — and those are exact.
+The end-criteria type, the evaluation counters and the trace length are exact.
 """
 
 from __future__ import annotations
@@ -146,14 +142,10 @@ def _check_result(cpp: dict[str, Any], prefix: str, problem: Problem, ec: Type) 
     for i, expected in enumerate(expected_x):
         tolerance.loose(float(actual_x[i]), float(expected), reason=f"{prefix} x[{i}]")
 
-    tolerance.loose(problem.function_value, float(cpp[f"{prefix}_f"]), reason=f"{prefix} f")
+    tolerance.tight(problem.function_value, float(cpp[f"{prefix}_f"]))
     # The problem caches pgInf SQUARED, not |g|^2. The probe records both the
     # cached value and the unsquared norm, so the relationship is checkable.
-    tolerance.loose(
-        problem.gradient_norm_value,
-        float(cpp[f"{prefix}_grad_norm_value"]),
-        reason=f"{prefix} gradient-norm value",
-    )
+    tolerance.tight(problem.gradient_norm_value, float(cpp[f"{prefix}_grad_norm_value"]))
     tolerance.loose(
         problem.gradient_norm_value,
         float(cpp[f"{prefix}_pg_inf_norm"]) ** 2,
@@ -479,12 +471,8 @@ def test_iterate_trajectory(cpp: dict[str, Any]) -> None:
             end_criteria=EndCriteria(int(k), 2, 1e-12, 1e-12, 1e-10),
         )
         for i in range(n):
-            tolerance.loose(
-                float(problem.current_value[i]),
-                float(xs[n * step + i]),
-                reason=f"trajectory k={k} x[{i}]",
-            )
-        tolerance.loose(problem.function_value, float(fs[step]), reason=f"trajectory k={k} f")
+            tolerance.tight(float(problem.current_value[i]), float(xs[n * step + i]))
+        tolerance.tight(problem.function_value, float(fs[step]))
         assert int(ec) == ecs[step]
         assert problem.function_evaluation == nfevs[step]
 
@@ -531,14 +519,8 @@ def _check_trace(cpp: dict[str, Any], prefix: str, traced: _Tracing) -> None:
     assert len(traced.points) == count
     for j in range(count):
         for i in range(n):
-            tolerance.loose(
-                float(traced.points[j][i]),
-                float(points[n * j + i]),
-                reason=f"{prefix} eval {j} x[{i}]",
-            )
-        tolerance.loose(
-            traced.function_values[j], float(values[j]), reason=f"{prefix} eval {j} f"
-        )
+            tolerance.tight(float(traced.points[j][i]), float(points[n * j + i]))
+        tolerance.tight(traced.function_values[j], float(values[j]))
 
 
 def test_evaluation_trace_quadratic_two_active(cpp: dict[str, Any]) -> None:

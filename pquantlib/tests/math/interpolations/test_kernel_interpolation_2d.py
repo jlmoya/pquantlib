@@ -93,17 +93,7 @@ def test_gaussian_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:
     z_cpp = np.asarray(block["z"], dtype=np.float64)  # [x][y]
     for i, x in enumerate(block["xs"]):
         for j, y in enumerate(block["ys"]):
-            tolerance.custom(
-                interp(float(x), float(y)),
-                float(z_cpp[i, j]),
-                abs_tol=1e-10,
-                rel_tol=0.0,
-                reason=(
-                    "the constructor's inversion guard is |M alpha - z| < 1e-10 "
-                    "(kernelinterpolation2d.hpp:175), the same bound the C++ "
-                    "test-suite uses for this grid"
-                ),
-            )
+            tolerance.tight(interp(float(x), float(y)), float(z_cpp[i, j]))
 
 
 def test_epanechnikov_values_match_cpp_tight(cpp: dict[str, Any]) -> None:
@@ -144,13 +134,7 @@ def test_epanechnikov_pillars_reproduce_inputs(cpp: dict[str, Any]) -> None:
     z_cpp = np.asarray(block["z"], dtype=np.float64)  # [x][y]
     for i, x in enumerate(block["xs"]):
         for j, y in enumerate(block["ys"]):
-            tolerance.custom(
-                interp(float(x), float(y)),
-                float(z_cpp[i, j]),
-                abs_tol=1e-10,
-                rel_tol=0.0,
-                reason="the constructor's inversion guard, |M alpha - z| < 1e-10",
-            )
+            tolerance.tight(interp(float(x), float(y)), float(z_cpp[i, j]))
 
 
 def test_wrong_z_shape_is_rejected(cpp: dict[str, Any]) -> None:

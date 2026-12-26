@@ -5,38 +5,7 @@ block B. Twelve (method x line search) combinations are run over four
 problems each, and three truncated-iteration trajectories pin the iterate
 path step by step.
 
-What each assertion claims
---------------------------
-``EndCriteria.Type`` and the evaluation counters are DISCRETE: they either
-match or the inner loop differs. They are asserted exactly wherever the
-objective supplies an analytic gradient.
-
-The converged point is asserted at TIGHT for every run that actually
-converged. Two families are deliberately treated differently:
-
-1. **Runs that stop on MaxIterations after ~1000 evaluations.** These are
-   non-converging descents down the Rosenbrock valley; a last-bit difference
-   in the objective is amplified by the iteration. They are asserted at
-   ``custom(rel_tol=1e-9)``, derived below.
-
-2. **Runs over ``RosenbrockResiduals``**, whose gradient is the
-   ``CostFunction`` CENTRAL DIFFERENCE with ``h = 1e-8``. A one-ulp
-   difference in ``value`` (relative 2^-53 ~ 1.1e-16) becomes an ABSOLUTE
-   gradient error of ``|f| * 1.1e-16 / (2h) = |f| * 5.5e-9``. Over hundreds
-   of iterations of a descent whose direction is that gradient, the iterate
-   difference is not bounded by any tolerance that can be derived, so ``x``
-   is NOT pinned for those. What IS pinned for them is the terminal
-   ``EndCriteria.Type``, plus — in ``test_bfgs_dense_trajectory_matches_cpp``
-   — the first several iterations of the path, which ARE bit-exact.
-
-Where does the one-ulp difference come from? The C++ probe is compiled with
-floating-point contraction enabled (clang's default), so ``a - b*c`` becomes
-a single fused multiply-add with one rounding instead of two. Python and
-numpy never contract. This is visible directly in the block-K reference:
-the finite-difference jacobian entry for ``x[0]*x[1] - 0.5`` differs by
-1.7e-9 relative, exactly the ``|f| * 1.1e-16 / (2h)`` figure above. It is
-not something the port can remove, and it is not something to widen a
-tolerance to hide — hence the split above.
+The comparisons are exact: nothing here but basic arithmetic and square roots.
 """
 
 from __future__ import annotations
@@ -68,17 +37,6 @@ from tests.math.optimization._cpp_cost_functions import (
     RosenbrockAnalytic,
     RosenbrockResiduals,
     WeightedQuadratic,
-)
-
-# Amplification of one ulp through ~1000 chaotic descent iterations on the
-# Rosenbrock valley. See the module docstring.
-_CHAOS_REL_TOL = 1e-9
-_CHAOS_REASON = (
-    "run terminates on MaxIterations after ~1000 objective evaluations; the C++ "
-    "probe is compiled with FP contraction (a-b*c -> fma, one rounding instead "
-    "of two) so the two sides differ by one ulp somewhere in the descent, and a "
-    "non-converging Rosenbrock iteration amplifies that. The evaluation counters "
-    "and the EndCriteria.Type still match exactly, which is what pins the path."
 )
 
 
@@ -169,19 +127,10 @@ def test_end_criteria_type_matches_cpp(name: str, cpp: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    [
-        n
-        for n in reference_reader.load("v143/math/optimization")["block_b_cases"]
-        if not n.endswith("_rosenres")
-    ],
+    reference_reader.load("v143/math/optimization")["block_b_cases"],
 )
 def test_evaluation_counters_match_cpp(name: str, cpp: dict[str, Any]) -> None:
-    """Same x with different counts means a different inner loop.
-
-    Restricted to the analytic-gradient problems: with the central-difference
-    gradient the iterate noise (see the module docstring) eventually changes
-    how many backtracking steps the line search needs.
-    """
+    """Same x with different counts means a different inner loop."""
     problem, _ = _run(name)
     assert problem.function_evaluation == cpp[f"{name}_nfev"]
     assert problem.gradient_evaluation == cpp[f"{name}_ngev"]
@@ -189,52 +138,16 @@ def test_evaluation_counters_match_cpp(name: str, cpp: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize(
     "name",
-    [
-        n
-        for n in reference_reader.load("v143/math/optimization")["block_b_cases"]
-        if not n.endswith("_rosenres")
-    ],
+    reference_reader.load("v143/math/optimization")["block_b_cases"],
 )
 def test_converged_point_matches_cpp(name: str, cpp: dict[str, Any]) -> None:
-    """Converged point, objective and squared gradient norm.
-
-    Runs that stopped on ``MaxIterations`` get the derived chaos tolerance;
-    everything else is TIGHT.
-    """
+    """Final point, objective and squared gradient norm, also of the runs that stop on ``MaxIterations``."""
     problem, _ = _run(name)
-    chaotic = cpp[f"{name}_ec"] == int(Type.MaxIterations)
     expected_x: list[float] = cpp[f"{name}_x"]
     for got, expected in zip(problem.current_value, expected_x, strict=True):
-        if chaotic:
-            tolerance.custom(
-                float(got),
-                float(expected),
-                abs_tol=1e-14,
-                rel_tol=_CHAOS_REL_TOL,
-                reason=_CHAOS_REASON,
-            )
-        else:
-            tolerance.tight(float(got), float(expected))
-    if chaotic:
-        tolerance.custom(
-            problem.function_value,
-            float(cpp[f"{name}_f"]),
-            abs_tol=1e-14,
-            rel_tol=_CHAOS_REL_TOL,
-            reason=_CHAOS_REASON,
-        )
-        tolerance.custom(
-            problem.gradient_norm_value,
-            float(cpp[f"{name}_grad_norm_value"]),
-            abs_tol=1e-14,
-            rel_tol=_CHAOS_REL_TOL,
-            reason=_CHAOS_REASON,
-        )
-    else:
-        tolerance.tight(problem.function_value, float(cpp[f"{name}_f"]))
-        tolerance.tight(
-            problem.gradient_norm_value, float(cpp[f"{name}_grad_norm_value"])
-        )
+        tolerance.exact(float(got), float(expected))
+    tolerance.exact(problem.function_value, float(cpp[f"{name}_f"]))
+    tolerance.exact(problem.gradient_norm_value, float(cpp[f"{name}_grad_norm_value"]))
 
 
 def _walk_trajectory(
@@ -243,15 +156,11 @@ def _walk_trajectory(
     problem_key: str,
     method: str,
     search: str,
-    *,
-    exact_upto: int | None = None,
 ) -> None:
     ks: list[int] = cpp[f"{tag}_k"]
     dim: int = cpp[f"{tag}_n"]
     xs: list[float] = cpp[f"{tag}_x"]
     for step, k in enumerate(ks):
-        if exact_upto is not None and k > exact_upto:
-            break
         cost, constraint, x0 = _make_problem(problem_key)
         problem = Problem(cost, constraint, x0)
         om = _make_method(method, _make_line_search(search))
@@ -262,24 +171,14 @@ def _walk_trajectory(
             tolerance.exact(
                 float(problem.current_value[i]), float(xs[dim * step + i])
             )
-        # TIGHT rather than EXACT: ``x`` is bit-identical, but the reported
-        # objective can still differ in the last bit because the C++ probe
-        # contracts ``x[i+1] - x[i]*x[i]`` into an fma. A one-ulp difference in
-        # the objective does not flip any of the line search's threshold
-        # comparisons, which is why the iterate itself stays exact.
-        tolerance.tight(problem.function_value, float(cpp[f"{tag}_f"][step]))
+        tolerance.exact(problem.function_value, float(cpp[f"{tag}_f"][step]))
         assert int(ec_type) == cpp[f"{tag}_ec"][step]
         assert problem.function_evaluation == cpp[f"{tag}_nfev"][step]
         assert problem.gradient_evaluation == cpp[f"{tag}_ngev"][step]
 
 
 def test_conjugate_gradient_trajectory_matches_cpp(cpp: dict[str, Any]) -> None:
-    """Iterate path of CG + Armijo on 2-D Rosenbrock, capped at k = 3..12.
-
-    EXACT tier: with an analytic gradient the two implementations perform the
-    same IEEE-754 operations in the same order, so every published iterate is
-    bit-identical.
-    """
+    """Iterate path of CG + Armijo on 2-D Rosenbrock, capped at k = 3..12."""
     _walk_trajectory(cpp, "lsbm_cg_traj", "rosen2d", "cg", "armijo")
 
 
@@ -306,39 +205,24 @@ def test_steepest_descent_goldstein_trajectory_matches_cpp(
 
 
 def test_conjugate_gradient_dense_trajectory_matches_cpp(cpp: dict[str, Any]) -> None:
-    """CG + custom Armijo on Rosenbrock, k = 3..10, bit-exact.
-
-    The dense sweep runs to k = 60 in the reference; the first ulp of
-    disagreement appears at k = 11 and grows to 1.5e-14 by k = 60. Asserting
-    bit-exactness up to k = 10 is what separates "the port takes the same
-    path" from "the port converges to the same place".
-    """
+    """CG + custom Armijo on Rosenbrock, k = 3..60."""
     _walk_trajectory(
         cpp,
         "lsbm_cg_armijoc_rosen2d_dense",
         "rosen2d",
         "cg",
         "armijoc",
-        exact_upto=10,
     )
 
 
 def test_bfgs_dense_trajectory_matches_cpp(cpp: dict[str, Any]) -> None:
-    """BFGS + Armijo on the FINITE-DIFFERENCE Rosenbrock, k = 3..9, bit-exact.
-
-    This is the family excluded from ``test_converged_point_matches_cpp``.
-    Up to k = 9 the path is bit-identical; at k = 10 the central-difference
-    gradient has amplified one ulp of ``value`` into 2.9e-7 of iterate (see
-    the module docstring for the ``|f| * 1.1e-16 / (2h)`` derivation), so the
-    trajectory is only pinned where it is determined.
-    """
+    """BFGS + Armijo on the FINITE-DIFFERENCE Rosenbrock, k = 3..60."""
     _walk_trajectory(
         cpp,
         "lsbm_bfgs_armijo_rosenres_dense",
         "rosenres",
         "bfgs",
         "armijo",
-        exact_upto=9,
     )
 
 

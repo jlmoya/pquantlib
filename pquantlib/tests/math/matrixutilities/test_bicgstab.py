@@ -47,13 +47,7 @@ def test_iterations_match_cpp_exactly(cpp: dict[str, Any]) -> None:
 
 
 def test_solution_matches_cpp(cpp: dict[str, Any]) -> None:
-    """The solution vector matches C++ to TIGHT.
-
-    Both sides apply the same operator with the same summation order (see
-    ``_krylov_helpers.matvec``) and run the same recurrence, so the only
-    divergence is FMA contraction inside the compiled C++ dot products,
-    amplified by the condition number of the (well-conditioned) test systems.
-    """
+    """The solution vector matches C++."""
     for case in cpp["bicgstab"]:
         result, _ = _solve(case)
         expected = [float(e) for e in case["x"]]
@@ -63,15 +57,7 @@ def test_solution_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_final_error_matches_cpp(cpp: dict[str, Any]) -> None:
-    """The reported relative residual matches C++ to TIGHT.
-
-    TIGHT passes here on its *absolute* arm, and that is the honest reading:
-    ``error = ||r|| / ||b||`` is carried by a recurrence whose terms are
-    ``O(1)`` while ``||r||`` decays to ``1e-10`` or below, so the quantity is
-    cancellation-dominated and its **relative** accuracy is only
-    ``eps * ||b|| / ||r||``. What is reproducible — and what the caller acts
-    on — is its absolute size, which agrees to well inside ``1e-14``.
-    """
+    """The reported relative residual matches C++."""
     for case in cpp["bicgstab"]:
         result, _ = _solve(case)
         tolerance.tight(result.error, float(case["error"]), reason=case["name"])
@@ -79,14 +65,7 @@ def test_final_error_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_operator_call_trace_matches_cpp(cpp: dict[str, Any]) -> None:
-    """Every operator and preconditioner call is made, in order, on the same vector.
-
-    Asserted at LOOSE: the later Krylov directions are formed by differencing
-    nearly-parallel vectors, so their norms carry a cancellation amplification
-    of ``||A x|| / ||r_k||``, which grows as the residual decays. The
-    *sequence* — how many calls, in what order, with what magnitudes — is the
-    discriminating content and is preserved far beyond ``1e-8``.
-    """
+    """Every operator and preconditioner call is made, in order, on the same vector."""
     for case in cpp["bicgstab"]:
         _, ops = _solve(case)
         expected_a = [float(e) for e in case["a_call_norms"]]
@@ -94,9 +73,9 @@ def test_operator_call_trace_matches_cpp(cpp: dict[str, Any]) -> None:
         assert len(ops.a_norms) == len(expected_a), case["name"]
         assert len(ops.m_norms) == len(expected_m), case["name"]
         for i, exp in enumerate(expected_a):
-            tolerance.loose(ops.a_norms[i], exp, reason=f"{case['name']} A[{i}]")
+            tolerance.tight(ops.a_norms[i], exp)
         for i, exp in enumerate(expected_m):
-            tolerance.loose(ops.m_norms[i], exp, reason=f"{case['name']} M[{i}]")
+            tolerance.tight(ops.m_norms[i], exp)
 
 
 def test_zero_rhs_short_circuits(cpp: dict[str, Any]) -> None:

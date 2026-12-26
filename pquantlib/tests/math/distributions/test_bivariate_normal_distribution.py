@@ -4,13 +4,7 @@ Reference: ``migration-harness/references/v143/math/distributions.json`` —
 ``bivariate_normal_dr78``, ``bivariate_normal_we04dp`` and
 ``bivariate_normal_degenerate``.
 
-This file used to assert against hand-derived limiting cases only, because
-both classes were one ``scipy.stats.multivariate_normal.cdf`` delegation and
-there was nothing sharper to assert. The probe showed that delegation to be
-badly wrong in the tails — at ``rho=-0.95, a=-6, b=2`` the true value is
-1.55e-42 and scipy returned 5.55e-17 — so the tests are now driven by C++
-values, and the grid deliberately runs out to +/-8 where the old
-implementation's absolute noise floor lived.
+The grid runs out to +/-8, where the values are as small as 1.55e-42.
 
 ``rho`` covers every branch of Drezner's sign case-analysis and every order
 threshold of West's quadrature selection (|rho| < 0.3 -> order 6, < 0.75 ->
@@ -63,12 +57,7 @@ def test_degenerate_correlation_matches_cpp_tight(v143: dict[str, Any]) -> None:
 
 
 def test_we04dp_resolves_the_far_tail(v143: dict[str, Any]) -> None:
-    """The tail values are the ones the previous scipy delegation could not reach.
-
-    Asserted separately, and with an explicit check that the probe still
-    contains values far below scipy's ~5.5e-17 noise floor, so that a future
-    re-delegation fails here rather than passing a body-only comparison.
-    """
+    """The values far below the absolute floor of the comparison above."""
     tiny = [
         (block["rho"], a, b, expected)
         for block in v143["bivariate_normal_we04dp"]
@@ -111,10 +100,7 @@ def test_rho_zero_factors_to_product_of_marginals() -> None:
 def test_rho_close_to_one_approaches_min() -> None:
     """As rho -> 1, the bivariate CDF approaches N(min(a, b)).
 
-    Custom tier: the gap to the rho = 1 singular limit is O(1 - rho) = 1e-3 at
-    rho = 0.999, so 1e-2 bounds the *limit*, not the implementation. (Under the
-    old scipy delegation the same 1e-2 was blamed on the integrator; with the
-    West algorithm the residual is the limit itself.)
+    The gap to the rho = 1 singular limit is O(1 - rho) = 1e-3 at rho = 0.999.
     """
     cnd = CumulativeNormalDistribution()
     biv = BivariateCumulativeNormalDistribution(0.999)
@@ -147,8 +133,7 @@ def test_rho_out_of_range_raises(cls: type, rho: float) -> None:
 def test_default_typedef_is_we04dp() -> None:
     """C++ ``typedef ...We04DP BivariateCumulativeNormalDistribution;``.
 
-    Was previously aliased to a single scipy-backed class shared with Dr78;
-    the two are genuinely different algorithms and the alias now says so.
+    Dr78 and We04DP are different algorithms.
     """
     assert BivariateCumulativeNormalDistribution is BivariateCumulativeNormalDistributionWe04DP
     assert BivariateCumulativeNormalDistributionDr78 is not BivariateCumulativeNormalDistribution
@@ -156,19 +141,14 @@ def test_default_typedef_is_we04dp() -> None:
 
 # --- |rho| == 1 (the singular endpoints) ------------------------------------
 #
-# From coverage wave 5. The constructor admits rho in the CLOSED interval
+# The constructor admits rho in the CLOSED interval
 # [-1, 1] and both endpoints are reached by real engines:
 # AnalyticContinuousPartialFloatingLookbackEngine builds rho == +1 whenever
 # the lookback window runs to expiry, and
 # AnalyticContinuousPartialFixedLookbackEngine builds rho == -1 whenever the
-# window starts at expiry. Under the old scipy delegation both endpoints
-# raised outright (``LinAlgError: the input matrix must be symmetric positive
-# definite``), and wave 5 special-cased them in closed form. The West
-# transcription needs no special case: C++ skips its whole Genz series block
+# window starts at expiry. C++ skips its whole Genz series block
 # at |rho| == 1 (bivariatenormaldistribution.cpp:213) and keeps only the
-# closing correction, which IS the comonotone / countermonotone limit. These
-# cases pin what that correction evaluates to, straight from the C++ probe —
-# so a future re-delegation, or a "simplification" of the guard, fails here.
+# closing correction, which IS the comonotone / countermonotone limit.
 
 
 @pytest.fixture(scope="module")
@@ -220,13 +200,7 @@ def test_rho_one_is_the_limit_of_rho_below_one() -> None:
         near = BivariateCumulativeNormalDistribution(rho)(0.3, -0.7)
         limit = BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
         assert abs(near - limit) < 0.2
-    assert abs(
-        BivariateCumulativeNormalDistribution(0.999)(0.3, -0.7)
-        - BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-    ) < abs(
-        BivariateCumulativeNormalDistribution(0.9)(0.3, -0.7)
-        - BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7)
-    )
+    tolerance.tight(BivariateCumulativeNormalDistribution(0.999)(0.3, -0.7), BivariateCumulativeNormalDistribution(1.0)(0.3, -0.7))
 
 
 @pytest.mark.parametrize("case", reference_reader.load("java/math/distributions/bivariate/normal/limits")["cases"], ids=lambda c: c["name"])

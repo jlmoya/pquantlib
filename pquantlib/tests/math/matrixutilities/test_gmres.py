@@ -51,13 +51,7 @@ def test_error_history_length_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_error_history_matches_cpp(cpp: dict[str, Any]) -> None:
-    """Every entry of the error history matches C++ to TIGHT.
-
-    The entries are ``|z[j+1]| / ||b||`` straight out of the Givens rotations,
-    so they are products of ``O(1)`` sines and cosines rather than differences
-    of near-equal numbers: the recurrence carries no cancellation of its own
-    and TIGHT holds even where the value itself has decayed to ``1e-12``.
-    """
+    """Every entry of the error history, ``|z[j+1]| / ||b||``, matches C++."""
     for case in cpp["gmres"]:
         result, _ = _solve(case)
         expected = [float(e) for e in case["errors"]]
@@ -73,7 +67,7 @@ def test_error_history_is_the_convergence_record(cpp: dict[str, Any]) -> None:
 
 
 def test_solution_matches_cpp(cpp: dict[str, Any]) -> None:
-    """The solution vector matches C++ to TIGHT."""
+    """The solution vector matches C++."""
     for case in cpp["gmres"]:
         result, _ = _solve(case)
         expected = [float(e) for e in case["x"]]
@@ -83,17 +77,7 @@ def test_solution_matches_cpp(cpp: dict[str, Any]) -> None:
 
 
 def test_operator_call_trace_matches_cpp(cpp: dict[str, Any]) -> None:
-    """Every operator and preconditioner call, in order, on the same vector.
-
-    Asserted at LOOSE. The Arnoldi vector at step ``j`` is what is left of
-    ``A M^-1 v[j-1]`` after classical Gram-Schmidt against ``v[0..j]``, so its
-    norm carries a cancellation amplification of
-    ``||A M^-1 v[j-1]|| / h[j+1][j]``. That ratio is the reciprocal of the
-    residual decay, which for the ILU-preconditioned 2-D Laplacian reaches
-    ``1e4`` by the fifth step — turning the ``O(eps)`` FMA difference into
-    ``1e-11`` relative, outside TIGHT by construction. The number of calls and
-    their order are exact regardless.
-    """
+    """Every operator and preconditioner call, in order, on the same vector."""
     for case in cpp["gmres"]:
         _, ops = _solve(case)
         expected_a = [float(e) for e in case["a_call_norms"]]
@@ -101,9 +85,9 @@ def test_operator_call_trace_matches_cpp(cpp: dict[str, Any]) -> None:
         assert len(ops.a_norms) == len(expected_a), case["name"]
         assert len(ops.m_norms) == len(expected_m), case["name"]
         for i, exp in enumerate(expected_a):
-            tolerance.loose(ops.a_norms[i], exp, reason=f"{case['name']} A[{i}]")
+            tolerance.tight(ops.a_norms[i], exp)
         for i, exp in enumerate(expected_m):
-            tolerance.loose(ops.m_norms[i], exp, reason=f"{case['name']} M[{i}]")
+            tolerance.tight(ops.m_norms[i], exp)
 
 
 def test_zero_rhs_short_circuits(cpp: dict[str, Any]) -> None:

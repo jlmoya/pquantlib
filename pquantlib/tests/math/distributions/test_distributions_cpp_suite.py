@@ -46,7 +46,7 @@ from pquantlib.math.distributions.student_t_distribution import (
     StudentDistribution,
 )
 from pquantlib.math.error_function import ErrorFunction
-from pquantlib.testing import reference_reader
+from pquantlib.testing import reference_reader, tolerance
 
 _CASES: dict[str, dict[str, Any]] = {
     c["name"]: c["expected"] for c in reference_reader.load("java/math/distributions/distribution/edges")["cases"]
@@ -252,9 +252,9 @@ def test_inverse_cumulative_student() -> None:
             expected = -1.0 / math.tan(math.pi * p)
         elif p > 0.5:
             expected = 1.0 / math.tan(math.pi * (1.0 - p))
-        assert abs(cauchy(p) - expected) <= 1.0e-10 * max(1.0, abs(expected))
+        tolerance.tight(cauchy(p), expected)
         expected = (2.0 * p - 1.0) / math.sqrt(2.0 * p * (1.0 - p))
-        assert abs(student2(p) - expected) <= 1.0e-12 * max(1.0, abs(expected))
+        tolerance.tight(student2(p), expected)
 
     inverse = InverseCumulativeStudent(4)
     assert inverse(0.0) == _QL_MIN_REAL
@@ -307,10 +307,10 @@ def test_bivariate_cumulative_student_boundary_continuity() -> None:
     points = (-2.0, -0.25, 0.0, 1.5)
     for x in points:
         for y in points:
-            assert abs(positive(x, y) - univariate(min(x, y))) < 1.0e-10
+            tolerance.tight(positive(x, y), univariate(min(x, y)))
             expected = 0.0 if x < -y else univariate(x) - univariate(-y)
-            assert abs(negative(x, y) - expected) < 1.0e-10
-    assert abs(symmetric(0.75, -1.25) - symmetric(-1.25, 0.75)) < 1.0e-10
+            tolerance.tight(negative(x, y), expected)
+    tolerance.tight(symmetric(0.75, -1.25), symmetric(-1.25, 0.75))
     e = 1.0e-7
     assert abs(positive(1.0, 1.0 + e) - positive(1.0, 1.0 - e)) < 1.0e-6
     assert abs(negative(1.0, -1.0 + e) - negative(1.0, -1.0 + 2.0 * e)) < 1.0e-6
