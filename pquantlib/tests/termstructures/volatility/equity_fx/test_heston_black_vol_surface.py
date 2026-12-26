@@ -39,13 +39,22 @@ whole grid.
 from __future__ import annotations
 
 import math
+import re
+from functools import partial
 from typing import Any
 
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.models.equity.heston_model import HestonModel
+from pquantlib.payoffs import OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.black_formula import black_formula_vol_derivative
+from pquantlib.pricingengines.vanilla.analytic_heston_engine import (
+    AnalyticHestonEngine,
+    ComplexLogFormula,
+    Integration,
+)
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.heston_black_vol_surface import (
@@ -101,7 +110,7 @@ _CASES: dict[str, tuple[float, float, float, float, float]] = {
 }
 
 
-def _surface(case: str) -> HestonBlackVolSurface:
+def _model(case: str) -> HestonModel:
     v0, kappa, theta, sigma, rho = _CASES[case]
     risk_free = FlatForward.from_rate(
         _REF_DATE, _R, _DC, Compounding.Continuous, Frequency.Annual
@@ -119,7 +128,11 @@ def _surface(case: str) -> HestonBlackVolSurface:
         sigma=sigma,
         rho=rho,
     )
-    return HestonBlackVolSurface(HestonModel(process))
+    return HestonModel(process)
+
+
+def _surface(case: str) -> HestonBlackVolSurface:
+    return HestonBlackVolSurface(_model(case))
 
 
 def _vol_budget(t: float, strike: float, reference_vol: float) -> float:
@@ -241,3 +254,41 @@ def test_option_type_switches_at_the_forward_not_the_spot() -> None:
             rel_tol=1e-12,
             reason="at the money vega is ~20, so a 1.5e-8 price error is ~1e-9 in vol",
         )
+
+
+_AT_ZERO: dict[str, Any] = {
+    c["name"]: c
+    for c in reference_reader.load("java/termstructures/volatility/equityfx/heston/black/vol/surface")["cases"]
+}
+
+
+@pytest.mark.parametrize("name", list(_AT_ZERO))
+def test_at_time_zero(name: str) -> None:
+    """Zero divided by zero is not a number, as in C++, and the Black formula refuses it."""
+    given = _AT_ZERO[name]["inputs"]
+    reference_date = Date.from_ymd(3, Month.October, 2016)
+    process = HestonProcess(
+        risk_free_rate=FlatForward.from_rate(reference_date, 0.08, _DC),
+        dividend_yield=FlatForward.from_rate(reference_date, 0.03, _DC),
+        s0=SimpleQuote(100.0),
+        v0=0.06,
+        kappa=1.0,
+        theta=given["theta"],
+        sigma=0.4,
+        rho=-0.75,
+    )
+    model = HestonModel(process)
+    formula, rule = ComplexLogFormula[given["formula"]], Integration.gauss_laguerre(128)
+    surface = HestonBlackVolSurface(model, formula, rule)
+    engine = AnalyticHestonEngine.with_integration(model, formula, rule)
+    for strike, vol, price in _AT_ZERO[name]["expected"]:
+        payoff = PlainVanillaPayoff(OptionType.Call, strike)
+        for expected, actual in (
+            (vol, partial(surface.black_vol_at_time, 0.0, strike)),
+            (price, partial(engine.price_vanilla_payoff, payoff=payoff, maturity=0.0)),
+        ):
+            if isinstance(expected, str):
+                with pytest.raises(LibraryException, match=re.escape(expected)):
+                    actual()
+            else:
+                tolerance.tight(actual(), expected)

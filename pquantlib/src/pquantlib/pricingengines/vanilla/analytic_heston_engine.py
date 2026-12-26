@@ -220,10 +220,10 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
         self._psi: complex = 0j
 
         if cpx_log == ComplexLogFormula.AndersenPiterbarg:
-            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = ieee.divide((1 - ieee.exp(-kappa * term)) * (v0 - theta), kappa * term) + theta
             return
         if cpx_log == ComplexLogFormula.AndersenPiterbargOptCV:
-            self._v_avg = -8.0 * ieee.log(engine.ch_f(complex(0, alpha), term).real) / term
+            self._v_avg = ieee.divide(-8.0 * ieee.log(engine.ch_f(complex(0, alpha), term).real), term)
             return
         if cpx_log not in (
             ComplexLogFormula.AsymptoticChF,
@@ -252,9 +252,9 @@ class AP_Helper:  # noqa: N801  (C++ class name, character for character)
                 / (sigma * sigma)
             )
         if cpx_log in (ComplexLogFormula.AsymptoticChF, ComplexLogFormula.AngledContour):
-            self._v_avg = (1 - ieee.exp(-kappa * term)) * (v0 - theta) / (kappa * term) + theta
+            self._v_avg = ieee.divide((1 - ieee.exp(-kappa * term)) * (v0 - theta), kappa * term) + theta
 
-        r = rho - sigma * self._freq / (v0 + kappa * theta * term)
+        r = rho - ieee.divide(sigma * self._freq, v0 + kappa * theta * term)
         # C++ parity: .cpp:497-499 — boost::math::sign(freq) is -1/0/+1.
         sign_freq = (self._freq > 0.0) - (self._freq < 0.0)
         self._tan_phi = ieee.tan((math.pi / 12 * sign_freq) if r * self._freq < 0.0 else 0.0)
@@ -989,11 +989,11 @@ class AnalyticHestonEngine(GenericEngine[OptionArguments, OneAssetOptionResults]
         cv_helper = AP_Helper(maturity, fwd, strike, final_log, self, self._alpha)
         cv_value = cv_helper.control_variate_value()
 
-        v_avg = (1 - ieee.exp(-kappa * maturity)) * (v0 - theta) / (kappa * maturity) + theta
+        v_avg = ieee.divide((1 - ieee.exp(-kappa * maturity)) * (v0 - theta), kappa * maturity) + theta
         # C++ parity: .cpp:832-834 — note the test is on the ENGINE's cpxLog_,
         # not on the resolved `final_log`.
         scaling_factor = (
-            max(0.25, min(1000.0, 0.25 / ieee.sqrt(0.5 * v_avg * maturity)))
+            max(0.25, min(1000.0, ieee.divide(0.25, ieee.sqrt(0.5 * v_avg * maturity))))
             if self._cpx_log not in (ComplexLogFormula.OptimalCV, ComplexLogFormula.AsymptoticChF)
             else 1.0
         )
