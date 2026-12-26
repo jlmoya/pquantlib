@@ -41,6 +41,7 @@ from pquantlib import qassert
 from pquantlib.instruments.swap import SwapType
 from pquantlib.instruments.swaption import SwaptionArguments
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -128,6 +129,9 @@ class _Dynamics(ShortRateDynamics):
 
     def short_rate(self, t: float, x: float, y: float) -> float:
         # C++ parity: g2.hpp:126 — ``fitting_(t) + x + y``.
+        return self._fitting(t) + x + y
+
+    def short_rates(self, t: float, x: Array, y: Array) -> Array:
         return self._fitting(t) + x + y
 
 
@@ -451,11 +455,13 @@ class G2(TwoFactorModel, AffineModel, TermStructureConsistentModel):
             assert y is not None, "discount_bond: scalar overload requires y"
             xv = float(factors)
             yv = float(y)
-        a = self.a()
-        b = self.b()
-        return self.A(now, maturity) * ieee.exp(
-            -self.B(a, maturity - now) * xv - self.B(b, maturity - now) * yv
-        )
+        bond, (b_x, b_y) = self.bond_coefficients(now, maturity)
+        return bond * ieee.exp(-b_x * xv - b_y * yv)
+
+    def bond_coefficients(self, now: float, maturity: float) -> tuple[float, tuple[float, ...]]:
+        """``A`` and the two ``B`` of the bond price, which do not depend on the state."""
+        time = maturity - now
+        return self.A(now, maturity), (self.B(self.a(), time), self.B(self.b(), time))
 
     def discount_bond_option(
         self,

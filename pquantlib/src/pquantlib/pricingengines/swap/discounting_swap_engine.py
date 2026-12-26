@@ -72,15 +72,11 @@ class DiscountingSwapEngine(SwapEngine):
 
         ref_date = curve.reference_date()
         settle = self._settlement_date if self._settlement_date is not None else ref_date
-        qassert.require(
-            settle >= ref_date,
-            f"settlement date ({settle}) before discount curve reference date ({ref_date})",
-        )
+        if settle < ref_date:
+            qassert.fail(f"settlement date ({settle}) before discount curve reference date ({ref_date})")
         npv_d = self._npv_date if self._npv_date is not None else ref_date
-        qassert.require(
-            npv_d >= ref_date,
-            f"npv date ({npv_d}) before discount curve reference date ({ref_date})",
-        )
+        if npv_d < ref_date:
+            qassert.fail(f"npv date ({npv_d}) before discount curve reference date ({ref_date})")
 
         results.value = 0.0
         results.error_estimate = None
