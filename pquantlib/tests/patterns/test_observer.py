@@ -80,7 +80,7 @@ def test_observable_double_register_is_idempotent() -> None:
     subject.register_with(a)
     subject.register_with(a)  # duplicate
     subject.notify_observers()
-    # WeakSet ensures a is registered once, so count is 1 not 2.
+    # an observer is registered once, so count is 1 not 2.
     assert a.count == 1
 
 

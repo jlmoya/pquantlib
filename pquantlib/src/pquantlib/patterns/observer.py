@@ -1,10 +1,11 @@
 """Observer / Observable pattern.
 
-# C++ parity: ql/patterns/observable.hpp (v1.42.1) — boost::signals2-backed.
+# C++ parity: ql/patterns/observable.{hpp,cpp} (v1.44.1).
 
-Python uses ``weakref.WeakSet`` for observer storage so that an
-Observable does not keep its observers alive (mirrors the C++
-weak-binding that prevents cycles in long-lived term-structure graphs).
+As the set of pointers in C++, the observers of an observable are a set of
+objects: one that registers twice is told once, and two that are equal are
+still two. They are told in the order of their registration, and an
+observable does not keep its observers alive.
 """
 
 from __future__ import annotations
@@ -24,6 +25,10 @@ class Observer(Protocol):
     def update(self) -> None: ...
 
 
+type _Observers = weakref.WeakValueDictionary[int, Observer]
+"""The observers by their identity, in the order in which they came."""
+
+
 class Updates:
     """Whether notifications are sent, dropped, or kept until they are sent again.
 
@@ -33,7 +38,7 @@ class Updates:
 
     enabled: bool = True
     deferred: bool = False
-    waiting: weakref.WeakSet[Observer] = weakref.WeakSet()
+    waiting: _Observers = weakref.WeakValueDictionary()
 
     @classmethod
     def disable(cls, deferred: bool) -> None:
@@ -50,16 +55,16 @@ class Updates:
             cls.waiting.clear()
 
 
-def _update_all(observers: weakref.WeakSet[Observer]) -> None:
+def _update_all(observers: _Observers) -> None:
     """Update every observer, then report the last failure: the others must not stay in an outdated state.
 
     An observer that nothing refers to any more does not count. In C++ it is destroyed with its last owner; here it can
     wait for the garbage collector, and may then refuse a new evaluation date, such as a smile that has expired.
     """
     failures: list[tuple[weakref.ref[Observer], Exception]] = []
-    for reference in [weakref.ref(o) for o in observers]:
+    for reference in observers.valuerefs():
         observer = reference()
-        if observer is None or observer not in observers:  # unregistered by an earlier one
+        if observer is None or id(observer) not in observers:  # unregistered by an earlier one
             continue
         try:
             observer.update()
@@ -78,14 +83,14 @@ class Observable:
     """Subject that notifies registered observers on demand."""
 
     def __init__(self) -> None:
-        self._observers: weakref.WeakSet[Observer] = weakref.WeakSet()
+        self._observers: _Observers = weakref.WeakValueDictionary()
 
     def register_with(self, observer: Observer) -> None:
-        self._observers.add(observer)
+        self._observers[id(observer)] = observer
 
     def unregister_with(self, observer: Observer) -> None:
-        self._observers.discard(observer)
-        Updates.waiting.discard(observer)
+        self._observers.pop(id(observer), None)
+        Updates.waiting.pop(id(observer), None)
 
     def notify_observers(self) -> None:
         if Updates.enabled:
