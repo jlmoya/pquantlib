@@ -3,19 +3,10 @@
 # C++ parity: ql/math/distributions/bivariatenormaldistribution.{hpp,cpp}
 #             (v1.43).
 
-**Divergence fixed here.** Before this commit both classes were one scipy
-delegation to ``scipy.stats.multivariate_normal.cdf``, documented as being
-"at-or-above the precision of either C++ variant". Cross-validated against
-the v1.43 probe (``references/v143/math/distributions.json``) that is false:
-scipy's 2-D CDF is Genz's randomized lattice rule, whose default stopping
-rule is an *absolute* tolerance around 1e-5..1e-8, so it has an absolute
-noise floor of roughly 5.5e-17 regardless of the answer's size. At
-``rho = -0.95, a = -6, b = 2`` the true value is ``1.55e-42`` and scipy
-returned ``5.55e-17`` — 25 orders of magnitude out. Anything that inverts or
-differentiates the bivariate CDF in a tail (barrier and two-asset payoffs do)
-was reading noise.
+``scipy.stats.multivariate_normal.cdf`` is no replacement: its error is absolute.
+At ``rho = -0.95, a = -6, b = 2`` it gives ``5.55e-17`` for ``1.55e-42``.
 
-Both C++ algorithms are transcribed instead:
+The two algorithms of C++:
 
 * :class:`BivariateCumulativeNormalDistributionDr78` — Drezner (1978) via
   Haug, a 5x5 tabulated Gauss-Hermite-style double sum plus an explicit case

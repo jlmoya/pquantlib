@@ -9,11 +9,9 @@ rejected if it is linearly dependent). Used by the max-homogeneity caplet
 calibration to rotate into a coordinate frame aligned with the cylinder centre
 and target.
 
-The companion ``OrthogonalProjections`` (originally noted as out of scope for
-the matrices test-suite) is ported alongside it: given a collection of vectors
-``w_i`` it finds vectors ``x_i`` such that ``x_i`` is orthogonal to ``w_j`` for
-``i != j`` and ``<x_i, w_i> = <w_i, w_i>``. This is the orthogonalisation engine
-behind ``OrthogonalizedBumpFinder`` (W11-D pathwise greeks).
+``OrthogonalProjections`` takes a collection of vectors ``w_i`` and finds vectors
+``x_i`` such that ``x_i`` is orthogonal to ``w_j`` for ``i != j`` and
+``<x_i, w_i> = <w_i, w_i>``. ``OrthogonalizedBumpFinder`` uses it.
 """
 
 from __future__ import annotations

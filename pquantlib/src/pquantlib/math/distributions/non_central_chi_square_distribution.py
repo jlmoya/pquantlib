@@ -3,27 +3,12 @@
 # C++ parity: ql/math/distributions/chisquaredistribution.{hpp,cpp} (v1.43) —
 #             ``class NonCentralCumulativeChiSquareDistribution``.
 
-**Divergence fixed here.** Before this commit the port delegated to
-``scipy.stats.ncx2.cdf`` on the argument that Boost's continued fraction and
-the C++ series "typically match to 1e-12 or better". Cross-validated against
-the v1.43 probe (``references/v143/math/distributions.json``), that premise
-does not hold: at ``df=30, ncp=100, x=3`` the C++ series returns
-``8.3315e-32`` and scipy returns ``1.0367e-30`` — a factor of 12. The two are
-not the same computation and never were.
-
-The reason is structural, not a bug on either side. The C++ series is Ding's
-recurrence with an *absolute* error bound: it stops as soon as
-``bound = t*x/f_x_2n <= errmax`` with ``errmax = 1e-12``, so in the far tail
-it stops after the leading term and its answer is only meaningful to 1e-12
-absolute. Boost's continued fraction is accurate relatively, all the way
-down. Both are defensible; only one of them is QuantLib.
-
-Since C++ v1.43 is the source of truth, this module now transcribes the
-series — including ``errmax``, the 10000-iteration cap, the
-``QL_FAIL("didn't converge")`` exit and the (effectively unreachable)
-large-``f2`` initialisation branch. Callers that want relative accuracy in
-the far tail should reach for ``scipy.stats.ncx2`` explicitly rather than
-have it silently substituted here.
+The C++ series is Ding's recurrence with an *absolute* error bound: it stops as
+soon as ``bound = t*x/f_x_2n <= errmax`` with ``errmax = 1e-12``, so in the far
+tail it stops after the leading term and its answer is only meaningful to 1e-12
+absolute. ``scipy.stats.ncx2.cdf`` is accurate relatively, and therefore gives
+other numbers: at ``df=30, ncp=100, x=3`` it is ``1.0367e-30`` where the series
+gives ``8.3315e-32``.
 """
 
 from __future__ import annotations

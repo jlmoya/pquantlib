@@ -118,7 +118,7 @@ class ZARegion(Region):
 
 
 class GenericRegion(Region):
-    """Placeholder region for the generic test indexes.
+    """Region of the generic indexes.
 
     # C++ parity: ``GenericRegion`` in
     # ql/experimental/inflation/genericindexes.hpp.

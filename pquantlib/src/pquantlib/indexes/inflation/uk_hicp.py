@@ -2,10 +2,7 @@
 
 # C++ parity: ql/indexes/inflation/ukhicp.hpp (v1.42.1).
 
-C++ ships only the zero-inflation class; there is no ``YYUKHICP``
-sibling upstream, so we don't port one. The L7-A spec lists a
-``YoYUKHICP`` placeholder, but matching C++ is the binding rule —
-the spec's listing is treated as a documentation slip.
+C++ has no year-on-year index next to it.
 """
 
 from __future__ import annotations

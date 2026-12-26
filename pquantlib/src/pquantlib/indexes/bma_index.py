@@ -12,10 +12,7 @@ UnitedStates(GovernmentBond), ActualActual(ISDA))``.
 
 Python divergences from C++:
 
-- ``forecast_fixing`` requires a forwarding term structure (as in C++). With
-  a fully-known fixing history (the W12-C test surface) it is never reached.
-- ``Handle`` indirection is replaced by a direct optional term-structure
-  reference (consistent with the rest of this port's index hierarchy).
+- The forwarding term structure is given directly, without a handle.
 """
 
 from __future__ import annotations

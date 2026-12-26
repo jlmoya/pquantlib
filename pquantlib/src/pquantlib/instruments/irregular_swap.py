@@ -240,7 +240,7 @@ class IrregularSwap(Swap):
                 args.floating_coupons[i] = None
 
     def fetch_results(self, results: PricingEngineResults) -> None:
-        """Pull leg NPVs/BPS, then the (stubbed) fair-rate/spread.
+        """The results of the engine; fair rate and spread as described above.
 
         # C++ parity: irregularswap.cpp:174-196.
         """

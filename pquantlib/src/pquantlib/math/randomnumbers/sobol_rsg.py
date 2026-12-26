@@ -18,18 +18,8 @@ Ten families of free direction integers are supported, exactly as in C++:
 of ``seed``; for dimensions inside the tabulated range the sequence is fully
 deterministic and seed-independent.
 
-.. rubric:: Divergence repaired
-
-Through 2026-08 this module delegated to ``scipy.stats.qmc.Sobol`` on the
-premise that "scipy internally uses Joe-Kuo direction numbers, the most
-widely used modern family". The premise does not survive contact with the
-C++: QuantLib's default is **Jaeckel**, its Gray-code counter starts at
-draw 1 rather than at the origin, and none of the other nine families exist
-in scipy at all. A scipy-backed ``SobolRsg`` therefore produced a different
-sequence from C++ for every dimensionality above 2, silently, and everything
-built on top of it (``SobolBrownianGenerator``, ``Burley2020SobolRsg``,
-``LowDiscrepancy``) inherited the divergence. This module now transcribes
-sobolrsg.cpp and is cross-validated bit-exactly against it.
+``scipy.stats.qmc.Sobol`` is no replacement: it has one family of direction
+integers, that of Joe and Kuo, and starts at the origin.
 
 .. rubric:: Deliberate divergence
 

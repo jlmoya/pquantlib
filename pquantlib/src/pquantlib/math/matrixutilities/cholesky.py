@@ -7,8 +7,7 @@
 For a symmetric positive-definite ``S`` this returns the lower-triangular ``L``
 with ``S == L @ L.T``.
 
-**This used to delegate to ``scipy.linalg.cholesky(m, lower=True)``, and the
-delegation did not hold.** Three ways it diverged from the C++:
+``scipy.linalg.cholesky(m, lower=True)`` is no replacement:
 
 * ``lower=True`` makes LAPACK ``dpotrf`` read the **lower** triangle of the
   input. The C++ loop reads ``S[i][j]`` for ``j >= i`` — the **upper** triangle.
@@ -19,13 +18,9 @@ delegation did not hold.** Three ways it diverged from the C++:
   ``sqrt(max(sum, 0.0))`` and, once ``L[i][i]`` is ``close_enough`` to zero,
   the off-diagonal entries in that column are written as an exact ``0.0``
   instead of being divided. ``dpotrf`` raises on the first non-positive pivot.
-* The old docstring justified deferring ``flexible=True`` by claiming the C++
-  falls back to an eigenvalue-based pseudo-Cholesky via
-  ``SymmetricSchurDecomposition``. It does not, in v1.43 or in v1.42.1 — the
-  ``flexible`` flag only relaxes the ``QL_REQUIRE`` and lets the
-  ``sqrt(max(...))`` clamp run. The deferral had no basis.
 
-So the ``choleskydecomposition.cpp`` loops are transcribed here.
+``flexible`` only relaxes the ``QL_REQUIRE`` and lets the ``sqrt(max(...))``
+clamp run.
 """
 
 from __future__ import annotations

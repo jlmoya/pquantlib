@@ -23,10 +23,8 @@ Documented divergences from the C++ source:
   vector, so ``update()`` refills that vector in place and then calls
   ``interpolation_.update()``. This port copies, so ``update()`` rebuilds
   the inner interpolation. Same values, more allocation.
-* ``math.log`` / ``math.exp`` are used rather than the numpy ufuncs so the
-  port goes through the same platform libm as C++'s ``std::log`` /
-  ``std::exp``. numpy's vectorised kernels are accurate but not
-  bit-identical, and a 1-ULP difference here is amplified by the spline.
+* The logarithms and exponentials are those of :mod:`pquantlib.math.ieee`.
+  numpy's differ in the last bit, which the spline amplifies.
 """
 
 from __future__ import annotations

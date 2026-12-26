@@ -31,10 +31,8 @@ Bachelier (normal) variant is provided for swap-rate models that prefer
 normal vols; both variants share the same ``z``, ``B``, ``x(z)`` path
 plus different scale factors.
 
-The free functions use ``# noqa: N803,N806`` per the Phase 9 C task
-brief — math-symbol variable names (``alpha``, ``beta``, ``nu``, ``rho``,
-``K``, ``F``, ``T``, ``sigma``) are intentional carryovers from the
-Hagan paper / C++ source.
+The names of the variables (``alpha``, ``beta``, ``nu``, ``rho``, ``K``, ``F``,
+``T``, ``sigma``) are those of the paper and of C++.
 """
 
 from __future__ import annotations

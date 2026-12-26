@@ -95,14 +95,9 @@ class InterestRate:
         """Return a null/invalid rate (C++ ``InterestRate()`` default ctor)."""
         # We use NaN as the sentinel because Python lacks Null<Real>() poison
         # values. ``is_null()`` checks via ``math.isnan``.
-        # The other fields are set to dummies — null rates are never asked
-        # to compound. Day counter uses a placeholder one-day-counter
-        # equivalent; callers are expected to check is_null() first.
-        # We need *some* DayCounter; use a minimal placeholder via the
-        # ``OneDayCounter`` import locally to avoid an import cycle.
-        # C++ parity: only ``r_`` is set to Null; other fields are
-        # default-constructed (empty DayCounter, etc.). Python's
-        # OneDayCounter is the closest analogue available.
+        # Nobody asks a null rate to compound; callers check is_null() first.
+        # C++ gives it an empty DayCounter. Here it is a ``OneDayCounter``,
+        # imported locally to avoid an import cycle.
         from pquantlib.daycounters.one_day_counter import OneDayCounter  # noqa: PLC0415
         return cls(_NULL_RATE, OneDayCounter(), Compounding.Simple, Frequency.NoFrequency)
 

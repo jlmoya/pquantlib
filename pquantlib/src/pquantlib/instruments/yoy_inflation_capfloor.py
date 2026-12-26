@@ -35,8 +35,8 @@ if TYPE_CHECKING:
     from pquantlib.termstructures.inflation.yoy_inflation_term_structure import YoYInflationTermStructure
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
 
-# Sentinel for "not applicable" cap/floor rates (mirrors CapFloor.NULL_RATE
-# from L4-E). Engines compare against this via math.isnan.
+# "Not applicable" for cap and floor rates, like CapFloor.NULL_RATE. Engines
+# test it with math.isnan.
 NULL_RATE: float = float("nan")
 
 

@@ -1,17 +1,14 @@
-"""Cross-cluster runtime-checkable Protocols.
+"""Protocols for instruments, engines and processes.
 
-# C++ parity: none — this is Python's solution to the cross-cluster
-# import-cycle problem.
+# C++ parity: none — this avoids import cycles.
 
-L3-B (bonds), L3-C (swaps), L3-D (equity options + processes), and
-L3-E (forwards) build classes that need to reference each other's
-types in signatures. Direct imports create cycles (e.g.
-``DiscountingBondEngine`` takes a ``Bond``, but ``Bond.npv()`` calls
-the engine — and the bond lives in ``instruments.bond`` while the
-engine lives in ``pricingengines.bond.discounting_bond_engine``).
+``DiscountingBondEngine``, for instance, takes a ``Bond``, but
+``Bond.npv()`` calls the engine — and the bond lives in
+``instruments.bond`` while the engine lives in
+``pricingengines.bond.discounting_bond_engine``.
 
-The Protocols defined here let each cluster type ITS OWN inputs as
-the relevant Protocol without importing concrete classes. Structural
+With these Protocols a signature can name such a type without importing
+its class. Structural
 matching at call time gives full duck-typing semantics; at type-
 check time pyright + mypy resolve via :pep:`544` structural
 subtyping.
@@ -23,7 +20,6 @@ Protocols:
   ``PricingEngine`` (Args/Results plumbing).
 * ``StochasticProcessProtocol`` — anything that quacks like
   ``StochasticProcess`` (drift / diffusion / evolve / initial_values).
-  L3-D's processes will conform.
 """
 
 from __future__ import annotations
@@ -63,8 +59,7 @@ class StochasticProcessProtocol(Protocol):
 
     The methods below match the abstract C++ interface
     ``StochasticProcess`` in ``ql/stochasticprocess.hpp`` (drift /
-    diffusion / evolve / initial_values). L3-D will land concrete
-    process classes that conform structurally.
+    diffusion / evolve / initial_values).
     """
 
     def initial_values(self) -> Any: ...

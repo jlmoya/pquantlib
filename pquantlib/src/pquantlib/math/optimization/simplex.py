@@ -8,9 +8,7 @@ was moved off ``f(x)`` and onto the SIZE OF THE SIMPLEX, following GSL
 1.9, because the ``f``-based test reports ``x = 0`` as the minimum of
 ``x^2 + x + 1`` started from ``x = -100``.
 
-This is a transcription, not a wrapper. It is deliberately NOT
-``scipy.optimize.minimize(method="Nelder-Mead")``, and the differences
-are not cosmetic:
+``scipy.optimize.minimize(method="Nelder-Mead")`` is no replacement:
 
 - **Initial simplex.** Vertex ``i+1`` is built by
   ``Constraint.update(vertex, e_i, lambda)``, i.e. the step is HALVED
@@ -26,14 +24,7 @@ are not cosmetic:
 - **Two distinct exits.** The simplex-size / max-iteration exit returns
   ``StationaryPoint`` (via the seeded-counter idiom); the
   "cannot extrapolate given the constraints" exit returns
-  ``StationaryFunctionValue``. A wrapper that maps a solver status onto
-  one of these can never produce the other.
-
-Measured against the C++ probe, the scipy-backed predecessor agreed on
-the converged ``x`` to ~1e-12 on well-conditioned problems but differed
-in function-evaluation count on 6 of 8 cases, took a completely different
-iterate path (max|dx| = 0.70 at a truncated cap of 20 iterations), and
-differed by 6.6e-5 in ``x`` once ``root_epsilon`` was loosened to 1e-4.
+  ``StationaryFunctionValue``.
 """
 
 from __future__ import annotations

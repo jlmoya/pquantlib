@@ -52,10 +52,8 @@ class InterpolationType(IntEnum):
 
     #: .. deprecated:: 1.43
     #:    C++ v1.43 marked ``CPI::AsIndex`` ``[[deprecated("Use either Linear or
-    #:    Flat")]]`` — it existed to ease migration from index-side to
-    #:    coupon-side interpolation, and every default that used to be
-    #:    ``AsIndex`` is now ``Flat``. Still accepted, and still resolved by
-    #:    ``effective_interpolation_type``, but do not pass it in new code.
+    #:    Flat")]]``. It means the interpolation of the index;
+    #:    ``effective_interpolation_type`` resolves it.
     #:
     #: PEP 702's ``@deprecated`` decorates classes and functions, not enum
     #: members, so this cannot be a runtime marker the way

@@ -13,7 +13,7 @@ into a ``runtime_checkable`` Protocol whose ``next()`` returns a
 
 ``dimension()`` is defined on the Protocol but is OPTIONAL for non-
 sequence (scalar) RNGs: it defaults to ``1``. Sequence RNGs (e.g.
-``SobolRsg``, when ported in a later cluster) override it with their
+``SobolRsg``) override it with their
 problem dimension. This matches the C++ convention where scalar RNGs
 do not expose ``dimension()`` while sequence RNGs do — Python's lack
 of compile-time template duck-typing means we expose it uniformly with
@@ -55,7 +55,7 @@ class RandomNumberGenerator(Protocol):
 
     Concrete scalar RNGs only need to implement ``next``. ``dimension``
     is OPTIONAL: its default returns 1 (scalar). Sequence RNGs
-    (multi-dimensional, e.g. SobolRsg in a future cluster) override
+    (multi-dimensional, e.g. ``SobolRsg``) override
     ``dimension`` to report the problem dimension.
     """
 

@@ -23,15 +23,8 @@ this port targets the specification:
   pair becomes ``(hi << 32) | lo`` masked to 48 bits. The carry starts at 1
   iff ``X[r-1] == 0``.
 
-.. rubric:: Divergence repaired
-
-The previous implementation mapped ``seed == 0`` to 1, on the stated premise
-that this was "libstdc++'s seeder fallback". [rand.eng.sub] says otherwise:
-``e(value == 0u ? default_seed : value)``, and ``default_seed`` for
-``subtract_with_carry_engine`` is **19780503**, not 1. The C++ probe confirms
-it — ``Ranlux64UniformRng(0)`` and ``Ranlux64UniformRng(19780503)`` produce
-the same stream. The 0-maps-to-1 path produced a completely different stream
-for the one seed most likely to be passed by accident.
+A seed of 0 means the default seed of the C++ standard, 19780503
+([rand.eng.sub]).
 """
 
 from __future__ import annotations

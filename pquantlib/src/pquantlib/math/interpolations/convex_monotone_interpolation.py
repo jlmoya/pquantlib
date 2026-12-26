@@ -1007,8 +1007,7 @@ class ConvexMonotoneInterpolation(Interpolation):
         # C++ parity: ``ConvexMonotoneImpl::getExistingHelpers``
         #             (convexmonotoneinterpolation.hpp:224-229) — drops the
         #             final helper when ``constantLastPeriod`` is set,
-        #             because that one is a placeholder for a pillar that has
-        #             not been bootstrapped yet.
+        #             because the bootstrap has not got to its pillar yet.
         """
         xs = self._xs
         out: dict[float, SectionHelper] = {}

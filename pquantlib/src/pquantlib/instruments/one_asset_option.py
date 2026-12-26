@@ -127,13 +127,6 @@ class OneAssetOption(Option, ABC):
         assert self._itm_cash_probability is not None
         return self._itm_cash_probability
 
-    # The four MoreGreeks accessors below were fetched into private fields but
-    # never exposed. C++ v1.43 declares all eleven greeks on OneAssetOption
-    # (oneassetoption.hpp:45-55); several engines — AnalyticEuropeanEngine,
-    # BaroneAdesiWhaleyApproximationEngine, JuQuadraticApproximationEngine,
-    # BjerksundStenslandApproximationEngine — fill them, and without the
-    # accessor there was no way to read the result back off the instrument.
-
     def delta_forward(self) -> float:
         """# C++ parity: ``OneAssetOption::deltaForward`` (oneassetoption.cpp:43)."""
         self.calculate()

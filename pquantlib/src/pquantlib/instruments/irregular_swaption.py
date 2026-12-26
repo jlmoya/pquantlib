@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 class _NullIrregularSwaptionPayoff(Payoff):
-    """Placeholder payoff — C++ passes a null ``shared_ptr<Payoff>``.
+    """Payoff that nobody asks — C++ passes a null ``shared_ptr<Payoff>``.
 
     # C++ parity: irregularswaption.cpp:102 — the engines never read the
     # swaption payoff; the irregular swap defines the cashflow structure.

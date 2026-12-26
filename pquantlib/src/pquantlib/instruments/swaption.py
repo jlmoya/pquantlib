@@ -117,15 +117,12 @@ def check_settlement_type_and_method_consistency(
 
 
 class _NullSwaptionPayoff(Payoff):
-    """Placeholder payoff for swaptions.
+    """Payoff that nobody asks.
 
     # C++ parity: C++ passes ``ext::shared_ptr<Payoff>()`` (a null
     # shared_ptr) to ``Option(payoff, exercise)``. ``Option`` stores
     # it but the engines never call into the swaption payoff — the
-    # swap itself defines the cashflow structure. PQuantLib uses a
-    # sentinel ``Payoff`` subclass so ``Option.__init__``'s type
-    # constraint is satisfied without introducing ``Payoff | None``
-    # plumbing in the abstract base.
+    # swap itself defines the cashflow structure.
     """
 
     def name(self) -> str:

@@ -295,13 +295,8 @@ class CreditDefaultSwap(Instrument):
             )
 
         # C++ parity: creditdefaultswap.cpp:102-107 — the premium leg is a
-        # FixedRateLeg carrying ``withLastPeriodDayCounter``. That setter used
-        # to be accepted here and discarded ("not yet wired into fixed_rate_leg
-        # builder"); the builder class now exposes it, so it is threaded
-        # through. A ``None`` last-period day counter is C++'s empty
-        # DayCounter, i.e. "use the coupon rate's own", which is what the
-        # discarding code silently did — so default-argument callers are
-        # unaffected.
+        # FixedRateLeg carrying ``withLastPeriodDayCounter``. ``None`` for it is
+        # C++'s empty DayCounter: the last period uses that of the coupon rate.
         builder = (
             FixedRateLeg(schedule)
             .with_notionals([self._notional])
