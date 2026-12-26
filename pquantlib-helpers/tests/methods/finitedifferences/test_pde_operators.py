@@ -18,6 +18,7 @@ import math
 import numpy as np
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.math import elementwise
 from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
@@ -125,20 +126,27 @@ def test_bsm_from_loguniform_grid_matches_uniform_operator() -> None:
     h = 0.1
     n = 9
     centre = math.log(100.0)
-    log_nodes = centre + (np.arange(n) - n // 2) * h
-    grid = np.exp(log_nodes)
+    log_nodes = centre + (np.arange(n, dtype=np.float64) - n // 2) * h
+    grid = elementwise.exp(log_nodes)
 
     residual_time = 0.0  # discount(t=0) == r for a flat curve
     op = BSMOperator.from_grid(grid, proc, residual_time)
     # the constant-coeff log-uniform stencil must equal the uniform formula
     ref = BSMOperator(n, h, r, q, sigma)
     # interior rows only (boundary rows differ: from_grid leaves them zero too).
-    # The operator takes the log of the exp of the nodes, so its steps are not `h`
-    # to the last bit; the off-diagonals are a difference that shows it.
     for i in range(1, n - 1):
         tolerance.tight(float(op.diagonal()[i]), float(ref.diagonal()[i]))
-        tolerance.loose(float(op.lower_diagonal()[i - 1]), float(ref.lower_diagonal()[i - 1]))
-        tolerance.loose(float(op.upper_diagonal()[i]), float(ref.upper_diagonal()[i]))
+        for band, expected in (
+            (op.lower_diagonal()[i - 1], ref.lower_diagonal()[i - 1]),
+            (op.upper_diagonal()[i], ref.upper_diagonal()[i]),
+        ):
+            tolerance.custom(
+                float(band),
+                float(expected),
+                abs_tol=2.6e-12,
+                rel_tol=0.0,
+                reason="the drift is a rate over 1e-4 years: with the one of C++ the bands are off by 2.57e-12",
+            )
 
 
 def test_operator_factory_constant_path_returns_bsm_operator() -> None:

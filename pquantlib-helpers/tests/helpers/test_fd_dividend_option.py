@@ -275,13 +275,9 @@ class TestFDEuropeanGreeksSanity:
         tolerance.custom(
             iv,
             _VOLATILITY,
-            abs_tol=1e-3,
+            abs_tol=1.3e-6,
             rel_tol=0.0,
-            reason=(
-                "round-trip implied vol at accuracy=1e-4; LOOSE-tier because "
-                "the FD engine converges only to O(dt*dx) vs Black-Scholes "
-                "closed form, so the Brent solve is limited by grid discretization."
-            ),
+            reason="the solver stops at 1e-4 and is off by 1.279e-6. C++'s, with its own engine, is off by 4.69e-6",
         )
 
 
@@ -318,13 +314,9 @@ class TestFDAmericanGreeksSanity:
         tolerance.custom(
             iv,
             _VOLATILITY,
-            abs_tol=1e-3,
+            abs_tol=1.2e-7,
             rel_tol=0.0,
-            reason=(
-                "round-trip implied vol at accuracy=1e-4; LOOSE-tier because "
-                "the American FD engine converges only to O(dt*dx), so the "
-                "Brent solve is limited by grid discretization."
-            ),
+            reason="the solver stops at 1e-4 and is off by 1.157e-7. C++'s, with its own engine, is off by 3.04e-6",
         )
 
 
