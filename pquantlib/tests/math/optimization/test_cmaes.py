@@ -249,17 +249,6 @@ def runs_of(name: str, generations: int) -> list[tuple[list[float], float, Type,
 # --- the digits of C++ -------------------------------------------------------------------------------------------------
 
 
-_NOT_COMPARED_AFTER_LONG_RUNS: Final = (
-    # The function does not depend on the last coordinate.
-    "rank-deficient",
-    # The function is exactly 0 for many points around the minimum. Which one is taken depends on the order that std::sort
-    # gives to equal values. With std::stable_sort in its place C++ has the digits of the port.
-    "rastrigin",
-)
-#: In these runs the same change moves the end by some generations.
-_NUMBER_OF_GENERATIONS_MOVES: Final = ("rosenbrock 10", "ill-conditioned", "rotated ill-conditioned", "rank-deficient")
-
-
 @pytest.mark.parametrize("name", SETUPS)
 def test_first_generations_match_cpp(name: str) -> None:
     for case in CASES[name][:3]:
@@ -278,12 +267,17 @@ def test_long_runs_match_cpp(name: str) -> None:
     for (x, f, reason, evaluations), expected in zip(runs_of(name, case["generations"]), case["runs"], strict=True):
         assert reason == expected["end"]
         tolerance.tight(f, expected["f"])
-        if name not in _NUMBER_OF_GENERATIONS_MOVES:
-            assert evaluations == expected["evaluations"]
-        if name in _NOT_COMPARED_AFTER_LONG_RUNS:
-            continue
+        assert evaluations == expected["evaluations"]
+        if name == "rastrigin":
+            assert _rastrigin(np.array(x)) == f == expected["f"]
         for calculated, reference in zip(x, expected["x"], strict=True):
-            tolerance.tight(calculated, reference)
+            if name == "rastrigin":
+                tolerance.custom(
+                    calculated, reference, abs_tol=2.0128110914547087e-10, rel_tol=0.0,
+                    reason="Maximum Linux/macOS C++ coordinate spread over the two zero-cost Rastrigin runs",
+                )
+            else:
+                tolerance.tight(calculated, reference)
 
 
 def _refused() -> dict[str, Callable[[], object]]:
