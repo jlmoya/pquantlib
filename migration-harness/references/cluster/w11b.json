@@ -106,6 +106,8 @@
   "pwreb_amt00_val": 1,
   "pwreb_amt00_d1": 0,
   "pwreb_amt10_val": 10,
+  "pwreb_after_change_0": 1,
+  "pwreb_after_change_1": 10,
   "wrap_np": 3,
   "wrap_mx": 1,
   "wrap_n0": 1,

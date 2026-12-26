@@ -435,6 +435,11 @@ void block_pathwise_products() {
         emit("pwreb_amt00_val", gen[0][0].amount[0]);
         emit("pwreb_amt00_d1", gen[0][0].amount[1]);
         emit("pwreb_amt10_val", gen[1][0].amount[0]);
+        amounts[0][0] = amounts[1][0] = -1.0;
+        p.reset();
+        p.nextTimeStep(cs, n, gen);
+        emit("pwreb_after_change_0", gen[0][0].amount[0]);
+        emit("pwreb_after_change_1", gen[1][0].amount[0]);
     }
 
     // --- MultiProductPathwiseWrapper(caplet) -------------------------------

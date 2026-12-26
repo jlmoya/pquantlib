@@ -199,6 +199,12 @@ def test_pathwise_cash_rebate_next_step(ref: dict[str, Any]) -> None:
     tight(gen[0][0].amount[1], ref["pwreb_amt00_d1"])
     tight(gen[1][0].amount[0], ref["pwreb_amt10_val"])
 
+    amounts[:, 0] = -1.0
+    p.reset()
+    p.next_time_step(_flat_state(), n, gen)
+    tight(gen[0][0].amount[0], ref["pwreb_after_change_0"])
+    tight(gen[1][0].amount[0], ref["pwreb_after_change_1"])
+
 
 # --- MultiProductPathwiseWrapper(caplet) -------------------------------------
 def test_pathwise_wrapper_next_step(ref: dict[str, Any]) -> None:
