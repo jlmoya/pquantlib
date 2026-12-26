@@ -28,7 +28,7 @@ from pquantlib.math.integrals.discrete_integrals import DiscreteSimpsonIntegral
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.interpolations.bicubic_spline import Bicubic
 from pquantlib.math.interpolations.cubic_interpolation import CubicNaturalSpline
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.randomnumbers.sobol_brownian_bridge_rsg import SobolBrownianBridgeRsg
 from pquantlib.math.randomnumbers.sobol_rsg import DirectionIntegers
 from pquantlib.math.solvers1d.brent import Brent
@@ -975,7 +975,7 @@ def test_diffusion_and_drift_slv_process() -> None:
             dw = np.array([n[j], n[j + n_time_steps]])
             xt = np.array([x[0], x[1] if x[1] > 0 else 0.0])
             x = slv_process.apply(
-                x, (slv_process.diffusion(t, xt) * sqrt_dt) @ dw + slv_process.drift(t, xt) * dt
+                x, matrix_product(slv_process.diffusion(t, xt) * sqrt_dt, dw) + slv_process.drift(t, xt) * dt
             )
             t += dt
         stats.add(df * payoff(float(x[0])))
