@@ -90,6 +90,42 @@ int main() {
             prices.push_back(option.NPV());
         }
     out.addCase("half_a_day", json{{"strikes", {90.0, 100.0, 110.0}}, {"types", {"Call", "Put"}}}, prices);
+    // Reprice on one engine. Only a new maturity (in rounded days) or
+    // changed model parameters refresh the drift used in the expansion.
+    const auto rate = ext::make_shared<SimpleQuote>(0.05);
+    const auto dividend = ext::make_shared<SimpleQuote>(0.02);
+    const Handle<YieldTermStructure> rf(ext::make_shared<FlatForward>(today, Handle<Quote>(rate), dc));
+    const Handle<YieldTermStructure> div(ext::make_shared<FlatForward>(today, Handle<Quote>(dividend), dc));
+    const auto model = ext::make_shared<GJRGARCHModel>(
+        ext::make_shared<GJRGARCHProcess>(rf, div, s0, v0, omega, alpha, beta, gamma, lambda, 365.0));
+    const auto shared = ext::make_shared<AnalyticGJRGARCHEngine>(model);
+    json steps = json::array(), values = json::array();
+    auto price = [&](Integer days) {
+        steps.push_back({rate->value(), dividend->value(), days, model->omega()});
+        json pair = json::array();
+        for (auto type : {Option::Call, Option::Put}) {
+            VanillaOption option(ext::make_shared<PlainVanillaPayoff>(type, 100.0),
+                                 ext::make_shared<EuropeanExercise>(today + days));
+            option.setPricingEngine(shared);
+            pair.push_back(option.NPV());
+        }
+        values.push_back(pair);
+    };
+    price(30);
+    rate->setValue(0.01);
+    price(30);
+    dividend->setValue(0.03);
+    price(30);
+    price(45);
+    price(30);
+    rate->setValue(0.05);
+    dividend->setValue(0.02);
+    price(30);
+    Array params = model->params();
+    params[0] *= 1.2;
+    model->setParams(params);
+    price(30);
+    out.addCase("kept_moments", json{{"steps", steps}}, values);
     out.write();
     return 0;
 }

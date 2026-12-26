@@ -26,11 +26,8 @@ moment accumulators contain mixed product+conditional updates that
 don't vectorize cleanly without obfuscating the C++ correspondence.
 
 Divergences from C++:
-- The C++ engine keeps the moments of the last maturity (``ex_``, ``k3_``
-  etc.); here those of all maturities are kept as long as the parameters
-  are the same, so that a calibration calculates them once for all strikes.
-  C++ does not look at the rate when it takes the kept moments, and goes on
-  with the old one; here they belong to the rate they were calculated with.
+- Calibration can revisit a maturity for many strikes. Memoize the expensive
+  expansion separately from the last maturity and drift seen by the engine.
 - ``Real`` collapses to ``float`` throughout.
 - Names ``m1``, ``m2``, ``v1``, ``v2``, ``z1``, ``x1``, ``del`` etc.
   are preserved verbatim for line-by-line C++ correspondence. ``del``
@@ -92,6 +89,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         super().__init__(OptionArguments(), OneAssetOptionResults())
         self._model: GJRGARCHModel = model
         self._moments_parameters: tuple[float, ...] = ()
+        self._last_key: tuple[float, int] | None = None
         self._moments: dict[tuple[float, int], tuple[float, float, float, float]] = {}
         # C++ parity: analyticgjrgarchengine.hpp:65 — register with
         # model so the engine invalidates when parameters change.
@@ -212,15 +210,20 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
     def _kept_moments(
         self, parameters: tuple[float, float, float, float, float, float], r: float, big_t: int
-    ) -> tuple[float, float, float, float]:
-        """:meth:`_compute_moments`, once for each rate and maturity while the parameters are the same."""
+    ) -> tuple[float, float, float, float, float]:
+        # QuantLib v1.44.1 analyticgjrgarchengine.cpp:134,250-253 restores
+        # r along with the moments if only the discount curves changed.
         if parameters != self._moments_parameters:
-            self._moments = {}
+            self._moments.clear()
             self._moments_parameters = parameters
-        if (r, big_t) not in self._moments:
+        elif self._last_key is not None and self._last_key[1] == big_t:
+            r = self._last_key[0]
+        key = (r, big_t)
+        if key not in self._moments:
             with np.errstate(all="ignore"):
-                self._moments[r, big_t] = self._compute_moments(*parameters, r, big_t)
-        return self._moments[r, big_t]
+                self._moments[key] = self._compute_moments(*parameters, r, big_t)
+        self._last_key = key
+        return (*self._moments[key], r)
 
     def _compute_moments(  # noqa: PLR0915 - mirror C++ structure for parity
         self,
@@ -450,7 +453,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         b3 = process.gamma
         la = process.lambda_
 
-        ex, sigma, k3, k4 = self._kept_moments((b0, h1, b1, b2, b3, la), r, big_t)
+        ex, sigma, k3, k4, r = self._kept_moments((b0, h1, b1, b2, b3, la), r, big_t)
 
         # Compute call option price.
         s = spot_price
