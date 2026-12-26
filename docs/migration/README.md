@@ -1,5 +1,8 @@
 # PQuantLib Migration Documentation
 
+The [current sample catalog](../../pquantlib-samples/README.md) covers all 20 examples from QuantLib v1.44.1 and
+8 additional JQuantLib programs. The counts and classifications in the phase reports describe their respective releases.
+
 Each phase has 3-4 docs:
 
 - **`phase<N>-design.md`** — binding spec approved before any code is written. Sections: scope, approach, worktree topology, tolerance discipline, pause triggers, decision log.

@@ -70,6 +70,16 @@ the top-level package exposes only `__version__`.
 See the [project repository](https://github.com/jlmoya/pquantlib) for how the port is checked and for what is
 deliberately different from C++.
 
+## Sample programs
+
+The [sample catalog](https://github.com/jlmoya/pquantlib/tree/main/pquantlib-samples) lists all 20 QuantLib examples
+and 8 additional programs from JQuantLib. The samples are distributed with the source tree. From a clone, run
+
+```bash
+uv run python -m pquantlib_samples.multicurve_bootstrapping
+uv run python -m pquantlib_samples.callable_bonds
+```
+
 ## Interactive showcase
 
 A companion **Streamlit** app, [`pquantlib-showcase`](https://github.com/jlmoya/pquantlib/tree/main/pquantlib-showcase),
