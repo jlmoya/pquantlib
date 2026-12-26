@@ -30,6 +30,8 @@ from pquantlib.models.marketmodels.models.pseudo_root_facade import PseudoRootFa
 from pquantlib.utilities.data_formatters import sequence
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from pquantlib.math.matrix import Matrix
     from pquantlib.models.marketmodels.curve_state import CurveState
     from pquantlib.models.marketmodels.evolution_description import EvolutionDescription
@@ -55,7 +57,7 @@ class CTSMMCapletCalibration(ABC):
         self,
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         mkt_caplet_vols: list[float],
         cs: CurveState,
         displacement: float,
@@ -63,7 +65,7 @@ class CTSMMCapletCalibration(ABC):
         # C++ parity: CTSMMCapletCalibration ctor.
         self._evolution = evolution
         self._corr = corr
-        self._displaced_swap_variances = displaced_swap_variances
+        self._displaced_swap_variances = list(displaced_swap_variances)
         self._mkt_caplet_vols = list(mkt_caplet_vols)
         self._cs = cs
         self._displacement = displacement
@@ -112,7 +114,7 @@ class CTSMMCapletCalibration(ABC):
     def perform_checks(
         evolution: EvolutionDescription,
         corr: PiecewiseConstantCorrelation,
-        displaced_swap_variances: list[PiecewiseConstantVariance],
+        displaced_swap_variances: Sequence[PiecewiseConstantVariance],
         mkt_caplet_vols: list[float],
         cs: CurveState,
     ) -> None:

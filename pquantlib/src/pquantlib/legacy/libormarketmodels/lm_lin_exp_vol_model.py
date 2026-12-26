@@ -66,6 +66,9 @@ class LmLinearExponentialVolatilityModel(LmVolatilityModel):
 
     # --- volatility -------------------------------------------------------
 
+    def depends_on_rates(self) -> bool:
+        return False
+
     def volatility(self, t: float, x: Array | None = None) -> Array:
         """# C++ parity: lmlinexpvolmodel.cpp:36-53."""
         a, b, c, d = self._abcd()

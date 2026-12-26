@@ -15,12 +15,8 @@ The canonical BGM evolver. Each step advances the log-forwards from ``T1`` to
 
 from __future__ import annotations
 
-from pquantlib.math import elementwise
 from pquantlib.math.array import Array
-from pquantlib.models.marketmodels.evolvers.lognormal_fwd_rate_evolver import (
-    LogNormalFwdRateEvolver,
-    sum_of_products,
-)
+from pquantlib.models.marketmodels.evolvers.lognormal_fwd_rate_evolver import LogNormalFwdRateEvolver
 
 
 class LogNormalFwdRatePc(LogNormalFwdRateEvolver):
@@ -30,25 +26,7 @@ class LogNormalFwdRatePc(LogNormalFwdRateEvolver):
     """
 
     def _evolve(self, step: int, brownians: Array, forwards: Array, log_forwards: Array) -> None:
-        # we're going from T1 to T2.
-        alive = self._alive[step]
-        displacements = self._displacements[alive:]
-
-        # a) compute drifts D1 at T1.
-        drifts1 = self._drifts(step, forwards)[alive:]
-
-        # b) evolve forwards up to T2 using D1.
-        logs = log_forwards[alive:]
-        logs += drifts1 + self._fixed_drifts[step][alive:]
-        logs += sum_of_products(self._pseudo_roots[step][alive:], brownians)
-        forwards[alive:] = elementwise.exp(logs) - displacements
-
-        # c) recompute drifts D2 using the predicted forwards.
-        drifts2 = self._calculators[step].compute_paths(forwards)[alive:]
-
-        # d) correct forwards using both drifts.
-        logs += (drifts2 - drifts1) / 2.0
-        forwards[alive:] = elementwise.exp(logs) - displacements
+        self._predict_and_correct(step, brownians, forwards, log_forwards)
 
 
 __all__ = ["LogNormalFwdRatePc"]

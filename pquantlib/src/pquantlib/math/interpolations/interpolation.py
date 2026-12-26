@@ -180,7 +180,7 @@ class Interpolation(ABC):
     def _check_range(self, x: float, allow_extrapolation: bool) -> None:
         if allow_extrapolation or self._allow_extrapolation:
             return
-        qassert.require(
-            self.is_in_range(x),
-            f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed",
-        )
+        if not self.is_in_range(x):
+            qassert.fail(
+                f"interpolation range is [{self.x_min:g}, {self.x_max:g}]: extrapolation at {x:g} not allowed"
+            )

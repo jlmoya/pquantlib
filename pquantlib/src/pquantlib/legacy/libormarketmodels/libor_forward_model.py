@@ -41,8 +41,6 @@ from pquantlib.termstructures.volatility.swaption.swaption_volatility_matrix imp
 )
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.null_calendar import NullCalendar
-from pquantlib.time.period import Period
-from pquantlib.time.time_unit import TimeUnit
 
 # C++ uses 100 * numeric_limits<Real>::epsilon() to decide whether a requested
 # caplet maturity coincides with a process accrual date.
@@ -240,16 +238,6 @@ class LiborForwardModel(CalibratedModel, AffineModel):
         # (liborforwardmodel.cpp:142-199). Valid only for regular fixings and
         # assuming the fixed and floating legs share a frequency. The result is
         # cached in a mutable member and dropped by :meth:`set_params`.
-
-        # C++ parity divergence: C++ constructs the matrix from a vector of
-        # option DATES (``SwaptionVolatilityDiscrete``'s date constructor).
-        # PQuantLib's ``SwaptionVolatilityDiscrete`` only exposes the
-        # option-TENOR constructor, so each exercise date is passed as
-        # ``Period(date - today, Days)``. With a ``NullCalendar`` — the
-        # calendar C++ uses here — every day is a business day, so
-        # ``optionDateFromTenor`` maps that tenor back onto exactly the same
-        # date under any business-day convention, and hence onto the same
-        # option times. The surface is therefore numerically identical.
         """
         if self._swaption_vola is not None:
             return self._swaption_vola
@@ -290,11 +278,9 @@ class LiborForwardModel(CalibratedModel, AffineModel):
                     alpha, beta
                 )
 
-        option_tenors = [Period(d - today, TimeUnit.Days) for d in exercises]
-
         self._swaption_vola = SwaptionVolatilityMatrix(
             business_day_convention=BusinessDayConvention.Following,
-            option_tenors=option_tenors,
+            option_dates=exercises,
             swap_tenors=lengths,
             volatilities=volatilities,
             calendar=NullCalendar(),

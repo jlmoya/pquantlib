@@ -226,54 +226,52 @@ class Gaussian1dCapFloorEngine(GenericEngine[CapFloorArguments, CapFloorResults]
     ) -> float:
         # # C++ parity: gaussian1dcapfloorengine.cpp:69-133 (cap branch)
         # and 142-203 (floor branch).
-        p = np.zeros(z_size, dtype=np.float64)
-        for j in range(z_size):
-            zj = float(z[j])
-            if ibor_index is not None:
-                floating_leg_npv = (
-                    accrual_time
-                    * self._model.forward_rate(
-                        fixing_date,  # type: ignore[arg-type]
-                        fixing_date,  # type: ignore[arg-type]
-                        zj,
-                        ibor_index,
-                    )
-                    * self._model.zerobond_date(
-                        payment_date,  # type: ignore[arg-type]
-                        fixing_date,  # type: ignore[arg-type]
-                        zj,
-                        self._discount_curve,
-                    )
-                )
-            else:
-                # No ibor index → use (P(value_date) - P(payment_date))
-                # / 1 since the implied forward * accrual ≈ this
-                # difference for a coupon period.
-                floating_leg_npv = self._model.zerobond_date(
-                    value_date,  # type: ignore[arg-type]
+        if ibor_index is not None:
+            floating_leg_npv = (
+                accrual_time
+                * self._model.forward_rates(
                     fixing_date,  # type: ignore[arg-type]
-                    zj,
-                ) - self._model.zerobond_date(
+                    fixing_date,  # type: ignore[arg-type]
+                    z,
+                    ibor_index,
+                )
+                * self._model.zerobonds_date(
                     payment_date,  # type: ignore[arg-type]
                     fixing_date,  # type: ignore[arg-type]
-                    zj,
-                )
-
-            fixed_leg_npv = (
-                strike
-                * accrual_time
-                * self._model.zerobond_date(
-                    payment_date,  # type: ignore[arg-type]
-                    fixing_date,  # type: ignore[arg-type]
-                    zj,
+                    z,
+                    self._discount_curve,
                 )
             )
+        else:
+            # No ibor index → use (P(value_date) - P(payment_date))
+            # / 1 since the implied forward * accrual ≈ this
+            # difference for a coupon period.
+            floating_leg_npv = self._model.zerobonds_date(
+                value_date,  # type: ignore[arg-type]
+                fixing_date,  # type: ignore[arg-type]
+                z,
+            ) - self._model.zerobonds_date(
+                payment_date,  # type: ignore[arg-type]
+                fixing_date,  # type: ignore[arg-type]
+                z,
+            )
 
-            num = self._model.numeraire(fixing_time, zj, self._discount_curve)
-            if is_cap:
-                p[j] = max(floating_leg_npv - fixed_leg_npv, 0.0) / num
-            else:
-                p[j] = max(-(floating_leg_npv - fixed_leg_npv), 0.0) / num
+        fixed_leg_npv = (
+            strike
+            * accrual_time
+            * self._model.zerobonds_date(
+                payment_date,  # type: ignore[arg-type]
+                fixing_date,  # type: ignore[arg-type]
+                z,
+            )
+        )
+        payoff = floating_leg_npv - fixed_leg_npv
+        if not is_cap:
+            payoff = -payoff
+        with np.errstate(all="ignore"):
+            p = np.where(payoff < 0.0, 0.0, payoff) / self._model.numeraires(
+                fixing_time, z, self._discount_curve
+            )
 
         # C++ uses CubicInterpolation(Spline, monotonic=True, Lagrange BC at
         # both ends) — NOT a natural cubic spline. gaussian1dcapfloorengine.cpp

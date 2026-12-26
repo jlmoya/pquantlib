@@ -32,8 +32,8 @@ from pquantlib.legacy.libormarketmodels.lfm_covar_param import (
 )
 from pquantlib.legacy.libormarketmodels.lfm_process import LiborForwardModelProcess
 from pquantlib.math import ieee
-from pquantlib.math.array import Array
-from pquantlib.math.matrix import Matrix
+from pquantlib.math.array import Array, inner_product
+from pquantlib.math.matrix import Matrix, matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import SalvagingAlgorithm, pseudo_sqrt
 from pquantlib.termstructures.volatility.optionlet.optionlet_volatility_structure import (
     OptionletVolatilityStructure,
@@ -86,7 +86,7 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
             # (<http://www.quarchome.org/correlationmatrix.pdf>)
             for i in range(self._size - 1):
                 row = tmp_sqrt_corr[i, : self._factors]
-                p = ieee.sqrt(float(np.dot(row, row)))
+                p = ieee.sqrt(inner_product(row.tolist(), row.tolist()))
                 sqrt_corr[i, :] = row / p
 
         self._diffusion: Matrix = np.zeros((self._size - 1, self._factors), dtype=np.float64)
@@ -116,7 +116,7 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
             for q in range(self._factors):
                 self._diffusion[i - 1, q] = sqrt_corr[i - 1, q] * lambda_[-1]
 
-        self._covariance: Matrix = self._diffusion @ self._diffusion.T
+        self._covariance: Matrix = matrix_product(self._diffusion, self._diffusion.T)
 
     # --- protected --------------------------------------------------------
 
@@ -126,22 +126,21 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
 
     # --- parameterization -------------------------------------------------
 
+    def depends_on_rates(self) -> bool:
+        return False
+
     def diffusion(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lfmhullwhiteparam.cpp:96-106."""
         tmp = np.zeros((self._size, self._factors), dtype=np.float64)
         m = self.next_index_reset(t)
-        for k in range(m, self._size):
-            for q in range(self._factors):
-                tmp[k, q] = self._diffusion[k - m, q]
+        tmp[m:] = self._diffusion[: self._size - m]
         return tmp
 
     def covariance(self, t: float, x: Array | None = None) -> Matrix:
         """# C++ parity: lfmhullwhiteparam.cpp:108-119."""
         tmp = np.zeros((self._size, self._size), dtype=np.float64)
         m = self.next_index_reset(t)
-        for k in range(m, self._size):
-            for i in range(m, self._size):
-                tmp[k, i] = self._covariance[k - m, i - m]
+        tmp[m:, m:] = self._covariance[: self._size - m, : self._size - m]
         return tmp
 
     def integrated_covariance(self, t: float, x: Array | None = None) -> Matrix:
@@ -157,9 +156,8 @@ class LfmHullWhiteParameterization(LfmCovarianceParameterization):
 
         for i in range(last):
             dt = (self._fixing_times[i + 1] if i + 1 < last else t) - self._fixing_times[i]
-            for k in range(i, self._size - 1):
-                for level in range(i, self._size - 1):
-                    tmp[k + 1, level + 1] += self._covariance[k - i, level - i] * dt
+            alive = self._size - 1 - i
+            tmp[i + 1 :, i + 1 :] += self._covariance[:alive, :alive] * dt
 
         return tmp
 

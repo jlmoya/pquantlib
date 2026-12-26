@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import inner_product
+from pquantlib.math.array import Array, inner_product
 from pquantlib.math.matrix import Matrix, matrix_product
 
 if TYPE_CHECKING:
@@ -78,6 +78,10 @@ class CMSMMDriftCalculator:
 
         self._pseudo_rows: list[list[float]] = self._pseudo.tolist()
 
+        # By rate the columns of its factors, for many paths.
+        self._taus = list(taus)
+        self._columns = self._pseudo[:, :, np.newaxis]
+
         # Cross-variation buffers: of each rate the values of all factors.
         self._pjpnwk = [[0.0] * self._number_of_factors for _ in range(self._number_of_rates + 1)]
         self._wkaj = [[0.0] * self._number_of_factors for _ in range(self._number_of_rates)]
@@ -120,3 +124,47 @@ class CMSMMDriftCalculator:
                 for w, x in zip(wkaj[j], numeraire_variations, strict=True)
             ]
             drifts[j] = inner_product(rows[j], wkajn) / -annuity
+
+    def compute_paths(self, rates: Array) -> Array:
+        """``compute`` for many paths: the swap rates and the drifts have a row for each rate, a column for each path.
+
+        The curve state of each path is part of the calculation. The order of the additions is the same.
+        """
+        n = self._number_of_rates
+        alive = self._alive
+        span = self._spanning_fwds
+        taus = self._taus
+        paths = rates.shape[1]
+        discount_ratios = np.ones((n + 1, paths))
+        annuities = np.empty((n - alive, paths))
+        annuities[-1] = taus[n - 1]
+        wkaj = np.zeros((n - alive, self._number_of_factors, paths))
+        pjpnwk = np.zeros((n + 1, self._number_of_factors, paths))
+        old_annuity_end_index = n
+        for j in range(n - 1, alive - 1, -1):
+            k = j - alive
+            rate = rates[j]
+            annuity = annuities[k]
+            end_index = min(j + span, n)
+            third = pjpnwk[end_index]
+            discount_ratios[j] = discount_ratios[end_index] + rate * annuity
+            factor = annuity * (rate + self._displacements[j])
+            pjpnwk[j] = rate * wkaj[k] + factor * self._columns[j] + third
+            if j == alive:
+                break
+            wkaj[k - 1] = wkaj[k] + pjpnwk[j] * taus[j - 1]
+            if j + span <= n:
+                wkaj[k - 1] -= third * taus[end_index - 1]
+            annuities[k - 1] = annuity + discount_ratios[j] * taus[j - 1]
+            annuity_end_index = min(j + span - 1, n)
+            if annuity_end_index < old_annuity_end_index:
+                annuities[k - 1] -= discount_ratios[old_annuity_end_index] * taus[old_annuity_end_index - 1]
+            old_annuity_end_index = annuity_end_index
+
+        pn_over_pnum = 1.0 / discount_ratios[self._numeraire]
+        numeraire_variations = pjpnwk[self._numeraire] * pn_over_pnum
+        annuities /= discount_ratios[self._numeraire]
+        wkajn = wkaj * pn_over_pnum - numeraire_variations * annuities[:, np.newaxis]
+        drifts = np.zeros_like(rates)
+        drifts[alive:] = np.add.accumulate(self._columns[alive:] * wkajn, axis=1)[:, -1] / -annuities
+        return drifts

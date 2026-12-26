@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from pquantlib import qassert
-from pquantlib.math.array import inner_product
+from pquantlib.math.array import Array, inner_product
 from pquantlib.math.matrix import Matrix, matrix_product
 
 if TYPE_CHECKING:
@@ -74,6 +74,11 @@ class SMMDriftCalculator:
 
         self._pseudo_rows: list[list[float]] = self._pseudo.tolist()
 
+        # By rate the columns of its factors, for many paths.
+        self._taus = list(taus)
+        self._columns = self._pseudo[:, :, np.newaxis]
+        self._displaced_columns = self._columns * np.array(displacements, dtype=np.float64)[:, np.newaxis, np.newaxis]
+
         # Cross-variation buffers (zero initialization required for the last
         # element): of each rate the values of all factors.
         self._wkaj = [[0.0] * self._number_of_factors for _ in range(self._number_of_rates)]
@@ -116,3 +121,33 @@ class SMMDriftCalculator:
             annuity = annuities[j]
             shifted = [-w / annuity + x for w, x in zip(wkaj[j], shift, strict=True)]
             drifts[j] = inner_product(shifted, rows[j])
+
+    def compute_paths(self, rates: Array) -> Array:
+        """``compute`` for many paths: the swap rates and the drifts have a row for each rate, a column for each path.
+
+        The curve state of each path is part of the calculation. The order of the additions is the same.
+        """
+        n = self._number_of_rates
+        alive = self._alive
+        shape = (n - alive, self._number_of_factors, rates.shape[1])
+        annuities = np.empty((n - alive, rates.shape[1]))
+        wkaj = np.zeros(shape)
+        shift: Array | float = 0.0
+        annuity: Array | float = self._taus[n - 1]
+        for j in range(n - 1, alive - 1, -1):
+            k = j - alive
+            annuities[k] = annuity
+            rate = rates[j]
+            discount_ratio = 1.0 + rate * annuity
+            wkpj = rate * (self._columns[j] * annuity + wkaj[k]) + self._displaced_columns[j] * annuity
+            if j > alive:
+                tau = self._taus[j - 1]
+                wkaj[k - 1] = wkpj * tau + wkaj[k]
+                annuity = annuity + tau * discount_ratio
+            if j == self._numeraire:
+                shift = wkpj * (1.0 / discount_ratio)
+
+        drifts = np.zeros_like(rates)
+        shifted = -wkaj / annuities[:, np.newaxis] + shift
+        drifts[alive:] = np.add.accumulate(shifted * self._columns[alive:], axis=1)[:, -1]
+        return drifts
