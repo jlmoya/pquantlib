@@ -1,6 +1,6 @@
 """QD+ American option engine and the put/call-parity base it shares with QD-FP.
 
-# C++ parity: ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/qdplusamericanengine.{hpp,cpp} (v1.44.1)
 #             -- ``detail::QdPutCallParityEngine``, ``detail::QdPlusAddOnValue``,
 #             ``QdPlusBoundaryEvaluator`` and ``QdPlusAmericanEngine``.
 
@@ -370,7 +370,7 @@ class QdPutCallParityEngine(
     """American vanilla engine that prices a call as a put by parity.
 
     # C++ parity: ``detail::QdPutCallParityEngine``
-    #             (qdplusamericanengine.hpp:40-56, .cpp:161-228).
+    #             (qdplusamericanengine.hpp:40-56, .cpp:161-231).
 
     Subclasses implement :meth:`calculate_put` for the non-degenerate case;
     everything degenerate is handled here, in
@@ -431,18 +431,20 @@ class QdPutCallParityEngine(
 
         option_type = payoff.option_type()
         if option_type == OptionType.Put:
-            self._results.value = self._calculate_put_with_edge_cases(s, k, r, q, vol, t)
+            value = self._calculate_put_with_edge_cases(s, k, r, q, vol, t)
         elif option_type == OptionType.Call:
             # McDonald-Schroder parity: a call on (S, K, r, q) is a put on
             # (K, S, q, r).
-            self._results.value = self._calculate_put_with_edge_cases(k, s, q, r, vol, t)
+            value = self._calculate_put_with_edge_cases(k, s, q, r, vol, t)
         else:
             qassert.fail("unknown option type")
+        # The holder can always exercise: the value is at least the payoff.
+        self._results.value = max(value, payoff(s))
 
     def _calculate_put_with_edge_cases(
         self, s: float, k: float, r: float, q: float, vol: float, t: float
     ) -> float:
-        """# C++ parity: ``calculatePutWithEdgeCases`` (.cpp:198-228)."""
+        """# C++ parity: ``calculatePutWithEdgeCases`` (.cpp:201-231)."""
         if close(k, 0.0):
             return 0.0
 
@@ -495,7 +497,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
     """American engine based on the QD+ approximation to the exercise boundary.
 
     # C++ parity: ``QdPlusAmericanEngine``
-    #             (qdplusamericanengine.hpp:92-127, .cpp:231-395).
+    #             (qdplusamericanengine.hpp:92-127, .cpp:234-398).
 
     Its main purpose upstream is to seed
     :class:`~pquantlib.pricingengines.vanilla.qd_fp_american_engine.QdFpAmericanEngine`
@@ -555,7 +557,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
     def x_max(k: float, r: float, q: float) -> float:
         """Upper bound of the exercise boundary.
 
-        # C++ parity: ``QdPlusAmericanEngine::xMax`` (.cpp:231-251) --
+        # C++ parity: ``QdPlusAmericanEngine::xMax`` (.cpp:234-254) --
         # Table 2 of Leif Andersen, Mark Lake (2021), "Fast American Option
         # Pricing: The Double-Boundary Case".
         """
@@ -586,7 +588,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
         max_iter: int,
         guess: float = _NULL_REAL,
     ) -> float:
-        """# C++ parity: ``QdPlusAmericanEngine::buildInSolver`` (.cpp:267-289)."""
+        """# C++ parity: ``QdPlusAmericanEngine::buildInSolver`` (.cpp:270-292)."""
         del strike  # C++ takes it and does not use it either.
         solver.set_max_evaluations(max_iter)
         solver.set_lower_bound(evaluator.xmin())
@@ -622,7 +624,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
         """Critical stock price at time-to-maturity ``tau``.
 
         # C++ parity: ``QdPlusAmericanEngine::putExerciseBoundaryAtTau``
-        #             (.cpp:291-344).
+        #             (.cpp:294-347).
 
         Returns ``(evaluations, boundary)`` -- the same ``(Size, Real)`` pair as
         C++, in the same order.
@@ -679,7 +681,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
         """Chebyshev interpolation of ``squared(log(B(tau)/xMax))`` over ``z``.
 
         # C++ parity: ``QdPlusAmericanEngine::getPutExerciseBoundary``
-        #             (.cpp:346-362).
+        #             (.cpp:349-365).
 
         The abscissa is ``z in [-1, 1]`` with ``tau = T (1 + z)^2 / 4``.
         """
@@ -699,7 +701,7 @@ class QdPlusAmericanEngine(QdPutCallParityEngine):
     def calculate_put(
         self, s: float, k: float, r: float, q: float, vol: float, t: float
     ) -> float:
-        """# C++ parity: ``QdPlusAmericanEngine::calculatePut`` (.cpp:364-395)."""
+        """# C++ parity: ``QdPlusAmericanEngine::calculatePut`` (.cpp:367-398)."""
         qassert.require(
             not (r < 0.0 and q < r),
             "double-boundary case q<r<0 for a put option is given",

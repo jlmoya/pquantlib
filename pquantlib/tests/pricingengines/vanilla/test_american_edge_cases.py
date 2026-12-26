@@ -24,6 +24,8 @@ from pquantlib.pricingengines.vanilla.analytic_european_engine import AnalyticEu
 from pquantlib.pricingengines.vanilla.barone_adesi_whaley_engine import BaroneAdesiWhaleyApproximationEngine
 from pquantlib.pricingengines.vanilla.bjerksund_stensland_engine import BjerksundStenslandApproximationEngine
 from pquantlib.pricingengines.vanilla.ju_quadratic_engine import JuQuadraticApproximationEngine
+from pquantlib.pricingengines.vanilla.qd_fp_american_engine import QdFpAmericanEngine
+from pquantlib.pricingengines.vanilla.qd_plus_american_engine import QdPlusAmericanEngine
 from pquantlib.processes.black_scholes_merton_process import BlackScholesMertonProcess
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.equity_fx.black_constant_vol import BlackConstantVol
@@ -42,6 +44,8 @@ _ENGINES: dict[str, Callable[[BlackScholesMertonProcess], PricingEngine]] = {
     "baw": BaroneAdesiWhaleyApproximationEngine,
     "ju": JuQuadraticApproximationEngine,
     "bjerksund": BjerksundStenslandApproximationEngine,
+    "qdplus": QdPlusAmericanEngine,
+    "qdfp": QdFpAmericanEngine,
 }
 _CALL, _PUT = OptionType.Call, OptionType.Put
 _QUADRATIC = pytest.mark.parametrize("engine", ["baw", "ju"])
@@ -206,3 +210,18 @@ def test_bjerksund_stensland_at_the_kink_of_beta() -> None:
     exercise = AmericanExercise(today, today + Period(5, TimeUnit.Years))
     engine = BjerksundStenslandApproximationEngine(_process(today, 100.0, 0.0, -0.02, 0.20, Actual360()))
     assert math.isfinite(_option(_CALL, 100.0, exercise, engine).npv())
+
+
+@pytest.mark.parametrize("engine", ["qdplus", "qdfp"])
+@pytest.mark.parametrize(
+    ("option_type", "strike", "r", "q", "vol"),
+    [(_CALL, 60.0, -0.10, 0.06, 0.40), (_CALL, 80.0, -0.05, 0.06, 0.20), (_PUT, 140.0, 0.06, 0.0, 0.20)],
+)
+def test_qd_engines_not_below_exercise_value(
+    option_type: OptionType, strike: float, r: float, q: float, vol: float, engine: str
+) -> None:
+    today = Date.from_ymd(15, Month.August, 2026)
+    ObservableSettings().evaluation_date = today
+    exercise = AmericanExercise(today, today + Period(10, TimeUnit.Years))
+    option = _option(option_type, strike, exercise, _ENGINES[engine](_process(today, 100.0, q, r, vol, Actual365Fixed())))
+    assert option.npv() >= PlainVanillaPayoff(option_type, strike)(100.0)

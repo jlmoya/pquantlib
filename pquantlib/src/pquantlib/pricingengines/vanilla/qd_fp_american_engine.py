@@ -1,6 +1,6 @@
 """High-performance fixed-point American engine (Andersen-Lake-Offengenden).
 
-# C++ parity: ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp} (v1.43)
+# C++ parity: ql/pricingengines/vanilla/qdfpamericanengine.{hpp,cpp} (v1.44.1)
 #             -- ``QdFpIterationScheme``, ``QdFpLegendreScheme``,
 #             ``QdFpTanhSinhIterationScheme``, ``QdFpLegendreTanhSinhScheme``,
 #             ``QdFpAmericanEngine`` and the fixed-point equations
