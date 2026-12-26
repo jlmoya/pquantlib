@@ -32,6 +32,13 @@ from pquantlib.time.date import Date
 class LocalVolTermStructure(VolatilityTermStructure):
     """Abstract local volatility term structure."""
 
+    def __init_subclass__(cls) -> None:
+        super().__init_subclass__()
+        # An inherited batch shortcut only implements the parent's scalar formula.
+        # Keep explicit batch implementations, including those that delegate to super().
+        if "_local_vol_impl" in cls.__dict__ and "_local_vols_impl" not in cls.__dict__:
+            cls._local_vols_impl = LocalVolTermStructure._local_vols_impl
+
     def __init__(
         self,
         *,
