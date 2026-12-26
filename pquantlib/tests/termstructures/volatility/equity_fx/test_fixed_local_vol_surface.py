@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.exceptions import LibraryException
 from pquantlib.termstructures.volatility.equity_fx.fixed_local_vol_surface import (
     FixedLocalVolSurface,
 )
@@ -141,3 +142,37 @@ def test_many_levels_are_the_same_as_one_by_one(
     for t in (0.0, 0.2, 0.5, 0.8, 1.0, 1.3):
         expected = [surface.local_vol_at_time(t, level, True) for level in levels.tolist()]
         assert surface.local_vols_at_time(t, levels, True).tolist() == expected
+
+
+@pytest.mark.parametrize("mode", FixedLocalVolSurface.Extrapolation)
+def test_later_slice_with_repeated_strikes(mode: FixedLocalVolSurface.Extrapolation) -> None:
+    # QuantLib v1.44.1 fixedlocalvolsurface.cpp:135-162, linearinterpolation.hpp:84-96.
+    surface = FixedLocalVolSurface(
+        reference_date=Date.from_ymd(15, Month.June, 2026),
+        times=[0.0, 1.0],
+        strikes=[100.0] * 3,
+        local_vol_matrix=np.array([[0.2, 0.1 * i] for i in (1, 2, 3)]),
+        day_counter=Actual365Fixed(),
+        lower_extrapolation=mode,
+        upper_extrapolation=mode,
+    )
+    levels = np.array([80.0, 100.0, 120.0, 140.0])
+    expected = (
+        [np.nan] * 4
+        if mode == FixedLocalVolSurface.Extrapolation.ConstantExtrapolation
+        else [-np.inf, np.nan, np.inf, np.inf]
+    )
+    for t, values in ((0.5, expected), (1.0, [0.2] * 4)):
+        np.testing.assert_array_equal([surface.local_vol_at_time(t, k, True) for k in levels.tolist()], values)
+        np.testing.assert_array_equal(surface.local_vols_at_time(t, levels, True, 0.3), values)
+
+
+def test_single_strike_cannot_build_linear_interpolation() -> None:
+    with pytest.raises(LibraryException, match=r"^not enough points to interpolate: at least 2 required, 1 provided$"):
+        FixedLocalVolSurface(
+            reference_date=Date.from_ymd(15, Month.June, 2026),
+            times=[0.0, 1.0],
+            strikes=[100.0],
+            local_vol_matrix=np.full((1, 2), 0.2),
+            day_counter=Actual365Fixed(),
+        )

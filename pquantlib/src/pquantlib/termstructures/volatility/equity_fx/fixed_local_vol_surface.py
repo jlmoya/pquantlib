@@ -142,7 +142,7 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         )
         self._check_surface()
         self._interpolator: Interpolator = Linear()
-        self._interpolations: list[Interpolation | None] = []
+        self._interpolations: list[Interpolation] = []
         self.set_interpolation()
 
     @classmethod
@@ -214,20 +214,8 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         ]
         self.notify_observers()
 
-    def _build_interpolation(self, j: int) -> Interpolation | None:
-        """Interpolation over slice ``j``, or None if its grid collapsed.
-
-        A slice whose strikes are all equal (which the SLV pipelines produce
-        at t = 0) has no interpolation: C++ still constructs one, but its
-        slopes are ``0/0``, so every evaluation of it is a NaN. The C++ reader
-        never reaches those NaNs on the guarded paths — ``localVolImpl`` short-
-        circuits to the matrix's middle row — so this port stores None and
-        keeps the short-circuit, rather than manufacturing NaNs to be faithful
-        to a value C++ never uses. The one unguarded path raises instead; see
-        ``_local_vol_impl``.
-        """
-        if self._strikes[j][0] >= self._strikes[j][-1]:
-            return None
+    def _build_interpolation(self, j: int) -> Interpolation:
+        # v1.44.1 fixedlocalvolsurface.hpp:70-77 builds even a collapsed slice.
         return self._interpolator.interpolate(
             np.asarray(self._strikes[j], dtype=np.float64),
             np.ascontiguousarray(self._matrix[:, j], dtype=np.float64),
@@ -258,9 +246,8 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         # guard — a slice whose strike grid has collapsed is answered with
         # the matrix's MIDDLE row rather than by interpolating.
         """
-        interpolation = self._interpolations[j]
-        if interpolation is not None:
-            return float(interpolation(strike, allow_extrapolation=True))
+        if self._strikes[j][0] < self._strikes[j][-1]:
+            return float(self._interpolations[j](strike, allow_extrapolation=True))
         return float(self._matrix[self._matrix.shape[0] // 2, j])
 
     def _local_vol_impl(self, t: float, underlying_level: float) -> float:
@@ -286,27 +273,16 @@ class FixedLocalVolSurface(LocalVolTermStructure):
                 later_strike = self._strikes[idx][-1]
 
         early_vol = self._slice_value(idx - 1, earlier_strike)
-        # C++ asymmetry: the later leg has no degenerate-grid fallback, so on a
-        # collapsed slice it evaluates a 0/0 interpolation and returns NaN.
-        later_interpolation = self._interpolations[idx]
-        qassert.require(
-            later_interpolation is not None,
-            f"time slice {idx} has a collapsed strike grid "
-            f"({self._strikes[idx][0]:g}); C++ returns NaN here "
-            "(fixedlocalvolsurface.cpp:158 evaluates the slice's Linear "
-            "interpolation unguarded, and its slopes are 0/0)",
-        )
-        assert later_interpolation is not None
-        later_vol = float(later_interpolation(later_strike, allow_extrapolation=True))
+        # Only the earlier slice has a middle-row fallback (v1.44.1 fixedlocalvolsurface.cpp:154-158).
+        later_vol = float(self._interpolations[idx](later_strike, allow_extrapolation=True))
         return early_vol + (later_vol - early_vol) / (
             self._times[idx] - self._times[idx - 1]
         ) * (t - self._times[idx - 1])
 
     def _slice_values(self, j: int, strikes: Array) -> Array:
         """``_slice_value`` of every strike."""
-        interpolation = self._interpolations[j]
-        if interpolation is not None:
-            return interpolation.at_points(strikes, allow_extrapolation=True)
+        if self._strikes[j][0] < self._strikes[j][-1]:
+            return self._interpolations[j].at_points(strikes, allow_extrapolation=True)
         return np.full(strikes.shape, self._matrix[self._matrix.shape[0] // 2, j])
 
     def _local_vols_impl(self, t: float, underlying_levels: Array, illegal: float | None) -> Array:
@@ -314,8 +290,6 @@ class FixedLocalVolSurface(LocalVolTermStructure):
         idx = bisect_left(self._times, t)
         if close_enough(t, self._times[idx]):
             return self._slice_values(idx, underlying_levels)
-        if self._interpolations[idx] is None:
-            return super()._local_vols_impl(t, underlying_levels, illegal)
 
         def limited(j: int) -> Array:
             """The levels within the strikes of slice ``j`` where the extrapolation is constant."""
@@ -328,7 +302,7 @@ class FixedLocalVolSurface(LocalVolTermStructure):
             return levels
 
         early_vols = self._slice_values(idx - 1, limited(idx - 1))
-        later_vols = self._slice_values(idx, limited(idx))
+        later_vols = self._interpolations[idx].at_points(limited(idx), allow_extrapolation=True)
         return early_vols + (later_vols - early_vols) / (self._times[idx] - self._times[idx - 1]) * (
             t - self._times[idx - 1]
         )
