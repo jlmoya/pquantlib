@@ -1,7 +1,7 @@
 """MonteCarloCatBondEngine — MC pricing engine for cat bonds.
 
 # C++ parity: ql/experimental/catbonds/montecarlocatbondengine.{hpp,cpp}
-#             (v1.42.1).
+#             (v1.44.1).
 
 Prices a ``CatBond`` by Monte-Carlo over the attached ``CatRisk``:
 
@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 from pquantlib import qassert
 from pquantlib.instruments.cat_bond import CatBondArguments, CatBondResults
 from pquantlib.instruments.risky_notional import NotionalPath
+from pquantlib.math.ieee import divide
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.patterns.observer import observe
 from pquantlib.pricingengines.generic_engine import GenericEngine
@@ -139,12 +140,13 @@ class MonteCarloCatBondEngine(GenericEngine[CatBondArguments, CatBondResults]):
                 total_npv += risk_free_npv
             path_count += 1
 
-        if path_count > 0:
-            loss_probability /= path_count
-            exhaustion_probability /= path_count
-            expected_loss /= path_count
-            total_npv = total_npv / (path_count * self._curve().discount(npv_d))
-        return total_npv, loss_probability, exhaustion_probability, expected_loss
+        # Without any path, when the events cover fewer years than the bond, nothing is known: all are NaN.
+        return (
+            divide(total_npv, path_count * self._curve().discount(npv_d)),
+            divide(loss_probability, path_count),
+            divide(exhaustion_probability, path_count),
+            divide(expected_loss, path_count),
+        )
 
     def _path_npv(
         self,
