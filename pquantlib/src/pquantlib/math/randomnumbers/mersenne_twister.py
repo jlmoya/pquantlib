@@ -20,7 +20,8 @@ as :meth:`MersenneTwisterUniformRng.from_seeds`. The latter is what
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Final
+from copy import deepcopy
+from typing import Final, cast
 
 import numpy as np
 
@@ -97,8 +98,20 @@ class MersenneTwisterUniformRng:
         self._numbers: list[int] = [0] * _N
 
     def __deepcopy__(self, memo: dict[int, object]) -> MersenneTwisterUniformRng:
-        """The path generators copy their generator. Only the state changes in place, so the copies share the rest."""
-        other = type(self).__new__(type(self))
+        """Copy the complete RNG as in QuantLib v1.44.1 randomsequencegenerator.hpp:53-57."""
+        other = object.__new__(type(self))
+        if type(self) is not MersenneTwisterUniformRng:
+            # Subclasses can have both ordinary attributes and inherited slots.
+            memo[id(self)] = other
+            state = cast("tuple[dict[str, object] | None, dict[str, object]]", object.__getstate__(self))
+            attributes, slots = deepcopy(state, memo)
+            if attributes is not None:
+                other.__dict__.update(attributes)
+            for name, value in slots.items():
+                object.__setattr__(other, name, value)
+            return other
+
+        # The base generator replaces its tempered buffers on each twist.
         other._mt = self._mt.copy()
         other._mti = self._mti
         other._tempered = self._tempered

@@ -53,14 +53,18 @@ class InverseCumulativeRsg[
         uniform_sequence_generator: Usg,
         inverse_cumulative: Ic | None = None,
     ) -> None:
-        # C++ parity: inversecumulativersg.hpp:75-83.
+        # C++ parity: QuantLib v1.44.1 inversecumulativersg.hpp:67-81.
         self._usg: Usg = copy.deepcopy(uniform_sequence_generator)
         self._dimension: int = uniform_sequence_generator.dimension()
         self._x: Array = np.zeros(self._dimension, dtype=np.float64)
         self._x_weight: float = 1.0
-        self._icd: InverseCumulative = (
-            InverseCumulativeNormal() if inverse_cumulative is None else inverse_cumulative
-        )
+        if inverse_cumulative is None:
+            self._icd: InverseCumulative = InverseCumulativeNormal()
+        elif type(inverse_cumulative) is InverseCumulativeNormal:
+            # The frozen normal contains only two floats. Subclasses may have mutable state.
+            self._icd = inverse_cumulative
+        else:
+            self._icd = copy.deepcopy(inverse_cumulative)
 
     def next_sequence(self) -> SequenceSample:
         """Next sequence, coordinate-wise through the inverse cumulative.
