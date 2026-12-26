@@ -38,6 +38,7 @@ import itertools
 from collections.abc import Iterator
 from typing import Any
 
+import numpy as np
 import pytest
 
 from pquantlib.daycounters.thirty_360 import Convention, Thirty360
@@ -285,3 +286,40 @@ def test_half_a_day_counts_as_a_day() -> None:
         )
         option.set_pricing_engine(engine)
         tolerance.tight(option.npv(), expected)
+
+
+def test_an_engine_that_priced_before_gives_the_values_of_a_new_one() -> None:
+    """The moments that the engine keeps belong to one rate, one maturity and one set of parameters."""
+    ObservableSettings().evaluation_date = TODAY
+    day_counter = Thirty360(Convention.BondBasis)
+    rate = SimpleQuote(0.05)
+    process = GJRGARCHProcess(
+        risk_free_rate=FlatForward(TODAY, rate, day_counter),
+        dividend_yield=FlatForward.from_rate(TODAY, 0.02, day_counter),
+        s0=SimpleQuote(100.0),
+        v0=0.00016,
+        omega=2.0e-6,
+        alpha=0.024,
+        beta=0.93,
+        gamma=0.059,
+        lambda_=0.2,
+        days_per_year=365.0,
+    )
+    model = GJRGARCHModel(process)
+    engine = AnalyticGJRGARCHEngine(model)
+
+    def value(engine: AnalyticGJRGARCHEngine, days: int) -> float:
+        option = VanillaOption(PlainVanillaPayoff(OptionType.Call, 105.0), EuropeanExercise(TODAY + days))
+        option.set_pricing_engine(engine)
+        return option.npv()
+
+    seen: set[float] = set()
+    parameters = model.params()
+    for r, scale in ((0.05, 1.0), (0.01, 1.0), (0.01, 1.2), (0.05, 1.0)):
+        rate.set_value(r)
+        model.set_params(parameters * np.array([scale, 1.0, 1.0, 1.0, 1.0, 1.0]))
+        for days in (30, 90):
+            calculated = value(engine, days)
+            assert calculated == value(AnalyticGJRGARCHEngine(model), days)
+            seen.add(calculated)
+    assert len(seen) == 6

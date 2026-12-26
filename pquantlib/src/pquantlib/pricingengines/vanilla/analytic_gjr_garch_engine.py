@@ -27,11 +27,11 @@ moment accumulators contain mixed product+conditional updates that
 don't vectorize cleanly without obfuscating the C++ correspondence.
 
 Divergences from C++:
-- The C++ engine caches intermediate constants (``b1_``, ``m1_`` etc.)
-  via mutable members; calling ``calculate`` twice with the same
-  parameters reuses the moments. Python recomputes each time
-  (the cache logic is < 1% of total cost; preserving it adds
-  significant complexity without measurable benefit).
+- The C++ engine keeps the moments of the last maturity (``ex_``, ``k3_``
+  etc.); here those of all maturities are kept as long as the parameters
+  are the same, so that a calibration calculates them once for all strikes.
+  C++ does not look at the rate when it takes the kept moments, and goes on
+  with the old one; here they belong to the rate they were calculated with.
 - ``Real`` collapses to ``float`` throughout.
 - Names ``m1``, ``m2``, ``v1``, ``v2``, ``z1``, ``x1``, ``del`` etc.
   are preserved verbatim for line-by-line C++ correspondence. ``del``
@@ -47,11 +47,14 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
+
 from pquantlib import qassert
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import Exercise
 from pquantlib.instruments.one_asset_option import OneAssetOptionResults
-from pquantlib.math import ieee
+from pquantlib.math import elementwise, ieee
+from pquantlib.math.array import Array
 from pquantlib.math.distributions.cumulative_normal_distribution import (
     CumulativeNormalDistribution,
 )
@@ -59,6 +62,11 @@ from pquantlib.models.equity.gjr_garch_model import GJRGARCHModel
 from pquantlib.option import OptionArguments
 from pquantlib.payoffs import OptionType, StrikedTypePayoff
 from pquantlib.pricingengines.generic_engine import GenericEngine
+
+
+def _add(total: float, terms: Array) -> float:
+    """``total += term`` for one term after the other."""
+    return float(np.add.accumulate(np.concatenate(([total], terms)))[-1])
 
 
 class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResults]):
@@ -84,6 +92,8 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         """
         super().__init__(OptionArguments(), OneAssetOptionResults())
         self._model: GJRGARCHModel = model
+        self._moments_parameters: tuple[float, ...] = ()
+        self._moments: dict[tuple[float, int], tuple[float, float, float, float]] = {}
         # C++ parity: analyticgjrgarchengine.hpp:65 — register with
         # model so the engine invalidates when parameters change.
         model.register_with(self)
@@ -201,6 +211,18 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
 
         return m1, m2, m3, v1, v2, v3, z1, z2, x1
 
+    def _kept_moments(
+        self, parameters: tuple[float, float, float, float, float, float], r: float, big_t: int
+    ) -> tuple[float, float, float, float]:
+        """:meth:`_compute_moments`, once for each rate and maturity while the parameters are the same."""
+        if parameters != self._moments_parameters:
+            self._moments = {}
+            self._moments_parameters = parameters
+        if (r, big_t) not in self._moments:
+            with np.errstate(all="ignore"):
+                self._moments[r, big_t] = self._compute_moments(*parameters, r, big_t)
+        return self._moments[r, big_t]
+
     def _compute_moments(  # noqa: PLR0915 - mirror C++ structure for parity
         self,
         b0: float,
@@ -226,6 +248,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             m1ai[i] = m1ai[i - 1] * m1
             m2ai[i] = m2ai[i - 1] * m2
             m3ai[i] = m3ai[i - 1] * m3
+        m1a, m2a = np.array(m1ai), np.array(m2ai)
 
         # Accumulators for the moment sums.
         s_eh = 0.0
@@ -286,62 +309,51 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
             s_eh2 += eh2
             s_eh3 += eh3
 
-            for j in range(big_t - i - 1):
-                ehh = b0 * eh * (1.0 - m1ai[j + 1]) / (1.0 - m1) + eh2 * m1ai[j + 1]
-                ehh2 = (
-                    b0 * b0 * eh * (
-                        (1.0 + m1) * (1.0 - m2ai[j + 1]) / (1.0 - m2)
-                        - 2.0 * m1 * (m1ai[j + 1] - m2ai[j + 1]) / (m1 - m2)
-                    ) / (1.0 - m1)
-                    + 2.0 * b0 * m1 * eh2 * (m1ai[j + 1] - m2ai[j + 1]) / (m1 - m2)
-                    + m2ai[j + 1] * eh3
-                )
-                eh2h = (
-                    b0 * eh2 * (1.0 - m1ai[j + 1]) / (1.0 - m1)
-                    + m1ai[j + 1] * eh3
-                )
-                eh1_2eh = v1 * m1ai[j] * eh3_2
-                eh1_2eh2 = (
-                    2.0 * b0 * v1 * (m1ai[j + 1] - m2ai[j + 1]) * eh3_2 / (m1 - m2)
-                    + v2 * m2ai[j] * eh5_2
-                )
-                ehij = b0 * (1.0 - m1ai[i + j + 1]) / (1.0 - m1) + m1ai[i + j + 1] * h1
-                ehh3_2 = (
-                    0.375 * ehh2 / ieee.sqrt(ehij)
-                    + 0.75 * ieee.sqrt(ehij) * ehh
-                    - 0.125 * ieee.power(ehij, 1.5) * eh
-                )
-                eh3_2eh = v1 * m1ai[j] * eh5_2
-                eh3_2e3h = x1 * m1ai[j] * eh5_2
-                eh1_2eh3_2 = (
-                    0.375 * eh1_2eh2 / ieee.sqrt(ehij) + 0.75 * ieee.sqrt(ehij) * eh1_2eh
-                )
+            # The loops over j and k with arrays instead of numbers. ``_add`` adds one term after the other, so the
+            # sums are those of the loops to the last bit.
+            n = big_t - i - 1
+            if n == 0:
+                continue
+            a1, a2 = m1a[1 : n + 1], m2a[1 : n + 1]
+            a1_j, a2_j = m1a[:n], m2a[:n]
+            ehh = b0 * eh * (1.0 - a1) / (1.0 - m1) + eh2 * a1
+            ehh2 = (
+                b0 * b0 * eh * (
+                    (1.0 + m1) * (1.0 - a2) / (1.0 - m2) - 2.0 * m1 * (a1 - a2) / (m1 - m2)
+                ) / (1.0 - m1)
+                + 2.0 * b0 * m1 * eh2 * (a1 - a2) / (m1 - m2)
+                + a2 * eh3
+            )
+            eh2h = b0 * eh2 * (1.0 - a1) / (1.0 - m1) + a1 * eh3
+            eh1_2eh = v1 * a1_j * eh3_2
+            eh1_2eh2 = 2.0 * b0 * v1 * (a1 - a2) * eh3_2 / (m1 - m2) + v2 * a2_j * eh5_2
+            a1_ij = m1a[i + 1 : big_t]
+            ehij = b0 * (1.0 - a1_ij) / (1.0 - m1) + a1_ij * h1
+            root = np.sqrt(ehij)
+            ehh3_2 = 0.375 * ehh2 / root + 0.75 * root * ehh - 0.125 * elementwise.power(ehij, 1.5) * eh
+            eh1_2eh3_2 = 0.375 * eh1_2eh2 / root + 0.75 * root * eh1_2eh
 
-                s_ehh += ehh
-                s_eh1_2eh += eh1_2eh
-                s_ehh2 += ehh2
-                s_eh2h += eh2h
-                s_eh1_2eh2 += eh1_2eh2
-                s_eh3_2eh += eh3_2eh
-                s_ehe2h += (
-                    b0 * eh * (1.0 - m1ai[j + 1]) / (1.0 - m1)
-                    + z1 * m1ai[j] * eh2
-                )
-                s_eh3_2e3h += eh3_2e3h
+            s_ehh = _add(s_ehh, ehh)
+            s_eh1_2eh = _add(s_eh1_2eh, eh1_2eh)
+            s_ehh2 = _add(s_ehh2, ehh2)
+            s_eh2h = _add(s_eh2h, eh2h)
+            s_eh1_2eh2 = _add(s_eh1_2eh2, eh1_2eh2)
+            s_eh3_2eh = _add(s_eh3_2eh, v1 * a1_j * eh5_2)
+            s_ehe2h = _add(s_ehe2h, b0 * eh * (1.0 - a1) / (1.0 - m1) + z1 * a1_j * eh2)
+            s_eh3_2e3h = _add(s_eh3_2e3h, x1 * a1_j * eh5_2)
 
-                for k in range(big_t - i - j - 2):
-                    ehhh = (
-                        b0 * ehh * (1.0 - m1ai[k + 1]) / (1.0 - m1)
-                        + m1ai[k + 1] * ehh2
-                    )
-                    eh1_2ehh = (
-                        b0 * eh1_2eh * (1.0 - m1ai[k + 1]) / (1.0 - m1)
-                        + m1ai[k + 1] * eh1_2eh2
-                    )
-                    s_ehhh += ehhh
-                    s_eh1_2ehh += eh1_2ehh
-                    s_ehh1_2eh += v1 * m1ai[k] * ehh3_2
-                    s_eh1_2eh1_2eh += v1 * m1ai[k] * eh1_2eh3_2
+            # a row for each j, a column for each k < n - j - 1
+            columns = m1a[1:n]
+            in_loop = np.arange(1, n) < np.arange(n, 0, -1)[:, np.newaxis]
+            s_ehhh = _add(
+                s_ehhh, (np.outer(b0 * ehh, 1.0 - columns) / (1.0 - m1) + np.outer(ehh2, columns))[in_loop]
+            )
+            s_eh1_2ehh = _add(
+                s_eh1_2ehh,
+                (np.outer(b0 * eh1_2eh, 1.0 - columns) / (1.0 - m1) + np.outer(eh1_2eh2, columns))[in_loop],
+            )
+            s_ehh1_2eh = _add(s_ehh1_2eh, np.outer(ehh3_2, v1 * m1a[: n - 1])[in_loop])
+            s_eh1_2eh1_2eh = _add(s_eh1_2eh1_2eh, np.outer(eh1_2eh3_2, v1 * m1a[: n - 1])[in_loop])
 
         # Final moments — verbatim from gjrgarchengine.cpp:228-256.
         ex = big_t * r - 0.5 * s_eh
@@ -439,7 +451,7 @@ class AnalyticGJRGARCHEngine(GenericEngine[OptionArguments, OneAssetOptionResult
         b3 = process.gamma
         la = process.lambda_
 
-        ex, sigma, k3, k4 = self._compute_moments(b0, h1, b1, b2, b3, la, r, big_t)
+        ex, sigma, k3, k4 = self._kept_moments((b0, h1, b1, b2, b3, la), r, big_t)
 
         # Compute call option price.
         s = spot_price
