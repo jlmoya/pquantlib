@@ -54,15 +54,13 @@ class BasisIncompleteOrdered:
 
         for current_basi in self._current_basis:
             inner_prod = dot_product(new_vector, current_basi)
-            for k in range(self._euclidean_dimension):
-                new_vector[k] -= inner_prod * current_basi[k]
+            new_vector -= inner_prod * current_basi
 
         norm = ieee.sqrt(dot_product(new_vector, new_vector))
         if norm < 1e-12:  # maybe this should be a tolerance
             return False
 
-        for ll in range(self._euclidean_dimension):
-            new_vector[ll] /= norm
+        new_vector /= norm
 
         self._current_basis.append(new_vector)
         return True
@@ -113,29 +111,26 @@ class OrthogonalProjections:
         self._projected_vectors: list[list[float]] = []
 
         ortho = np.zeros((self._number_vectors, self._dimension), dtype=np.float64)
-        current_vector = [0.0] * self._dimension
+        current_vector: list[float] = [0.0] * self._dimension
 
         for j in range(self._number_vectors):
             if self._valid_vectors[j]:
                 # build an orthonormal basis not containing j
                 for k in range(self._number_vectors):
-                    for m in range(self._dimension):
-                        ortho[k][m] = self._original_vectors[k][m]
+                    ortho[k] = self._original_vectors[k]
 
                     if k != j and self._valid_vectors[k]:
                         for ll in range(k):
                             if self._valid_vectors[ll] and ll != j:
                                 dot = dot_product(ortho[k], ortho[ll])
-                                for nn in range(self._dimension):
-                                    ortho[k][nn] -= dot * ortho[ll][nn]
+                                ortho[k] -= dot * ortho[ll]
 
                         norm_before = ieee.sqrt(dot_product(ortho[k], ortho[k]))
                         if norm_before < tolerance:
                             self._valid_vectors[k] = False
                         else:
                             recip = 1.0 / norm_before
-                            for m in range(self._dimension):
-                                ortho[k][m] *= recip
+                            ortho[k] *= recip
 
                 # we now have an o.n. basis for everything except j
                 prev_norm_squared = dot_product(self._original_vectors[j], self._original_vectors[j])
@@ -143,8 +138,7 @@ class OrthogonalProjections:
                 for r in range(self._number_vectors):
                     if self._valid_vectors[r] and r != j:
                         dot = dot_product(ortho[j], ortho[r])
-                        for ss in range(self._dimension):
-                            ortho[j][ss] -= dot * ortho[r][ss]
+                        ortho[j] -= dot * ortho[r]
 
                 projection_on_original = dot_product(self._original_vectors[j], ortho[j])
                 # C++ parity: ``prevNormSquared / projectionOnOriginalDirection``
@@ -159,8 +153,7 @@ class OrthogonalProjections:
                     )
 
                 if abs(size_multiplier) < self._multiplier_cutoff:
-                    for t in range(self._dimension):
-                        current_vector[t] = ortho[j][t] * size_multiplier
+                    current_vector = (ortho[j] * size_multiplier).tolist()
                 else:
                     self._valid_vectors[j] = False
 
