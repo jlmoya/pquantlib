@@ -10,18 +10,8 @@ http://ssrn.com/abstract=2686998. The two underlying CMS rates are
 convexity-adjusted by an inner :class:`CmsCouponPricer` (Hagan), and the
 spread option is integrated by Gauss-Hermite quadrature.
 
-# C++ parity divergences:
-# - The C++ pricer special-cases a ``SwaptionVolatilityCube`` (to convert
-#   between vol types via per-strike smile sections). PQuantLib's swaption-vol
-#   surfaces used here are ATM surfaces (no cube), so the pricer takes the
-#   inherited-vol-type branch (``swcub == nullptr``): the volatilities come
-#   straight from ``swaptionVolatility().volatility(date, tenor, rate)`` and
-#   the vol type must be inherited (matching the C++ ``QL_REQUIRE`` on that
-#   branch). The full cube-conversion path lands if/when a vol cube with a
-#   3-arg ``smileSection(strike, volType, shift)`` smile is wired in.
-# - The ``optionletPrice`` cap/floor path (used by capletRate / floorletRate)
-#   is ported in full; only ``swapletRate`` (the canonical CMS-spread coupon
-#   rate) is exercised by the probe.
+A volatility type that differs from the one of the swaption volatilities needs
+a :class:`SwaptionVolatilityCube`, whose smile sections convert it.
 """
 
 from __future__ import annotations
@@ -43,14 +33,19 @@ from pquantlib.patterns.observer import observe
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import bachelier_black_formula
 from pquantlib.termstructures.relinkable_yield_term_structure import linked
+from pquantlib.termstructures.volatility.swaption.swaption_volatility_cube import SwaptionVolatilityCube
 from pquantlib.termstructures.volatility.volatility_type import VolatilityType
 
 if TYPE_CHECKING:
     from pquantlib.cashflows.cms_coupon_pricer import CmsCouponPricer
     from pquantlib.cashflows.floating_rate_coupon import FloatingRateCoupon
+    from pquantlib.indexes.swap_index import SwapIndex
     from pquantlib.indexes.swap_spread_index import SwapSpreadIndex
     from pquantlib.quotes.quote import Quote
     from pquantlib.termstructures.protocols import YieldTermStructureProtocol
+    from pquantlib.termstructures.volatility.swaption.swaption_volatility_structure import (
+        SwaptionVolatilityStructure,
+    )
     from pquantlib.time.date import Date
 
 
@@ -255,17 +250,8 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
                 self._shift1 = vol.shift(self._fixing_date, index.swap_index1().tenor())
                 self._shift2 = vol.shift(self._fixing_date, index.swap_index2().tenor())
 
-            # PQuantLib uses ATM surfaces (no cube): inherited-vol-type branch.
-            qassert.require(
-                self._inherited_volatility_type,
-                "if only an atm surface is given, the volatility type must be inherited",
-            )
-            self._vol1 = vol.volatility(
-                self._fixing_date, index.swap_index1().tenor(), self._swap_rate1
-            )
-            self._vol2 = vol.volatility(
-                self._fixing_date, index.swap_index2().tenor(), self._swap_rate2
-            )
+            self._vol1 = self._volatility(vol, index.swap_index1(), self._swap_rate1, self._shift1)
+            self._vol2 = self._volatility(vol, index.swap_index2(), self._swap_rate2, self._shift2)
 
             if self._vol_type == VolatilityType.ShiftedLognormal:
                 self._mu1 = (
@@ -290,6 +276,20 @@ class LognormalCmsSpreadPricer(CmsSpreadCouponPricer):
         else:
             self._adjusted_rate1 = self._c1.index_fixing()
             self._adjusted_rate2 = self._c2.index_fixing()
+
+    def _volatility(
+        self, vol: SwaptionVolatilityStructure, swap_index: SwapIndex, rate: float, shift: float
+    ) -> float:
+        """The volatility of one of the swap rates, of the type that this pricer uses."""
+        assert self._fixing_date is not None
+        if isinstance(vol, SwaptionVolatilityCube):
+            section = vol.smile_section(self._fixing_date, swap_index.tenor())
+            return section.volatility(rate, self._vol_type, shift)
+        qassert.require(
+            self._inherited_volatility_type,
+            "if only an atm surface is given, the volatility type must be inherited",
+        )
+        return vol.volatility(self._fixing_date, swap_index.tenor(), rate)
 
     def _optionlet_price(self, option_type: OptionType, strike: float) -> float:
         # C++ parity: lognormalcmsspreadpricer.cpp:251-297 (future fixings only).
