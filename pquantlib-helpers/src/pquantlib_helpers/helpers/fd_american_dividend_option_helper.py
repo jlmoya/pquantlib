@@ -10,13 +10,8 @@ Concrete subclass of
 that wires an :class:`~pquantlib.exercise.AmericanExercise` and the
 :class:`~pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_dividend_american_engine.FDDividendAmericanEngine`.
 
-# Faithful-port note: the Java FDDividendAmericanHelper wraps
-# FDDividendAmericanEngine, which in turn is
-# ``FDEngineAdapter<FDAmericanCondition<FDDividendEngine>, ...>``.
-# The FDAmericanCondition path does NOT do multi-period dividend stepping;
-# dividends are carried in the option arguments but the American rollback
-# ignores them (known JQuantLib ``@bug results are not overly reliable``).
-# We reproduce this verbatim for full Java same-algorithm cross-validation.
+Each dividend date splits the rollback into two periods. The exercise
+condition uses the intrinsic values on the rescaled grid.
 """
 
 from __future__ import annotations
@@ -111,7 +106,7 @@ class FDAmericanDividendOptionHelper(FDDividendOptionHelper):
     def _build_engine(
         self, process: BlackScholesMertonProcess, time_steps: int
     ) -> FDEngineAdapter:
-        """Wire an FDDividendAmericanEngine (American-condition single rollback)."""
+        """Use the dividend schedule and allow exercise throughout the rollback."""
         return FDDividendAmericanEngine(process, time_steps)
 
 

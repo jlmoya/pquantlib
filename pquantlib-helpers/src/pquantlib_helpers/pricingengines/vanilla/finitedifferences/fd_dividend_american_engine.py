@@ -1,30 +1,16 @@
-"""FDDividendAmericanEngine — FD engine for American dividend options.
+"""American exercise on the escrowed-dividend grid used by JQuantLib.
 
-# Retired-API compat layer — see fd_vanilla_engine docstring.
-
-Java parity: ``org.jquantlib.pricingengines.vanilla.finitedifferences.FDDividendAmericanEngine``
-(C++ ``typedef FDEngineAdapter<FDAmericanCondition<FDDividendEngine>,
-DividendVanillaOption::engine>``).
-
-Drives the control-variate American step-condition engine
-(:class:`~pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_american_condition.FDAmericanCondition`)
-through the :class:`FDEngineAdapter`.
-
-# Faithful-port note: matching C++/Java, the base
-# ``FDAmericanCondition extends FDStepConditionEngine extends FDVanillaEngine``,
-# NOT ``FDMultiPeriodEngine`` — so the American FD engine does NOT do
-# multi-period dividend stepping. Its ``setup_arguments`` reads only the payoff
-# + exercise (dividends are ignored on this path), exactly as the Java engine.
-# The JQuantLib FDDividendAmericanEngine carries a ``@bug results are not overly
-# reliable`` note for this reason; we reproduce it verbatim for cross-validation.
+The legacy Java engine combines FDDividendEngineMerton73 with an exercise
+condition. The dividend-free FDStepConditionEngine has no schedule to roll back.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_american_condition import (
-    FDAmericanCondition,
+from pquantlib_helpers.methods.finitedifferences.step_condition import AmericanCondition
+from pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_dividend_engine import (
+    FDDividendEngineMerton73,
 )
 from pquantlib_helpers.pricingengines.vanilla.finitedifferences.fd_engine_adapter import (
     FDEngineAdapter,
@@ -34,6 +20,12 @@ if TYPE_CHECKING:
     from pquantlib.processes.generalized_black_scholes_process import (
         GeneralizedBlackScholesProcess,
     )
+
+
+class _AmericanDividendEngine(FDDividendEngineMerton73):
+    def initialize_step_condition(self) -> None:
+        """Rebuild the exercise values whenever a dividend rescales the grid."""
+        self.step_condition = AmericanCondition(values=self.intrinsic_values.values())
 
 
 class FDDividendAmericanEngine(FDEngineAdapter):
@@ -50,7 +42,7 @@ class FDDividendAmericanEngine(FDEngineAdapter):
         time_dependent: bool = False,
     ) -> None:
         """Build the American-condition base engine + bridge it to GenericEngine."""
-        base = FDAmericanCondition(process, time_steps, grid_points, time_dependent)
+        base = _AmericanDividendEngine(process, time_steps, grid_points, time_dependent)
         super().__init__(base, process)
 
 

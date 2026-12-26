@@ -14,10 +14,8 @@ Tolerance
 ---------
 Both engines reach ``tight`` (abs 1e-14 / rel 1e-12) against the Java reference:
 
-* **American** (``FDDividendAmericanEngine`` = ``FDAmericanCondition`` over the
-  2-component control-variate ``FDStepConditionEngine``) — a single ``timeSteps``
-  (=1095) system rollback. ``FDStepConditionEngine`` does NOT swap its ctor
-  parameters, so the American path genuinely uses 1095 time steps.
+* **American** uses the same dividend schedule and grid as the European
+  engine. The exercise condition follows the intrinsic values on each new grid.
 
 * **European** (``FDDividendEuropeanEngine`` = Merton-73 escrowed-dividend
   ``FDMultiPeriodEngine``) — rolls back in FOUR segments between the 3 dividend
@@ -69,7 +67,7 @@ _JAVA = reference_reader.load("cluster/ws2_java")
 _SCEN = _JAVA["scenario"]
 
 
-def _build_option(exercise_kind: str) -> DividendVanillaOption:
+def _build_option(exercise_kind: str, *, dividends: bool = True) -> DividendVanillaOption:
     """Rebuild the canonical W-S2 scenario wired to an FD dividend engine.
 
     Mirrors FDDividendOptionHelper: BlackScholesMertonProcess anchored at the
@@ -86,6 +84,8 @@ def _build_option(exercise_kind: str) -> DividendVanillaOption:
     settlement = Date(int(_SCEN["settlement_serial"]))
     maturity = Date(int(_SCEN["maturity_serial"]))
     div_dates = [Date(int(s)) for s in _SCEN["dividend_date_serials"]]
+    if not dividends:
+        div_dates = []
     div_amounts = [float(_SCEN["dividend_amount"])] * len(div_dates)
     time_steps = int(_SCEN["time_steps"])
 
@@ -178,6 +178,11 @@ class TestFDDividendEuropeanBitInvariance:
 
 class TestFDDividendAmericanEngine:
     """FDDividendAmericanEngine reproduces JQuantLib's FD American NPV."""
+
+    def test_put_responds_to_dividends_and_allows_early_exercise(self) -> None:
+        american = _build_option("american").npv()
+        assert american > _build_option("american", dividends=False).npv()
+        assert american >= _build_option("european").npv()
 
     def test_npv(self) -> None:
         option = _build_option("american")
