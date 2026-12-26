@@ -22,7 +22,14 @@ from pquantlib.experimental.commodities.commodity_settings import CommoditySetti
 from pquantlib.experimental.commodities.commodity_type import NullCommodityType
 from pquantlib.experimental.commodities.commodity_unit_cost import CommodityUnitCost
 from pquantlib.experimental.commodities.energy_basis_swap import EnergyBasisSwap
-from pquantlib.experimental.commodities.energy_commodity import DeliverySchedule, QuantityPeriodicity
+from pquantlib.experimental.commodities.energy_commodity import (
+    DeliverySchedule,
+    EnergyCommodity,
+    EnergyCommodityArguments,
+    EnergyCommodityEngine,
+    EnergyCommodityResults,
+    QuantityPeriodicity,
+)
 from pquantlib.experimental.commodities.energy_future import EnergyFuture
 from pquantlib.experimental.commodities.energy_vanilla_swap import EnergyVanillaSwap
 from pquantlib.experimental.commodities.payment_term import EventType, PaymentTerm
@@ -35,7 +42,11 @@ from pquantlib.experimental.commodities.petroleum_units_of_measure import (
 from pquantlib.experimental.commodities.pricing_period import PricingPeriod, PricingPeriods
 from pquantlib.experimental.commodities.quantity import Quantity
 from pquantlib.indexes.index_manager import IndexManager
+from pquantlib.instruments.instrument import InstrumentResults
+from pquantlib.instruments.swap import SwapArguments
 from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.pricingengines.generic_engine import GenericEngine
+from pquantlib.pricingengines.pricing_engine import PricingEngine, PricingEngineArguments
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load
 from pquantlib.time.calendars.target import TARGET
@@ -231,3 +242,48 @@ def test_pricing_periods() -> None:
     }
     assert actual.keys() == _EXPECTED["periods"].keys()
     check(actual, _EXPECTED["periods"])
+
+
+class _Tank(EnergyCommodity):
+    def __init__(self) -> None:
+        super().__init__(_TYPE)
+
+    def is_expired(self) -> bool:
+        return False
+
+    def quantity(self) -> Quantity:
+        return Quantity(_TYPE, _BARREL, 3.0)
+
+
+def _calculate(results: InstrumentResults) -> None:
+    results.value = 12.5
+    results.error_estimate = 0.25
+    results.additional_results["level"] = 0.75
+
+
+class _TankEngine(EnergyCommodityEngine):
+    def calculate(self) -> None:
+        _calculate(self._results)
+
+
+class _OtherEngine[A: PricingEngineArguments, R: InstrumentResults](GenericEngine[A, R]):
+    def calculate(self) -> None:
+        _calculate(self._results)
+
+
+def test_an_energy_commodity_with_an_engine() -> None:
+    def stored(engine: PricingEngine | None) -> object:
+        tank = _Tank()
+        if engine is not None:
+            tank.set_pricing_engine(engine)
+        return outcome(lambda: [tank.npv(), tank.error_estimate(), tank.result("level")])
+
+    check(
+        {
+            "priced": stored(_TankEngine()),
+            "no engine": stored(None),
+            "other results": stored(_OtherEngine(EnergyCommodityArguments(), InstrumentResults())),
+            "other arguments": stored(_OtherEngine(SwapArguments(), EnergyCommodityResults())),
+        },
+        _EXPECTED["own engine"],
+    )

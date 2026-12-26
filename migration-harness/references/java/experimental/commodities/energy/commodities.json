@@ -261,6 +261,20 @@
    },
    "inputs": {},
    "name": "periods"
+  },
+  {
+   "expected": {
+    "no engine": "null pricing engine",
+    "other arguments": "wrong argument type",
+    "other results": "wrong result type",
+    "priced": [
+     12.5,
+     0.25,
+     0.75
+    ]
+   },
+   "inputs": {},
+   "name": "own engine"
   }
  ],
  "cpp_version": "1.44.1",
