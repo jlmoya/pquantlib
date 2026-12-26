@@ -204,10 +204,10 @@ class AnalyticBinaryBarrierEngine(
             mu += 1.0
             cash_payoff = spot * dividend_discount / discount
 
-        log_s_x = ieee.log(spot / strike)
+        log_s_x = ieee.log(ieee.divide(spot, strike))
         log_s_h = ieee.log(spot / barrier)
         log_h_s = ieee.log(barrier / spot)
-        log_h2_sx = ieee.log(barrier * barrier / (spot * strike))
+        log_h2_sx = ieee.log(ieee.divide(barrier * barrier, spot * strike))
         h_s_2mu = ieee.power(barrier / spot, 2.0 * mu)
 
         eta = 1.0 if bt in (BarrierType.DownIn, BarrierType.DownOut) else -1.0

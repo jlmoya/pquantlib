@@ -7,6 +7,7 @@ import pytest
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
 from pquantlib.exceptions import LibraryException
 from pquantlib.exercise import AmericanExercise, EuropeanExercise
+from pquantlib.instruments.barrier_option import BarrierOption, BarrierType
 from pquantlib.instruments.two_asset_correlation_option import TwoAssetCorrelationOption
 from pquantlib.instruments.vanilla_option import VanillaOption
 from pquantlib.models.equity.heston_model import HestonModel
@@ -14,6 +15,7 @@ from pquantlib.models.shortrate.onefactor.vasicek import Vasicek
 from pquantlib.patterns.observable_settings import ObservableSettings
 from pquantlib.payoffs import CashOrNothingPayoff, OptionType, PlainVanillaPayoff
 from pquantlib.pricingengines.american_payoff_at_expiry import AmericanPayoffAtExpiry
+from pquantlib.pricingengines.barrier.analytic_binary_barrier_engine import AnalyticBinaryBarrierEngine
 from pquantlib.pricingengines.exoticoptions.analytic_two_asset_correlation_engine import (
     AnalyticTwoAssetCorrelationEngine,
 )
@@ -105,3 +107,22 @@ def test_american_digital_at_expiry(strike: float) -> None:
     option = VanillaOption(CashOrNothingPayoff(_CALL, strike, 10.0), exercise)
     option.set_pricing_engine(AnalyticDigitalAmericanEngine(_black(rate=0.0, today=today)))
     exact(option.npv(), 10.0)
+
+
+@pytest.mark.parametrize("strike", [0.0, 1.0])
+@pytest.mark.parametrize(
+    ("year", "rate", "side", "expected"),
+    [
+        (2026, 0.0, BarrierType.DownIn, 2.9493969095609329),
+        (2026, 0.0, BarrierType.DownOut, 7.0506030904390666),
+        (2025, 0.03, BarrierType.DownOut, 7.278206577139005),
+    ],
+)
+def test_binary_barrier_below_barrier_strike(
+    strike: float, year: int, rate: float, side: BarrierType, expected: float
+) -> None:
+    today = Date.from_ymd(2, Month.January, year)
+    exercise = AmericanExercise(today, today + 365, True)
+    option = BarrierOption(side, 80.0, 0.0, CashOrNothingPayoff(_CALL, strike, 10.0), exercise)
+    option.set_pricing_engine(AnalyticBinaryBarrierEngine(_black(rate=rate, today=today)))
+    tight(option.npv(), expected)
