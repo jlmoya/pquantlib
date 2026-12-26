@@ -1,7 +1,7 @@
 """GeneralizedHullWhite — Hull-White with time-dependent reversion + vol.
 
 # C++ parity: ql/experimental/shortrate/generalizedhullwhite.{hpp,cpp}
-# (v1.42.1).
+# (v1.44.1).
 
 Implements the generalized / Black-Karasinski-style short-rate model
 
@@ -12,11 +12,11 @@ piecewise (linear-flat-interpolated) functions of time, and ``f`` /
 ``fInverse`` are optional state-mapping functions (identity by default,
 giving classical Hull-White).
 
-Two construction paths, both ported:
+Two construction paths:
 
 1. **Piecewise** — ``(yield_ts, speed_dates, vol_dates, speeds, vols,
-   f, f_inverse)``: builds ``LinearFlat`` interpolations over the
-   year-fraction pillars.
+   f, f_inverse)``: builds interpolations over the year-fraction pillars,
+   ``LinearFlat`` ones if no others are given.
 2. **Analytic-fitting** — ``(yield_ts, a, sigma)``: a single constant
    reversion + volatility, fitted analytically to the input curve. This
    is the path used for fast European-bond-option pricing.
@@ -28,17 +28,15 @@ https://ssrn.com/abstract=1514192, equations 30/31/37/43) and
 known) — is fully ported and cross-validated against the classical
 ``HullWhite`` model at constant reversion + vol.
 
-Carve-out: the numerical ``tree(grid)`` path (TrinomialTree +
-ShortRateTree + Brent term-structure fitting) and the ``f``-calibrated
-non-linear mapping are **deferred**. ``dynamics()`` raises (matching the
-C++ ``QL_FAIL("use HWdynamics()")``); the analytic Hull-White dynamics
-are available via ``hw_dynamics()``. See module ``W8-D`` notes.
+``tree`` fits the state-mapping models to the curve with a solver.
+``dynamics()`` raises (matching the C++ ``QL_FAIL("use HWdynamics()")``);
+the analytic Hull-White dynamics are available via ``hw_dynamics()``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import numpy as np
 import numpy.typing as npt
@@ -50,27 +48,32 @@ from pquantlib.experimental.shortrate.generalized_ornstein_uhlenbeck_process imp
 )
 from pquantlib.experimental.shortrate.linear_flat_interpolation import (
     LinearFlat,
-    LinearFlatInterpolation,
 )
 from pquantlib.math import ieee
+from pquantlib.math.array import Array
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.integrals.simpson import SimpsonIntegral
+from pquantlib.math.interpolations.backward_flat import BackwardFlat
 from pquantlib.math.interpolations.interpolation import Interpolation
 from pquantlib.math.optimization.constraint import (
     Constraint,
     NoConstraint,
     PositiveConstraint,
 )
+from pquantlib.math.solvers1d.brent import Brent
+from pquantlib.methods.lattices.trinomial_tree import TrinomialTree
 from pquantlib.models.model import TermStructureConsistentModel
 from pquantlib.models.parameter import (
     Parameter,
     ParameterImpl,
     TermStructureFittingParameter,
+    TermStructureFittingParameterImpl,
 )
 from pquantlib.models.shortrate.onefactor.one_factor_affine_model import (
     OneFactorAffineModel,
 )
 from pquantlib.models.shortrate.onefactor.one_factor_model import ShortRateDynamics
+from pquantlib.models.shortrate.short_rate_tree import ShortRateTree
 from pquantlib.payoffs import OptionType
 from pquantlib.pricingengines.black_formula import black_formula
 from pquantlib.processes.ornstein_uhlenbeck_process import OrnsteinUhlenbeckProcess
@@ -81,10 +84,17 @@ from pquantlib.time.frequency import Frequency
 if TYPE_CHECKING:
     from pquantlib.termstructures.yield_term_structure import YieldTermStructure
     from pquantlib.time.date import Date
+    from pquantlib.time.time_grid import TimeGrid
 
 
 def _identity(x: float) -> float:
     return x
+
+
+class InterpolationTraits(Protocol):
+    """What makes an interpolation, such as ``LinearFlat()``, ``Linear()`` or ``BackwardFlat()``."""
+
+    def interpolate(self, x_seq: Array, y_seq: Array, /) -> Interpolation: ...
 
 
 class InterpolationParameter(Parameter):
@@ -234,15 +244,47 @@ class _GeneralizedHullWhiteDynamics(ShortRateDynamics):
         return self._f_inverse(variable + self._fitting(t))
 
 
+class _Helper:
+    """How far the tree is from the discount factor at the next time, for a value of the fitting parameter.
+
+    # C++ parity: ``GeneralizedHullWhite::Helper`` (generalizedhullwhite.cpp:51-83).
+    """
+
+    __slots__ = ("_discount_bond_price", "_dt", "_dx", "_f_inverse", "_state_prices", "_x_min")
+
+    def __init__(
+        self,
+        x_min: float,
+        dx: float,
+        dt: float,
+        discount_bond_price: float,
+        state_prices: list[float],
+        f_inverse: Callable[[float], float],
+    ) -> None:
+        self._x_min: float = x_min
+        self._dx: float = dx
+        self._dt: float = dt
+        self._discount_bond_price: float = discount_bond_price
+        self._state_prices: list[float] = state_prices
+        self._f_inverse: Callable[[float], float] = f_inverse
+
+    def __call__(self, theta: float) -> float:
+        value = self._discount_bond_price
+        x = self._x_min
+        for state_price in self._state_prices:
+            value -= state_price * ieee.exp(-self._f_inverse(theta + x) * self._dt)
+            x += self._dx
+        return value
+
+
 class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
     """Generalized Hull-White model (time-dependent reversion + vol).
 
     # C++ parity: ``class GeneralizedHullWhite : public OneFactorAffineModel,
     # public TermStructureConsistentModel`` in generalizedhullwhite.hpp:72-216.
 
-    See the module docstring for the two construction paths and the
-    ``tree()`` carve-out. The analytic-fitting accessors ``a()`` /
-    ``sigma()`` return the constant reversion / vol at ``t = 0``.
+    See the module docstring for the two construction paths. The accessors
+    ``a()`` / ``sigma()`` return the reversion / vol at ``t = 0``.
     """
 
     __slots__ = (
@@ -251,8 +293,10 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         "_phi",
         "_speed_interp",
         "_speed_periods",
+        "_speed_traits",
         "_vol_interp",
         "_vol_periods",
+        "_vol_traits",
     )
 
     def __init__(
@@ -264,10 +308,8 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         """Analytic-fitting constructor (constant a, sigma).
 
         # C++ parity: generalizedhullwhite.cpp:102-120 — the
-        # ``(yieldtermStructure, a, sigma)`` overload. Internally builds a
-        # single-pillar BackwardFlat structure at the reference date; with
-        # one node every interpolation query is constant, so we model it as
-        # constant callables directly.
+        # ``(yieldtermStructure, a, sigma)`` overload, with a single-pillar
+        # BackwardFlat structure at the reference date.
         """
         OneFactorAffineModel.__init__(self, 2)
         # Cooperative super() reaches TermStructureConsistentModel with the
@@ -284,6 +326,8 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
             [ref],
             [a],
             [sigma],
+            BackwardFlat(),
+            BackwardFlat(),
         )
         self._phi: Parameter = _GeneralizedHullWhiteFittingParameter(
             yield_term_structure, self.a(), self.sigma()
@@ -300,12 +344,14 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         vol: list[float],
         f: Callable[[float], float] | None = None,
         f_inverse: Callable[[float], float] | None = None,
+        *,
+        speed_traits: InterpolationTraits | None = None,
+        vol_traits: InterpolationTraits | None = None,
     ) -> GeneralizedHullWhite:
-        """Piecewise constructor — LinearFlat reversion / vol structures.
+        """Piecewise reversion and volatility, by default with ``LinearFlat`` interpolations.
 
-        # C++ parity: generalizedhullwhite.cpp:82-99 — the main
-        # ``(yieldtermStructure, speedstructure, volstructure, speed, vol,
-        # f, fInverse)`` overload (LinearFlat traits).
+        # C++ parity: generalizedhullwhite.cpp:82-99 and the template
+        # constructor with other traits (generalizedhullwhite.hpp:85-103).
         """
         obj = cls.__new__(cls)
         OneFactorAffineModel.__init__(obj, 2)
@@ -313,7 +359,13 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         obj._f = f if f is not None else _identity
         obj._f_inverse = f_inverse if f_inverse is not None else _identity
         obj._init_interpolations(
-            yield_term_structure, speed_structure, vol_structure, speed, vol
+            yield_term_structure,
+            speed_structure,
+            vol_structure,
+            speed,
+            vol,
+            LinearFlat() if speed_traits is None else speed_traits,
+            LinearFlat() if vol_traits is None else vol_traits,
         )
         obj._phi = _GeneralizedHullWhiteFittingParameter(
             yield_term_structure, obj.a(), obj.sigma()
@@ -328,11 +380,14 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         vol_structure: list[Date],
         speed: list[float],
         vol: list[float],
+        speed_traits: InterpolationTraits,
+        vol_traits: InterpolationTraits,
     ) -> None:
         # C++ parity: generalizedhullwhite.hpp:166-215 (initialize) —
-        # convert the date pillars to year-fractions, build LinearFlat
-        # interpolations with extrapolation enabled. A single pillar gives
-        # a constant function.
+        # convert the date pillars to year-fractions, build the
+        # interpolations with extrapolation enabled.
+        self._speed_traits: InterpolationTraits = speed_traits
+        self._vol_traits: InterpolationTraits = vol_traits
         qassert.require(
             len(speed_structure) == len(speed),
             "mean reversion inputs inconsistent",
@@ -367,7 +422,7 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         self._rebuild_interpolations()
 
     def _rebuild_interpolations(self) -> None:
-        """Rebuild the LinearFlat curves over the parameters' live arrays.
+        """Rebuild the curves over the parameters' live arrays.
 
         # C++ parity: generalizedhullwhite.hpp:200-212 (initial build) and
         # generalizedhullwhite.cpp:122-124 (``speed_.update(); vol_.update();``
@@ -379,14 +434,11 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         """
         a_param = self._arguments[0]
         sigma_param = self._arguments[1]
-        # LinearFlat requires >= 1 point; a single pillar -> constant curve
-        # (the C++ analytic ctor uses BackwardFlat over one pillar, which is
-        # likewise constant).
-        self._speed_interp: LinearFlatInterpolation = LinearFlat.interpolate(
+        self._speed_interp: Interpolation = self._speed_traits.interpolate(
             np.asarray(self._speed_periods, dtype=np.float64), a_param.params
         )
         self._speed_interp.enable_extrapolation()
-        self._vol_interp: LinearFlatInterpolation = LinearFlat.interpolate(
+        self._vol_interp: Interpolation = self._vol_traits.interpolate(
             np.asarray(self._vol_periods, dtype=np.float64), sigma_param.params
         )
         self._vol_interp.enable_extrapolation()
@@ -532,16 +584,35 @@ class GeneralizedHullWhite(OneFactorAffineModel, TermStructureConsistentModel):
         process = OrnsteinUhlenbeckProcess(self.a(), self.sigma())
         return _GeneralizedHullWhiteDynamics(self._phi, process, _identity, _identity)
 
-    def numeric_dynamics(self) -> ShortRateDynamics:
-        """Numerical (generalized-OU) dynamics used by the tree.
+    # --- tree -----------------------------------------------------------
 
-        # C++ parity: the ``Dynamics(phi, speed(), vol(), f_, fInverse_)``
-        # built inside ``tree()`` — exposed here for completeness; the
-        # ``tree()`` driver itself is carved out (see module docstring).
+    def tree(self, grid: TimeGrid) -> ShortRateTree:
+        """Trinomial lattice whose fitting parameter makes it reprice the curve on ``grid``.
+
+        # C++ parity: ``GeneralizedHullWhite::tree`` (generalizedhullwhite.cpp:212-249).
         """
-        process = GeneralizedOrnsteinUhlenbeckProcess(self.speed, self.vol)
-        phi = TermStructureFittingParameter(self.term_structure)
-        return _GeneralizedHullWhiteDynamics(phi, process, self._f, self._f_inverse)
+        impl = TermStructureFittingParameterImpl(self.term_structure)
+        phi = TermStructureFittingParameter(impl)
+        dynamics = _GeneralizedHullWhiteDynamics(
+            phi, GeneralizedOrnsteinUhlenbeckProcess(self.speed, self.vol), self._f, self._f_inverse
+        )
+        trinomial = TrinomialTree(dynamics.process, grid)
+        tree = ShortRateTree(trinomial, dynamics, grid)
+        value = 1.0
+        for i in range(grid.size() - 1):
+            finder = _Helper(
+                trinomial.underlying(i, 0),
+                trinomial.dx(i),
+                grid.dt(i),
+                self.term_structure.discount(grid[i + 1]),
+                tree.state_prices(i).tolist(),
+                self._f_inverse,
+            )
+            solver = Brent()
+            solver.set_max_evaluations(2000)
+            value = solver.solve(finder, 1e-8, value, -50.0, 50.0)
+            impl.set(grid[i], value)
+        return tree
 
     def generate_arguments(self) -> None:
         # C++ parity: generalizedhullwhite.cpp:122-126 —
