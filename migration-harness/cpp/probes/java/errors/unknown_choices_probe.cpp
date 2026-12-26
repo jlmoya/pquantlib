@@ -28,6 +28,7 @@
 #include <ql/instruments/europeanoption.hpp>
 #include <ql/math/matrix.hpp>
 #include <ql/methods/montecarlo/lsmbasissystem.hpp>
+#include <ql/pricingengines/forward/replicatingvarianceswapengine.hpp>
 #include <ql/processes/merton76process.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/settings.hpp>
@@ -106,6 +107,16 @@ int main() {
                                          ExtendedOrnsteinUhlenbeckProcess::Discretization(-1))
             .expectation(0.0, 3.0, 0.1);
     });
+
+    const auto replicating = [&](const ext::shared_ptr<GeneralizedBlackScholesProcess>& process,
+                                 const std::vector<Real>& calls, const std::vector<Real>& puts) {
+        ReplicatingVarianceSwapEngine(process, 5.0, calls, puts);
+    };
+    const auto blackScholes = ext::make_shared<GeneralizedBlackScholesProcess>(spot, dividend, rate, vol);
+    add("variance swap/no process", [&] { replicating(nullptr, {}, {}); });
+    add("variance swap/no strikes", [&] { replicating(blackScholes, {100.0}, {}); });
+    add("variance swap/put strike of zero", [&] { replicating(blackScholes, {100.0}, {100.0, 0.0}); });
+    add("variance swap/a gap between the strikes", [&] { replicating(blackScholes, {105.0, 110.0}, {95.0, 100.0}); });
 
     const auto heston = ext::make_shared<HestonProcess>(rate, dividend, spot, 0.04, 1.0, 0.04, 0.3, -0.5);
     const auto noType = ext::make_shared<PlainVanillaPayoff>(Option::Type(0), 100.0);

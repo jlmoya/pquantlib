@@ -61,8 +61,10 @@ from pquantlib.pricingengines.exoticoptions.mc_pagoda_engine import MCPagodaEngi
 from pquantlib.pricingengines.forward.analytic_heston_forward_european_engine import (
     AnalyticHestonForwardEuropeanEngine,
 )
+from pquantlib.pricingengines.forward.replicating_variance_swap_engine import ReplicatingVarianceSwapEngine
 from pquantlib.pricingengines.pricing_engine import PricingEngine
 from pquantlib.pricingengines.vanilla.fft_variance_gamma_engine import FFTVarianceGammaEngine
+from pquantlib.processes.generalized_black_scholes_process import GeneralizedBlackScholesProcess
 from pquantlib.processes.heston_process import HestonProcess
 from pquantlib.processes.merton76_process import Merton76Process
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
@@ -112,6 +114,12 @@ def _vol() -> BlackConstantVol:
 def _price(instrument: Instrument, engine: PricingEngine) -> float:
     instrument.set_pricing_engine(engine)
     return instrument.npv()
+
+
+def _black_scholes() -> GeneralizedBlackScholesProcess:
+    return GeneralizedBlackScholesProcess(
+        x0=_SPOT, dividend_ts=_rate(0.01), risk_free_ts=_rate(0.03), black_vol_ts=_vol()
+    )
 
 
 def _heston() -> HestonProcess:
@@ -190,6 +198,14 @@ _ACTUAL: Final[dict[str, Callable[[], object]]] = {
     "process/extended Ornstein-Uhlenbeck": lambda: ExtendedOrnsteinUhlenbeckProcess(
         1.0, 0.2, 3.0, lambda _: 3.0, _NOT_GIVEN
     ).expectation_1d(0.0, 3.0, 0.1),
+    "variance swap/no process": lambda: ReplicatingVarianceSwapEngine(None, 5.0, [], []),
+    "variance swap/no strikes": lambda: ReplicatingVarianceSwapEngine(_black_scholes(), 5.0, [100.0], []),
+    "variance swap/put strike of zero": lambda: ReplicatingVarianceSwapEngine(
+        _black_scholes(), 5.0, [100.0], [100.0, 0.0]
+    ),
+    "variance swap/a gap between the strikes": lambda: ReplicatingVarianceSwapEngine(
+        _black_scholes(), 5.0, [105.0, 110.0], [95.0, 100.0]
+    ),
     "option type/continuous asian option": lambda: _price(
         ContinuousAveragingAsianOption(AverageType.Geometric, _no_type(), _EXERCISE, _TODAY),
         AnalyticContinuousGeometricAveragePriceAsianHestonEngine(_heston()),

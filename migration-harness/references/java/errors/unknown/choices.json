@@ -11,6 +11,26 @@
    "name": "process/extended Ornstein-Uhlenbeck"
   },
   {
+   "expected": "no process given",
+   "inputs": {},
+   "name": "variance swap/no process"
+  },
+  {
+   "expected": "no strike(s) given",
+   "inputs": {},
+   "name": "variance swap/no strikes"
+  },
+  {
+   "expected": "min put strike must be positive",
+   "inputs": {},
+   "name": "variance swap/put strike of zero"
+  },
+  {
+   "expected": "min call and max put strikes differ",
+   "inputs": {},
+   "name": "variance swap/a gap between the strikes"
+  },
+  {
    "expected": "unknown option type",
    "inputs": {},
    "name": "option type/continuous asian option"
