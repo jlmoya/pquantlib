@@ -14,6 +14,8 @@ import numpy as np
 import pytest
 
 from pquantlib.daycounters.actual_365_fixed import Actual365Fixed
+from pquantlib.instruments.swap import SwapType
+from pquantlib.instruments.swaption import SwaptionArguments
 from pquantlib.models.shortrate.two_factor_model import TwoFactorModel
 from pquantlib.models.shortrate.twofactor.g2 import G2
 from pquantlib.payoffs import OptionType
@@ -141,15 +143,13 @@ class TestG2:
         ``SegmentIntegral`` loop step by step.
         """
         ref = reference_data["g2_swaption"]
-        price = g2.swaption(
-            nominal=1.0,
-            is_payer=True,
-            start=5.0,
-            fixed_pay_times=[6.0, 7.0, 8.0, 9.0, 10.0],
-            fixed_rate=0.05,
-            range_=5.0,
-            intervals=200,
-        )
+        today = g2.term_structure.reference_date()
+        arguments = SwaptionArguments()
+        arguments.nominal = 1.0
+        arguments.swap_type = SwapType.Payer
+        arguments.floating_reset_dates = [today + 365 * 5]
+        arguments.fixed_pay_dates = [today + 365 * n for n in range(6, 11)]
+        price = g2.swaption(arguments, fixed_rate=0.05, range_=5.0, intervals=200)
         tight(price, ref["price"])
 
     def test_calibrated_model_params_round_trip(self, g2: G2) -> None:

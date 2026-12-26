@@ -46,7 +46,6 @@ CalibratedModel) works once concrete SwaptionHelpers from L4-C land.
 from __future__ import annotations
 
 import math
-from typing import Any, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -492,64 +491,19 @@ class G2(TwoFactorModel, TermStructureConsistentModel):
 
     # --- swaption -------------------------------------------------------
 
-    @overload
-    def swaption(
-        self, arguments: SwaptionArguments, fixed_rate: float, range_: float, intervals: int
-    ) -> float: ...
-
-    @overload
-    def swaption(
-        self,
-        nominal: float,
-        is_payer: bool,
-        start: float,
-        fixed_pay_times: list[float],
-        fixed_rate: float,
-        range_: float,
-        intervals: int,
-    ) -> float: ...
-
-    def swaption(self, *args: Any, **kwargs: Any) -> float:
+    def swaption(self, arguments: SwaptionArguments, fixed_rate: float, range_: float, intervals: int) -> float:
         """Price of a swaption by integration over ``range_`` standard deviations in ``intervals`` steps.
 
         # C++ parity: ``G2::swaption(const Swaption::arguments&, ...)`` (g2.cpp:218-246).
-
-        The first form is the one of C++. The second takes what the integral needs of the arguments: the nominal,
-        the side, and the times of the start of the swap and of the payments of its fixed leg.
         """
-        if "arguments" in kwargs or (args and isinstance(args[0], SwaptionArguments)):
-            return self._swaption_of_arguments(*args, **kwargs)
-        return self._swaption_of_times(*args, **kwargs)
-
-    def _swaption_of_arguments(
-        self, arguments: SwaptionArguments, fixed_rate: float, range_: float, intervals: int
-    ) -> float:
         nominal = arguments.nominal
         qassert.require(nominal is not None, "non-constant nominals are not supported yet")
         assert nominal is not None
         settlement = self.term_structure.reference_date()
         day_counter = self.term_structure.day_counter()
-        return self._swaption_of_times(
-            nominal,
-            arguments.swap_type == SwapType.Payer,
-            day_counter.year_fraction(settlement, arguments.floating_reset_dates[0]),
-            [day_counter.year_fraction(settlement, d) for d in arguments.fixed_pay_dates],
-            fixed_rate,
-            range_,
-            intervals,
-        )
-
-    def _swaption_of_times(
-        self,
-        nominal: float,
-        is_payer: bool,
-        start: float,
-        fixed_pay_times: list[float],
-        fixed_rate: float,
-        range_: float,
-        intervals: int,
-    ) -> float:
-        w = 1.0 if is_payer else -1.0
+        start = day_counter.year_fraction(settlement, arguments.floating_reset_dates[0])
+        fixed_pay_times = [day_counter.year_fraction(settlement, d) for d in arguments.fixed_pay_dates]
+        w = 1.0 if arguments.swap_type == SwapType.Payer else -1.0
         fn = _SwaptionPricingFunction(
             self.a(),
             self.sigma(),
