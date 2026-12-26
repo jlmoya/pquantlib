@@ -1,6 +1,6 @@
 """Unit tests for the ``Compounding`` enum.
 
-# C++ parity: ql/compounding.hpp (v1.42.1) — enum Compounding.
+# C++ parity: ql/compounding.hpp (v1.44.1) — enum Compounding.
 
 The five compounding conventions are integer constants in C++. We
 cross-validate the numeric values against the C++ enum order by
@@ -14,7 +14,7 @@ from pquantlib.time.compounding import Compounding
 
 
 def test_compounding_values() -> None:
-    # C++ parity: ql/compounding.hpp v1.42.1
+    # C++ parity: ql/compounding.hpp v1.44.1
     # enum Compounding { Simple = 0, Compounded = 1, Continuous = 2,
     #                    SimpleThenCompounded, CompoundedThenSimple };
     assert int(Compounding.Simple) == 0

@@ -65,6 +65,9 @@ _RATES = {
     "act/365 simple then quarterly": InterestRate(
         0.06, Actual365Fixed(), Compounding.SimpleThenCompounded, Frequency.Quarterly
     ),
+    "30/360 semiannual then simple": InterestRate(
+        0.05, Thirty360(Thirty360Convention.BondBasis), Compounding.CompoundedThenSimple, Frequency.Semiannual
+    ),
 }
 
 type _Functions = dict[str, Callable[[], float]]
@@ -97,7 +100,12 @@ def _leg(name: str) -> list[CashFlow]:
             SimpleCashFlow(60.0, Date.from_ymd(16, Month.March, 2026)),
             SimpleCashFlow(80.0, _END),
         ]
-    return [*_coupons(name == "ex-coupon"), Redemption(100.0, _END)]
+    leg = _coupons(name == "ex-coupon")
+    if name == "with amounts between the coupons":
+        leg.insert(5, SimpleCashFlow(7.0, Date.from_ymd(20, Month.October, 2026)))
+        leg.insert(2, SimpleCashFlow(-3.0, Date.from_ymd(2, Month.June, 2025)))
+        return [*leg, Redemption(100.0, _END + 20)]
+    return [*leg, Redemption(100.0, _END)]
 
 
 def _cash_flows(

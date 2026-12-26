@@ -20,8 +20,8 @@ namespace {
     json get(const std::function<json()>& f) {
         try {
             return f();
-        } catch (const std::exception&) {
-            return "error";
+        } catch (const std::exception& e) {
+            return e.what();
         }
     }
 
@@ -52,6 +52,22 @@ int main() {
                       get([&] { return InterestRate(0.04, Actual360(), comp, freq).compoundFactor(t); })},
                      {"discountFactor",
                       get([&] { return InterestRate(-0.01, Actual360(), comp, freq).discountFactor(t); })},
+                     {"firstDerivative",
+                      get([&] {
+                          return InterestRate(0.04, Actual360(), comp, freq).discountFactorFirstDerivative(t);
+                      })},
+                     {"secondDerivative",
+                      get([&] {
+                          return InterestRate(0.04, Actual360(), comp, freq).discountFactorSecondDerivative(t);
+                      })},
+                     {"firstDerivativeOfNegativeRate",
+                      get([&] {
+                          return InterestRate(-0.01, Actual360(), comp, freq).discountFactorFirstDerivative(t);
+                      })},
+                     {"secondDerivativeOfNegativeRate",
+                      get([&] {
+                          return InterestRate(-0.01, Actual360(), comp, freq).discountFactorSecondDerivative(t);
+                      })},
                      {"impliedRate",
                       get([&] { return InterestRate::impliedRate(1.03, Actual360(), comp, freq, t).rate(); })},
                      {"impliedFromOne",
