@@ -35,8 +35,10 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.exercise import EarlyExercise
-from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff
+from pquantlib.instruments.basket_option import BasketOptionResults, BasketPayoff, MaxBasketPayoff
 from pquantlib.math.array import Array
+from pquantlib.math.general_linear_least_squares import GeneralLinearLeastSquares
+from pquantlib.math.matrix import matrix_product
 from pquantlib.math.randomnumbers.rng_traits import PseudoRandom
 from pquantlib.methods.montecarlo.early_exercise_path_pricer import (
     EarlyExercisePathPricer,
@@ -46,7 +48,7 @@ from pquantlib.methods.montecarlo.longstaff_schwartz_path_pricer import (
 )
 from pquantlib.methods.montecarlo.lsm_basis_system import LsmBasisSystem, PolynomialType
 from pquantlib.methods.montecarlo.multi_path import MultiPath
-from pquantlib.payoffs import Payoff, StrikedTypePayoff
+from pquantlib.payoffs import OptionType, Payoff, PlainVanillaPayoff, StrikedTypePayoff
 from pquantlib.pricingengines.mc_longstaff_schwartz_engine import MCLongstaffSchwartzEngine
 from pquantlib.pricingengines.mc_rng_traits import RngTraits
 from pquantlib.pricingengines.pricing_engine import PricingEngine
@@ -54,6 +56,8 @@ from pquantlib.processes.generalized_black_scholes_process import (
     GeneralizedBlackScholesProcess,
 )
 from pquantlib.processes.stochastic_process_array import StochasticProcessArray
+from pquantlib.termstructures.yield_term_structure import YieldTermStructure
+from pquantlib.time.time_grid import TimeGrid
 
 
 class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
@@ -114,6 +118,9 @@ class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
 
     # --- EarlyExercisePathPricer contract ------------------------------------
 
+    def asset_number(self) -> int:
+        return self._asset_number
+
     def state(self, path: MultiPath, t: int) -> Array:
         """``[path[i][t] * scaling for i]``.
 
@@ -145,6 +152,92 @@ class AmericanBasketPathPricer(EarlyExercisePathPricer[MultiPath, Array]):
         assert isinstance(basket_payoff, BasketPayoff)
         value = basket_payoff.accumulate([float(x) for x in state])
         return self._payoff(value / self._scaling_value)
+
+
+class _MaxBasketPathPricer(LongstaffSchwartzPathPricer[MultiPath, Array]):
+    """Evaluate the quadratic monomials and a vanilla maximum payoff on arrays.
+
+    Calibration works across paths at a given date. After calibration the
+    continuation estimates are independent across dates on each new path.
+    """
+
+    def __init__(
+        self,
+        grid: TimeGrid,
+        pricer: AmericanBasketPathPricer,
+        rate: YieldTermStructure,
+        payoff: PlainVanillaPayoff,
+    ) -> None:
+        super().__init__(grid, pricer, rate)
+        self._assets = pricer.asset_number()
+        self._strike = payoff.strike()
+        self._scale = 1.0 / self._strike
+        self._sign = float(payoff.option_type())
+        self._by_term: Array = np.empty((0, 0))
+
+    def _exercise(self, state: Array) -> Array:
+        price = np.max(state, axis=0) / self._scale
+        return np.maximum(self._sign * (price - self._strike), 0.0)
+
+    @staticmethod
+    def _terms(state: Array, exercise: Array) -> Array:
+        # LsmBasisSystem sorts exponent tuples lexicographically within each degree.
+        n = len(state)
+        terms = [np.ones_like(exercise), *state[::-1]]
+        for i in reversed(range(n)):
+            for j in reversed(range(i, n)):
+                terms.append(state[i] * state[j])
+        terms.append(exercise)
+        return np.array(terms)
+
+    def calibrate(self) -> None:
+        if not self._paths:
+            super().calibrate()
+        else:
+            # Transpose from path, asset, date to date, asset, path.
+            states = np.array([[asset.values[: self._len] for asset in path] for path in self._paths]).T
+            states *= self._scale
+            self._paths.clear()
+            prices = self._exercise(states[-1])
+            for i in range(self._len - 2, 0, -1):
+                prices *= self._df[i]
+                exercise = self._exercise(states[i])
+                itm = np.flatnonzero(exercise > 0.0)
+                if len(itm) < len(self._basis):
+                    self._coeff[i - 1] = np.zeros(len(self._basis))
+                    prices[itm] = exercise[itm]
+                    continue
+
+                terms = self._terms(states[i][:, itm], exercise[itm])
+                # Index the precomputed basis by path, preserving the scalar SVD and cutoff.
+                columns: list[list[float]] = terms.tolist()
+                coeff = GeneralLinearLeastSquares(
+                    range(len(itm)), prices[itm].tolist(), [col.__getitem__ for col in columns]
+                ).coefficients()
+                self._coeff[i - 1] = coeff
+                continuation = matrix_product(terms.T, coeff)
+                take = itm[continuation < exercise[itm]]
+                prices[take] = exercise[take]
+            self._calibration_phase = False
+        self._by_term = np.array(self._coeff).T
+
+    def __call__(self, path: MultiPath) -> float:
+        qassert.require(path.asset_number() == self._assets, "invalid multipath")
+        if self._calibration_phase or self._len <= 2:
+            return super().__call__(path)
+
+        state = np.array([asset.values[1 : self._len] for asset in path]) * self._scale
+        exercise = self._exercise(state)
+        terms = self._terms(state[:, :-1], exercise[:-1])
+        continuation = np.add.accumulate(self._by_term * terms, axis=0)[-1]
+        take = np.flatnonzero((exercise[:-1] > 0.0) & (continuation < exercise[:-1]))
+        # Backward induction leaves the first exercise, or the terminal payoff.
+        last = int(take[0]) if len(take) else len(exercise) - 1
+        price = float(exercise[last])
+        self._exercise_probability.add(float(price > 0.0))
+        for i in range(last, -1, -1):
+            price *= float(self._df[i])
+        return price
 
 
 class MCAmericanBasketEngine(MCLongstaffSchwartzEngine[MultiPath, Array, BasketOptionResults]):
@@ -227,8 +320,19 @@ class MCAmericanBasketEngine(MCLongstaffSchwartzEngine[MultiPath, Array, BasketO
             self._polynomial_order,
             self._polynomial_type,
         )
+        grid = self.time_grid()
+        # Array construction costs more than the scalar loop on short grids.
+        if (
+            len(grid) - 1 >= 8
+            and type(payoff) is MaxBasketPayoff
+            and type(base := payoff.base_payoff()) is PlainVanillaPayoff
+            and base.option_type() in (OptionType.Call, OptionType.Put)
+            and self._polynomial_order == 2
+            and self._polynomial_type == PolynomialType.Monomial
+        ):
+            return _MaxBasketPathPricer(grid, early_pricer, process.risk_free_rate(), base)
         return LongstaffSchwartzPathPricer[MultiPath, Array](
-            self.time_grid(), early_pricer, process.risk_free_rate()
+            grid, early_pricer, process.risk_free_rate()
         )
 
 

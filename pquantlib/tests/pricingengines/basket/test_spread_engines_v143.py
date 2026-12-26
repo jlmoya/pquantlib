@@ -381,7 +381,7 @@ def test_gaussian_copula_spread_engine(cpp: dict[str, Any]) -> None:
 def test_gaussian_copula_spread_engine_parity_across_vols(c: float) -> None:
     """Parity needs each marginal to price its own forward, which fat wings put to the test.
 
-    # C++ parity: testGaussianCopulaSpreadEngineParityAcrossVols (basketoption.cpp, v1.44.1).
+    # C++ parity: test-suite/basketoption.cpp, testGaussianCopulaSpreadEngineParityAcrossVols.
     """
     f1, f2, strike = 50.0, 30.0, 20.0
     risk_free = _flat_curve(0.0)

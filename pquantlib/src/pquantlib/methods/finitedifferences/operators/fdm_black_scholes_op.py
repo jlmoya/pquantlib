@@ -41,6 +41,7 @@ from __future__ import annotations
 from typing import final
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.sparse import csr_matrix  # pyright: ignore[reportMissingTypeStubs, reportUnknownVariableType]
 
 from pquantlib.math import elementwise, ieee
@@ -110,6 +111,10 @@ class FdmBlackScholesOp(MatrixDecomposition):
             if local_vol
             else None
         )
+        # Each coordinate repeats across the other directions of a tensor grid.
+        self._node_indices: NDArray[np.intp] | None = None
+        if self._x is not None and len(mesher.layout().dim()) > 1:
+            self._x, self._node_indices = np.unique(self._x, return_inverse=True)
         self._strike: float = strike
         self._illegal_local_vol_overwrite: float = illegal_local_vol_overwrite
         self._quanto_helper: FdmQuantoHelper | None = quanto_helper
@@ -118,13 +123,10 @@ class FdmBlackScholesOp(MatrixDecomposition):
         # The output operator gets recomputed at each step via set_time.
         self._map_t: TripleBandLinearOp = TripleBandLinearOp(direction, mesher)
 
-    def _local_variances(self, t1: float, t2: float) -> Array:
-        """Per-node local variance at the mid-point of ``[t1, t2]``.
+    def _local_vols(self, t1: float, t2: float) -> Array:
+        """Per-node local volatility at the mid-point of ``[t1, t2]``.
 
-        # C++ parity: the ``localVol_ != nullptr`` loop in ``setTime`` —
-        # ``squared(localVol_->localVol(0.5*(t1+t2), x_[i], true))``, with
-        # the failing lookup replaced by ``squared(illegalLocalVolOverwrite_)``
-        # only when that override is non-negative.
+        # C++ parity: apply the overwrite before squaring in setTime.
         """
         local_vol_ts = self._local_vol_ts
         x = self._x
@@ -133,7 +135,7 @@ class FdmBlackScholesOp(MatrixDecomposition):
         t_mid = 0.5 * (t1 + t2)
         overwrite = self._illegal_local_vol_overwrite
         vols = local_vol_ts.local_vols_at_time(t_mid, x, True, None if overwrite < 0.0 else overwrite)
-        return vols * vols
+        return vols if self._node_indices is None else vols[self._node_indices]
 
     def size(self) -> int:
         """Number of directions (always 1 for the 1-D BSM op).
@@ -147,6 +149,10 @@ class FdmBlackScholesOp(MatrixDecomposition):
 
         # C++ parity: ``FdmBlackScholesOp::setTime``.
         """
+        self.set_time_and_get_local_vols(t1, t2)
+
+    def set_time_and_get_local_vols(self, t1: float, t2: float) -> Array | None:
+        """Set the coefficients and share the unsquared volatilities with the mixed derivative."""
         # Forward rates over [t1, t2]: r and q (continuous compounding).
         r = self._rts.forward_rate(t1, t2, Compounding.Continuous).rate()
         q = self._qts.forward_rate(t1, t2, Compounding.Continuous).rate()
@@ -156,12 +162,13 @@ class FdmBlackScholesOp(MatrixDecomposition):
 
         if self._local_vol_ts is not None:
             # Local vol: the drift and the diffusion are both per-node.
-            v = self._local_variances(t1, t2)
+            vols = self._local_vols(t1, t2)
+            v = vols * vols
             drift: Array = r - q - 0.5 * v
             if quanto is not None:
                 drift = drift - quanto.quanto_adjustment_array(np.sqrt(v), t1, t2)
             self._map_t.axpyb(drift, self._dx_map, self._dxx_map.mult(0.5 * v), b_scalar)
-            return
+            return vols
 
         # Constant vol: forward variance per unit time, one scalar.
         vc = self._vol_ts.black_forward_variance_at_time(
@@ -175,6 +182,7 @@ class FdmBlackScholesOp(MatrixDecomposition):
         scaled_dxx = self._dxx_map.mult(0.5 * v_arr)
         # axpyb does: self <- a*x + y + b on each band.
         self._map_t.axpyb(a_scalar, self._dx_map, scaled_dxx, b_scalar)
+        return None
 
     def apply(self, r: Array) -> Array:
         """Triple-band matrix-vector product ``L @ r``.
