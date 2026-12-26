@@ -111,6 +111,8 @@ class IndexManager(Singleton):
         for d, value in zip(dates, values, strict=True):
             v = _NULL_REAL if value is None else value
             if is_valid_fixing_date is not None and not is_valid_fixing_date(d):
+                # The non-const lookup precedes rejection (v1.44.1 indexmanager.hpp:83-86).
+                history.find(d)
                 invalid = (d, v)
                 continue
             current = history[d]

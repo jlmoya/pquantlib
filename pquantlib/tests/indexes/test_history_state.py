@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from pquantlib.exceptions import LibraryException
 from pquantlib.indexes.ibor.euribor import Euribor6M
 from pquantlib.time.date import Date
 from pquantlib.time.month import Month
@@ -34,3 +37,28 @@ def test_numeric_null_can_be_filled_without_overwrite() -> None:
     assert index.past_fixing(tuesday) is None
     index.add_fixing(tuesday, 0.03)
     assert index.past_fixing(tuesday) == 0.03
+
+
+class _Counter:
+    count = 0
+
+    def update(self) -> None:
+        self.count += 1
+
+
+def test_rejection_records_a_null_date_before_notification() -> None:
+    index = Euribor6M()
+    counter = _Counter()
+    index.register_with(counter)
+    index.add_fixing(_FRIDAY, 0.0123456789)
+    saturday = _FRIDAY + 1
+    with pytest.raises(LibraryException) as error:
+        index.add_fixing(saturday, 0.01)
+    assert str(error.value) == "At least one invalid fixing provided: Saturday January 4th, 2025, 0.01"
+    assert counter.count == 2
+    assert not index.has_historical_fixing(saturday)
+    history = index.time_series()
+    assert history.size() == 2
+    assert history.last_date() == saturday
+    assert history[saturday] is None
+    assert history[_FRIDAY] == 0.0123456789
