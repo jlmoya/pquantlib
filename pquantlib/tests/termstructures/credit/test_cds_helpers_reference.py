@@ -46,7 +46,7 @@ def _cases(kind: str) -> Any:
 
 def test_every_case_is_read() -> None:
     kinds = Counter(c["name"].partition("/")[0] for c in _CASES)
-    assert set(kinds) == {"dates", "quotes", "curves"}
+    assert set(kinds) == {"dates", "quotes", "curves", "refused"}
 
 
 def _flat_yield() -> FlatForward:
@@ -63,15 +63,17 @@ def _helper(
     start = None if t["start"] is None else Date(t["start"])
     last_period = Actual360(include_last_day=True) if t["last_day_included"] else None
     model = PricingModel.ISDA if t["isda"] else PricingModel.Midpoint
+    trade = None if t["trade"] is None else Date(t["trade"])
     if t["upfront"]:
         return UpfrontCdsHelper(
             quote, running, tenor, t["settlement_days"], calendar, frequency, convention, rule, Actual360(), 0.4,
             discount, t["upfront_settlement_days"], t["settles_accrual"], t["pays_at_default_time"], start,
-            last_period, t["rebates_accrual"], model,
+            last_period, t["rebates_accrual"], model, trade,
         )
     return SpreadCdsHelper(
         quote, tenor, t["settlement_days"], calendar, frequency, convention, rule, Actual360(), 0.4, discount,
         t["settles_accrual"], t["pays_at_default_time"], start, last_period, t["rebates_accrual"], model,
+        trade,
     )
 
 
@@ -139,6 +141,18 @@ def test_quotes(case: dict[str, Any]) -> None:
         tight(sum(c.amount() for c in coupons), step["total_coupons"], reason="coupons")
         compared = {*actual, "error", "implied", "quote_error", "include_todays_cash_flows", "total_coupons"}
         assert set(step) <= compared
+
+
+@_cases("refused")
+def test_refused(case: dict[str, Any]) -> None:
+    ObservableSettings().evaluation_date = Date(case["inputs"]["today"])
+    terms = case["inputs"]["terms"]
+    helper = _helper(terms, _tenor(terms), 0.01, 0.01, _flat_yield())
+    with pytest.raises(LibraryException) as e:
+        helper.set_term_structure(
+            FlatHazardRate.with_settlement_days(0, NullCalendar(), SimpleQuote(0.025), Actual365Fixed())
+        )
+    assert str(e.value) == case["expected"]["message"]
 
 
 @_cases("curves")
