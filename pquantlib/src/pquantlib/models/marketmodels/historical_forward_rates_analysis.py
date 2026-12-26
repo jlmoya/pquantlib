@@ -12,27 +12,14 @@ stepping by the forward index tenor). The relative day-over-day differences of
 those forward rates are accumulated into a ``SequenceStatistics`` (so the
 caller can extract the historical forward-rate covariance / correlation).
 
-Divergences from C++:
+The settings are those before the call again afterwards; during it the fixing
+of the current date has to be a stored one, so that a missing one skips the
+date instead of being forecast.
 
-- C++ sets ``Settings::instance().enforcesTodaysHistoricFixings() = true`` and
-  guards it with a ``SavedSettings`` RAII restore. PQuantLib's
-  ``ObservableSettings`` exposes neither the ``enforcesTodaysHistoricFixings``
-  flag nor ``SavedSettings``; instead this function saves/restores
-  ``evaluation_date`` manually (the only Settings field it actually mutates),
-  and relies on ``InterestRateIndex.fixing(date, False)`` already reading the
-  stored historic fixing for a past date.
-- C++ re-drives one relinkable-quote-backed ``PiecewiseYieldCurve`` per
-  iteration via ``SimpleQuote::setValue``. PQuantLib rebuilds a fresh
-  ``PiecewiseYieldCurve`` (reference date = current date) each iteration.
-  Rebuilding at ``reference_date = current_date`` reproduces the C++
-  curve, whose ``settlementDays = 0`` reference date is
-  ``cal.advance(currentDate, 0*Days)`` — and ``currentDate`` is always a
-  business day, having been produced by a ``Following`` advance.
-- C++ takes ``Traits`` and ``Interpolator`` as template parameters; Python is
-  duck-typed, so both are ordinary arguments (``traits`` defaulting to
-  ``Discount``, ``interpolator`` to the curve default). They are NOT
-  cosmetic either — the bootstrap state variable and the interpolation
-  together determine the between-pillar forward rates this analysis reads.
+C++ takes ``Traits`` and ``Interpolator`` as template parameters; here they
+are ordinary arguments, ``traits`` with ``Discount`` as default and
+``interpolator`` with that of the curve. Together they determine the forward
+rates between the pillars.
 """
 
 from __future__ import annotations
@@ -41,7 +28,8 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
 from pquantlib.exceptions import LibraryException
-from pquantlib.patterns.observable_settings import ObservableSettings
+from pquantlib.math import ieee
+from pquantlib.patterns.observable_settings import ObservableSettings, SavedSettings
 from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.yield_.deposit_rate_helper import DepositRateHelper
 from pquantlib.termstructures.yield_.piecewise_yield_curve import PiecewiseYieldCurve
@@ -63,7 +51,7 @@ if TYPE_CHECKING:
     from pquantlib.time.period import Period
 
 
-def historical_forward_rates_analysis(  # noqa: PLR0915
+def historical_forward_rates_analysis(
     statistics: SequenceStatistics,
     skipped_dates: list[Date],
     skipped_dates_error_message: list[str],
@@ -95,6 +83,7 @@ def historical_forward_rates_analysis(  # noqa: PLR0915
     bootstrap state variable (C++ template param ``Traits``:
     ``Discount`` / ``ZeroYield`` / ``ForwardRate``).
     """
+    statistics.reset()
     skipped_dates.clear()
     skipped_dates_error_message.clear()
     failed_dates.clear()
@@ -102,15 +91,14 @@ def historical_forward_rates_analysis(  # noqa: PLR0915
     fixing_periods.clear()
 
     settings = ObservableSettings()
-    saved_evaluation_date = settings.evaluation_date
+    with SavedSettings():
+        settings.enforces_todays_historic_fixings = True
 
-    try:
-        # Build SimpleQuotes that drive the rate helpers' values.
-        ibor_quotes = [SimpleQuote(0.0) for _ in ibor_indexes]
-        swap_quotes = [SimpleQuote(0.0) for _ in swap_indexes]
+        ibor_quotes = [SimpleQuote() for _ in ibor_indexes]
+        swap_quotes = [SimpleQuote() for _ in swap_indexes]
+        rate_helpers = _build_rate_helpers(ibor_indexes, swap_indexes, ibor_quotes, swap_quotes)
 
-        # Set up the forward-rates time grid (initial_gap .. horizon, by
-        # the forward index tenor).
+        # Set up the forward rates time grid
         index_tenor = fwd_index.tenor()
         fixing_period = initial_gap
         while fixing_period <= horizon:
@@ -119,82 +107,57 @@ def historical_forward_rates_analysis(  # noqa: PLR0915
 
         n_rates = len(fixing_periods)
         statistics.reset(n_rates)
-        fwd_rates = [0.0] * n_rates
-        prev_fwd_rates = [0.0] * n_rates
+        prev_fwd_rates: list[float] | None = None
         index_day_counter = fwd_index.day_counter()
         cal = fwd_index.fixing_calendar()
 
-        # start with a valid business date
-        current_date = cal.advance(
-            start_date, 1, TimeUnit.Days, BusinessDayConvention.Following
+        # Bootstrap the yield curve at the current date
+        curve = PiecewiseYieldCurve(
+            traits,
+            None,
+            rate_helpers,
+            yield_curve_day_counter,
+            cal,
+            interpolator,
+            yield_curve_accuracy,
+            settlement_days=0,
         )
-        is_first = True
+
+        def forward_rate(d: Date) -> float:
+            return curve.forward_rate(
+                d, d + index_tenor, Compounding.Simple, Frequency.Annual, False, index_day_counter
+            ).rate()
+
+        # start with a valid business date
+        current_date = cal.advance(start_date, 1, TimeUnit.Days, BusinessDayConvention.Following)
         while current_date <= end_date:
-            # move the evaluation date to current_date
+            # move the evaluation date to the current date and update the dates of the helpers
             settings.evaluation_date = current_date
+            fixing_date = current_date
+            current_date = cal.advance_period(current_date, step, BusinessDayConvention.Following)
 
             try:
-                for i, ibor in enumerate(ibor_indexes):
-                    ibor_quotes[i].set_value(ibor.fixing(current_date, False))
-                for i, swap in enumerate(swap_indexes):
-                    swap_quotes[i].set_value(swap.fixing(current_date, False))
-            except (LibraryException, RuntimeError) as e:
-                skipped_dates.append(current_date)
+                for ibor, quote in zip(ibor_indexes, ibor_quotes, strict=True):
+                    quote.set_value(ibor.fixing(fixing_date, False))
+                for swap, quote in zip(swap_indexes, swap_quotes, strict=True):
+                    quote.set_value(swap.fixing(fixing_date, False))
+            except LibraryException as e:
+                skipped_dates.append(fixing_date)
                 skipped_dates_error_message.append(str(e))
-                current_date = cal.advance_period(
-                    current_date, step, BusinessDayConvention.Following
-                )
                 continue
 
             try:
-                # Rebuild the bootstrapped yield curve at current_date.
-                rate_helpers = _build_rate_helpers(
-                    ibor_indexes, swap_indexes, ibor_quotes, swap_quotes, current_date
-                )
-                yc = PiecewiseYieldCurve(
-                    traits,
-                    current_date,
-                    rate_helpers,
-                    yield_curve_day_counter,
-                    None,
-                    interpolator,
-                    yield_curve_accuracy,
-                )
-                for i in range(n_rates):
-                    # Time-to-go forwards.
-                    d = current_date + fixing_periods[i]
-                    d2 = d + index_tenor
-                    fwd_rates[i] = yc.forward_rate(
-                        d,
-                        d2,
-                        Compounding.Simple,
-                        Frequency.Annual,
-                        False,
-                        index_day_counter,
-                    ).rate()
-            except (LibraryException, RuntimeError) as e:
-                failed_dates.append(current_date)
+                # Time-to-go forwards
+                fwd_rates = [forward_rate(fixing_date + p) for p in fixing_periods]
+            except LibraryException as e:
+                failed_dates.append(fixing_date)
                 failed_dates_error_message.append(str(e))
-                current_date = cal.advance_period(
-                    current_date, step, BusinessDayConvention.Following
-                )
                 continue
 
-            # From 2nd step onwards, relative forward-rate differences.
-            if not is_first:
-                fwd_rates_diff = [fwd_rates[i] / prev_fwd_rates[i] - 1.0 for i in range(n_rates)]
-                statistics.add(fwd_rates_diff)
-            else:
-                is_first = False
-
-            # Store last calculated forward rates (swap).
-            prev_fwd_rates, fwd_rates = fwd_rates, prev_fwd_rates
-            current_date = cal.advance_period(
-                current_date, step, BusinessDayConvention.Following
-            )
-    finally:
-        # SavedSettings substitute: restore the evaluation date.
-        settings.evaluation_date = saved_evaluation_date
+            # From the 2nd step onwards, relative differences of the forward rates
+            if prev_fwd_rates is not None:
+                statistics.add([ieee.divide(f, p) - 1.0 for f, p in zip(fwd_rates, prev_fwd_rates, strict=True)])
+            prev_fwd_rates = fwd_rates
 
 
 def _build_rate_helpers(
@@ -202,36 +165,32 @@ def _build_rate_helpers(
     swap_indexes: list[SwapIndex],
     ibor_quotes: list[SimpleQuote],
     swap_quotes: list[SimpleQuote],
-    evaluation_date: Date,
 ) -> list[BootstrapHelper[Any]]:
-    """Build deposit + swap rate helpers from the indexes and live quotes.
-
-    # C++ parity: the DepositRateHelper / SwapRateHelper construction loop in
-    historicalForwardRatesAnalysis.
-    """
-    rate_helpers: list[BootstrapHelper[Any]] = []
-    for ibor, quote in zip(ibor_indexes, ibor_quotes, strict=True):
-        rate_helpers.append(
-            DepositRateHelper(
-                quote,
-                ibor.tenor(),
-                ibor.fixing_days(),
-                ibor.fixing_calendar(),
-                ibor.business_day_convention(),
-                ibor.end_of_month(),
-                ibor.day_counter(),
-                evaluation_date=evaluation_date,
-            )
+    deposits = [
+        DepositRateHelper(
+            quote,
+            ibor.tenor(),
+            ibor.fixing_days(),
+            ibor.fixing_calendar(),
+            ibor.business_day_convention(),
+            ibor.end_of_month(),
+            ibor.day_counter(),
         )
-    for swap, quote in zip(swap_indexes, swap_quotes, strict=True):
-        rate_helpers.append(
-            SwapRateHelper(
-                quote,
-                swap_index=swap,
-                evaluation_date=evaluation_date,
-            )
+        for ibor, quote in zip(ibor_indexes, ibor_quotes, strict=True)
+    ]
+    swaps = [
+        SwapRateHelper(
+            quote,
+            swap.tenor(),
+            swap.fixing_calendar(),
+            swap.fixed_leg_tenor().frequency(),
+            swap.fixed_leg_convention(),
+            swap.day_counter(),
+            swap.ibor_index(),
         )
-    return rate_helpers
+        for swap, quote in zip(swap_indexes, swap_quotes, strict=True)
+    ]
+    return [*deposits, *swaps]
 
 
 class HistoricalForwardRatesAnalysis(ABC):

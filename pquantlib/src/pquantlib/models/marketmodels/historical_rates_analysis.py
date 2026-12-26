@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pquantlib.exceptions import LibraryException
+from pquantlib.math import ieee
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.time_unit import TimeUnit
 
@@ -61,7 +62,7 @@ def historical_rates_analysis(
         try:
             for i in range(n_rates):
                 sample[i] = indexes[i].fixing(current_date, False)
-        except (LibraryException, RuntimeError) as e:
+        except LibraryException as e:
             skipped_dates.append(current_date)
             skipped_dates_error_message.append(str(e))
             current_date = cal.advance_period(
@@ -71,7 +72,7 @@ def historical_rates_analysis(
 
         # From 2nd step onwards, calculate relative differences.
         if not is_first:
-            sample_diff = [sample[i] / prev_sample[i] - 1.0 for i in range(n_rates)]
+            sample_diff = [ieee.divide(sample[i], prev_sample[i]) - 1.0 for i in range(n_rates)]
             statistics.add(sample_diff)
         else:
             is_first = False
