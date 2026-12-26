@@ -30,6 +30,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
+from pquantlib.math.matrix import matrix_product
 
 if TYPE_CHECKING:
     from pquantlib.math.matrix import Matrix
@@ -86,7 +87,7 @@ class MarketModel(ABC):
         if not self._covariance:
             steps = self.number_of_steps()
             self._covariance = [
-                self.pseudo_root(j) @ self.pseudo_root(j).T for j in range(steps)
+                matrix_product(self.pseudo_root(j), self.pseudo_root(j).T) for j in range(steps)
             ]
         qassert.require(
             i < len(self._covariance),

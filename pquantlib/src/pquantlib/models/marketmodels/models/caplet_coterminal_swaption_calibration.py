@@ -20,7 +20,7 @@ import numpy as np
 
 from pquantlib import qassert
 from pquantlib.math import ieee
-from pquantlib.math.matrix import inverse
+from pquantlib.math.matrix import inverse, matrix_product
 from pquantlib.math.matrixutilities.pseudo_sqrt import (
     SalvagingAlgorithm,
     rank_reduced_sqrt,
@@ -157,7 +157,7 @@ class CTSMMCapletOriginalCalibration(CTSMMCapletCalibration):
                 for k in range(csp.shape[1]):
                     csp[j][k] *= ieee.sqrt(swap_time_inhomogeneous_variances[i][j])
             covariance_swap_pseudos.append(csp)
-            marginal = csp @ csp.T
+            marginal = matrix_product(csp, csp.T)
             covariance_swap_marginal_covs.append(marginal)
             cov = marginal.copy()
             if i > 0:
