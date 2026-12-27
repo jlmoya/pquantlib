@@ -41,7 +41,7 @@ What is deliberately different, and why, is in [`docs/differences.md`](docs/diff
 |---|---|
 | `pquantlib/` | the library, the only package that is published |
 | `pquantlib-contrib/`, `pquantlib-helpers/` | additions of the Java port that C++ QuantLib does not have, and classes that it no longer has |
-| [`pquantlib-samples/`](pquantlib-samples/README.md) | All 20 QuantLib examples and 8 more programs from JQuantLib |
+| [`pquantlib-samples/`](pquantlib-samples/README.md) | All 20 QuantLib examples and 11 more programs shared with JQuantLib |
 | `pquantlib-showcase/` | an interactive demo: `uv run streamlit run pquantlib-showcase/app.py` |
 | `migration-harness/` | the pinned C++ library (a git submodule), the probes, their results and the checks |
 | `docs/migration/` | plans and notes; [`history.md`](docs/migration/history.md) tells how the port was built |

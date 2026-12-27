@@ -9,6 +9,24 @@ uv run python -m pquantlib_samples.fitted_bond_curve
 
 Each module also exposes a `run()` function. The [registry](src/pquantlib_samples/all_samples.py) lists the two groups.
 
+## Try the new 1.44.1 features
+
+These three examples use fixed dates and illustrative rates. Run them from the repository root.
+
+```bash
+uv run python -m pquantlib_samples.joint_settlement
+uv run python -m pquantlib_samples.stepwise_yields
+uv run python -m pquantlib_samples.stub_coupons
+```
+
+| Program | What to look for |
+|---|---|
+| [Joint settlement](src/pquantlib_samples/joint_settlement.py) | Count two business days when both exchanges are open. The Philippine holiday moves the June settlement to 15 June. Malaysia Day moves the September settlement to 17 September. |
+| [Stepwise yields](src/pquantlib_samples/stepwise_yields.py) | The same 4.50% yield gives a value of 100.563969 with simple interest on the first interval and 100.618314 on the last. Compare modified duration and convexity too. |
+| [Stub coupons](src/pquantlib_samples/stub_coupons.py) | The 82-day coupon ends between two Euribor maturities. Choosing the nearest tenor pays EUR 0.698433 per 100. Interpolating the two fixings by maturity date pays EUR 0.645820. |
+
+The [tests](tests/samples/test_release_examples.py) compare the results with C++ QuantLib 1.44.1.
+
 ## QuantLib v1.44.1 examples
 
 | C++ example | Python module | What it calculates |
