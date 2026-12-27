@@ -22,7 +22,7 @@ def test_dates_daycount_and_schedule() -> None:
     table = dates.day_count_table(2026, 6, 15, 12)
     # Actual/365 Fixed over exactly one year is 1.0; 30/360 counts 360 days.
     names = {n: (dc, yf) for n, dc, yf in table}
-    assert math.isclose(names["Actual/365 Fixed"][1], 1.0, abs_tol=1e-9)
+    assert names["Actual/365 Fixed"][1] == 1.0
     assert names["30/360 (Bond Basis)"][0] == 360
     sched = dates.schedule_table(2026, 6, 15, 6, 2, "TARGET (EUR)")
     assert len(sched) == 5  # 2y semiannual -> 5 dates
@@ -30,7 +30,8 @@ def test_dates_daycount_and_schedule() -> None:
 
 def test_flat_curve_is_flat() -> None:
     prof = curves.flat_curve_profile(0.04, 10.0)
-    assert all(abs(z - 0.04) < 1e-6 for z in prof.zero_rates)
+    assert len(prof.zero_rates) == 60
+    assert all(math.isclose(z, 0.04, rel_tol=1e-12, abs_tol=1e-14) for z in prof.zero_rates)
     assert all(0.0 < df <= 1.0 for df in prof.discount_factors)
 
 
@@ -75,7 +76,7 @@ def test_four_engines_agree() -> None:
 def test_implied_vol_round_trip() -> None:
     px = options.price_vanilla("Put", 95, 100, 0.03, 0.01, 0.30, 0.75).analytic
     iv = options.implied_vol("Put", 95, 100, 0.03, 0.01, 0.75, px)
-    assert abs(iv - 0.30) < 1e-3
+    assert abs(iv - 0.30) < 1e-7  # accuracy requested by implied_vol
 
 
 def test_binomial_converges() -> None:
