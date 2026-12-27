@@ -2,7 +2,7 @@
 
 C++ parity:
 - ``ql/models/shortrate/onefactormodels/markovfunctional.cpp``
-  swaptionPriceInternal (lines 1021-1090) @ v1.42.1.
+  swaptionPriceInternal (lines 1016-1085) @ v1.44.1.
 
 Tests:
 - The price is that of the C++ code (migration-harness/references/v143/pe/markovswaption.json).
@@ -37,7 +37,7 @@ from pquantlib.quotes.simple_quote import SimpleQuote
 from pquantlib.termstructures.volatility.swaption.swaption_constant_vol import ConstantSwaptionVolatility
 from pquantlib.termstructures.yield_.flat_forward import FlatForward
 from pquantlib.testing.reference_reader import load
-from pquantlib.testing.tolerance import custom
+from pquantlib.testing.tolerance import exact
 from pquantlib.time.business_day_convention import BusinessDayConvention
 from pquantlib.time.calendars.target import TARGET
 from pquantlib.time.date import Date
@@ -201,12 +201,10 @@ def test_mf_swaption_engine_gives_the_price_of_cpp(adjustment: str) -> None:
     mf, swap_idx, expiries = _build_mf_and_swap_idx(Adjustments[adjustment])
     cases = [c for c in load("v143/pe/markovswaption")["swaptions"] if c["adjustment"] == adjustment]
     assert len(cases) == 6
-    movement = 9.8e-12 if adjustment == "NoPayoffExtrapolation" else 8.6e-13
-    limit = 1e-11 if adjustment == "NoPayoffExtrapolation" else 9e-13
     for c in cases:
         swaption = _build_swaption(swap_idx, expiries[0], c["strike"], SwapType[c["type"]])
         swaption.set_pricing_engine(MarkovFunctionalSwaptionEngine(model=mf, integration_points=2 * c["grid_points"]))
-        custom(
-            swaption.npv(), c["npv"], abs_tol=limit, rel_tol=0.0,
-            reason=f"C++ moves by {movement} when a volatility changes in the last bit",
+        exact(
+            swaption.npv(), c["npv"],
+            reason=f"{c['type']} strike {c['strike']}, grid points {c['grid_points']}",
         )

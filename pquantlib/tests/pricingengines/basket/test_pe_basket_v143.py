@@ -1547,17 +1547,11 @@ def test_lsm_calibration_seed_is_null_size(cpp: dict[str, Any]) -> None:
     calibration.add_samples(int(inputs["calibration_samples"]))
     lsm.calibrate()
 
-    # The states are close to 1 and their monomials nearly dependent, so the last bits of the paths show here. The
-    # price below does not depend on them.
+    # Compare the fixed calibration paths with the native C++ v1.44.1 regression
+    # (ql/methods/montecarlo/longstaffschwartzpathpricer.hpp:173).
     for k, coefficients in enumerate(lsm.coefficients()):
         for got, want in zip(coefficients, expected[f"coeff_{k}"], strict=True):
-            tolerance.custom(
-                float(got),
-                float(want),
-                abs_tol=0.0,
-                rel_tol=8e-11,
-                reason=f"coeff_{k}: C++ moves by 7.5e-11 when an input changes in the last bit",
-            )
+            tolerance.exact(float(got), float(want), reason=f"coeff_{k}")
 
     pricing = MonteCarloModel[MultiPath](
         path_generator=MultiPathGenerator(
