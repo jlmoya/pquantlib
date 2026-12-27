@@ -66,12 +66,13 @@ class _Comparison:
     """Collects what differs from C++ by more than the tolerance."""
 
     def __init__(self, case: dict[str, Any]) -> None:
+        self.name: str = case["name"]
         self.inputs: dict[str, Any] = case["inputs"]
         self.expected: dict[str, Any] = case["expected"]
         self.compared: set[str] = set()
         self.different: list[str] = []
 
-    def values(self, what: str, actual: Sequence[float], *, rel: float = 1.0e-12) -> None:
+    def values(self, what: str, actual: Sequence[float], *, movement: dict[int, float] | None = None) -> None:
         self.compared.add(what)
         expected = np.atleast_1d(np.array(self.expected[what], dtype=object))
         for i, (a, e) in enumerate(zip(actual, expected, strict=True)):
@@ -79,6 +80,7 @@ class _Comparison:
                 equal = math.isnan(a)
             else:
                 assert isinstance(e, float | int)
+                rel = movement.get(i, 1.0e-12) if movement else 1.0e-12
                 equal = abs(a - e) <= max(rel * abs(e), 1.0e-14)
             if not equal:
                 self.different.append(f"{what}[{i}]: {a}, C++ {e}")
@@ -160,9 +162,19 @@ def _heston(c: _Comparison) -> None:
         rho=rho,
     )
     points = zip(c.inputs["x"], c.inputs["v"], strict=True)
-    # The integration bound comes from a fourth derivative by finite differences. C++'s own densities move by up to
-    # 2.2e-10 of their value when one input changes in its last bit.
-    c.values("pdf", [process.pdf(x, v, c.inputs["t"], 1.0e-4) for x, v in points], rel=3.0e-10)
+    # The fourth difference in v1.44.1 hestonprocess.cpp:189-225,323 amplifies rounding.
+    # Maximum relative PDF changes by probe index, rounded down, for a one-ULP step
+    # either way in each process parameter with x, v and t fixed.
+    movement = {
+        "heston/1/5.000000": {0: 5.307e-12},
+        "heston/1/8.000000": {0: 2.201e-12, 1: 9.239e-12, 2: 6.728e-11, 5: 4.150e-12},
+        "heston/2/5.000000": {
+            0: 1.359e-10, 1: 4.449e-11, 2: 2.226e-11, 3: 5.433e-11,
+            4: 1.900e-11, 5: 1.082e-11, 6: 2.241e-10, 7: 4.547e-11,
+        },
+        "heston/2/8.000000": {1: 2.003e-12, 2: 7.019e-12},
+    }
+    c.values("pdf", [process.pdf(x, v, c.inputs["t"], 1.0e-4) for x, v in points], movement=movement.get(c.name))
 
 
 def _clv(c: _Comparison) -> None:
