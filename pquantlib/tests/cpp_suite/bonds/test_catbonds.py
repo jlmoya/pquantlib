@@ -237,7 +237,7 @@ def test_cat_bond_with_doom_once_in_ten_years() -> None:
 
         checks.equal(risk_free.loss_probability, 0.0, "risk-free loss probability")
         checks.equal(risk_free.exhaustion_probability, 0.0, "risk-free exhaustion probability")
-        checks.close(risk_free.expected_loss, 0.0, 1.0e-6, "risk-free expected loss")
+        checks.that(abs(risk_free.expected_loss) < 1.0e-6, "risk-free expected loss", risk_free.expected_loss)
 
         checks.close_percent(risky.price, risk_free.price * 0.9, 1.0e-6, "price")
         checks.that(risk_free.yield_ < risky.yield_, "yields", risk_free.yield_, risky.yield_)
@@ -254,7 +254,7 @@ def test_cat_bond_with_doom_once_in_ten_years_proportional() -> None:
         checks.close_percent(risky.expected_loss, 0.05, 1.0e-6, "expected loss")
 
         checks.equal(risk_free.loss_probability, 0.0, "risk-free loss probability")
-        checks.close(risk_free.expected_loss, 0.0, 1.0e-6, "risk-free expected loss")
+        checks.that(abs(risk_free.expected_loss) < 1.0e-6, "risk-free expected loss", risk_free.expected_loss)
 
         checks.close_percent(risky.price, risk_free.price * 0.95, 1.0e-6, "price")
         checks.that(risk_free.yield_ < risky.yield_, "yields", risk_free.yield_, risky.yield_)
@@ -272,7 +272,7 @@ def test_cat_bond_with_generated_events_proportional() -> None:
         checks.that(risky.expected_loss > 0.0, "expected loss", risky.expected_loss)
 
         checks.equal(risk_free.loss_probability, 0.0, "risk-free loss probability")
-        checks.close(risk_free.expected_loss, 0.0, 1.0e-6, "risk-free expected loss")
+        checks.that(abs(risk_free.expected_loss) < 1.0e-6, "risk-free expected loss", risk_free.expected_loss)
 
         checks.that(risk_free.price > risky.price, "prices", risk_free.price, risky.price)
         checks.that(risk_free.yield_ < risky.yield_, "yields", risk_free.yield_, risky.yield_)
