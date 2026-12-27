@@ -285,4 +285,13 @@ def test_beta_risk_simulated_severity_moments() -> None:
 
     assert len(severities) > 1000
     sample_mean = float(np.mean(severities))
-    tolerance.custom(sample_mean, mean, abs_tol=0.027, rel_tol=0.0, reason="0.0268 in C++ with libc++")
+    tolerance.custom(
+        sample_mean,
+        mean,
+        abs_tol=0.027,
+        rel_tol=0.0,
+        reason=(
+            "C++ v1.44.1 with libc++ gives a mean error of 0.023525 for the year starting "
+            "15 Feb 2007 and 0.026835 for the year starting 15 Jan 2024"
+        ),
+    )
