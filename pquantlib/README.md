@@ -9,7 +9,6 @@ quantitative-finance library. It follows C++ QuantLib **v1.44.1**: more than 30,
 numbers that the C++ library calculated, to 1e-12 wherever that is possible, on Linux and macOS.
 
 It is a reimplementation, not a binding: there is nothing to compile, and it is fully typed (`py.typed`).
-Being Python, it is much slower than the C++ library and its official bindings.
 
 ## Install
 
