@@ -704,13 +704,17 @@ Leg pricedDigitalIborLeg(DigitalIborLeg builder) {
     return leg;
 }
 
+// QuantLib 1.44.1 leaves nakedOption_ uninitialized in both digital leg
+// constructors. Specify whether to include the underlying coupon in every case.
 void emitDigitalIborLegs() {
     Schedule s = mainSchedule();
     auto idx = euribor6m();
 
     emitLeg("digital_ibor_default",
             pricedDigitalIborLeg(
-                DigitalIborLeg(s, idx).withNotionals(kNominal).withCallStrikes(0.03)),
+                DigitalIborLeg(s, idx)
+                    .withNakedOption(false)
+                    .withNotionals(kNominal).withCallStrikes(0.03)),
             true);
 
     emitLeg("digital_ibor_full",
@@ -737,6 +741,7 @@ void emitDigitalIborLegs() {
 
     emitLeg("digital_ibor_in_arrears",
             pricedDigitalIborLeg(DigitalIborLeg(s, idx)
+                                     .withNakedOption(false)
                                      .withNotionals(kNominal)
                                      .withCallStrikes(0.03)
                                      .inArrears(true)),
@@ -744,6 +749,7 @@ void emitDigitalIborLegs() {
 
     emitLeg("digital_ibor_zero_gearing",
             pricedDigitalIborLeg(DigitalIborLeg(s, idx)
+                                     .withNakedOption(false)
                                      .withNotionals(kNominal)
                                      .withPaymentDayCounter(Actual360())
                                      .withGearings(0.0)
@@ -757,7 +763,9 @@ void emitDigitalCmsLegs() {
     auto idx = cms10y();
 
     emitLeg("digital_cms_default",
-            DigitalCmsLeg(s, idx).withNotionals(kNominal).withCallStrikes(0.03), true);
+            DigitalCmsLeg(s, idx)
+                .withNakedOption(false)
+                .withNotionals(kNominal).withCallStrikes(0.03), true);
 
     emitLeg("digital_cms_full",
             DigitalCmsLeg(s, idx)
@@ -782,6 +790,7 @@ void emitDigitalCmsLegs() {
 
     emitLeg("digital_cms_in_arrears",
             DigitalCmsLeg(s, idx)
+                .withNakedOption(false)
                 .withNotionals(kNominal)
                 .withCallStrikes(0.03)
                 .inArrears(true),
@@ -789,6 +798,7 @@ void emitDigitalCmsLegs() {
 
     emitLeg("digital_cms_zero_gearing",
             DigitalCmsLeg(s, idx)
+                .withNakedOption(false)
                 .withNotionals(kNominal)
                 .withPaymentDayCounter(Actual360())
                 .withGearings(0.0)
