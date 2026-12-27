@@ -1,4 +1,4 @@
-"""Cross-validate HestonSLVFDMModel + LogEntry against C++ QuantLib v1.43.
+"""Cross-validate HestonSLVFDMModel + LogEntry against C++ QuantLib v1.44.1.
 
 Probe source: migration-harness/cpp/probes/v143_models_hestonslvfdm/probe.cpp
 Reference:    migration-harness/references/v143/models/hestonslvfdm.json
@@ -35,11 +35,11 @@ explicitly so a port cannot drift out of the envelope silently.
 
 Tolerance
 ---------
-Leverage: 1e-7 relative. The Rannacher steps solve their linear
+The relative leverage limit is 6e-8. The Rannacher steps solve their linear
 systems with BiCGstab to a relative residual of 1e-8 (the C++ default), and
 each step's leverage is fed into the next one, so the result is only defined
 to about that level. Measured in C++: when s0, v0, kappa, theta, sigma or rho
-changes in its last bit, C++'s own leverage values move by up to 5e-8, except
+changes in its last bit, C++'s own leverage values move by up to 5.2e-8, except
 for two points in the far lower tail, see ``_SENSITIVE``.
 """
 

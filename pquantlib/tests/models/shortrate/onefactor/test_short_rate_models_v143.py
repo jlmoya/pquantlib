@@ -87,7 +87,7 @@ def test_vasicek_ordinary_branch_is_unchanged() -> None:
     """The non-degenerate branch must be untouched by the limit fix."""
     model = Vasicek(r0=0.05, a=0.1, b=0.05, sigma=0.01, lambda_=0.0)
     p = model.discount_bond_scalar(0.0, 1.0, 0.05)
-    # A one-year zero on a 5% short rate sits just under exp(-0.05); the exact
+    # A one-year zero on a 5% short rate sits just above exp(-0.05); the exact
     # value is pinned by test_vasicek.py against the C++ probe, so this only
     # asserts the ordinary branch still produces a sane, non-degenerate number.
     assert abs(p - math.exp(-0.05)) < 1.5e-5  # 1.47e-5 in C++

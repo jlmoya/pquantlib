@@ -164,13 +164,10 @@ def test_lambda_changes_the_price() -> None:
 
 @pytest.mark.parametrize(("lambda_pct", "days"), sorted(DUAN_TABLE))
 def test_reproduces_the_duan_2006_table(lambda_pct: int, days: int) -> None:
-    """Independent evidence: the published Edgeworth prices come out.
+    """Check the published Edgeworth prices independently of the native price comparison.
 
-    Not a C++ comparison — that is asserted above to 1e-12. This checks the
-    *model* is the one Duan et al. published, which matching a probe alone would
-    not establish. The band is 7.5e-2, the upstream C++ test's own tolerance for
-    this comparison (gjrgarchmodel.cpp uses ``2.0 * tolerance`` with
-    ``tolerance = 7.5e-2``); the table itself is quoted to four decimals.
+    Duan et al. report prices to four decimals. QuantLib v1.44.1 uses twice
+    7.5e-2, a band of 0.15, in test-suite/gjrgarchmodel.cpp:177-187.
     """
     expected = DUAN_TABLE[lambda_pct, days]
     for strike, want in zip(DUAN_STRIKES, expected, strict=True):
