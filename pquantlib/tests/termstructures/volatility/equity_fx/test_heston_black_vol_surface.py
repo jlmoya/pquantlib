@@ -1,4 +1,4 @@
-"""HestonBlackVolSurface, cross-validated against C++ v1.43.
+"""HestonBlackVolSurface, cross-validated against C++ v1.44.1.
 
 Reference: migration-harness/references/v143/eqfx/hestonblackvol.json
 Probe:     migration-harness/cpp/probes/v143_eqfx_hestonblackvol/probe.cpp
@@ -13,9 +13,9 @@ unbounded in the far wings, where vega vanishes exponentially. In the wings
 the last bit of an input moves the volatility of C++ by up to 1.5e-10 at
 ``t = 0.25, K = 160`` and by 1.6e-2 at ``K = 250``.
 
-So each cell gets its own budget, ``_PRICE_ABS_TOL / vega``, computed from the
-reference vol. Cells whose budget exceeds ``_UNINFORMATIVE`` (10% of the vol)
-are counted rather than asserted.
+A cell can exceed the tight tolerance only within both its measured C++
+movement and its price budget divided by vega. The informative count
+excludes cells whose price budget implies more than 10% error in vol.
 """
 
 from __future__ import annotations
@@ -60,6 +60,23 @@ _SPOT = 100.0
 
 # In the wings the last bit of an input moves the prices of C++ by up to 8.3e-15.
 _PRICE_ABS_TOL = 9e-15
+# Largest absolute changes in informative wing vols when moving one input
+# by one ulp in QuantLib v1.44.1 (hestonblackvolsurface.cpp:83-114).
+_VOL_MOVEMENT = {
+    "feller_ok": {
+        "t0p05_k120": 3.2e-11,
+        "t0p05_k160": 3e-4,
+        "t0p05_k250": 1e-4,
+        "t0p25_k160": 1.5e-10,
+        "t1p0_k250": 2e-11,
+    },
+    "feller_violated": {
+        "t0p05_k120": 1.6e-11,
+        "t0p25_k160": 2.5e-11,
+        "t0p25_k250": 7.6e-5,
+        "t1p0_k250": 1e-12,
+    },
+}
 # A cell whose derived vol budget is worse than 10% of the vol tests nothing.
 _UNINFORMATIVE = 0.10
 # At least this many of the 35 cells per case must stay informative.
@@ -163,13 +180,17 @@ def _check_surface_grid(case: str, kind: str) -> None:
             vol_budget = _vol_budget(t, strike, reference_vol)
             # variance = vol^2 * t, so d(var) = 2 * vol * t * d(vol).
             budget = vol_budget if kind == "vol" else 2.0 * reference_vol * t * vol_budget
-            scale = abs(want) if want else 1.0
             if vol_budget / max(reference_vol, 1e-300) > _UNINFORMATIVE:
                 continue
             informative += 1
-            assert abs(got - want) <= max(budget, 1e-14 + 1e-12 * scale), (
+            move = _VOL_MOVEMENT[case].get(key, 0.0)
+            if kind == "variance":
+                # The largest change in t * vol² is t * ((vol + move)² - vol²).
+                move *= t * (2.0 * reference_vol + move)
+            limit = max(1e-14, 1e-12 * abs(want), min(budget, move))
+            assert abs(got - want) <= limit, (
                 f"{case}/{kind}/{key}: got {got!r}, want {want!r}, "
-                f"derived budget {budget!r}"
+                f"limit {limit!r}, derived budget {budget!r}"
             )
     assert informative >= _MIN_INFORMATIVE, (
         f"{case}/{kind}: only {informative} of "

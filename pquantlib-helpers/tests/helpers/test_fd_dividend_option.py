@@ -128,21 +128,8 @@ class TestFDEuropeanDividendOption:
         tolerance.tight(option.delta(), -0.6649699798141108)
         tolerance.tight(option.gamma(), 0.023780048621289365)
         tolerance.exact(option.theta(), 0.0)
-        # Raising spot by one ulp in C++ moves vega by 1.46e-9 and rho by 3.99e-9.
-        tolerance.custom(
-            option.vega(),
-            7.129247696591178,
-            abs_tol=1.46e-9,
-            rel_tol=0.0,
-            reason="C++ central difference sensitivity to a one-ulp spot increase",
-        )
-        tolerance.custom(
-            option.rho(),
-            -36.29319941704049,
-            abs_tol=3.99e-9,
-            rel_tol=0.0,
-            reason="C++ central difference sensitivity to a one-ulp spot increase",
-        )
+        tolerance.exact(option.vega(), 7.129247696591178)
+        tolerance.exact(option.rho(), -36.29319941704049)
 
     def test_npv(self) -> None:
         option = _make_european()
@@ -196,21 +183,8 @@ class TestFDAmericanDividendOption:
         tolerance.tight(option.delta(), -0.6835669939472446)
         tolerance.tight(option.gamma(), 0.02217725055735776)
         tolerance.exact(option.theta(), 0.0)
-        # Raising spot by one ulp in C++ moves vega by 1.42e-9 and rho by 3.40e-9.
-        tolerance.custom(
-            option.vega(),
-            6.169119243049081,
-            abs_tol=1.42e-9,
-            rel_tol=0.0,
-            reason="C++ central difference sensitivity to a one-ulp spot increase",
-        )
-        tolerance.custom(
-            option.rho(),
-            -30.70478880025836,
-            abs_tol=3.40e-9,
-            rel_tol=0.0,
-            reason="C++ central difference sensitivity to a one-ulp spot increase",
-        )
+        tolerance.exact(option.vega(), 6.169119243049081)
+        tolerance.exact(option.rho(), -30.70478880025836)
 
     def test_npv(self) -> None:
         option = _make_american()

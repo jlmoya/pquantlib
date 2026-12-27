@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import re
 from collections.abc import Sequence
 from typing import Any, Final
 
@@ -275,31 +274,6 @@ def test_markov_functional_messages() -> None:
     check(actual, _expected("markov functional, messages"))
 
 
-_NUMBER: Final = re.compile(r"[-+]?\d+\.?\d*(?:e[-+]?\d+)?")
-
-
-def _check_trace(actual: str, expected: str) -> None:
-    """Texts are equal; numbers with 16 digits are close."""
-    lines, wanted = actual.split("\n"), expected.split("\n")
-    assert len(lines) == len(wanted)
-    for line, other in zip(lines, wanted, strict=True):
-        cells, others = line.split(";"), other.split(";")
-        numeric = len(others) > 2 and all(_NUMBER.fullmatch(cell) for cell in others[2:])
-        if not numeric or other.startswith("Smile moneyness"):
-            assert line == other
-            continue
-        assert len(cells) == len(others)
-        dated = other[0].isalpha()
-        for i, (cell, value) in enumerate(zip(cells, others, strict=True)):
-            if not _NUMBER.fullmatch(value):
-                assert cell == value
-                continue
-            # The last number of a line with a date is a difference of two rates in basis points.
-            scale = 1e4 if dated and i == len(others) - 1 else 1.0
-            close = math.isclose(float(cell), float(value), rel_tol=1e-12, abs_tol=scale * 1e-14)
-            assert close, f"{cell} != {value} in {other}"
-
-
 @pytest.mark.parametrize("name", _names("markov functional, trace,"))
 def test_markov_functional_trace(name: str) -> None:
     inputs = _CASES[name]["inputs"]
@@ -315,7 +289,7 @@ def test_markov_functional_trace(name: str) -> None:
     )
     model = _markov(_expiries(), [_YEARS[2], _YEARS[1]], settings)
     trace: str = _expected(name)["trace"]
-    _check_trace(str(model.model_outputs()), trace)
+    assert str(model.model_outputs()) == trace
 
 
 def test_markov_functional_trace_of_old_outputs() -> None:

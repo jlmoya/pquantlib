@@ -152,10 +152,14 @@ def test_finite_difference_calibration_matches_cpp(name: str) -> None:
     tolerance.tight(last.t, expected["lastTime"])
     density_tol, leverage_tol = _REL_TOL.get(name, (1e-12, 1e-12))
 
-    largest = max(expected["lastProb"])
+    # In QuantLib v1.44.1 (hestonslvfdmmodel.cpp:417-529) a one-ulp change
+    # in sigma moves an individual power density by up to 4.6e-9 relative.
+    density_rel = 4.6e-9 if name == "fdm_power" else 1e-12
+    peak_limit = density_tol * max(expected["lastProb"])
     density = [float(p) for p in last.prob[::37]]
     for calculated, p in zip(density, expected["lastProb"], strict=True):
-        tolerance.custom(calculated, p, abs_tol=density_tol * largest, rel_tol=0.0, reason="tail")
+        limit = min(peak_limit, max(1e-14, density_rel * abs(p)))
+        tolerance.custom(calculated, p, abs_tol=limit, rel_tol=0.0, reason=f"{name} final density")
 
     leverage = model.leverage_function()
     for t, row in zip(_TIMES, expected["leverage"], strict=True):
