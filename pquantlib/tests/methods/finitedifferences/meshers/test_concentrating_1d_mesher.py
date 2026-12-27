@@ -125,8 +125,8 @@ def test_dense_and_asymmetric_grids_match_cpp(case: dict[str, Any]) -> None:
                 mesher.location(k),
                 expected,
                 abs_tol=1e-14,
-                rel_tol=2e-10,
-                reason="C++'s own grid moves by 1.1e-10 when 0.9 changes in its last bit",
+                rel_tol=1.1e-10,
+                reason="Moving 0.9 up one ULP shifts the first interior node by 1.1032367e-10 relative in C++ v1.44.1",
             )
         else:
             tolerance.tight(mesher.location(k), expected)
