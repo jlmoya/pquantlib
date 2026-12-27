@@ -354,8 +354,8 @@ def test_consistency() -> None:
 
     failures: list[str] = []
 
-    def compare(what: str, calculated: float, expected: float) -> None:
-        if not abs(calculated - expected) <= _TOLERANCE:
+    def compare(what: str, calculated: float, expected: float, tolerance: float = _TOLERANCE) -> None:
+        if not abs(calculated - expected) <= tolerance:
             failures.append(f"{what}: {calculated}, expected {expected}")
 
     def check(name: str, par: bool, index: IborIndex, schedule: Schedule, engines: list[DiscountingSwapEngine]) -> None:
@@ -369,8 +369,10 @@ def test_consistency() -> None:
         for i, engine in enumerate(engines):
             where = f"{name}, engine {i}"
             swap.set_pricing_engine(engine)
-            compare(f"{where}: fair clean price of another npv date", swap.fair_clean_price(), fair_clean_price)
-            compare(f"{where}: fair spread of another npv date", swap.fair_spread(), fair_spread)
+            # Only a change of NPV date can introduce rounding (assetswap.cpp:237-244,509-516, v1.44.1).
+            tolerance = 0.0 if engine is engines[0] else _TOLERANCE
+            compare(f"{where}: fair clean price", swap.fair_clean_price(), fair_clean_price, tolerance)
+            compare(f"{where}: fair spread", swap.fair_spread(), fair_spread, tolerance)
 
             at_fair_price = make(fair_clean_price, common.spread, engine)
             compare(f"{where}: NPV at the fair clean price", at_fair_price.npv(), 0.0)
