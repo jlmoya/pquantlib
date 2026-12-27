@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
+from unittest.mock import patch
 
 import numpy as np
 import pytest
@@ -76,6 +77,7 @@ from pquantlib.pricingengines.barrier.fd_black_scholes_barrier_engine import (
 from pquantlib.pricingengines.barrier.fd_black_scholes_rebate_engine import (
     FdBlackScholesRebateEngine,
 )
+from pquantlib.pricingengines.basket import fd_ndim_black_scholes_vanilla_engine as ndim
 from pquantlib.pricingengines.basket.fd_2d_black_scholes_vanilla_engine import (
     Fd2dBlackScholesVanillaEngine,
 )
@@ -1305,14 +1307,7 @@ _FDNDIM_CASES = [
 ]
 
 
-@pytest.mark.parametrize("name", _FDNDIM_CASES)
-def test_fdndim_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> None:
-    """n-dimensional PCA-space solver, n = 2 and n = 3.
-
-    C++ fills the value only; the probe pins that ``delta()`` throws.
-    """
-    case = cpp[name]
-    inputs, expected = case["inputs"], case["expected"]
+def _ndim_option(inputs: dict[str, Any]) -> BasketOption:
     today = _today(inputs)
     dc = Actual365Fixed()
     spots = [float(s) for s in inputs["spots"]]
@@ -1363,6 +1358,18 @@ def test_fdndim_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> 
             _scheme(inputs["scheme"]),
         )
     )
+    return option
+
+
+@pytest.mark.parametrize("name", _FDNDIM_CASES)
+def test_fdndim_black_scholes_vanilla_engine(cpp: dict[str, Any], name: str) -> None:
+    """n-dimensional PCA-space solver, n = 2 and n = 3.
+
+    C++ fills the value only; the probe pins that ``delta()`` throws.
+    """
+    case = cpp[name]
+    inputs, expected = case["inputs"], case["expected"]
+    option = _ndim_option(inputs)
     tolerance.tight(option.npv(), float(expected["npv"]), reason=f"{name}: npv")
 
     assert expected["delta_throws"] is True
@@ -1438,14 +1445,33 @@ def test_fdndim_rejections(cpp: dict[str, Any], name: str) -> None:
 
 
 def test_fdndim_european_discounts_at_the_end(cpp: dict[str, Any]) -> None:
-    """European and American take genuinely different code paths.
+    """Isolate discount timing with a unit solution (fdndimblackscholesvanillaengine.cpp:201-223)."""
+    for name in ("fdndim_2d_max_call", "fdndim_2d_american_max_put"):
+        inputs = cpp[name]["inputs"]
+        option = _ndim_option(inputs)
+        # The full solver and native price are checked independently for each payoff above.
+        with (
+            patch.object(ndim, "FdmWienerOp", wraps=ndim.FdmWienerOp) as operator,
+            patch.object(ndim.FdmNdimSolver, "interpolate_at", return_value=1.0) as interpolate,
+        ):
+            price = option.npv()
+            operator.assert_called_once()
+            interpolate.assert_called_once()
+            curve = operator.call_args.args[1]
+        if inputs["exercise"] == "European":
+            assert curve is None
+            expiry = _exercise(inputs).last_date()
+            discount = FlatForward.from_rate(
+                reference_date=_today(inputs),
+                forward_rate=float(inputs["risk_free_rate"]),
+                day_counter=Actual365Fixed(),
+            ).discount(expiry)
+            assert price == discount
+        else:
+            assert curve is not None
+            assert price == 1.0
 
-    For a ``EuropeanExercise`` the Wiener operator gets a *null* discount curve
-    and the solution is multiplied by the discount factor afterwards; for an
-    ``AmericanExercise`` the curve goes into the operator. The two prices on
-    the same market differ by a factor of ~4, so a port that discounts twice or
-    not at all cannot pass both.
-    """
+    # Preserve the separation check on the two native fixtures with distinct payoffs.
     european = float(cpp["fdndim_2d_max_call"]["expected"]["npv"])
     american = float(cpp["fdndim_2d_american_max_put"]["expected"]["npv"])
     assert european > 0.0
