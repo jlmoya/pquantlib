@@ -3,16 +3,14 @@
 References:   migration-harness/references/cluster/w8b.json
               migration-harness/references/cluster/w8b/creditriskplus.json
 
-The class is no longer in the library: the CreditRisk+ probe is built with its
-last C++ source, from v1.35.
+The CreditRisk+ probe uses the QuantLib v1.35 implementation with a local header include.
 
 CreditRisk+ reproduces the canonical reference example from
 [1] Integrating Correlations, Risk, July 1999 (two sectors of 1000
 obligors; overall EL 80, UL ~53.1, 99% loss quantile ~250).
 
-NOTE: ``CreditRiskPlus`` + ``sensitivityanalysis`` were removed from
-QuantLib in v1.36; both are ported from the recovered pre-removal source
-per the W8-B brief (see pquantlib.experimental.risk package note).
+QuantLib deprecated CreditRiskPlus and sensitivity analysis in v1.36 and
+removed them in v1.41. The port retains both for existing callers.
 """
 
 from __future__ import annotations
