@@ -3,7 +3,7 @@
 ``testZeroBpsFairRateAndSpread`` and ``testExpiredSwapFairRateAndSpread`` are in
 ``tests/instruments/test_cpi_swap_cpp.py``, with the market of all the cases.
 
-# C++ parity: test-suite/inflationcpiswap.cpp (v1.44.1).
+# C++ parity: test-suite/inflationcpiswap.cpp:244-488 (v1.44.1).
 """
 
 from __future__ import annotations
@@ -111,10 +111,13 @@ def test_consistency(at_par: bool) -> None:
             if isinstance(flow, CPICoupon):
                 coupons += 1
                 rate = _FIXED_RATE * (flow.index_fixing() / _BASE_CPI)
-                check.close(flow.rate(), rate, 1e-8, "coupon", i)
+                actual = flow.rate()
+                check.that(abs(actual - rate) < 1e-8, "coupon", i, actual, rate)
         check.equal(coupons, 90, "coupons")
-        check.close(inflation_leg, swap.leg_npv(0), 1e-5, "inflation leg")
-        check.close(swap.npv() / 4191797.54, 1.0, 1e-5 if at_par else 3e-5, "stored value")
+        leg_npv = swap.leg_npv(0)
+        check.that(abs(inflation_leg - leg_npv) < 1e-5, "inflation leg", inflation_leg, leg_npv)
+        ratio = swap.npv() / 4191797.54
+        check.that(abs(1.0 - ratio) < (1e-5 if at_par else 3e-5), "stored value", ratio)
 
 
 def test_zciisconsistency() -> None:
@@ -163,10 +166,13 @@ def test_zciisconsistency() -> None:
     )
     swap.set_pricing_engine(engine)
     with Checks() as check:
-        check.close(zero_coupon_swap.npv(), 0.0, 1e-3, "zero-coupon inflation swap")
-        check.close(swap.npv(), 0.0, 1e-3, "CPI swap")
+        zero_npv = zero_coupon_swap.npv()
+        check.that(abs(zero_npv) < 1e-3, "zero-coupon inflation swap", zero_npv)
+        cpi_npv = swap.npv()
+        check.that(abs(cpi_npv) < 1e-3, "CPI swap", cpi_npv)
         for i in range(2):
-            check.close(swap.leg_npv(i), zero_coupon_swap.leg_npv(i), 1e-3, "leg", i)
+            cpi_leg, zero_leg = swap.leg_npv(i), zero_coupon_swap.leg_npv(i)
+            check.that(abs(cpi_leg - zero_leg) < 1e-3, "leg", i, cpi_leg, zero_leg)
 
 
 def test_cpibondconsistency() -> None:
