@@ -136,7 +136,7 @@ dev = [
     "pytest-cov>=5.0",
     "pyright>=1.1.380",
     # Ruff 0.16 changes the positional-argument checks for the QuantLib API.
-    "ruff~=0.15.22",
+    "ruff>=0.15.22,<0.18.0",
     "mpmath>=1.3",     # for arbitrary-precision reference values
     "numpy>=2.1",       # for vectorized math
 ]
