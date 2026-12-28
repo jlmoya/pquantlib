@@ -35,7 +35,7 @@ jobs:
         run: |
           version="$(sed -n 's/^version = "\(.*\)"$/\1/p' pquantlib/pyproject.toml)"
           [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "tag $GITHUB_REF_NAME but package version $version"; exit 1; }
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'
       - name: Build sdist + wheel (the pquantlib package)
