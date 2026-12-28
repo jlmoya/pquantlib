@@ -29,10 +29,20 @@ the release of `1.42.1`; it is needed again only for a new index or another repo
 The GitHub environments `testpypi` / `pypi` are created automatically on first run. Add required
 reviewers under *Settings → Environments* if you want a manual approval gate before a publish.
 
+## Documentation for each version
+
+Review the root and module READMEs, the [wiki](https://github.com/jlmoya/pquantlib/wiki), installation commands,
+sample programs, showcase instructions, package description, migration guide and release notes.
+Update affected references together. Preserve the versions in historical release records.
+
+Run the examples with the candidate package. Compare the displayed values and charts with the
+results. Check the rendered pages and links, including the wiki in its separate Git repository,
+before publishing.
+
 ## Cutting a release
 
 1. **Verify the version** in [`pquantlib/pyproject.toml`](pquantlib/pyproject.toml) (`version = "X.Y.Z"`)
-   and sync the lockfile if needed. For 1.44.1 the version is already set. Select the exact
+   and sync the lockfile if needed. Select the exact
    qualified commit for the TestPyPI workflow and for the release tag. If the package changes,
    repeat verification before publishing. For a future version bump:
    ```bash
@@ -45,11 +55,12 @@ reviewers under *Settings → Environments* if you want a manual approval gate b
    Check the uploaded wheel against the workflow artifact. In a new environment, install
    dependencies from PyPI and the exact candidate from TestPyPI. Run outside the checkout.
    ```bash
+   candidate=$(python3 -c 'import tomllib; print(tomllib.load(open("pquantlib/pyproject.toml", "rb"))["project"]["version"])')
    work=$(mktemp -d)
    uv venv --python 3.15.3 "$work/venv"
    uv pip install --python "$work/venv/bin/python" 'numpy>=2.1' 'scipy>=1.13'
-   uv pip install --python "$work/venv/bin/python" --no-deps --index-url https://test.pypi.org/simple/ pquantlib==1.44.1
-   "$work/venv/bin/python" -I -c 'import pquantlib, importlib.metadata as m; assert m.version("pquantlib") == "1.44.1"'
+   uv pip install --python "$work/venv/bin/python" --no-deps --index-url https://test.pypi.org/simple/ "pquantlib==$candidate"
+   "$work/venv/bin/python" -I -c 'import pquantlib, sys, importlib.metadata as m; assert m.version("pquantlib") == sys.argv[1]' "$candidate"
    ```
    Repeat the instrument pricing check with that installation.
    Confirm <https://test.pypi.org/project/pquantlib/> renders the README, version, and license.

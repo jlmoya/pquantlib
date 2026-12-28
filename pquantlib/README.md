@@ -10,6 +10,8 @@ numbers that the C++ library calculated, to 1e-12 wherever that is possible, on 
 
 It is a reimplementation, not a binding: there is nothing to compile, and it is fully typed (`py.typed`).
 
+[User guide](https://github.com/jlmoya/pquantlib/wiki) · [Pricing tutorial](https://github.com/jlmoya/pquantlib/wiki/First-option) · [API index](https://github.com/jlmoya/pquantlib/wiki/API-index) · [Sample catalog](https://github.com/jlmoya/pquantlib/wiki/Sample-catalog)
+
 ## Install
 
 ```bash

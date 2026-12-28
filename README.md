@@ -9,6 +9,8 @@
 It follows **C++ QuantLib v1.44.1**. You can inspect and debug the pricing code directly in Python.
 The package includes type information and requires no C++ build.
 
+[User guide](https://github.com/jlmoya/pquantlib/wiki) · [Pricing tutorial](https://github.com/jlmoya/pquantlib/wiki/First-option) · [API index](https://github.com/jlmoya/pquantlib/wiki/API-index) · [Sample catalog](https://github.com/jlmoya/pquantlib/wiki/Sample-catalog)
+
 ## Install
 
 Use Python 3.14 or later. The workspace and CI use CPython 3.15.3.
