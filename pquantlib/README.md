@@ -75,7 +75,8 @@ deliberately different from C++.
 ## Sample programs
 
 The [sample catalog](https://github.com/jlmoya/pquantlib/tree/main/pquantlib-samples) lists all 20 QuantLib examples
-and 8 additional programs from JQuantLib. The samples are distributed with the source tree. From a clone, run
+and 11 additional programs shared with JQuantLib. The [new 1.44.1 examples](https://github.com/jlmoya/pquantlib/tree/main/pquantlib-samples#try-the-new-1441-features)
+cover joint settlement, stepwise yields and Euribor stub coupons. From a clone, run
 
 ```bash
 uv run python -m pquantlib_samples.multicurve_bootstrapping
