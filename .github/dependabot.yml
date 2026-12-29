@@ -11,6 +11,10 @@ updates:
     # Include transitive dependencies such as Pillow.
     allow:
       - dependency-type: all
+    # Ruff 0.16 and later refuse positional parameters that the signatures of QuantLib have.
+    ignore:
+      - dependency-name: ruff
+        versions: [">=0.16"]
     open-pull-requests-limit: 1
     groups:
       python-minor-and-patch:
