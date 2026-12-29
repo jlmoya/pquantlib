@@ -15,8 +15,8 @@ The port started on 2026-05-23. It uses the **same migration patterns** that JQu
 
 ## Read this first, every session
 
-**`docs/migration/v1.44-plan.md` in the Java repo** (`/Users/josemoya/Projects/IdeaProjects/jquantlib`) is the current plan for
-both ports: goal, phases, open decisions and a status section. The per-area findings are beside it in `v1.44-analysis/`.
+**`docs/migration/v1.44-plan.md` in the Java repo** (`/Users/josemoya/Projects/IdeaProjects/jquantlib`) is the plan of the finished migration of
+both ports to v1.44.1: goal, phases, decisions and a status section. The per-area findings are beside it in `v1.44-analysis/`.
 The `phase*` documents in this repo are finished history, summed up in `docs/migration/history.md`. `docs/differences.md` says what is
 deliberately different from C++; keep it true.
 
@@ -28,9 +28,9 @@ Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The
 
 ## Current state
 
-- **Work:** v1.44.1 is ported; tests, limits and documents are being completed for the release, together with the Java port. **Branch:** `migration/v1.44` in both repos.
-- **Published:** `pquantlib 1.42.1` on PyPI. v1.43 was never released.
-- **Goal:** release 1.44.1 to PyPI and Maven Central, only when everything in the plan's "What green means" holds.
+- **Published:** `pquantlib 1.44.1` on PyPI (2026-12-27, tag `v1.44.1`); the Java port is on Maven Central with the same version. v1.43 was never released.
+- **Branch:** `main`, the only branch in both repos besides those of Dependabot.
+- **Work:** maintenance. The next migration starts with the next C++ release. When a version changes, bring every README, the wiki, the guides, the examples and the package description up to date.
 - **CI:** `.github/workflows/ci.yml` runs on pushes to `main` and `migration/**`, on pull requests to `main`, and when called by `release.yml`. Publication requires these checks to pass.
 - **Workspace:** uv-managed monorepo: `pquantlib` (the only published package), `-contrib`, `-helpers`, `-samples`, `-showcase`.
 - **Python:** 3.15.3. **Type checker:** pyright strict. **Lint+format:** ruff. **Test framework:** pytest 9+.
@@ -101,6 +101,6 @@ Default: autonomous work. Pause only for these triggers:
 
 ## Quick resume checklist for a fresh session
 
-1. `git status`, `git branch --show-current`: `migration/v1.44` until the release, then `main`.
+1. `git status`, `git branch --show-current`: confirm on `main`.
 2. Read the status section of `docs/migration/v1.44-plan.md` in the Java repo.
 3. `uv sync`, then the tests of the area you are going to change, `uv run pyright` and `uv run ruff check`.
