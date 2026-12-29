@@ -208,18 +208,15 @@ class Simplex(OptimizationMethod):
             if v_try <= self._values[i_lowest] and factor == -1.0:
                 factor = 2.0
                 _, factor = self._extrapolate(problem, i_highest, factor)
-            elif abs(factor) > QL_EPSILON:
-                if v_try >= self._values[i_next_highest]:
-                    v_save = float(self._values[i_highest])
-                    factor = 0.5
-                    v_try, factor = self._extrapolate(problem, i_highest, factor)
-                    if v_try >= v_save and abs(factor) > QL_EPSILON:
-                        for i in range(n + 1):
-                            if i != i_lowest:
-                                self._vertices[i] = 0.5 * (
-                                    self._vertices[i] + self._vertices[i_lowest]
-                                )
-                                self._values[i] = problem.value(self._vertices[i])
+            elif abs(factor) > QL_EPSILON and v_try >= self._values[i_next_highest]:
+                v_save = float(self._values[i_highest])
+                factor = 0.5
+                v_try, factor = self._extrapolate(problem, i_highest, factor)
+                if v_try >= v_save and abs(factor) > QL_EPSILON:
+                    for i in range(n + 1):
+                        if i != i_lowest:
+                            self._vertices[i] = 0.5 * (self._vertices[i] + self._vertices[i_lowest])
+                            self._values[i] = problem.value(self._vertices[i])
 
             # If we cannot extrapolate given the constraints, exit.
             if abs(factor) <= QL_EPSILON:

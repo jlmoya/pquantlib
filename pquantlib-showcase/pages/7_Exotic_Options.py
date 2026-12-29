@@ -57,7 +57,7 @@ if family == "Single barrier":
         annotation_position="top right",
     )
     fig.add_vline(x=spot, line=dict(color=charts.MUTED, width=1, dash="dot"), annotation_text="spot")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 elif family == "Double barrier":
     bkind = st.sidebar.selectbox("Barrier", list(exotics.DOUBLE_BARRIER_TYPES))

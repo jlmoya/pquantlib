@@ -32,7 +32,7 @@ st.subheader("Market quotes")
 st.caption("Edit any cell to define your own smile, then the model is re-calibrated to it.")
 edited = st.data_editor(
     pd.DataFrame({"Strike": strikes, "Market vol": market_vols}),
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
     column_config={"Market vol": st.column_config.NumberColumn(format="%.4f")},
 )
@@ -61,7 +61,7 @@ ui.metric_cards(
 
 st.subheader("Market vs. calibrated model")
 fig = charts.smile(cal.strikes, cal.market_vols, cal.model_vols, model_name="Calibrated Heston", spot=spot)
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 ui.note(
     "The optimiser adjusts all five parameters until the model's implied-vol smile (line) sits on top of the "
     "market quotes (dots). A few-basis-point RMSE means PQuantLib's analytic engine, calibration helpers and "

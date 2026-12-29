@@ -47,9 +47,8 @@ class ForwardFlatInterpolation(Interpolation):
     def _value(self, x: float) -> float:
         xs = self._xs
         ys = self._ys
-        n = xs.shape[0]
-        if x >= float(xs[n - 1]):
-            return float(ys[n - 1])
+        if x >= float(xs[-1]):
+            return float(ys[-1])
         i = self._locate(x)
         return float(ys[i])
 

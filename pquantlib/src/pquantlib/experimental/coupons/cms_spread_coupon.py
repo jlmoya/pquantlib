@@ -162,11 +162,11 @@ class CmsSpreadLeg:
         self._spreads = cfv.as_float_list(spreads)
         return self
 
-    def with_caps(self, caps: float | None | Sequence[float | None]) -> CmsSpreadLeg:
+    def with_caps(self, caps: float | Sequence[float | None] | None) -> CmsSpreadLeg:
         self._caps = cfv.as_optional_list(caps)
         return self
 
-    def with_floors(self, floors: float | None | Sequence[float | None]) -> CmsSpreadLeg:
+    def with_floors(self, floors: float | Sequence[float | None] | None) -> CmsSpreadLeg:
         self._floors = cfv.as_optional_list(floors)
         return self
 

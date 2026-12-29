@@ -52,7 +52,7 @@ fig.add_scatter(
     name="Black-Scholes (flat)",
     line=dict(color=charts.MUTED, width=2, dash="dash"),
 )
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 ui.note(
     "Black-Scholes assumes a single flat volatility (dashed). Heston's correlated, mean-reverting variance "
     "bends it into a <b>smile/skew</b> — negative ρ tilts it down to the left, matching equity markets. "
@@ -62,5 +62,5 @@ ui.note(
 st.subheader("Heston call prices across strikes")
 st.plotly_chart(
     charts.line(strikes, sm.prices, xtitle="Strike", ytitle="Call price", name="Heston", fill=True),
-    use_container_width=True,
+    width="stretch",
 )

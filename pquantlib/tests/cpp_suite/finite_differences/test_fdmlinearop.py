@@ -26,6 +26,7 @@ from pquantlib.math.integrals.discrete_integrals import DiscreteSimpsonIntegral,
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
 from pquantlib.math.interpolations.bilinear import BilinearInterpolation
 from pquantlib.math.interpolations.cubic_interpolation import MonotonicCubicNaturalSpline
+from pquantlib.math.matrix import Matrix
 from pquantlib.math.matrixutilities.bicgstab import BiCGstab
 from pquantlib.math.matrixutilities.gmres import GMRES
 from pquantlib.math.matrixutilities.sparse_ilu_preconditioner import SparseILUPreconditioner
@@ -279,7 +280,7 @@ def test_derivative_weights_on_non_uniform_grids() -> None:
             x_offsets = np.array([distance[0] for distance in distances])
 
             for order, matrix in ((1, first), (2, second)):
-                weights = [np.asarray(matrix[rows, column]).ravel() for column in columns]
+                weights = [np.asarray(matrix[rows, column], dtype=np.float64).ravel() for column in columns]
                 if order == 2 and c in (0, last):
                     # free boundary condition by default
                     for weight in weights:
@@ -288,7 +289,7 @@ def test_derivative_weights_on_non_uniform_grids() -> None:
                 expected = NumericalDifferentiation(None, order, x_offsets).weights()
                 for i, weight in enumerate(weights):
                     with np.errstate(all="ignore"):
-                        error = float(np.max(np.abs((weight - expected[i]) / weight)))
+                        error = float(np.max(np.abs((weight - float(expected[i])) / weight)))
                     checks.error(error, tol, "order", order, "direction", direction, "row", c, "weight", i)
     checks.done()
 
@@ -532,7 +533,8 @@ def test_spare_matrix_reference() -> None:
     calculated = references[0].copy()
     for reference in references[1:]:
         calculated = calculated + reference
-    assert float(np.max(np.abs(calculated.toarray() - expected.toarray()))) <= 100 * QL_EPSILON
+    difference: Matrix = calculated.toarray() - expected.toarray()
+    assert float(np.max(np.abs(difference))) <= 100 * QL_EPSILON
     assert all(matrix.nnz > 0 for matrix in matrices)
 
 

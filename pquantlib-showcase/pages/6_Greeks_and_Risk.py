@@ -30,22 +30,22 @@ c1, c2 = st.columns(2)
 with c1:
     st.plotly_chart(
         charts.line(prof.spots, prof.delta, xtitle="Spot", ytitle="Delta", name="Delta", color=charts.ACCENT),
-        use_container_width=True,
+        width="stretch",
     )
     st.plotly_chart(
         charts.line(prof.spots, prof.vega, xtitle="Spot", ytitle="Vega", name="Vega", color=charts.ACCENT3),
-        use_container_width=True,
+        width="stretch",
     )
 with c2:
     st.plotly_chart(
         charts.line(
             prof.spots, prof.gamma, xtitle="Spot", ytitle="Gamma", name="Gamma", color=charts.ACCENT2
         ),
-        use_container_width=True,
+        width="stretch",
     )
     st.plotly_chart(
         charts.line(prof.spots, prof.theta, xtitle="Spot", ytitle="Theta", name="Theta", color="#9333ea"),
-        use_container_width=True,
+        width="stretch",
     )
 ui.note(
     "Gamma and vega peak around the at-the-money strike — where the option's value is most "

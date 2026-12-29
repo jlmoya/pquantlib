@@ -145,7 +145,7 @@ class HybridSimulatedAnnealing(OptimizationMethod):
         re_anneal_steps: int = 50,
         reset_scheme: ResetScheme = ResetScheme.ResetToBestPoint,
         reset_steps: int = 150,
-        local_optimizer: OptimizationMethod | None | object = _REAL_MAX,
+        local_optimizer: OptimizationMethod | object | None = _REAL_MAX,
         optimize_scheme: LocalOptimizeScheme = LocalOptimizeScheme.EveryBestPoint,
     ) -> None:
         self._sampler = sampler

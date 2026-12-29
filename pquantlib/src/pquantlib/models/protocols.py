@@ -18,7 +18,6 @@ if TYPE_CHECKING:
     from pquantlib.math.optimization.constraint import Constraint
     from pquantlib.math.optimization.end_criteria import EndCriteria
     from pquantlib.math.optimization.optimization_method import OptimizationMethod
-    from pquantlib.models.protocols import CalibrationHelperProtocol  # self-ref for calibrate signature
 
 
 @runtime_checkable

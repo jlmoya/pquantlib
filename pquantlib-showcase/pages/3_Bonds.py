@@ -47,10 +47,10 @@ with left:
     fig = charts.line(rates, prices, xtitle="Discount rate", ytitle="Clean price", name="Clean price")
     fig.add_vline(x=curve_rate, line=dict(color=charts.ACCENT3, width=1.5, dash="dot"))
     fig.update_xaxes(tickformat=".1%")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     ui.note("The convex price-yield curve is the source of duration and convexity risk.")
 
 with right:
     st.subheader("Cashflows")
     df = pd.DataFrame([(cf.date, cf.amount) for cf in res.cashflows], columns=["Date", "Amount"])
-    st.dataframe(df.style.format({"Amount": "{:.4f}"}), use_container_width=True, hide_index=True, height=380)
+    st.dataframe(df.style.format({"Amount": "{:.4f}"}), width="stretch", hide_index=True, height=380)
