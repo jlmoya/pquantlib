@@ -31,7 +31,6 @@ Target: `v1.44.1` @ `3d3fd3babb3c629e03b6f5dce71cc2907fbf723b` (2026-12-17). The
 - **Published:** `pquantlib 1.44.1` on PyPI (2026-12-27, tag `v1.44.1`); the Java port is on Maven Central with the same version. v1.43 was never released.
 - **Branch:** `main`, the only branch in both repos besides those of Dependabot.
 - **Work:** maintenance. The next migration starts with the next C++ release. When a version changes, bring every README, the wiki, the guides, the examples and the package description up to date.
-- **Postponed to the next QuantLib release** (Jose, 2026-12-29), together with the same item in JQuantLib: the branch `migration/deps` has Ruff 0.17.8, numpy 2.6, plotly 7, python-dateutil 4 and websockets 17. Ruff is clean and the showcase tests pass; pyright reports 20 errors, mostly unknown argument types (CI run 52589843290). Start from that branch, fix these, and run everything again. It also removes the rule in `.github/dependabot.yml` that keeps Ruff below 0.16.
 - **CI:** `.github/workflows/ci.yml` runs on pushes to `main` and `migration/**`, on pull requests to `main`, and when called by `release.yml`. Publication requires these checks to pass.
 - **Workspace:** uv-managed monorepo: `pquantlib` (the only published package), `-contrib`, `-helpers`, `-samples`, `-showcase`.
 - **Python:** 3.15.3. **Type checker:** pyright strict. **Lint+format:** ruff. **Test framework:** pytest 9+.

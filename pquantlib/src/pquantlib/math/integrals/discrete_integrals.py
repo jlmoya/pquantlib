@@ -78,7 +78,7 @@ class DiscreteSimpsonIntegral:
             total += k * (alpha * float(f[j]) + beta * float(f[j + 1]) + gamma * float(f[j + 2]))
 
         if (n & 1) == 0:
-            total += 0.5 * (float(x[n - 1]) - float(x[n - 2])) * (float(f[n - 1]) + float(f[n - 2]))
+            total += 0.5 * (float(x[-1]) - float(x[-2])) * (float(f[-1]) + float(f[-2]))
 
         return total
 

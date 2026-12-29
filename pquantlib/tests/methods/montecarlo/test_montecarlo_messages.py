@@ -83,7 +83,7 @@ def test_messages() -> None:
 def test_seed_from_the_clock() -> None:
     """With a seed of 0 each generator has numbers of its own."""
     draws = [make_pseudo_random_rsg(5, 0).next_sequence().value for _ in range(2)]
-    assert np.all(np.isfinite(draws))
+    assert np.all(np.isfinite(np.stack(draws)))
     assert not np.array_equal(draws[0], draws[1])
 
 

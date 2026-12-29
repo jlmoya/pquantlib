@@ -18,7 +18,7 @@ import traceback
 import weakref
 from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Protocol, runtime_checkable
+from typing import ClassVar, Protocol, runtime_checkable
 
 from pquantlib.exceptions import LibraryException
 
@@ -44,7 +44,7 @@ class Updates:
     enabled: bool = True
     deferred: bool = False
     running: bool = False
-    waiting: _Observers = weakref.WeakValueDictionary()
+    waiting: ClassVar[_Observers] = weakref.WeakValueDictionary()
 
     @classmethod
     def disable(cls, deferred: bool) -> None:

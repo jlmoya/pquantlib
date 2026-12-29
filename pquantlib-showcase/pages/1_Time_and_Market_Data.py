@@ -48,7 +48,7 @@ with left:
         pd.DataFrame(rows, columns=["Convention", "Day count", "Year fraction"]).style.format(
             {"Year fraction": "{:.6f}"}
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -65,7 +65,7 @@ with right:
     sched = dates.schedule_table(int(y), int(m), int(d), tenor[1], int(yrs), cal_name)
     st.dataframe(
         pd.DataFrame({"#": range(1, len(sched) + 1), "Payment date": sched}),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=320,
     )

@@ -56,5 +56,5 @@ fig.add_vline(
     annotation_position="top",
 )
 fig.update_xaxes(tickformat=".1%")
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 ui.note("The NPV crosses zero exactly at the par rate — PQuantLib's solver and pricing agree.")

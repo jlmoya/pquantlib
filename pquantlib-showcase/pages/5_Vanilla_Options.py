@@ -62,7 +62,7 @@ left, right = st.columns(2)
 with left:
     st.subheader("Binomial convergence")
     ns, prices, target = options.binomial_convergence(kind, spot, strike, r, q, vol, t, max_steps=200)
-    st.plotly_chart(charts.convergence(ns, prices, target), use_container_width=True)
+    st.plotly_chart(charts.convergence(ns, prices, target), width="stretch")
     ui.note("The classic oscillating convergence of a Cox-Ross-Rubinstein tree onto the closed-form price.")
 
 with right:
@@ -74,6 +74,6 @@ with right:
         for s in spots
     ]
     st.plotly_chart(
-        charts.payoff_and_value(spots, payoff, value, spot=spot, strike=strike), use_container_width=True
+        charts.payoff_and_value(spots, payoff, value, spot=spot, strike=strike), width="stretch"
     )
     ui.note("Time value is the gap between the option's worth today and its payoff at expiry.")

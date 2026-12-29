@@ -27,6 +27,7 @@ from pquantlib.math.closeness import close_enough
 from pquantlib.math.constants import QL_EPSILON
 from pquantlib.math.integrals.lobatto import GaussLobattoIntegral
 from pquantlib.math.interpolations.bicubic_spline import BicubicSpline
+from pquantlib.math.matrix import Matrix
 from pquantlib.math.matrixutilities.sparse_matrix import prod
 from pquantlib.math.optimization.constraint import NoConstraint
 from pquantlib.math.optimization.cost_function import CostFunction
@@ -375,7 +376,7 @@ def test_mixed_second_order_9_points_on_uniform_grid() -> None:
     m = Uniform1dMesher(0.0, 0.6, 5)
     mesher = FdmMesherComposite(m, m)
     dx, dy = (_sparse(NthOrderDerivativeOp(direction, 1, 3, mesher)) for direction in range(2))
-    cc = (dx @ dy).toarray()
+    cc: Matrix = (dx @ dy).toarray()
     mm = _dense(SecondOrderMixedDerivativeOp(0, 1, mesher))
     n = m.size()
     inside = [i * n + j for i in range(1, n - 1) for j in range(1, n - 1)]

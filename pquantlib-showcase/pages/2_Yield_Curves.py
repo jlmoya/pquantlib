@@ -37,7 +37,7 @@ if mode == "Flat curve":
             name="Discount",
             fill=True,
         ),
-        use_container_width=True,
+        width="stretch",
     )
     st.plotly_chart(
         charts.multi_line(
@@ -50,7 +50,7 @@ if mode == "Flat curve":
             ytitle="Rate",
             percent_axis=True,
         ),
-        use_container_width=True,
+        width="stretch",
     )
     ui.note("A flat curve has identical zero and forward rates — the simplest possible term structure.")
 else:
@@ -71,7 +71,7 @@ else:
             name="Discount",
             fill=True,
         ),
-        use_container_width=True,
+        width="stretch",
     )
     st.plotly_chart(
         charts.multi_line(
@@ -84,7 +84,7 @@ else:
             ytitle="Rate",
             percent_axis=True,
         ),
-        use_container_width=True,
+        width="stretch",
     )
     import pandas as pd
 
@@ -96,6 +96,6 @@ else:
                 "Quoted rate": [f"{q:.4%}" for q in res.pillar_quotes],
             }
         ),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )

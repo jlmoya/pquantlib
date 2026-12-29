@@ -53,6 +53,7 @@ def test_nodes_and_weights(case: dict[str, Any]) -> None:
     quadrature = GaussianQuadrature(case["inputs"]["order"], _polynomial(case))
     x, weights = quadrature.x(), quadrature.weights()
     for i, node, weight in expected["nodes"]:
+        assert isinstance(i, int)
         assert _close(float(x[i]), node) or abs(float(x[i]) - node) < 1.0e-14, i
         assert _close(float(weights[i]), weight), (i, float(weights[i]), weight)
     assert sum(1 for w in weights if w == 0.0) == expected["zeros"]

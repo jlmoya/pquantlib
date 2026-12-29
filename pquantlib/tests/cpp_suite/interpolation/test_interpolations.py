@@ -70,6 +70,7 @@ from pquantlib.math.interpolations.sabr_formula import (
 )
 from pquantlib.math.interpolations.sabr_interpolation import SABRInterpolation, SABRSpecs
 from pquantlib.math.kernel_functions import GaussianKernel
+from pquantlib.math.matrix import Matrix
 from pquantlib.math.optimization.end_criteria import EndCriteria
 from pquantlib.math.optimization.levenberg_marquardt import LevenbergMarquardt
 from pquantlib.math.optimization.simplex import Simplex
@@ -687,11 +688,12 @@ def test_kernel_interpolation_2d() -> None:
     """The points are reproduced; the literature has no other values. The rows of the matrix are by y, in C++ by x."""
     failures: list[str] = []
 
-    def check(tag: str, f: KernelInterpolation2D, x: Array, y: Array, z: np.ndarray) -> None:
-        for (j, i), expected in np.ndenumerate(z):
-            calculated = f(float(x[i]), float(y[j]))
-            if not abs(expected - calculated) <= 1.0e-10:
-                failures.append(f"{tag} at ({x[i]}, {y[j]}): {calculated} instead of {expected}")
+    def check(tag: str, f: KernelInterpolation2D, x: Array, y: Array, z: Matrix) -> None:
+        for j, row in enumerate(z):
+            for i, expected in enumerate(row):
+                calculated = f(float(x[i]), float(y[j]))
+                if not abs(expected - calculated) <= 1.0e-10:
+                    failures.append(f"{tag} at ({x[i]}, {y[j]}): {calculated} instead of {expected}")
 
     x = np.array([0.10, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00])
     y = np.array([1.0, 2.0, 3.5])

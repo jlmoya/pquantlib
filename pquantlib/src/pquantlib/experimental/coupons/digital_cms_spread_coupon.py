@@ -162,7 +162,7 @@ class DigitalCmsSpreadLeg:
         return self
 
     def with_call_strikes(
-        self, strikes: float | None | Sequence[float | None]
+        self, strikes: float | Sequence[float | None] | None
     ) -> DigitalCmsSpreadLeg:
         self._call_strikes = cfv.as_optional_list(strikes)
         return self
@@ -176,13 +176,13 @@ class DigitalCmsSpreadLeg:
         return self
 
     def with_call_payoffs(
-        self, payoffs: float | None | Sequence[float | None]
+        self, payoffs: float | Sequence[float | None] | None
     ) -> DigitalCmsSpreadLeg:
         self._call_payoffs = cfv.as_optional_list(payoffs)
         return self
 
     def with_put_strikes(
-        self, strikes: float | None | Sequence[float | None]
+        self, strikes: float | Sequence[float | None] | None
     ) -> DigitalCmsSpreadLeg:
         self._put_strikes = cfv.as_optional_list(strikes)
         return self
@@ -196,7 +196,7 @@ class DigitalCmsSpreadLeg:
         return self
 
     def with_put_payoffs(
-        self, payoffs: float | None | Sequence[float | None]
+        self, payoffs: float | Sequence[float | None] | None
     ) -> DigitalCmsSpreadLeg:
         self._put_payoffs = cfv.as_optional_list(payoffs)
         return self
